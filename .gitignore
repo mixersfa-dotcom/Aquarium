@@ -1,0 +1,6 @@
+# Zugangsdaten
+secrets.yaml
+
+# ESPHome-Build-Ordner
+.esphome/
+*.pyc

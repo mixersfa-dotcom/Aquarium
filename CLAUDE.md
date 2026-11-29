@@ -1,0 +1,95 @@
+# Aquarium-Steuerung mit ESP32 und ESPHome
+
+Dieses Projekt steuert ein Aquarium: eine mehrkanalige Dosierpumpe für Dünger und eine Lichtsteuerung, die sich nach dem Wetter eines frei wählbaren Ortes richtet. Alles muss lokal auf den ESP32 laufen. Home Assistant ist eine Schnittstelle, keine Voraussetzung.
+
+Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
+
+## Geräte (mindestens drei ESP32)
+
+1. **Dosierpumpe** (ESP32): 4 Kanäle (mindestens 3), je eine **Schlauchpumpe** (Peristaltik) an einem Schrittmotor **NEMA 17 flach** mit Treiber TMC2209. Zusätzlich ein Status-LED-Display am Modul.
+   - Controller (laut Nutzer, 2026-11-29): **ESP32-WROOM-32U** mit externer 2,4-GHz-Antenne (U.FL). Gleicher Chip und gleiche GPIOs wie ESP32-WROOM-32, in ESPHome `board: esp32dev`. Die Antenne muss angeschlossen sein, bevor das Gerät funkt.
+   - Motordaten (bestätigt 2026-11-29): 42 × 23 mm, 2-phasig, 4 Leitungen, Haltemoment 0,16 Nm, 1,8° (200 Schritte/Umdrehung), 3,6 V / 1,0 A, Wicklungswiderstand 3,6 Ω.
+   - Treiber: **BIGTREETECH TMC2209 V1.3** (Messwiderstand 0,11 Ω), per UART angesteuert. Treiberstrom: nie über 1,0 A einstellen. 16 Mikroschritte. Die UART-Einstellung wird vor jedem Lauf geschrieben und zurückgelesen. Ohne Bestätigung wird nicht gepumpt, weil sonst MS1/MS2 die Mikroschritte bestimmen (Kanal 1 würde doppelt so viel fördern).
+   - Die Pumpen können in beide Richtungen fördern. Trotzdem gibt es pro Kanal eine Einstellung für die Drehrichtung.
+   - Verkabelung **bestätigt am 2026-11-29**, Details in `doku/verkabelung-dosierpumpe.md`:
+
+     | Funktion | GPIO |
+     |---|---|
+     | EN aller TMC2209 (gemeinsam, low = an, 10 kΩ Pull-up) | 13 |
+     | Kanal 1 STEP / DIR | 25 / 26 |
+     | Kanal 2 STEP / DIR | 27 / 33 |
+     | Kanal 3 STEP / DIR | 32 / 4 |
+     | Kanal 4 STEP / DIR | 18 / 19 |
+     | TMC-UART TX (über 1 kΩ) / RX, Adressen 0–3 über MS1/MS2 | 17 / 16 |
+     | I2C SDA / SCL: OLED SSD1306 (0x3C) und RTC DS3231 (0x68) | 21 / 22 |
+     | WS2812 Daten (4 LEDs, eine pro Kanal) | 23 |
+     | Not-Aus-Taster (Öffner gegen GND, 10 kΩ Pull-up, High = Not-Aus) | 34 |
+     | Reserviert für RS485 TX / RX | 14 / 35 |
+2. **Lichtsteuerung** (ESP32): ca. 7 PWM-Kanäle, Tagesverlauf mit Dimmung nach aktuellen Wetterdaten.
+3. **Touch-Display** (fertiges ESP32-Touch-Display-Board mit eigenem Controller): zeigt Werte der beiden anderen Geräte an und nimmt Eingaben entgegen. Der Ort für die Wetterdaten wird über Display bzw. Tastatur eingegeben. **Modell: LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (siehe unten).
+
+### Touch-Display E32R40T (bestätigt)
+
+Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Display (Abschnitt 4.2). Nur diese Pins verwenden, nichts anderes annehmen.
+
+- Controller: ESP32-WROOM-32E, 4 MB Flash, **kein PSRAM**. Ein Vollbild-Puffer mit 16 Bit passt nicht in den Speicher.
+- Display: ST7796S, 320×480, 4-Draht-SPI. CS = IO15, DC = IO2, Reset = EN (gemeinsam mit dem ESP32-Reset, kein eigener Pin). Hintergrundbeleuchtung = IO27 (high = an, PWM möglich).
+- Touch: XPT2046, resistiv, am selben SPI-Bus wie das Display. CS = IO33, IRQ = IO36 (low bei Berührung). Die Kalibrierung wird am Gerät ausgemessen.
+- SPI-Bus für Display und Touch: SCLK = IO14, MOSI = IO13, MISO = IO12.
+- RGB-LED (gemeinsame Anode, low = an): Rot = IO22, Grün = IO16, Blau = IO17.
+- BOOT-Taste: IO0.
+- MicroSD: CS = IO5, SCK = IO18, MOSI = IO23, MISO = IO19.
+- SPI-Stecker: CS = IO21, die übrigen Pins teilt er mit der SD-Karte.
+- I2C-Stecker: SCL = IO25, SDA = IO32.
+- Audio (FM8002E): Enable = IO4 (low = an), DAC = IO26.
+- Akkuspannung: IO34 (ADC, Teiler 1:2).
+- Freie Pins: IO35 und IO39, beide nur als Eingang nutzbar.
+
+## Architektur
+
+- Firmware: ESPHome, ein YAML pro Gerät, gemeinsame Teile als Packages.
+- Jedes Gerät läuft mit seinem Zeitplan auch dann weiter, wenn WLAN, Home Assistant oder die anderen Geräte ausfallen. Die Uhrzeit kommt per NTP.
+- **Uhrzeit der Dosierpumpe (festgelegt 2026-11-29):** Zusätzlich ein RTC-Modul **DS3231** mit Batterie am I2C-Bus der Pumpe. Es wird bei jeder NTP-Synchronisierung nachgestellt und liefert die Uhrzeit, wenn nach einem Neustart kein WLAN da ist.
+- **Kommunikation zwischen den Geräten (festgelegt 2026-11-29):** **ESP-NOW**, also direkter Funk zwischen den ESP32 ohne Router. Display, Dosierpumpe und Lichtsteuerung tauschen Werte und Befehle darüber aus. Rückfallebene, falls ESP-NOW unzuverlässig ist: RS485 per Kabel. Die Pins dafür bleiben reserviert (Display: IO25/IO32 am I2C-Stecker, Pumpe: GPIO 14/35). USB scheidet aus, weil die Boards keinen USB-Host haben.
+  - Kopplung: automatisch über den Gerätenamen im Paketkopf (`include/funk.h`, Namespace `kopplung`). Beim Nachbau werden keine MAC-Adressen eingetragen. Die MACs stehen auf dem Display unter Optionen > Geräte und Funk und an der Pumpe als Diagnose-Entitäten.
+  - Umsetzung: ESPHome `espnow` + `packet_transport` (Broadcast, verschlüsselt mit `espnow_schluessel` aus secrets.yaml, Rolling Code, Ping-Pong als Verbindungsstatus). Not-Aus und Freigabe vom Display gehen als **steigende Zähler** an die Pumpe, nie als Ein/Aus-Zustand. Das Display zeigt den Not-Aus-Zustand, den die Pumpe meldet. Texte (Lösungsnamen, Wetterort) kann `packet_transport` nicht übertragen. Die Lösungsnamen liegen deshalb weiter auf dem Display.
+- Schnittstelle nach außen: ESPHome-native API. Alle Sollwerte, Zähler und Schalter erscheinen in Home Assistant als Entitäten. MQTT ist optional und kommt später dazu, falls nötig.
+- Wetterdaten holt das Lichtgerät selbst per HTTP von einem Dienst ohne API-Schlüssel (z. B. Open-Meteo). Der Ort ist einstellbar.
+- Home Assistant ist für Claude noch nicht erreichbar. Entitäten und Konfiguration daher so bauen, dass sie ohne Zugriff getestet werden können.
+
+## Dosierlogik (festgelegt)
+
+- Pro Kanal gibt es eine **Tagesmenge X (ml)**. Sie wird auf mehrere Dosierzeiten verteilt: Menge pro Gabe = X geteilt durch die Anzahl der Dosierzeiten.
+- X darf **weder überschritten noch unterschritten** werden. Rundungsreste gehören in die letzte Gabe des Tages.
+- Vorerst gibt es **nur Tagesdosierungen** (z. B. Eisen, Mangan, weitere Dünger). Wöchentliche Dosierungen sind zurückgestellt (Entscheidung 2026-11-29) und werden nicht gebaut, bis der Nutzer es anders sagt.
+- Die **Obergrenze der Tagesmenge pro Kanal ist einstellbar** (nicht fest einprogrammiert, insbesondere nicht fest bei 200 ml).
+- Der Helfer „Maximale Tagesmenge (ml)“ muss gegen versehentliches Erhöhen gesichert sein.
+- **Kalibrierung (festgelegt):** Pro Kanal ein Testlauf, der laut aktuellem Kalibrierwert z. B. 10 ml fördert. Der Nutzer misst die echte Menge und gibt sie ein, daraus wird „Schritte pro ml“ neu berechnet.
+- **Schlauchwechsel-Erinnerung (festgelegt):** Pro Kanal eine Erinnerung nach einer einstellbaren Anzahl **Tage** seit dem letzten Schlauchwechsel. Ein Knopf „Schlauch gewechselt“ setzt sie zurück. Das Datum wird im Flash gesichert. Startwert: 90 Tage.
+- **Schlauch füllen/Ansaugen (festgelegt):** Ein eigener Befehl pro Kanal. Diese Menge zählt **nicht** zur Tagesmenge und hat eine eigene Begrenzung pro Befehl (Startwert 20 ml). Der Not-Aus stoppt auch das Füllen.
+- **Gaben während Not-Aus (festgelegt 2026-11-29):** Eine Gabe, die während eines aktiven Not-Aus fällig war, gilt als verpasst und wird zur letzten Gabe des Tages addiert, sofern der Not-Aus bis dahin aufgehoben ist. Ist er zur Zeit der letzten Gabe noch aktiv, verfällt der Rest. Eine durch den Not-Aus abgebrochene, laufende Gabe zählt nur mit der tatsächlich geförderten Menge zu „heute gedosiert“.
+- Not-Aus gibt es auch als großen Knopf auf dem Touch-Display. Er wird per ESP-NOW an die Pumpe gemeldet. Das ist kein Ersatz für den Not-Aus-Taster an der Pumpe selbst.
+
+## Sicherheitsregeln für die Dosierung
+
+- Harte Obergrenze pro Kanal, die nie überschritten wird, auch nicht durch einen Fehler im Zeitplan.
+- Zähler „heute gedosiert“ pro Kanal, der einen Neustart überlebt (Werte im Flash sichern).
+- Not-Aus-Schalter, der alle Kanäle sofort stoppt.
+- Dosieren nur bei gültiger Uhrzeit: per NTP synchronisiert **oder** aus dem RTC-Modul DS3231. Eine RTC-Zeit gilt nur als gültig, wenn sie plausibel ist (Jahr ≥ 2026). Damit ist ausgeschlossen, dass ein frisch eingesetztes RTC ohne gestellte Uhr oder eines mit leerer Batterie auf eine Zeit wie 2000-01-01 springt und zur falschen Zeit dosiert. Ohne NTP und ohne gültige RTC-Zeit wird nicht dosiert.
+- Manuelles Füllen/Ansaugen ist auch ohne gültige Uhrzeit erlaubt, weil es ein bewusster Handgriff ist und nicht zur Tagesmenge zählt.
+- Pro Kanal eine Kalibrierung (Schritte pro ml), damit die Mengen stimmen.
+- **Verpasste Gaben (festgelegt am 2026-11-29):** Eine verpasste Gabe wird nicht zu ihrer eigentlichen Zeit nachgeholt, sondern zur **letzten Gabe des Tages addiert**. Die letzte Gabe ist damit immer „Tagesmenge X minus heute gedosiert“ (deckt auch die Rundungsreste ab), begrenzt durch die harte Obergrenze. Ist die Zeit der letzten Gabe schon vorbei, wenn das Gerät wieder läuft, wird der **Rest verworfen**. Am nächsten Tag beginnt alles neu, es wird nichts übertragen.
+
+## Lichtlogik
+
+- 7 Kanäle, Helligkeit pro Kanal über den Tag.
+- Wetter (z. B. Bewölkung) dimmt das Licht, ohne die Kanalverhältnisse zu zerstören.
+- Bei Ausfall der Wetterdaten wird auf einen festen Standard-Tagesverlauf zurückgefallen.
+
+## Arbeitsweise
+
+- Arbeite im Modus „Ask permissions“. Vor dem Flashen immer kurz sagen, welches Gerät und welcher Port gemeint sind.
+- Zugangsdaten (WLAN, API-Schlüssel, OTA-Passwort, Home-Assistant-Token) stehen nur in `secrets.yaml`. Niemals in andere Dateien schreiben, in Logs ausgeben oder committen. `secrets.yaml` gehört in `.gitignore`.
+- Erst `esphome config`, dann `esphome compile`, dann erst flashen.
+- Bei jeder Änderung an Dosiermengen oder Sicherheitswerten die Wirkung im Klartext erklären.
+- Keine Annahmen über Hardware, die hier als „offen“ steht. Nachfragen.

@@ -1,0 +1,51 @@
+# Gemeinsame Basis für alle Aquarium-Geräte (Package).
+# Erwartet diese Substitutionen im Geräte-YAML: geraetename, zeitzone.
+# Zugangsdaten stehen ausschließlich in secrets.yaml.
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_passwort
+  # Das Gerät soll auch ohne WLAN seinen Zeitplan weiterfahren.
+  # Deshalb kein automatischer Neustart bei fehlender Verbindung.
+  reboot_timeout: 0s
+  # Notfall-Zugangspunkt, falls das WLAN nicht erreichbar ist.
+  ap:
+    ssid: "${geraetename}-notfall"
+    password: !secret ap_passwort
+
+captive_portal:
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret api_schluessel
+  # Auch ohne Home Assistant weiterlaufen, nicht neu starten.
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    password: !secret ota_passwort
+
+# Uhrzeit per NTP. Zeitzone kommt aus der Substitution "zeitzone".
+time:
+  - platform: sntp
+    id: ntp_zeit
+    timezone: ${zeitzone}
+    servers:
+      - 0.de.pool.ntp.org
+      - 1.de.pool.ntp.org
+      - pool.ntp.org
+
+button:
+  - platform: restart
+    name: "Neustart"
+    entity_category: config
+
+sensor:
+  - platform: wifi_signal
+    id: wlan_signal
+    name: "WLAN-Signal"
+    update_interval: 60s
+    entity_category: diagnostic

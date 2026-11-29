@@ -1,0 +1,627 @@
+# Dosierpumpe für die Aquarium-Steuerung
+# Board: ESP32-WROOM-32U mit externer Antenne (Antenne vor dem Einschalten anstecken).
+# 4 Kanäle: Schlauchpumpen an NEMA-17-Flachmotoren (1,0 A), Treiber TMC2209.
+# Pinbelegung: bestätigt, siehe CLAUDE.md und doku/verkabelung-dosierpumpe.md.
+#
+# Stand: erste Firmware, noch ohne Hardware getestet.
+#  - Dosierlogik, Sicherheitsregeln, Kalibrierung, Füllen, Schlauch-Erinnerung
+#  - Uhrzeit per NTP, bei fehlendem WLAN aus dem RTC DS3231
+#  - OLED-Statusanzeige und 4 Status-LEDs
+#  - TMC2209 (BIGTREETECH V1.3) per UART: 16 Mikroschritte, StealthChop,
+#    Motorstrom einstellbar (Start 0,6 A, technisch höchstens ca. 0,98 A).
+#    Vor jedem Lauf geschrieben und zurückgelesen; bei Fehler wird nicht gepumpt.
+#  - ESP-NOW zum Display (verschlüsselt): sendet Mengen und Zustand, empfängt
+#    Not-Aus und Freigabe vom Display als Zähler (siehe Abschnitt ESP-NOW).
+
+substitutions:
+  geraetename: aquarium-dosierpumpe
+  freundlicher_name: "Aquarium Dosierpumpe"
+  zeitzone: Europe/Berlin
+  geschwindigkeit: "2000"   # Schritte pro Sekunde
+  beschleunigung: "1000"    # Schritte pro Sekunde²
+
+esphome:
+  name: ${geraetename}
+  friendly_name: ${freundlicher_name}
+  includes:
+    - include/dosierung.h
+    - include/funk.h
+  on_boot:
+    # Verweise der Dosierlogik auf die Kanäle setzen (vor allem anderen).
+    - priority: 800
+      then:
+        - lambda: |-
+            using dosierung::kanal;
+            kanal[0] = {id(motor_k1), &id(heute_k1), &id(erledigt_k1), &id(tagesmenge_g_k1), &id(max_g_k1),
+                        &id(kal_g_k1), id(aktiv_k1), id(richtung_k1), id(anzahl_k1), id(erste_k1), id(letzte_k1)};
+            kanal[1] = {id(motor_k2), &id(heute_k2), &id(erledigt_k2), &id(tagesmenge_g_k2), &id(max_g_k2),
+                        &id(kal_g_k2), id(aktiv_k2), id(richtung_k2), id(anzahl_k2), id(erste_k2), id(letzte_k2)};
+            kanal[2] = {id(motor_k3), &id(heute_k3), &id(erledigt_k3), &id(tagesmenge_g_k3), &id(max_g_k3),
+                        &id(kal_g_k3), id(aktiv_k3), id(richtung_k3), id(anzahl_k3), id(erste_k3), id(letzte_k3)};
+            kanal[3] = {id(motor_k4), &id(heute_k4), &id(erledigt_k4), &id(tagesmenge_g_k4), &id(max_g_k4),
+                        &id(kal_g_k4), id(aktiv_k4), id(richtung_k4), id(anzahl_k4), id(erste_k4), id(letzte_k4)};
+            dosierung::verbunden = true;
+    # Uhrzeit aus dem RTC holen. Ist das RTC ungestellt oder die Batterie
+    # leer, liefert es eine Zeit vor 2026; dann wird nicht dosiert, bis NTP da ist.
+    - priority: 200
+      then:
+        - ds1307.read_time:
+            id: rtc_zeit
+    - priority: -100
+      then:
+        - light.turn_on:
+            id: status_leds
+            brightness: 30%
+            effect: "Status"
+        # Treiber einmal beim Start prüfen (nur zur Anzeige; vor jedem Lauf
+        # wird ohnehin erneut geprüft).
+        - delay: 3s
+        - lambda: |-
+            bool ok = true;
+            for (uint8_t a = 0; a < dosierung::KANAELE; a++)
+              ok &= dosierung::tmc_konfigurieren(id(tmc_uart), a, id(motorstrom).state);
+            id(treiber_fehler_g) = !ok;
+            if (ok) ESP_LOGI("tmc", "Alle 4 Treiber bestätigt");
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+# Flash-Sicherung der Zähler spätestens nach 2 s. Eine Dosis startet erst
+# 3 s nach dem Buchen (dosierung::FLASH_WARTEZEIT_MS).
+preferences:
+  flash_write_interval: 2s
+
+packages:
+  basis: !include packages/basis.yaml
+  kanal1: !include
+    file: packages/dosierkanal.yaml
+    vars:
+      k: "1"
+      step_pin: GPIO25
+      dir_pin: GPIO26
+  kanal2: !include
+    file: packages/dosierkanal.yaml
+    vars:
+      k: "2"
+      step_pin: GPIO27
+      dir_pin: GPIO33
+  kanal3: !include
+    file: packages/dosierkanal.yaml
+    vars:
+      k: "3"
+      step_pin: GPIO32
+      dir_pin: GPIO4
+  kanal4: !include
+    file: packages/dosierkanal.yaml
+    vars:
+      k: "4"
+      step_pin: GPIO18
+      dir_pin: GPIO19
+
+# ---------------------------------------------------------------- Uhrzeit
+
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  frequency: 400kHz
+
+time:
+  # NTP kommt aus packages/basis.yaml. Hier nur ergänzt: nach jeder
+  # NTP-Synchronisierung das RTC nachstellen.
+  - id: !extend ntp_zeit
+    on_time_sync:
+      then:
+        - ds1307.write_time:
+            id: rtc_zeit
+  # DS3231 (registerkompatibel zum DS1307). Nicht regelmäßig lesen, damit
+  # eine falsche RTC-Zeit nie eine gute NTP-Zeit überschreibt.
+  - platform: ds1307
+    id: rtc_zeit
+    update_interval: never
+
+# ---------------------------------------------------------------- Globale Werte
+
+globals:
+  - id: tag_g                # Datum der Zähler (JJJJMMTT), für den Tageswechsel
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: not_aus_g            # Not-Aus aktiv, überlebt einen Neustart
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  - id: fuell_max_g          # Obergrenze pro Füllbefehl (ml)
+    type: float
+    restore_value: true
+    initial_value: "20"
+  - id: treiber_fehler_g     # letzte Treiberprüfung fehlgeschlagen
+    type: bool
+    restore_value: false
+    initial_value: "false"
+  # Bis zu diesem Zeitpunkt (millis) blinken die Status-LEDs weiß als
+  # Quittung für einen angekommenen Befehl vom Display.
+  - id: quittung_bis
+    type: uint32_t
+    restore_value: false
+    initial_value: "0"
+  # Zuletzt gesehene Zählerstände vom Display (-1 = noch nie empfangen).
+  - id: notaus_gesehen
+    type: float
+    restore_value: true
+    initial_value: "-1"
+  - id: freigabe_gesehen
+    type: float
+    restore_value: true
+    initial_value: "-1"
+
+# ---------------------------------------------------------------- ESP-NOW
+# Direkter Funk zum Display, ohne Router. Verschlüsselt, mit Rolling Code
+# (alte, aufgezeichnete Pakete werden verworfen).
+#
+# Not-Aus vom Display kommt als ZÄHLER, nicht als Ein/Aus-Zustand:
+#  - Steigt "notaus_zaehler", wird der Not-Aus ausgelöst.
+#  - Steigt "freigabe_zaehler", wird der Not-Aus aufgehoben, aber nur, wenn
+#    kein neuerer Not-Aus vom Display offen ist und der Taster nicht gedrückt ist.
+# So kann ein verspätetes oder doppelt empfangenes Paket nie versehentlich
+# einen Not-Aus aufheben. Der erste Wert nach der Einrichtung wird nur gemerkt.
+espnow:
+  id: funk
+  # Das Display wird automatisch gekoppelt (am Gerätenamen erkannt, siehe
+  # include/funk.h). Beim Nachbau muss keine MAC-Adresse eingetragen werden.
+  on_unknown_peer:
+    then:
+      - lambda: |-
+          kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-display");
+
+packet_transport:
+  - platform: espnow
+    id: funk_daten
+    update_interval: 5s
+    encryption:
+      key: !secret espnow_schluessel
+    rolling_code_enable: true
+    ping_pong_enable: true
+    providers:
+      - name: aquarium-display
+        encryption:
+          key: !secret espnow_schluessel
+    sensors:
+      - heute_sensor_k1
+      - heute_sensor_k2
+      - heute_sensor_k3
+      - heute_sensor_k4
+      - tagesmenge_sensor_k1
+      - tagesmenge_sensor_k2
+      - tagesmenge_sensor_k3
+      - tagesmenge_sensor_k4
+      - lauf_sensor
+    binary_sensors:
+      - notaus_status
+      - aktiv_bs_k1
+      - aktiv_bs_k2
+      - aktiv_bs_k3
+      - aktiv_bs_k4
+      - treiber_fehler
+      - zeit_ok
+
+# ---------------------------------------------------------------- Motortreiber
+
+# Eindraht-UART zu allen vier TMC2209 (TX über 1 kΩ, RX direkt).
+uart:
+  id: tmc_uart
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+  baud_rate: 115200
+
+# EN aller TMC2209: low = an. "inverted" bedeutet: Ausgang an = Treiber an.
+# Beim Start ist der Ausgang aus (High), zusätzlich hält der externe Pull-up
+# die Treiber bei Reset oder Absturz aus.
+output:
+  - platform: gpio
+    id: treiber_en
+    pin:
+      number: GPIO13
+      inverted: true
+
+# ---------------------------------------------------------------- Not-Aus
+
+switch:
+  - platform: template
+    id: not_aus
+    name: "Not-Aus"
+    icon: mdi:alert-octagon
+    # WICHTIG: beim Start KEINE Aktion ausführen. Sonst würde die Aus-Aktion
+    # einen gespeicherten Not-Aus beim Booten aufheben. Der Zustand kommt
+    # allein aus dem Global not_aus_g (Flash).
+    restore_mode: DISABLED
+    lambda: return id(not_aus_g);
+    turn_on_action:
+      - lambda: |-
+          id(not_aus_g) = true;
+          ESP_LOGW("sicherheit", "NOT-AUS: alle Kanäle gestoppt");
+      - script.execute: alles_stoppen
+    turn_off_action:
+      - lambda: |-
+          if (id(notaus_taster).state) {
+            ESP_LOGW("sicherheit", "Not-Aus bleibt aktiv: Taster gedrückt oder Leitung unterbrochen");
+            return;
+          }
+          id(not_aus_g) = false;
+          ESP_LOGW("sicherheit", "Not-Aus aufgehoben");
+
+  # Erlaubt für 60 s das Erhöhen der Obergrenzen.
+  - platform: template
+    id: obergrenzen_entsperrt
+    name: "Obergrenzen entsperren"
+    icon: mdi:lock-open-alert
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    entity_category: config
+    on_turn_on:
+      - logger.log:
+          level: WARN
+          format: "Obergrenzen für 60 s entsperrt"
+      - delay: 60s
+      - switch.turn_off: obergrenzen_entsperrt
+    on_turn_off:
+      - logger.log: "Obergrenzen wieder gesperrt"
+
+binary_sensor:
+  # Not-Aus-Taster: Öffner gegen GND, Pull-up 10 kΩ. Normal = Low.
+  # Gedrückt oder Kabelbruch = High = Not-Aus.
+  - platform: gpio
+    id: notaus_taster
+    name: "Not-Aus-Taster"
+    icon: mdi:car-brake-alert
+    pin:
+      number: GPIO34
+      mode: INPUT
+    filters:
+      - delayed_on: 20ms
+      - delayed_off: 200ms
+    on_press:
+      - switch.turn_on: not_aus
+
+  # Für die Übertragung zum Display.
+  - platform: template
+    id: notaus_status
+    internal: true
+    lambda: return id(not_aus_g);
+
+  - platform: template
+    id: treiber_fehler
+    name: "Treiberfehler"
+    icon: mdi:chip
+    device_class: problem
+    lambda: return id(treiber_fehler_g);
+
+  - platform: template
+    id: zeit_ok
+    name: "Uhrzeit gültig"
+    icon: mdi:clock-check-outline
+    entity_category: diagnostic
+    lambda: return dosierung::zeit_gueltig(id(ntp_zeit).now());
+
+script:
+  - id: alles_stoppen
+    mode: single
+    then:
+      - lambda: |-
+          dosierung::lauf_abbrechen("Not-Aus");
+          id(treiber_en).turn_off();
+
+# ---------------------------------------------------------------- Einstellungen
+
+number:
+  # Obergrenze pro Füllbefehl. Erhöhen nur entsperrt, wie die Tages-Obergrenzen.
+  - platform: template
+    id: fuell_max
+    name: "Füllmenge Obergrenze"
+    icon: mdi:shield-half-full
+    unit_of_measurement: ml
+    mode: box
+    min_value: 1
+    max_value: 100
+    step: 1
+    update_interval: 2s
+    entity_category: config
+    lambda: return id(fuell_max_g);
+    set_action:
+      - lambda: |-
+          if (x > id(fuell_max_g) && !id(obergrenzen_entsperrt).state) {
+            ESP_LOGW("sicherheit", "Füllmenge-Obergrenze %.0f -> %.0f ml abgelehnt. Erst entsperren.", id(fuell_max_g), x);
+          } else {
+            ESP_LOGW("sicherheit", "Füllmenge-Obergrenze %.0f -> %.0f ml", id(fuell_max_g), x);
+            id(fuell_max_g) = x;
+          }
+          id(fuell_max).publish_state(id(fuell_max_g));
+
+  # Motorstrom (Effektivwert) für alle Treiber. Motor-Nennstrom 1,0 A.
+  # Die Entität erlaubt höchstens 0,9 A; der Treiber kann mit dieser
+  # Einstellung (vsense=1, 0,11 Ω) ohnehin nicht über ca. 0,98 A.
+  - platform: template
+    id: motorstrom
+    name: "Motorstrom"
+    icon: mdi:current-ac
+    unit_of_measurement: A
+    min_value: 0.2
+    max_value: 0.9
+    step: 0.05
+    initial_value: 0.6
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: |-
+          ESP_LOGW("sicherheit", "Motorstrom %.2f A (Treiber stellt %.2f A ein), gilt ab dem nächsten Lauf",
+                   x, dosierung::tmc_ampere(dosierung::tmc_cs(x)));
+
+  - platform: template
+    id: schlauch_intervall
+    name: "Schlauchwechsel nach"
+    icon: mdi:calendar-refresh
+    unit_of_measurement: d
+    min_value: 7
+    max_value: 365
+    step: 1
+    initial_value: 90
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+
+# ---------------------------------------------------------------- Ablauf
+
+interval:
+  # Zeitplan: jede Sekunde prüfen, welche Gabe fällig oder verpasst ist.
+  - interval: 1s
+    then:
+      - lambda: |-
+          using namespace dosierung;
+          if (!verbunden) return;
+
+          // Not-Aus-Taster zusätzlich zyklisch prüfen (falls on_press beim Start fehlt).
+          if (id(notaus_taster).state && !id(not_aus_g)) id(not_aus).turn_on();
+
+          auto t = id(ntp_zeit).now();
+          if (!zeit_gueltig(t)) return;   // ohne gültige Uhrzeit keine Dosierung
+
+          // Tageswechsel: Zähler zurücksetzen. Nichts wird übertragen.
+          const int datum = t.year * 10000 + t.month * 100 + t.day_of_month;
+          if (datum != id(tag_g)) {
+            for (auto &c : kanal) { *c.heute = 0.0f; *c.erledigt = 0; }
+            id(tag_g) = datum;
+            ESP_LOGI("dosierung", "Neuer Tag %d: Zähler zurückgesetzt", datum);
+          }
+
+          const int jetzt = t.hour * 60 + t.minute;
+          for (int k = 0; k < KANAELE; k++) {
+            Kanal &c = kanal[k];
+            if (!c.aktiv->state) continue;
+            const int n = anzahl_gaben(c);
+            while (*c.erledigt < n) {
+              const int i = *c.erledigt;
+              const int soll = gabe_minute(zeit_minute(c.erste), zeit_minute(c.letzte), n, i);
+              if (jetzt < soll) break;                      // noch nicht fällig
+              if (jetzt >= soll + NACHHOL_FENSTER_MIN) {    // verpasst
+                (*c.erledigt)++;
+                ESP_LOGW("dosierung", "Kanal %d: Gabe %d/%d (%02d:%02d) verpasst, %s", k + 1, i + 1, n,
+                         soll / 60, soll % 60, i == n - 1 ? "Rest des Tages verworfen" : "Menge geht in die letzte Gabe");
+                continue;
+              }
+              // fällig: starten, wenn kein Not-Aus und kein anderer Kanal läuft
+              if (!id(not_aus_g) && lauf.kanal < 0) {
+                const float m = gabe_menge(c, i, n);
+                (*c.erledigt)++;
+                if (m <= 0.0f) {
+                  ESP_LOGI("dosierung", "Kanal %d: Gabe %d/%d, nichts zu dosieren (Tagesmenge erreicht)", k + 1, i + 1, n);
+                  continue;
+                }
+                lauf_vorbereiten(k, ART_DOSIS, m);
+              }
+              break;
+            }
+          }
+
+  # Laufenden Vorgang überwachen und starten.
+  - interval: 50ms
+    then:
+      - lambda: |-
+          using namespace dosierung;
+          if (lauf.kanal < 0) return;
+          Kanal &c = kanal[lauf.kanal];
+
+          if (id(not_aus_g)) { lauf_abbrechen("Not-Aus"); id(treiber_en).turn_off(); return; }
+
+          if (lauf.phase == PHASE_WARTEN) {
+            // Erst pumpen, wenn die Buchung sicher im Flash steht.
+            if (millis() - lauf.t0 < FLASH_WARTEZEIT_MS) return;
+            // Treiber konfigurieren und zurücklesen. Ohne Bestätigung wird
+            // nicht gepumpt (falsche Mikroschritte = falsche Menge).
+            if (!tmc_konfigurieren(id(tmc_uart), (uint8_t) lauf.kanal, id(motorstrom).state)) {
+              id(treiber_fehler_g) = true;
+              lauf_abbrechen("Treiber nicht bestätigt");
+              return;
+            }
+            id(treiber_fehler_g) = false;
+            lauf.start = c.motor->current_position;
+            const int32_t ziel = lauf.start + (c.richtung->state ? -lauf.schritte : lauf.schritte);
+            id(treiber_en).turn_on();
+            c.motor->set_target(ziel);
+            lauf.phase = PHASE_LAEUFT;
+            lauf.t0 = millis();
+            return;
+          }
+
+          if (c.motor->has_reached_target()) {
+            id(treiber_en).turn_off();
+            static const char *const ARTEN[3] = {"Dosis", "Füllen", "Kalibrierlauf"};
+            ESP_LOGI("dosierung", "Kanal %d: %s fertig, %.2f ml. Heute gesamt %.2f ml", lauf.kanal + 1,
+                     ARTEN[lauf.art], lauf.ml, *c.heute);
+            lauf = Lauf();
+            return;
+          }
+
+          // Sicherheitsnetz: deutlich länger als erwartet -> abbrechen.
+          const float erwartet_ms = (float) lauf.schritte / ${geschwindigkeit} * 1000.0f;
+          if (millis() - lauf.t0 > (uint32_t) (erwartet_ms * 2.0f) + 10000) {
+            lauf_abbrechen("Zeitüberschreitung");
+            id(treiber_en).turn_off();
+          }
+
+# ---------------------------------------------------------------- Anzeige
+
+sensor:
+  # Laufender Kanal (0 = keiner, 1 bis 4), für das Display.
+  - platform: template
+    id: lauf_sensor
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 1s
+    lambda: return (float) (dosierung::lauf.kanal + 1);
+
+  # Zähler vom Display (über ESP-NOW).
+  - platform: packet_transport
+    id: display_notaus
+    provider: aquarium-display
+    remote_id: notaus_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(notaus_gesehen) < 0.0f || x < id(notaus_gesehen)) {
+            id(notaus_gesehen) = x;   // erste Verbindung oder Display zurückgesetzt: nur merken
+            return;
+          }
+          if (x > id(notaus_gesehen)) {
+            id(notaus_gesehen) = x;
+            ESP_LOGW("sicherheit", "Not-Aus vom Display empfangen");
+            id(quittung_bis) = millis() + 1500;
+            id(not_aus).turn_on();
+          }
+  - platform: packet_transport
+    id: display_freigabe
+    provider: aquarium-display
+    remote_id: freigabe_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(freigabe_gesehen) < 0.0f || x < id(freigabe_gesehen)) {
+            id(freigabe_gesehen) = x;
+            return;
+          }
+          if (x > id(freigabe_gesehen)) {
+            id(freigabe_gesehen) = x;
+            const float notaus = id(display_notaus).state;
+            if (!std::isnan(notaus) && notaus > id(notaus_gesehen)) {
+              ESP_LOGW("sicherheit", "Freigabe vom Display ignoriert: neuerer Not-Aus vom Display offen");
+              return;
+            }
+            ESP_LOGW("sicherheit", "Freigabe vom Display empfangen");
+            id(quittung_bis) = millis() + 1500;
+            id(not_aus).turn_off();
+          }
+
+text_sensor:
+  # MAC-Adressen für Nachbau und Fehlersuche (Diagnose in Home Assistant).
+  - platform: wifi_info
+    mac_address:
+      name: "Eigene MAC"
+      entity_category: diagnostic
+  - platform: template
+    name: "Gekoppeltes Display"
+    icon: mdi:link-variant
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      const std::string t = kopplung::mac_text(kopplung::partner_mac);
+      return t.empty() ? std::string("noch nicht gefunden") : t;
+  - platform: template
+    id: status
+    name: "Status"
+    icon: mdi:information-outline
+    update_interval: 2s
+    lambda: |-
+      using namespace dosierung;
+      if (id(not_aus_g)) return {"NOT-AUS"};
+      if (lauf.kanal >= 0) {
+        static const char *const ARTEN[3] = {"dosiert", "füllt", "kalibriert"};
+        char text[32];
+        snprintf(text, sizeof(text), "Kanal %d %s", lauf.kanal + 1, ARTEN[lauf.art]);
+        return {text};
+      }
+      if (!zeit_gueltig(id(ntp_zeit).now())) return {"Keine gültige Uhrzeit"};
+      return {"Bereit"};
+
+font:
+  - file: "gfonts://Roboto"
+    id: schrift_oled
+    size: 11
+    glyphs: " !%()+,-./0123456789:<=>ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
+
+# OLED 128x64: eine Zeile pro Kanal (heute / Tagesmenge), unten der Status.
+display:
+  - platform: ssd1306_i2c
+    id: oled
+    model: "SSD1306 128x64"
+    address: 0x3C
+    update_interval: 1s
+    lambda: |-
+      using namespace dosierung;
+      if (!verbunden) return;
+      for (int k = 0; k < KANAELE; k++) {
+        const Kanal &c = kanal[k];
+        if (!c.aktiv->state) {
+          it.printf(0, k * 12, id(schrift_oled), "K%d  aus", k + 1);
+        } else {
+          it.printf(0, k * 12, id(schrift_oled), "K%d %6.2f / %6.2f ml", k + 1, *c.heute, *c.tagesmenge);
+        }
+      }
+      it.horizontal_line(0, 50, 128);
+      it.print(0, 52, id(schrift_oled), id(status).state.c_str());
+
+# 4 Status-LEDs, eine pro Kanal:
+#   rot blinkend  = Not-Aus           blau  = dosiert gerade
+#   gelb blinkend = keine Uhrzeit     grün  = Tagesmenge erreicht
+#   schwach weiß  = wartet            aus   = Kanal inaktiv
+#   alle weiß, schnell blinkend (1,5 s) = Befehl vom Display angekommen
+light:
+  - platform: esp32_rmt_led_strip
+    id: status_leds
+    name: "Status-LEDs"
+    pin: GPIO23
+    num_leds: 4
+    chipset: WS2812
+    rgb_order: GRB
+    restore_mode: ALWAYS_ON
+    default_transition_length: 0s
+    entity_category: config
+    effects:
+      - addressable_lambda:
+          name: "Status"
+          update_interval: 200ms
+          lambda: |-
+            using namespace dosierung;
+            if (!verbunden) return;
+            // Quittung: Befehl vom Display angekommen -> alle LEDs weiß blinken.
+            if ((int32_t) (id(quittung_bis) - millis()) > 0) {
+              const bool an = (millis() / 150) % 2;
+              for (int k = 0; k < KANAELE; k++) it[k] = an ? Color(255, 255, 255) : Color::BLACK;
+              return;
+            }
+            const bool blink = (millis() / 500) % 2;
+            const bool zeit = zeit_gueltig(id(ntp_zeit).now());
+            for (int k = 0; k < KANAELE; k++) {
+              const Kanal &c = kanal[k];
+              Color farbe(40, 40, 40);
+              if (id(not_aus_g)) farbe = blink ? Color(255, 0, 0) : Color(40, 0, 0);
+              else if (lauf.kanal == k) farbe = Color(0, 0, 255);
+              else if (!zeit) farbe = blink ? Color(255, 160, 0) : Color::BLACK;
+              else if (!c.aktiv->state) farbe = Color::BLACK;
+              else if (*c.tagesmenge > 0.0f && *c.heute >= *c.tagesmenge - 0.005f) farbe = Color(0, 255, 0);
+              it[k] = farbe;
+            }

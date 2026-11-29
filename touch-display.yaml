@@ -1,0 +1,734 @@
+# Touch-Display für die Aquarium-Steuerung
+# Board: ESP32E 4.0inch (ESP32-WROOM-32E, 4 MB Flash), Display ST7796S 320x480,
+# resistiver Touch XPT2046. Variante E32R40T. Pins laut
+# http://www.lcdwiki.com/4.0inch_ESP32-32E_Display (Abschnitt 4.2), siehe CLAUDE.md.
+#
+# Stand: Bedienoberfläche mit vier Seiten (Start, Dosierung, Licht, Optionen)
+# und Bildschirmtastatur für den Wetterort und die Namen der Dosierlösungen.
+# Das Display dimmt nach einer einstellbaren Zeit ohne Berührung.
+# Dosierpumpe und Lichtsteuerung sind noch nicht angebunden. Ihre Werte
+# erscheinen vorerst als "--".
+#
+# Hinweis: GPIO 2, 12 und 15 sind Strapping-Pins. ESPHome gibt dafür beim
+# Prüfen Warnungen aus. Die Belegung ist durch das Board so vorgegeben.
+
+substitutions:
+  geraetename: aquarium-display
+  freundlicher_name: "Aquarium Display"
+  zeitzone: Europe/Berlin
+
+esphome:
+  name: ${geraetename}
+  friendly_name: ${freundlicher_name}
+  includes:
+    - include/aquarium_ui.h
+    - include/funk.h
+  on_boot:
+    priority: -100
+    then:
+      - script.execute: helligkeit_setzen
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+packages:
+  basis: !include packages/basis.yaml
+
+globals:
+  # Zeitpunkt der letzten Berührung (millis), für das Dimmen.
+  - id: letzte_beruehrung
+    type: uint32_t
+    initial_value: "0"
+  # true, solange das Display gedimmt ist.
+  - id: gedimmt
+    type: bool
+    initial_value: "false"
+  # Zähler für Not-Aus und Freigabe an die Pumpe (siehe ESP-NOW).
+  - id: notaus_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: freigabe_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  # Not-Aus gedrückt, aber von der Pumpe noch nicht bestätigt.
+  - id: notaus_wartet
+    type: bool
+    initial_value: "false"
+
+# ---------------------------------------------------------------- Einstellungen
+# Diese Werte werden im Flash gespeichert und erscheinen in Home Assistant.
+
+text:
+  # Ort für die Wetterdaten. Wird später an die Lichtsteuerung weitergegeben.
+  - platform: template
+    id: wetter_ort
+    name: "Wetterort"
+    icon: mdi:map-marker
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  # Name der Dosierlösung pro Kanal (z. B. "Eisen", "NPK"). Auf dem Display
+  # bis 20 Zeichen; max_length zählt Bytes (Umlaute = 2 Bytes), daher 64.
+  # Vorläufig auf dem Display gespeichert, bis die Dosierpumpe existiert.
+  - platform: template
+    id: loesung_k1
+    name: "Kanal 1 Lösung"
+    icon: mdi:flask
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: loesung_k2
+    name: "Kanal 2 Lösung"
+    icon: mdi:flask
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: loesung_k3
+    name: "Kanal 3 Lösung"
+    icon: mdi:flask
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: loesung_k4
+    name: "Kanal 4 Lösung"
+    icon: mdi:flask
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+
+number:
+  - platform: template
+    id: hell_aktiv
+    name: "Display Helligkeit"
+    icon: mdi:brightness-6
+    unit_of_measurement: "%"
+    min_value: 10
+    max_value: 100
+    step: 10
+    initial_value: 100
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    on_value:
+      - script.execute: helligkeit_setzen
+  - platform: template
+    id: hell_gedimmt
+    name: "Display Helligkeit gedimmt"
+    icon: mdi:brightness-4
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 50
+    step: 5
+    initial_value: 10
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    on_value:
+      - script.execute: helligkeit_setzen
+  - platform: template
+    id: dimmen_nach
+    name: "Display dimmen nach"
+    icon: mdi:timer-outline
+    unit_of_measurement: "s"
+    min_value: 10
+    max_value: 600
+    step: 10
+    initial_value: 60
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
+# ---------------------------------------------------------------- ESP-NOW
+# Direkter, verschlüsselter Funk zur Dosierpumpe (ohne Router).
+#
+# Not-Aus und Freigabe gehen als ZÄHLER an die Pumpe: Jeder Druck auf den
+# Not-Aus-Knopf erhöht "notaus_zaehler", jede bestätigte Freigabe erhöht
+# "freigabe_zaehler". Die Pumpe reagiert nur auf steigende Zähler. Ein
+# verspätetes oder doppeltes Paket kann so nie versehentlich freigeben.
+# Angezeigt wird immer der Not-Aus-Zustand, den die PUMPE meldet.
+espnow:
+  id: funk
+  # Die Dosierpumpe wird automatisch gekoppelt (am Gerätenamen erkannt, siehe
+  # include/funk.h). Beim Nachbau muss keine MAC-Adresse eingetragen werden.
+  # Die MAC-Adressen stehen unter Optionen > Geräte und Funk.
+  on_unknown_peer:
+    then:
+      - lambda: |-
+          kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-dosierpumpe");
+
+packet_transport:
+  - platform: espnow
+    id: funk_daten
+    update_interval: 5s
+    encryption:
+      key: !secret espnow_schluessel
+    rolling_code_enable: true
+    ping_pong_enable: true
+    providers:
+      - name: aquarium-dosierpumpe
+        encryption:
+          key: !secret espnow_schluessel
+    sensors:
+      - notaus_zaehler
+      - freigabe_zaehler
+
+sensor:
+  - platform: template
+    id: notaus_zaehler
+    internal: true
+    update_interval: 10s
+    lambda: return id(notaus_zaehler_g);
+  - platform: template
+    id: freigabe_zaehler
+    internal: true
+    update_interval: 10s
+    lambda: return id(freigabe_zaehler_g);
+
+  # Werte von der Dosierpumpe
+  - platform: packet_transport
+    id: p_heute_k1
+    provider: aquarium-dosierpumpe
+    remote_id: heute_sensor_k1
+  - platform: packet_transport
+    id: p_heute_k2
+    provider: aquarium-dosierpumpe
+    remote_id: heute_sensor_k2
+  - platform: packet_transport
+    id: p_heute_k3
+    provider: aquarium-dosierpumpe
+    remote_id: heute_sensor_k3
+  - platform: packet_transport
+    id: p_heute_k4
+    provider: aquarium-dosierpumpe
+    remote_id: heute_sensor_k4
+  - platform: packet_transport
+    id: p_tagesmenge_k1
+    provider: aquarium-dosierpumpe
+    remote_id: tagesmenge_sensor_k1
+  - platform: packet_transport
+    id: p_tagesmenge_k2
+    provider: aquarium-dosierpumpe
+    remote_id: tagesmenge_sensor_k2
+  - platform: packet_transport
+    id: p_tagesmenge_k3
+    provider: aquarium-dosierpumpe
+    remote_id: tagesmenge_sensor_k3
+  - platform: packet_transport
+    id: p_tagesmenge_k4
+    provider: aquarium-dosierpumpe
+    remote_id: tagesmenge_sensor_k4
+  - platform: packet_transport
+    id: p_lauf
+    provider: aquarium-dosierpumpe
+    remote_id: lauf_sensor
+
+binary_sensor:
+  # Verbindung zur Pumpe (über verschlüsseltes Ping-Pong).
+  - platform: packet_transport
+    type: status
+    id: pumpe_verbunden
+    name: "Dosierpumpe verbunden"
+    provider: aquarium-dosierpumpe
+    on_state:
+      - component.update: anzeige
+  - platform: packet_transport
+    id: p_notaus
+    provider: aquarium-dosierpumpe
+    remote_id: notaus_status
+    on_state:
+      # Pumpe bestätigt den Not-Aus: "gesendet" ist erledigt.
+      - lambda: |-
+          if (x) id(notaus_wartet) = false;
+      - component.update: anzeige
+  - platform: packet_transport
+    id: p_aktiv_k1
+    provider: aquarium-dosierpumpe
+    remote_id: aktiv_bs_k1
+  - platform: packet_transport
+    id: p_aktiv_k2
+    provider: aquarium-dosierpumpe
+    remote_id: aktiv_bs_k2
+  - platform: packet_transport
+    id: p_aktiv_k3
+    provider: aquarium-dosierpumpe
+    remote_id: aktiv_bs_k3
+  - platform: packet_transport
+    id: p_aktiv_k4
+    provider: aquarium-dosierpumpe
+    remote_id: aktiv_bs_k4
+  - platform: packet_transport
+    id: p_treiber_fehler
+    provider: aquarium-dosierpumpe
+    remote_id: treiber_fehler
+  - platform: packet_transport
+    id: p_zeit_ok
+    provider: aquarium-dosierpumpe
+    remote_id: zeit_ok
+
+script:
+  # Setzt die Hintergrundbeleuchtung auf "aktiv" oder "gedimmt".
+  - id: helligkeit_setzen
+    mode: restart
+    then:
+      - lambda: |-
+          float prozent = id(gedimmt) ? id(hell_gedimmt).state : id(hell_aktiv).state;
+          if (std::isnan(prozent)) prozent = 100.0f;
+          if (prozent <= 0.0f) {
+            auto aus = id(backlight).turn_off();
+            aus.set_transition_length(1000);
+            aus.perform();
+            return;
+          }
+          auto an = id(backlight).turn_on();
+          an.set_brightness(prozent / 100.0f);
+          // Sanft abdunkeln, beim Aufwachen sofort hell.
+          an.set_transition_length(id(gedimmt) ? 1000 : 0);
+          an.perform();
+  # Not-Aus und Freigabe an die Pumpe (Zähler erhöhen).
+  - id: notaus_senden
+    mode: queued
+    then:
+      - lambda: |-
+          id(notaus_zaehler_g) += 1.0f;
+          id(notaus_zaehler).publish_state(id(notaus_zaehler_g));
+          id(notaus_wartet) = true;
+          ESP_LOGW("sicherheit", "NOT-AUS an die Pumpe gesendet (Zähler %.0f)", id(notaus_zaehler_g));
+      - component.update: anzeige
+  - id: freigabe_senden
+    mode: queued
+    then:
+      - lambda: |-
+          id(freigabe_zaehler_g) += 1.0f;
+          id(freigabe_zaehler).publish_state(id(freigabe_zaehler_g));
+          ESP_LOGW("sicherheit", "Freigabe an die Pumpe gesendet (Zähler %.0f)", id(freigabe_zaehler_g));
+
+# ---------------------------------------------------------------- Hintergrundbeleuchtung
+
+# Ein SPI-Bus für Display und Touch (beide teilen CLK, MOSI und MISO).
+spi:
+  id: spi_display
+  clk_pin: GPIO14
+  mosi_pin: GPIO13
+  miso_pin: GPIO12
+
+# Hintergrundbeleuchtung: High = an, per PWM dimmbar.
+output:
+  - platform: ledc
+    id: backlight_pwm
+    pin: GPIO27
+
+# Ohne "name" nur intern. Gesteuert wird sie über die Helligkeitswerte oben,
+# damit Home Assistant und das Dimmen sich nicht gegenseitig überschreiben.
+light:
+  - platform: monochromatic
+    id: backlight
+    output: backlight_pwm
+    restore_mode: ALWAYS_ON
+    default_transition_length: 0s
+
+# Dimmen nach Ablauf der Wartezeit. Dabei zurück zur Startseite;
+# eine offene Tastatur wird ohne Speichern geschlossen.
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (id(gedimmt)) return;
+          float sekunden = id(dimmen_nach).state;
+          if (std::isnan(sekunden)) sekunden = 60.0f;
+          if (millis() - id(letzte_beruehrung) < (uint32_t) (sekunden * 1000.0f)) return;
+          id(gedimmt) = true;
+          id(helligkeit_setzen).execute();
+          if (id(anzeige).get_active_page() != id(seite_start)) {
+            id(anzeige).show_page(id(seite_start));
+            id(anzeige).update();
+          }
+
+# ---------------------------------------------------------------- Anzeige
+
+font:
+  - file: "gfonts://Roboto"
+    id: schrift_klein
+    size: 20
+    glyphs: "!\"%()+=,-_.:/° 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
+  - file: "gfonts://Roboto"
+    id: schrift_uhr
+    size: 80
+    glyphs: "0123456789:-"
+  # Fette Großbuchstaben für den Not-Aus-Knopf.
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: bold
+    id: schrift_notaus
+    size: 36
+    glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ- "
+
+# Reset des Displays hängt am Reset des ESP32, daher kein reset_pin.
+display:
+  - platform: mipi_spi
+    id: anzeige
+    model: ST7796
+    cs_pin: GPIO15
+    dc_pin: GPIO2
+    rotation: 90
+    # Kein PSRAM: Ein Vollbild-Puffer (16 Bit ca. 300 KB, 8 Bit ca. 150 KB)
+    # passt neben dem WLAN nicht in den Speicher. Darum ein Teilpuffer von
+    # 1/8 Bild (ca. 38 KB). Das Bild wird in Streifen gezeichnet.
+    buffer_size: 12.5%
+    # Schnellerer SPI-Takt, damit das Neuzeichnen kürzer dauert und der Touch
+    # flüssig bleibt. Falls das Bild Fehler zeigt, auf 20MHz zurückgehen.
+    data_rate: 40MHz
+    # Im ersten Test geprüft: Farben stimmen ohne Invertierung.
+    invert_colors: false
+    # Uhrzeit wird minutengenau angezeigt. Nach jeder Eingabe wird sofort
+    # neu gezeichnet (siehe on_touch unten).
+    update_interval: 5s
+    pages:
+      # ---------------------------------------------------------- Start
+      - id: seite_start
+        lambda: |-
+          using namespace aquarium_ui;
+          auto zeit = id(ntp_zeit).now();
+          it.fill(Color::BLACK);
+          const bool verbunden = id(pumpe_verbunden).state;
+          const bool notaus = verbunden && id(p_notaus).state;
+          const bool wartet = id(notaus_wartet) && !notaus;
+          kopfzeile(it, id(schrift_klein), "Aquarium", zeit, notaus || wartet);
+
+          // Uhrzeit links, großer Not-Aus-Knopf rechts.
+          const int ux = NOTAUS_X / 2;
+          if (zeit.is_valid()) {
+            it.strftime(ux, 100, id(schrift_uhr), Color::WHITE, TextAlign::CENTER, "%H:%M", zeit);
+            char datum[40];
+            snprintf(datum, sizeof(datum), "%s, %02d.%02d.%04d", wochentag(zeit),
+                     zeit.day_of_month, zeit.month, zeit.year);
+            it.print(ux, 158, id(schrift_klein), FARBE_GRAU, TextAlign::CENTER, datum);
+          } else {
+            it.print(ux, 100, id(schrift_klein), FARBE_WARNUNG, TextAlign::CENTER, "Uhrzeit nicht");
+            it.print(ux, 126, id(schrift_klein), FARBE_WARNUNG, TextAlign::CENTER, "synchronisiert");
+          }
+          notaus_knopf(it, id(schrift_notaus), id(schrift_klein), notaus, verbunden, wartet);
+
+          // Drei Statuskacheln. Pumpe und Licht sind noch nicht angebunden.
+          const int kb = (BREITE - 4 * 8) / 3;
+          const int ky = 185;
+          const int kh = 76;
+          // Zustand der Dosierpumpe
+          char pumpe[24];
+          Color pumpe_farbe = FARBE_GRAU;
+          const int laeuft = (int) id(p_lauf).state - 1;
+          if (!verbunden) {
+            snprintf(pumpe, sizeof(pumpe), "nicht verbunden");
+          } else if (notaus) {
+            snprintf(pumpe, sizeof(pumpe), "NOT-AUS");
+            pumpe_farbe = FARBE_NOTAUS;
+          } else if (id(p_treiber_fehler).state) {
+            snprintf(pumpe, sizeof(pumpe), "Treiberfehler");
+            pumpe_farbe = FARBE_WARNUNG;
+          } else if (!id(p_zeit_ok).state) {
+            snprintf(pumpe, sizeof(pumpe), "keine Uhrzeit");
+            pumpe_farbe = FARBE_WARNUNG;
+          } else if (laeuft >= 0) {
+            snprintf(pumpe, sizeof(pumpe), "dosiert K%d", laeuft + 1);
+            pumpe_farbe = FARBE_AKTIV;
+          } else {
+            snprintf(pumpe, sizeof(pumpe), "bereit");
+            pumpe_farbe = FARBE_OK;
+          }
+          statuskachel(it, id(schrift_klein), 8, ky, kb, kh, "Dosierpumpe", pumpe, pumpe_farbe);
+          statuskachel(it, id(schrift_klein), 16 + kb, ky, kb, kh, "Licht", "nicht verbunden", FARBE_GRAU);
+
+          char wlan[24];
+          Color wlan_farbe = FARBE_GRAU;
+          float dbm = id(wlan_signal).state;
+          if (std::isnan(dbm)) {
+            snprintf(wlan, sizeof(wlan), "--");
+          } else {
+            snprintf(wlan, sizeof(wlan), "%.0f dBm", dbm);
+            wlan_farbe = dbm > -70 ? FARBE_OK : FARBE_WARNUNG;
+          }
+          statuskachel(it, id(schrift_klein), 24 + 2 * kb, ky, kb, kh, "WLAN", wlan, wlan_farbe);
+
+          navigation(it, id(schrift_klein), 0);
+
+      # ------------------------------------------------------ Dosierung
+      # Vier Kanäle mit Name der Lösung. Eine Zeile antippen öffnet die
+      # Tastatur für den Namen. Mengen sind Platzhalter.
+      - id: seite_dosierung
+        lambda: |-
+          using namespace aquarium_ui;
+          auto zeit = id(ntp_zeit).now();
+          it.fill(Color::BLACK);
+          const bool verbunden = id(pumpe_verbunden).state;
+          kopfzeile(it, id(schrift_klein), verbunden ? "Dosierung" : "Dosierung (nicht verbunden)", zeit,
+                    verbunden && id(p_notaus).state);
+
+          const std::string loesung[DOS_KANAELE] = {
+            id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const float heute[DOS_KANAELE] = {
+            id(p_heute_k1).state, id(p_heute_k2).state, id(p_heute_k3).state, id(p_heute_k4).state};
+          const float menge[DOS_KANAELE] = {
+            id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state, id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+          const bool aktiv[DOS_KANAELE] = {
+            id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
+          const int laeuft = (int) id(p_lauf).state - 1;   // -1 = keiner
+          for (int k = 0; k < DOS_KANAELE; k++) {
+            const int y = DOS_Y0 + k * DOS_H;
+            char zeile[64];
+            if (loesung[k].empty()) {
+              snprintf(zeile, sizeof(zeile), "Kanal %d: Lösung antippen", k + 1);
+              it.print(RAND, y, id(schrift_klein), FARBE_GRAU, TextAlign::TOP_LEFT, zeile);
+            } else {
+              snprintf(zeile, sizeof(zeile), "Kanal %d: %s", k + 1, loesung[k].c_str());
+              it.print(RAND, y, id(schrift_klein), Color::WHITE, TextAlign::TOP_LEFT, zeile);
+            }
+            // Name nutzt die ganze obere Zeile (bis 20 Zeichen).
+            // Menge steht rechts neben dem Balken.
+            char werte[32];
+            float anteil = NAN;
+            Color farbe = FARBE_GRAU;
+            if (!verbunden || std::isnan(heute[k]) || std::isnan(menge[k])) {
+              snprintf(werte, sizeof(werte), "-- / -- ml");
+            } else if (!aktiv[k]) {
+              snprintf(werte, sizeof(werte), "aus");
+            } else {
+              snprintf(werte, sizeof(werte), "%.1f / %.1f ml", heute[k], menge[k]);
+              anteil = menge[k] > 0.0f ? heute[k] / menge[k] : 0.0f;
+              farbe = Color::WHITE;
+            }
+            const Color balkenfarbe = (k == laeuft && verbunden) ? FARBE_AKTIV
+                                     : (anteil >= 0.999f ? FARBE_OK : Color(0, 90, 140));
+            balken(it, RAND, y + 26, 330, 16, anteil, balkenfarbe);
+            it.print(BREITE - RAND, y + 34, id(schrift_klein), farbe, TextAlign::CENTER_RIGHT, werte);
+          }
+
+          navigation(it, id(schrift_klein), 1);
+
+      # ---------------------------------------------------------- Licht
+      # Platzhalter: sieben Kanäle mit Helligkeit in Prozent.
+      - id: seite_licht
+        lambda: |-
+          using namespace aquarium_ui;
+          auto zeit = id(ntp_zeit).now();
+          it.fill(Color::BLACK);
+          kopfzeile(it, id(schrift_klein), "Licht (nicht verbunden)", zeit,
+                    id(pumpe_verbunden).state && id(p_notaus).state);
+
+          for (int k = 0; k < 7; k++) {
+            const int y = 46 + k * 32;
+            char name[8];
+            snprintf(name, sizeof(name), "K%d", k + 1);
+            it.print(RAND, y + 12, id(schrift_klein), Color::WHITE, TextAlign::CENTER_LEFT, name);
+            balken(it, 56, y + 3, 330, 18, NAN, FARBE_WARNUNG);
+            it.print(BREITE - RAND, y + 12, id(schrift_klein), FARBE_GRAU, TextAlign::CENTER_RIGHT, "-- %");
+          }
+
+          navigation(it, id(schrift_klein), 2);
+
+      # ------------------------------------------------------- Optionen
+      # Wetterort (antippen öffnet die Tastatur) und Display-Helligkeit.
+      - id: seite_optionen
+        lambda: |-
+          using namespace aquarium_ui;
+          auto zeit = id(ntp_zeit).now();
+          it.fill(Color::BLACK);
+          kopfzeile(it, id(schrift_klein), "Optionen", zeit, id(pumpe_verbunden).state && id(p_notaus).state);
+
+          // Wetterort
+          it.print(RAND, OPT_ORT_Y + 4, id(schrift_klein), FARBE_GRAU, TextAlign::TOP_LEFT, "Wetterort");
+          const std::string &ort = id(wetter_ort).state;
+          if (ort.empty()) {
+            it.print(RAND, OPT_ORT_Y + 28, id(schrift_klein), FARBE_WARNUNG, TextAlign::TOP_LEFT, "nicht gesetzt");
+          } else {
+            it.print(RAND, OPT_ORT_Y + 28, id(schrift_klein), Color::WHITE, TextAlign::TOP_LEFT, ort.c_str());
+          }
+          it.filled_rectangle(PM_PLUS_X - 60, OPT_ORT_Y + 6, PM_B + 60, OPT_ORT_H - 12, FARBE_TASTE);
+          it.print(PM_PLUS_X - 60 + (PM_B + 60) / 2, OPT_ORT_Y + OPT_ORT_H / 2, id(schrift_klein),
+                   Color::WHITE, TextAlign::CENTER, "Ändern");
+          it.horizontal_line(RAND, OPT_ZEILE_Y0 - 8, BREITE - 2 * RAND, FARBE_RAHMEN);
+
+          // Helligkeit
+          char wert[16];
+          snprintf(wert, sizeof(wert), "%.0f %%", id(hell_aktiv).state);
+          plusminus(it, id(schrift_klein), 0, "Helligkeit", wert);
+          if (id(hell_gedimmt).state <= 0.0f) {
+            snprintf(wert, sizeof(wert), "aus");
+          } else {
+            snprintf(wert, sizeof(wert), "%.0f %%", id(hell_gedimmt).state);
+          }
+          plusminus(it, id(schrift_klein), 1, "Gedimmt", wert);
+          snprintf(wert, sizeof(wert), "%.0f s", id(dimmen_nach).state);
+          plusminus(it, id(schrift_klein), 2, "Dimmen nach", wert);
+
+          geraete_taste(it, id(schrift_klein));
+          navigation(it, id(schrift_klein), 3);
+
+      # -------------------------------------------------- Geräte und Funk
+      # MAC-Adressen und Kopplungsstatus, für Nachbau und Fehlersuche.
+      - id: seite_geraete
+        lambda: |-
+          using namespace aquarium_ui;
+          auto zeit = id(ntp_zeit).now();
+          it.fill(Color::BLACK);
+          kopfzeile(it, id(schrift_klein), "Geräte und Funk", zeit, id(pumpe_verbunden).state && id(p_notaus).state);
+          geraete_seite(it, id(schrift_klein), esphome::get_mac_address_pretty(),
+                        kopplung::mac_text(kopplung::partner_mac), id(pumpe_verbunden).state);
+          navigation(it, id(schrift_klein), 3);
+
+      # ------------------------------------------------------- Tastatur
+      - id: seite_tastatur
+        lambda: |-
+          aquarium_ui::tastatur_zeichnen(it, id(schrift_klein));
+
+      # ------------------------------------------- Not-Aus aufheben?
+      - id: seite_notaus_frage
+        lambda: |-
+          aquarium_ui::notaus_frage(it, id(schrift_klein));
+
+# ---------------------------------------------------------------- Touch
+
+# Kalibrierung am 2026-11-29 an den vier Ecken gemessen.
+# Rohwerte: oben links x≈3820 y≈3920, oben rechts x≈3850 y≈270,
+#           unten rechts x≈260 y≈280, unten links x≈250 y≈3890.
+# Die Rohachsen sind gegenüber dem Bild vertauscht und beide gespiegelt.
+# Ohne update_interval wird über den Interrupt-Pin abgefragt.
+touchscreen:
+  - platform: xpt2046
+    id: beruehrung
+    cs_pin: GPIO33
+    interrupt_pin: GPIO36
+    display: anzeige
+    threshold: 400
+    transform:
+      swap_xy: true
+      mirror_x: true
+      mirror_y: true
+    calibration:
+      x_min: 240
+      x_max: 3850
+      y_min: 260
+      y_max: 3910
+    # Die gesamte Bedienung läuft hier zusammen.
+    on_touch:
+      - lambda: |-
+          using namespace aquarium_ui;
+          const int x = touch.x;
+          const int y = touch.y;
+          ESP_LOGD("touch", "x=%d y=%d (roh x=%d y=%d)", x, y, touch.x_raw, touch.y_raw);
+
+          id(letzte_beruehrung) = millis();
+
+          auto *seite = id(anzeige).get_active_page();
+          // Not-Aus-Zustand, wie ihn die Pumpe meldet.
+          const bool notaus_aktiv = id(pumpe_verbunden).state && id(p_notaus).state;
+
+          // Ist das Display gedimmt, weckt die erste Berührung es nur auf
+          // und löst sonst nichts aus. AUSNAHME Not-Aus: Beim Dimmen springt
+          // das Display immer auf die Startseite. Ein Tipp auf die Stelle des
+          // Not-Aus-Knopfs löst ihn dann sofort aus, auch im Dunkeln.
+          if (id(gedimmt)) {
+            id(gedimmt) = false;
+            id(helligkeit_setzen).execute();
+            if (seite == id(seite_start) && notaus_treffer(x, y) && !notaus_aktiv) {
+              id(notaus_senden).execute();
+            }
+            return;
+          }
+
+          esphome::text::Text *loesung[DOS_KANAELE] = {
+            id(loesung_k1), id(loesung_k2), id(loesung_k3), id(loesung_k4)};
+          bool neu_zeichnen = false;
+
+          if (seite == id(seite_start) && notaus_treffer(x, y)) {
+            // Auslösen sofort, Aufheben nur über die Rückfrage.
+            // Ohne Verbindung wird trotzdem gesendet (kommt an, sobald sie steht).
+            if (!notaus_aktiv) {
+              id(notaus_senden).execute();
+            } else {
+              id(anzeige).show_page(id(seite_notaus_frage));
+              neu_zeichnen = true;
+            }
+          } else if (seite == id(seite_notaus_frage)) {
+            const int antwort = frage_treffer(x, y);
+            if (antwort == 2) id(freigabe_senden).execute();
+            if (antwort != 0) {
+              id(anzeige).show_page(id(seite_start));
+              neu_zeichnen = true;
+            }
+          } else if (seite == id(seite_tastatur)) {
+            const auto ergebnis = tastatur_taste(x, y);
+            if (ergebnis == E_OK || ergebnis == E_ABBRUCH) {
+              if (ergebnis == E_OK) {
+                const std::string text = tastatur_ergebnis();
+                if (t_ziel == ZIEL_ORT) {
+                  id(wetter_ort).make_call().set_value(text).perform();
+                  ESP_LOGI("eingabe", "Wetterort gesetzt: '%s'", text.c_str());
+                } else if (t_ziel >= 1 && t_ziel <= DOS_KANAELE) {
+                  loesung[t_ziel - 1]->make_call().set_value(text).perform();
+                  ESP_LOGI("eingabe", "Kanal %d Lösung gesetzt: '%s'", t_ziel, text.c_str());
+                }
+              }
+              id(anzeige).show_page(t_ziel == ZIEL_ORT ? id(seite_optionen) : id(seite_dosierung));
+            }
+            neu_zeichnen = ergebnis != E_NICHTS;
+          } else {
+            const int nav = navigation_treffer(x, y);
+            if (nav >= 0) {
+              esphome::display::DisplayPage *ziele[NAV_TASTEN] = {
+                id(seite_start), id(seite_dosierung), id(seite_licht), id(seite_optionen)};
+              id(anzeige).show_page(ziele[nav]);
+              neu_zeichnen = true;
+            } else if (seite == id(seite_dosierung)) {
+              const int k = dosierung_treffer(y);
+              if (k >= 0) {
+                tastatur_oeffnen(k + 1, loesung[k]->state, 20);
+                id(anzeige).show_page(id(seite_tastatur));
+                neu_zeichnen = true;
+              }
+            } else if (seite == id(seite_optionen)) {
+              if (ort_treffer(y)) {
+                tastatur_oeffnen(ZIEL_ORT, id(wetter_ort).state, 28);
+                id(anzeige).show_page(id(seite_tastatur));
+                neu_zeichnen = true;
+              } else if (geraete_treffer(y)) {
+                id(anzeige).show_page(id(seite_geraete));
+                neu_zeichnen = true;
+              } else {
+                const int zeile = plusminus_zeile(y);
+                const int richtung = plusminus_richtung(x);
+                if (zeile >= 0 && richtung != 0) {
+                  esphome::number::Number *werte[OPT_ZEILEN] = {
+                    id(hell_aktiv), id(hell_gedimmt), id(dimmen_nach)};
+                  auto aufruf = werte[zeile]->make_call();
+                  if (richtung > 0) aufruf.number_increment(false);
+                  else aufruf.number_decrement(false);
+                  aufruf.perform();
+                  neu_zeichnen = true;
+                }
+              }
+            }
+          }
+
+          if (neu_zeichnen) id(anzeige).update();

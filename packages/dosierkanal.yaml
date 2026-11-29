@@ -1,0 +1,289 @@
+# Ein Dosierkanal der Dosierpumpe (Package).
+# Eingebunden aus dosierpumpe.yaml mit den Variablen:
+#   k         Kanalnummer 1 bis 4
+#   step_pin  STEP-Pin des TMC2209
+#   dir_pin   DIR-Pin des TMC2209
+#
+# Sicherheitswerte (Tagesmenge, Obergrenze, Kalibrierung) liegen in eigenen
+# Globals mit Flash-Sicherung. Die Zahlen-Entitäten zeigen sie nur an und
+# prüfen jede Änderung, bevor sie übernommen wird.
+
+globals:
+  - id: heute_k${k}          # heute gedosiert (ml), inkl. vorab gebuchter Gabe
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: erledigt_k${k}       # heute abgearbeitete Gaben (dosiert oder verpasst)
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: tagesmenge_g_k${k}   # Tagesmenge X (ml). Start: 0 = keine Dosierung
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: max_g_k${k}          # harte Obergrenze pro Tag (ml)
+    type: float
+    restore_value: true
+    initial_value: "10"
+  - id: kal_g_k${k}          # Kalibrierung (Schritte pro ml), vor Gebrauch kalibrieren
+    type: float
+    restore_value: true
+    initial_value: "1000"
+  - id: schlauch_k${k}       # Zeitpunkt des letzten Schlauchwechsels (Unix-Zeit), 0 = unbekannt
+    type: uint32_t
+    restore_value: true
+    initial_value: "0"
+
+stepper:
+  - platform: a4988
+    id: motor_k${k}
+    step_pin: ${step_pin}
+    dir_pin: ${dir_pin}
+    max_speed: ${geschwindigkeit} steps/s
+    acceleration: ${beschleunigung} steps/s^2
+    deceleration: ${beschleunigung} steps/s^2
+
+switch:
+  - platform: template
+    id: aktiv_k${k}
+    name: "Kanal ${k} aktiv"
+    icon: mdi:power
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: template
+    id: richtung_k${k}
+    name: "Kanal ${k} Richtung umkehren"
+    icon: mdi:swap-horizontal
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+
+number:
+  # Tagesmenge X. Wird abgelehnt, wenn sie über der Obergrenze liegt.
+  - platform: template
+    id: tagesmenge_k${k}
+    name: "Kanal ${k} Tagesmenge"
+    icon: mdi:beaker-outline
+    unit_of_measurement: ml
+    mode: box
+    min_value: 0
+    max_value: 1000
+    step: 0.1
+    update_interval: 2s
+    lambda: return id(tagesmenge_g_k${k});
+    set_action:
+      - lambda: |-
+          if (x > id(max_g_k${k})) {
+            ESP_LOGW("sicherheit", "Kanal ${k}: Tagesmenge %.1f ml abgelehnt, Obergrenze ist %.1f ml",
+                     x, id(max_g_k${k}));
+          } else {
+            ESP_LOGI("dosierung", "Kanal ${k}: Tagesmenge %.1f -> %.1f ml", id(tagesmenge_g_k${k}), x);
+            id(tagesmenge_g_k${k}) = x;
+          }
+          id(tagesmenge_k${k}).publish_state(id(tagesmenge_g_k${k}));
+
+  # Harte Obergrenze. Senken geht immer, Erhöhen nur, solange
+  # "Obergrenzen entsperren" eingeschaltet ist (schaltet nach 60 s ab).
+  - platform: template
+    id: max_k${k}
+    name: "Kanal ${k} Maximale Tagesmenge"
+    icon: mdi:shield-alert-outline
+    unit_of_measurement: ml
+    mode: box
+    min_value: 0
+    max_value: 1000
+    step: 0.5
+    update_interval: 2s
+    entity_category: config
+    lambda: return id(max_g_k${k});
+    set_action:
+      - lambda: |-
+          const float alt = id(max_g_k${k});
+          if (x > alt && !id(obergrenzen_entsperrt).state) {
+            ESP_LOGW("sicherheit", "Kanal ${k}: Obergrenze %.1f -> %.1f ml abgelehnt. "
+                     "Erst 'Obergrenzen entsperren' einschalten.", alt, x);
+          } else {
+            id(max_g_k${k}) = x;
+            ESP_LOGW("sicherheit", "Kanal ${k}: Obergrenze %.1f -> %.1f ml", alt, x);
+            if (id(tagesmenge_g_k${k}) > x) {
+              id(tagesmenge_g_k${k}) = x;
+              ESP_LOGW("sicherheit", "Kanal ${k}: Tagesmenge auf die neue Obergrenze %.1f ml gesenkt", x);
+            }
+          }
+          id(max_k${k}).publish_state(id(max_g_k${k}));
+
+  # Kalibrierung. Normalerweise über "Kalibrierung übernehmen" gesetzt.
+  - platform: template
+    id: kal_k${k}
+    name: "Kanal ${k} Kalibrierung"
+    icon: mdi:tune-vertical
+    unit_of_measurement: "Schritte/ml"
+    mode: box
+    min_value: 10
+    max_value: 200000
+    step: 1
+    update_interval: 2s
+    entity_category: config
+    lambda: return id(kal_g_k${k});
+    set_action:
+      - lambda: |-
+          ESP_LOGW("sicherheit", "Kanal ${k}: Kalibrierung %.0f -> %.0f Schritte/ml", id(kal_g_k${k}), x);
+          id(kal_g_k${k}) = x;
+          id(kal_k${k}).publish_state(x);
+
+  - platform: template
+    id: anzahl_k${k}
+    name: "Kanal ${k} Anzahl Gaben"
+    icon: mdi:counter
+    min_value: 1
+    max_value: 12
+    step: 1
+    initial_value: 1
+    optimistic: true
+    restore_value: true
+    mode: box
+
+  - platform: template
+    id: fuellmenge_k${k}
+    name: "Kanal ${k} Füllmenge"
+    icon: mdi:water-plus-outline
+    unit_of_measurement: ml
+    min_value: 0.5
+    max_value: 100
+    step: 0.5
+    initial_value: 5
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+
+  - platform: template
+    id: gemessen_k${k}
+    name: "Kanal ${k} gemessene Menge"
+    icon: mdi:cup-water
+    unit_of_measurement: ml
+    min_value: 0
+    max_value: 50
+    step: 0.1
+    initial_value: 10
+    optimistic: true
+    restore_value: false
+    mode: box
+    entity_category: config
+
+datetime:
+  - platform: template
+    id: erste_k${k}
+    type: time
+    name: "Kanal ${k} Erste Gabe"
+    optimistic: true
+    restore_value: true
+    initial_value: "09:00"
+  - platform: template
+    id: letzte_k${k}
+    type: time
+    name: "Kanal ${k} Letzte Gabe"
+    optimistic: true
+    restore_value: true
+    initial_value: "09:00"
+
+button:
+  # Schlauch füllen: zählt nicht zur Tagesmenge, begrenzt durch
+  # "Füllmenge Obergrenze". Geht auch ohne gültige Uhrzeit.
+  - platform: template
+    name: "Kanal ${k} Schlauch füllen"
+    icon: mdi:water-pump
+    entity_category: config
+    on_press:
+      - lambda: |-
+          if (id(not_aus_g)) { ESP_LOGW("dosierung", "Kanal ${k}: Füllen gesperrt, Not-Aus aktiv"); return; }
+          const float m = std::min(id(fuellmenge_k${k}).state, id(fuell_max_g));
+          if (!dosierung::lauf_vorbereiten(${k} - 1, dosierung::ART_FUELLEN, m))
+            ESP_LOGW("dosierung", "Kanal ${k}: Füllen nicht möglich (anderer Kanal läuft?)");
+
+  # Kalibrierlauf: fördert laut aktueller Kalibrierung 10 ml.
+  - platform: template
+    name: "Kanal ${k} Kalibrierlauf 10 ml"
+    icon: mdi:beaker-check-outline
+    entity_category: config
+    on_press:
+      - lambda: |-
+          if (id(not_aus_g)) { ESP_LOGW("dosierung", "Kanal ${k}: Kalibrieren gesperrt, Not-Aus aktiv"); return; }
+          if (!dosierung::lauf_vorbereiten(${k} - 1, dosierung::ART_KALIBRIEREN, dosierung::KALIBRIER_ML))
+            ESP_LOGW("dosierung", "Kanal ${k}: Kalibrierlauf nicht möglich (anderer Kanal läuft?)");
+
+  # Gemessene Menge des Kalibrierlaufs übernehmen.
+  - platform: template
+    name: "Kanal ${k} Kalibrierung übernehmen"
+    icon: mdi:check-decagram
+    entity_category: config
+    on_press:
+      - lambda: |-
+          const float gemessen = id(gemessen_k${k}).state;
+          if (std::isnan(gemessen) || gemessen < 2.0f || gemessen > 50.0f) {
+            ESP_LOGW("sicherheit", "Kanal ${k}: gemessene Menge %.1f ml unplausibel (erlaubt 2 bis 50 ml)", gemessen);
+            return;
+          }
+          const float alt = id(kal_g_k${k});
+          const float neu = roundf(alt * dosierung::KALIBRIER_ML / gemessen);
+          id(kal_g_k${k}) = neu;
+          id(kal_k${k}).publish_state(neu);
+          ESP_LOGW("sicherheit", "Kanal ${k}: Kalibrierung %.0f -> %.0f Schritte/ml (gemessen %.1f statt 10 ml)",
+                   alt, neu, gemessen);
+
+  - platform: template
+    name: "Kanal ${k} Schlauch gewechselt"
+    icon: mdi:autorenew
+    entity_category: config
+    on_press:
+      - lambda: |-
+          auto t = id(ntp_zeit).now();
+          if (!dosierung::zeit_gueltig(t)) {
+            ESP_LOGW("dosierung", "Kanal ${k}: Schlauchwechsel nicht gespeichert, keine gültige Uhrzeit");
+            return;
+          }
+          id(schlauch_k${k}) = (uint32_t) t.timestamp;
+          ESP_LOGI("dosierung", "Kanal ${k}: Schlauchwechsel gespeichert");
+
+sensor:
+  - platform: template
+    id: heute_sensor_k${k}
+    name: "Kanal ${k} heute gedosiert"
+    icon: mdi:beaker
+    unit_of_measurement: ml
+    accuracy_decimals: 2
+    state_class: measurement
+    update_interval: 5s
+    lambda: return id(heute_k${k});
+  # Nur für die Übertragung zum Display (ESP-NOW), nicht in Home Assistant.
+  - platform: template
+    id: tagesmenge_sensor_k${k}
+    internal: true
+    accuracy_decimals: 2
+    update_interval: 5s
+    lambda: return id(tagesmenge_g_k${k});
+  - platform: template
+    id: schlauch_tage_k${k}
+    name: "Kanal ${k} Tage seit Schlauchwechsel"
+    icon: mdi:calendar-clock
+    unit_of_measurement: d
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: |-
+      auto t = id(ntp_zeit).now();
+      if (id(schlauch_k${k}) == 0 || !dosierung::zeit_gueltig(t)) return NAN;
+      return (float) (((int64_t) t.timestamp - (int64_t) id(schlauch_k${k})) / 86400);
+
+binary_sensor:
+  # Nur für die Übertragung zum Display (ESP-NOW).
+  - platform: template
+    id: aktiv_bs_k${k}
+    internal: true
+    lambda: return id(aktiv_k${k}).state;
+  - platform: template
+    name: "Kanal ${k} Schlauchwechsel fällig"
+    icon: mdi:alert-circle-outline
+    device_class: problem
+    lambda: |-
+      const float tage = id(schlauch_tage_k${k}).state;
+      return !std::isnan(tage) && tage >= id(schlauch_intervall).state;
