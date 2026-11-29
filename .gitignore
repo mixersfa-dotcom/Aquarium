@@ -4,3 +4,6 @@ secrets.yaml
 # ESPHome-Build-Ordner
 .esphome/
 *.pyc
+
+# Hersteller-Downloads (groß, jederzeit neu ladbar, siehe cad/README.md)
+cad/hersteller/

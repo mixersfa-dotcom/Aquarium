@@ -1,0 +1,826 @@
+[
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 116.71,
+   "width": 66.48,
+   "height": 13.399999999999999,
+   "corner": [
+    -2.8,
+    -2.8,
+    0
+   ],
+   "operation": "new",
+   "body_name": "Display Rahmen"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "edges": [
+    [
+     -2.8,
+     -2.8,
+     6.699999999999999
+    ],
+    [
+     113.91,
+     -2.8,
+     6.699999999999999
+    ],
+    [
+     113.91,
+     63.68000000000001,
+     6.699999999999999
+    ],
+    [
+     -2.8,
+     63.68000000000001,
+     6.699999999999999
+    ]
+   ],
+   "radius": 4.0,
+   "body": "Display Rahmen",
+   "tangent_chain": false
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 111.91,
+   "width": 61.68,
+   "height": 13.399999999999999,
+   "corner": [
+    -0.4,
+    -0.4,
+    2.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rahmen"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 85.2,
+   "width": 56.9,
+   "height": 4.0,
+   "corner": [
+    10.2,
+    2.0,
+    -1
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rahmen"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.0,
+   "height": 4.35,
+   "base": [
+    3.5,
+    3.8,
+    2.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Display Rahmen"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.0,
+   "height": 4.35,
+   "base": [
+    3.5,
+    57.08,
+    2.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Display Rahmen"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.0,
+   "height": 4.35,
+   "base": [
+    107.61,
+    3.8,
+    2.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Display Rahmen"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.0,
+   "height": 4.35,
+   "base": [
+    107.61,
+    57.08,
+    2.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Display Rahmen"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 6.35,
+   "base": [
+    3.5,
+    3.8,
+    1.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rahmen"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 6.35,
+   "base": [
+    3.5,
+    57.08,
+    1.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rahmen"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 6.35,
+   "base": [
+    107.61,
+    3.8,
+    1.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rahmen"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 6.35,
+   "base": [
+    107.61,
+    57.08,
+    1.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rahmen"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 4.4,
+   "width": 13.0,
+   "height": 9.399999999999999,
+   "corner": [
+    110.51,
+    23.9,
+    5.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rahmen"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 116.71,
+   "width": 66.48,
+   "height": 2.4,
+   "corner": [
+    -2.8,
+    -2.8,
+    13.399999999999999
+   ],
+   "operation": "new",
+   "body_name": "Display Rueckdeckel"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "edges": [
+    [
+     -2.8,
+     -2.8,
+     14.599999999999998
+    ],
+    [
+     113.91,
+     -2.8,
+     14.599999999999998
+    ],
+    [
+     113.91,
+     63.68000000000001,
+     14.599999999999998
+    ],
+    [
+     -2.8,
+     63.68000000000001,
+     14.599999999999998
+    ]
+   ],
+   "radius": 4.0,
+   "body": "Display Rueckdeckel",
+   "tangent_chain": false
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 5.449999999999999,
+   "base": [
+    3.5,
+    3.8,
+    7.949999999999999
+   ],
+   "operation": "join",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 5.449999999999999,
+   "base": [
+    3.5,
+    57.08,
+    7.949999999999999
+   ],
+   "operation": "join",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 5.449999999999999,
+   "base": [
+    107.61,
+    3.8,
+    7.949999999999999
+   ],
+   "operation": "join",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 5.449999999999999,
+   "base": [
+    107.61,
+    57.08,
+    7.949999999999999
+   ],
+   "operation": "join",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 12,
+   "base": [
+    3.5,
+    3.8,
+    6.949999999999999
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.5,
+   "height": 5,
+   "base": [
+    3.5,
+    3.8,
+    13.599999999999998
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 12,
+   "base": [
+    3.5,
+    57.08,
+    6.949999999999999
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.5,
+   "height": 5,
+   "base": [
+    3.5,
+    57.08,
+    13.599999999999998
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 12,
+   "base": [
+    107.61,
+    3.8,
+    6.949999999999999
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.5,
+   "height": 5,
+   "base": [
+    107.61,
+    3.8,
+    13.599999999999998
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 12,
+   "base": [
+    107.61,
+    57.08,
+    6.949999999999999
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.5,
+   "height": 5,
+   "base": [
+    107.61,
+    57.08,
+    13.599999999999998
+   ],
+   "operation": "cut",
+   "targets": [
+    "Display Rueckdeckel"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "YZ",
+   "name": "Profil Tischstaender"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     90.0,
+     0
+    ],
+    [
+     160.0,
+     0
+    ],
+    [
+     160.0,
+     4.0
+    ],
+    [
+     116.414,
+     4.0
+    ],
+    [
+     136.756,
+     47.625
+    ],
+    [
+     133.131,
+     49.315
+    ],
+    [
+     112.0,
+     4.0
+    ],
+    [
+     97.227,
+     10.889
+    ],
+    [
+     99.34,
+     15.42
+    ],
+    [
+     96.621,
+     16.688
+    ],
+    [
+     94.508,
+     12.157
+    ],
+    [
+     94.508,
+     4.0
+    ],
+    [
+     90.0,
+     4.0
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": 90,
+   "operation": "new",
+   "body_name": "Display Tischstaender"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "YZ",
+   "name": "Profil Wandhalter"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     190.0,
+     0
+    ],
+    [
+     212.3,
+     0
+    ],
+    [
+     212.3,
+     6.0
+    ],
+    [
+     209.3,
+     6.0
+    ],
+    [
+     209.3,
+     3.0
+    ],
+    [
+     193.0,
+     3.0
+    ],
+    [
+     193.0,
+     70.08
+    ],
+    [
+     209.3,
+     70.08
+    ],
+    [
+     209.3,
+     67.08
+    ],
+    [
+     212.3,
+     67.08
+    ],
+    [
+     212.3,
+     73.08
+    ],
+    [
+     190.0,
+     73.08
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": 80,
+   "operation": "new",
+   "body_name": "Display Wandhalter"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.5,
+   "height": 5.0,
+   "base": [
+    20,
+    189.0,
+    36.54
+   ],
+   "axis": "Y",
+   "operation": "cut",
+   "targets": [
+    "Display Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.5,
+   "height": 5.0,
+   "base": [
+    60,
+    189.0,
+    36.54
+   ],
+   "axis": "Y",
+   "operation": "cut",
+   "targets": [
+    "Display Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 42.3,
+   "width": 42.3,
+   "height": 6.5,
+   "corner": [
+    0,
+    -60,
+    0
+   ],
+   "operation": "new",
+   "body_name": "Pumpe Distanzplatte"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "edges": [
+    [
+     0,
+     -60,
+     3.25
+    ],
+    [
+     42.3,
+     -60,
+     3.25
+    ],
+    [
+     42.3,
+     -17.700000000000003,
+     3.25
+    ],
+    [
+     0,
+     -17.700000000000003,
+     3.25
+    ]
+   ],
+   "radius": 3.0,
+   "body": "Pumpe Distanzplatte",
+   "tangent_chain": false
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 22.5,
+   "height": 8.5,
+   "base": [
+    21.15,
+    -38.85,
+    -1
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Distanzplatte"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    5.649999999999999,
+    -54.35,
+    -1
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Distanzplatte"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    5.649999999999999,
+    -23.35,
+    -1
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Distanzplatte"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    36.65,
+    -54.35,
+    -1
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Distanzplatte"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    36.65,
+    -23.35,
+    -1
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Distanzplatte"
+   ]
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display-rahmen.stl",
+   "bodies": [
+    "Display Rahmen"
+   ],
+   "quality": "fine"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display-rueckdeckel.stl",
+   "bodies": [
+    "Display Rueckdeckel"
+   ],
+   "quality": "fine"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display-tischstaender.stl",
+   "bodies": [
+    "Display Tischstaender"
+   ],
+   "quality": "fine"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display-wandhalter.stl",
+   "bodies": [
+    "Display Wandhalter"
+   ],
+   "quality": "fine"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe-distanzplatte.stl",
+   "bodies": [
+    "Pumpe Distanzplatte"
+   ],
+   "quality": "fine"
+  }
+ }
+]

@@ -17,6 +17,18 @@ PWM-Kanäle und LED-Treiber feststehen.
 | ☐ | 1 | USB-Netzteil | 5 V, mind. 1 A, USB-C oder USB-A | Dauerversorgung des Displays | kaufen |
 | ☐ | 1 | USB-C-Kabel | Länge passend zum Aufstellort | Versorgung | prüfen |
 
+### Druckteile Touch-Display (`cad/stl/`, einfarbig)
+
+| ✓ | Menge | Teil | Datei | Hinweis |
+|---|---|---|---|---|
+| ☐ | 1 | Rahmen mit Fenster | `display-rahmen.stl` | mit der Front aufs Druckbett |
+| ☐ | 1 | Rückdeckel | `display-rueckdeckel.stl` | mit der Außenseite aufs Druckbett (im Slicer umdrehen) |
+| ☐ | 1 | Tischständer | `display-tischstaender.stl` | Neigung 65° |
+| ☐ | 1 | Wandhalter | `display-wandhalter.stl` | Gehäuse wird seitlich eingeschoben |
+| ☐ | 4 | Schraube | M3 × 12, Linsenkopf, für Kunststoff (selbstschneidend) | Deckel + Platine in den Rahmen | kaufen |
+| ☐ | 2 | Schraube + Dübel | Ø 4 mm, für die Wand | nur für den Wandhalter | prüfen |
+| ☐ | – | Filament | PETG oder PLA | Druck | prüfen |
+
 ## Dosierpumpe: Elektronik
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
@@ -66,6 +78,8 @@ unzuverlässig laufen.
 |---|---|---|---|---|---|
 | ☐ | 4 | Schrittmotor | NEMA 17 flach, 42 × 23 mm, 1,0 A | Antrieb | vorhanden |
 | ☐ | 4 | Schlauchpumpenkopf | passend zur Motorwelle | Fördern | bestellt (2026-11-29) |
+| ☐ | 4 | Distanzplatte (Druckteil) | `cad/stl/pumpe-distanzplatte.stl`, 6,5 mm (6 mm Abstand + 0,5 mm Spiel), NEMA-17-Lochbild 31 mm | zwischen Motor und Pumpenkopf | drucken |
+| ☐ | 16 | Schraube | M3, um 6,5 mm länger als ohne Distanzplatte (Länge je nach Pumpenkopf) | Pumpenkopf am Motor | prüfen |
 | ☐ | 1 | Pumpenschlauch | Silikon oder chemikalienbeständig (z. B. PharMed), passend zum Pumpenkopf | Förderschlauch | prüfen |
 | ☐ | 1 | Ersatzschlauch | wie oben | Schlauchwechsel (Erinnerung nach 90 Tagen) | kaufen |
 | ☐ | 1 | Zuleitungsschlauch | z. B. 4/6 mm, säurebeständig | Vorratsbehälter → Pumpe → Aquarium | prüfen |
