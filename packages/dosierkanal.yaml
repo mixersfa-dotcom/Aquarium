@@ -346,6 +346,12 @@ sensor:
     lambda: return id(heute_k${k});
   # Nur für die Übertragung zum Display (ESP-NOW), nicht in Home Assistant.
   - platform: template
+    id: max_sensor_k${k}
+    internal: true
+    accuracy_decimals: 1
+    update_interval: 5s
+    lambda: return id(max_g_k${k});
+  - platform: template
     id: tagesmenge_sensor_k${k}
     internal: true
     accuracy_decimals: 2

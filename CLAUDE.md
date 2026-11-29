@@ -63,7 +63,7 @@ Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Disp
 - X darf **weder überschritten noch unterschritten** werden. Rundungsreste gehören in die letzte Gabe des Tages.
 - Vorerst gibt es **nur Tagesdosierungen** (z. B. Eisen, Mangan, weitere Dünger). Wöchentliche Dosierungen sind zurückgestellt (Entscheidung 2026-11-29) und werden nicht gebaut, bis der Nutzer es anders sagt.
 - Die **Obergrenze der Tagesmenge pro Kanal ist einstellbar** (nicht fest einprogrammiert, insbesondere nicht fest bei 200 ml).
-- Der Helfer „Maximale Tagesmenge (ml)“ muss gegen versehentliches Erhöhen gesichert sein.
+- Der Helfer „Maximale Tagesmenge (ml)“ muss gegen versehentliches Erhöhen gesichert sein. Umsetzung: In Home Assistant nur nach „Obergrenzen entsperren“ (60 s). Am Display nur über eine ausdrückliche Rückfrage („Obergrenze anheben? … Ist die Menge richtig?“ → „Ja, anheben“). Der Assistent schlägt dabei die auf ganze ml aufgerundete Tagesmenge vor.
 - **Kalibrierung (festgelegt):** Pro Kanal ein Testlauf, der laut aktuellem Kalibrierwert z. B. 10 ml fördert. Der Nutzer misst die echte Menge und gibt sie ein, daraus wird „Schritte pro ml“ neu berechnet.
 - **Schlauchwechsel-Erinnerung (festgelegt):** Pro Kanal eine Erinnerung nach einer einstellbaren Anzahl **Tage** seit dem letzten Schlauchwechsel. Ein Knopf „Schlauch gewechselt“ setzt sie zurück. Das Datum wird im Flash gesichert. Startwert: 90 Tage.
 - **Schlauch füllen/Ansaugen (festgelegt):** Ein eigener Befehl pro Kanal. Diese Menge zählt **nicht** zur Tagesmenge und hat eine eigene Begrenzung pro Befehl (Startwert 20 ml). Der Not-Aus stoppt auch das Füllen.

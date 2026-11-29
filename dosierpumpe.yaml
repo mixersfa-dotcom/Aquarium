@@ -204,6 +204,10 @@ packet_transport:
       - tagesmenge_sensor_k2
       - tagesmenge_sensor_k3
       - tagesmenge_sensor_k4
+      - max_sensor_k1
+      - max_sensor_k2
+      - max_sensor_k3
+      - max_sensor_k4
       - lauf_sensor
     binary_sensors:
       - notaus_status
@@ -589,6 +593,19 @@ sensor:
     provider: aquarium-display
     remote_id: es_kanal
     internal: true
+  # Art der Übernahme: 1 = Einrichtung, 2 = nur Obergrenze.
+  - platform: packet_transport
+    id: d_art
+    provider: aquarium-display
+    remote_id: es_art
+    internal: true
+  # Neue Obergrenze vom Display (-1 = unverändert). Wird nur gesendet, nachdem
+  # der Nutzer am Display ausdrücklich bestätigt hat ("Obergrenze anheben?").
+  - platform: packet_transport
+    id: d_max
+    provider: aquarium-display
+    remote_id: es_max
+    internal: true
   - platform: packet_transport
     id: d_uebernahme
     provider: aquarium-display
@@ -601,8 +618,33 @@ sensor:
           if (x <= id(einrichten_gesehen)) return;
           id(einrichten_gesehen) = x;
           const int k = (int) id(d_kanal).state - 1;
+          if (k < 0 || k > 3) { ESP_LOGW("dosierung", "Übernahme vom Display: ungültiger Kanal"); return; }
+          const int art = std::isnan(id(d_art).state) ? 1 : (int) id(d_art).state;
+
+          // Obergrenze, am Display bestätigt
+          const float m = id(d_max).state;
+          if (!std::isnan(m) && m >= 0.0f) {
+            float *max_g[4] = {&id(max_g_k1), &id(max_g_k2), &id(max_g_k3), &id(max_g_k4)};
+            float *menge_g[4] = {&id(tagesmenge_g_k1), &id(tagesmenge_g_k2), &id(tagesmenge_g_k3), &id(tagesmenge_g_k4)};
+            esphome::number::Number *max_n[4] = {id(max_k1), id(max_k2), id(max_k3), id(max_k4)};
+            const float neu = std::min(m, 1000.0f);
+            ESP_LOGW("sicherheit", "Kanal %d: Obergrenze %.1f -> %.1f ml (am Display bestätigt)", k + 1, *max_g[k], neu);
+            *max_g[k] = neu;
+            if (*menge_g[k] > neu) {
+              *menge_g[k] = neu;
+              ESP_LOGW("sicherheit", "Kanal %d: Tagesmenge auf die neue Obergrenze %.1f ml gesenkt", k + 1, neu);
+            }
+            max_n[k]->publish_state(neu);
+          }
+          if (art == 2) {
+            esphome::script::Script<> *berechnen[4] = {id(berechnen_k1), id(berechnen_k2), id(berechnen_k3), id(berechnen_k4)};
+            berechnen[k]->execute();
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+
           const float w = id(d_wasser).state, e = id(d_empf).state, b = id(d_bezug).state, n = id(d_anzahl).state;
-          if (k < 0 || k > 3 || std::isnan(w) || std::isnan(e) || std::isnan(b) || std::isnan(n)) {
+          if (std::isnan(w) || std::isnan(e) || std::isnan(b) || std::isnan(n)) {
             ESP_LOGW("dosierung", "Einrichtung vom Display unvollständig, nicht übernommen");
             return;
           }

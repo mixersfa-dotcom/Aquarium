@@ -244,6 +244,8 @@ packet_transport:
       - es_bezug
       - es_anzahl
       - es_kanal
+      - es_art
+      - es_max
       - es_uebernahme
 
 sensor:
@@ -278,6 +280,14 @@ sensor:
     update_interval: never
   - platform: template
     id: es_kanal
+    internal: true
+    update_interval: never
+  - platform: template
+    id: es_art
+    internal: true
+    update_interval: never
+  - platform: template
+    id: es_max
     internal: true
     update_interval: never
   - platform: template
@@ -323,6 +333,22 @@ sensor:
     id: p_lauf
     provider: aquarium-dosierpumpe
     remote_id: lauf_sensor
+  - platform: packet_transport
+    id: p_max_k1
+    provider: aquarium-dosierpumpe
+    remote_id: max_sensor_k1
+  - platform: packet_transport
+    id: p_max_k2
+    provider: aquarium-dosierpumpe
+    remote_id: max_sensor_k2
+  - platform: packet_transport
+    id: p_max_k3
+    provider: aquarium-dosierpumpe
+    remote_id: max_sensor_k3
+  - platform: packet_transport
+    id: p_max_k4
+    provider: aquarium-dosierpumpe
+    remote_id: max_sensor_k4
 
 binary_sensor:
   # Verbindung zur Pumpe (über verschlüsseltes Ping-Pong).
@@ -432,10 +458,14 @@ script:
       - lambda: |-
           using namespace aquarium_ui;
           const int k = e_kanal - 1;
-          id(ew_wasser) = e_wasser;
-          id(ew_empf)[k] = e_empf;
-          id(ew_bezug)[k] = e_bezug;
-          id(ew_anzahl)[k] = e_anzahl;
+          if (e_modus == 0) {
+            id(ew_wasser) = e_wasser;
+            id(ew_empf)[k] = e_empf;
+            id(ew_bezug)[k] = e_bezug;
+            id(ew_anzahl)[k] = e_anzahl;
+          }
+          id(es_art).publish_state(e_modus == 1 ? 2.0f : 1.0f);
+          id(es_max).publish_state(e_max_neu);
           id(es_wasser).publish_state(e_wasser);
           id(es_empf).publish_state(e_empf);
           id(es_bezug).publish_state((float) e_bezug);
@@ -445,7 +475,8 @@ script:
       - lambda: |-
           id(uebernahme_g) += 1.0f;
           id(es_uebernahme).publish_state(id(uebernahme_g));
-          ESP_LOGW("dosierung", "Einrichtung Kanal %d an die Pumpe gesendet", aquarium_ui::e_kanal);
+          ESP_LOGW("dosierung", "%s Kanal %d an die Pumpe gesendet",
+                   aquarium_ui::e_modus == 1 ? "Obergrenze" : "Einrichtung", aquarium_ui::e_kanal);
   # Not-Aus und Freigabe an die Pumpe (Zähler erhöhen).
   - id: notaus_senden
     mode: queued
@@ -584,7 +615,7 @@ font:
   - file: "gfonts://Roboto"
     id: schrift_klein
     size: 20
-    glyphs: "!\"%()+=,-_.:/° 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
+    glyphs: "!?\"%()+=,-_.:/° 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
   - file: "gfonts://Roboto"
     id: schrift_uhr
     size: 80
@@ -839,6 +870,11 @@ display:
             id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
           aquarium_ui::einrichten_zeichnen(it, id(schrift_klein), loesung[(aquarium_ui::e_kanal - 1) & 3]);
 
+      # ---------------------------------- Rückfrage (Menge / Obergrenze)
+      - id: seite_rueckfrage
+        lambda: |-
+          aquarium_ui::rueckfrage_zeichnen(it, id(schrift_klein));
+
       # ------------------------------------------- Not-Aus aufheben?
       - id: seite_notaus_frage
         lambda: |-
@@ -930,21 +966,37 @@ touchscreen:
               id(anzeige).show_page(t_ziel == ZIEL_ORT ? id(seite_optionen) : id(seite_dosierung));
             }
             neu_zeichnen = ergebnis != E_NICHTS;
+          } else if (seite == id(seite_rueckfrage)) {
+            // Nein: zurück in den Assistenten. Ja: mit neuer Obergrenze senden.
+            const int antwort = frage_treffer(x, y);
+            if (antwort == 1) {
+              e_max_neu = -1.0f;
+              id(anzeige).show_page(id(seite_einrichten));
+            } else if (antwort == 2) {
+              id(einrichtung_senden).execute();
+              id(anzeige).show_page(id(seite_dosierung));
+            }
+            neu_zeichnen = antwort != 0;
           } else if (seite == id(seite_kanal_menue)) {
             const int wahl = kanal_menue_treffer(y);
             const int k = id(menue_kanal) - 1;
+            const float max_pumpe[4] = {id(p_max_k1).state, id(p_max_k2).state, id(p_max_k3).state, id(p_max_k4).state};
+            const float max_alt = id(pumpe_verbunden).state ? max_pumpe[k] : NAN;
             if (wahl == 1) {
               // Vorschläge: zuletzt eingegebene Werte dieses Kanals
               e_wasser = id(ew_wasser);
               e_empf = id(ew_empf)[k];
               e_bezug = std::max(0, std::min(2, id(ew_bezug)[k]));
               e_anzahl = std::max(1, std::min(12, id(ew_anzahl)[k]));
-              einrichten_start(k + 1);
+              einrichten_start(k + 1, max_alt);
               id(anzeige).show_page(id(seite_einrichten));
             } else if (wahl == 2) {
+              obergrenze_start(k + 1, max_alt);
+              id(anzeige).show_page(id(seite_einrichten));
+            } else if (wahl == 3) {
               tastatur_oeffnen(k + 1, loesung[k]->state, 20);
               id(anzeige).show_page(id(seite_tastatur));
-            } else if (wahl == 3) {
+            } else if (wahl == 4) {
               id(anzeige).show_page(id(seite_dosierung));
             }
             neu_zeichnen = wahl != 0;
@@ -953,16 +1005,17 @@ touchscreen:
             if (unten == 1) {
               id(anzeige).show_page(id(seite_dosierung));
             } else if (unten == 2) {
-              if (e_schritt == 1) id(anzeige).show_page(id(seite_kanal_menue));
+              if (e_schritt == 1 || e_modus == 1) id(anzeige).show_page(id(seite_kanal_menue));
               else einrichten_zurueck();
             } else if (unten == 3) {
-              if (e_schritt == 4) {
+              const auto erg = einrichten_weiter();
+              if (erg == W_SENDEN) {
                 id(einrichtung_senden).execute();
                 id(anzeige).show_page(id(seite_dosierung));
-              } else {
-                einrichten_weiter();
+              } else if (erg == W_RUECKFRAGE) {
+                id(anzeige).show_page(id(seite_rueckfrage));
               }
-            } else if (e_schritt <= 2) {
+            } else if (e_modus == 1 || e_schritt <= 2) {
               if (!zahlenfeld_taste(x, y)) bezug_taste(x, y);
             } else if (e_schritt == 3 && y >= 110 && y < 166) {
               const int r = plusminus_richtung(x);

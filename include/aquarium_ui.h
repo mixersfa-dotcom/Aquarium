@@ -286,8 +286,9 @@ inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eig
 // ------------------------------------------------------------ Kanal-Menü
 
 // Auswahl nach Antippen einer Kanalzeile auf der Dosierseite.
-static const int MENUE_Y[3] = {56, 126, 196};
-static const int MENUE_H = 58;
+static const int MENUE_N = 4;
+static const int MENUE_Y[MENUE_N] = {50, 106, 162, 218};
+static const int MENUE_H = 50;
 
 inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::string &loesung) {
   it.fill(Color::BLACK);
@@ -296,16 +297,17 @@ inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::st
   if (loesung.empty()) snprintf(titel, sizeof(titel), "Kanal %d", kanal);
   else snprintf(titel, sizeof(titel), "Kanal %d: %s", kanal, loesung.c_str());
   it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, titel);
-  static const char *const TEXTE[3] = {"Dosierung einrichten", "Lösung umbenennen", "Zurück"};
-  for (int i = 0; i < 3; i++) {
-    it.filled_rectangle(RAND, MENUE_Y[i], BREITE - 2 * RAND, MENUE_H, i == 0 ? FARBE_AKTIV : FARBE_TASTE);
-    it.print(BREITE / 2, MENUE_Y[i] + MENUE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXTE[i]);
+  static const char *const TEXTE[MENUE_N] = {"Dosierung einrichten", "Obergrenze ändern", "Lösung umbenennen",
+                                             "Zurück"};
+  for (int i = 0; i < MENUE_N; i++) {
+    it.filled_rectangle(RAND, MENUE_Y[i], BREITE - 2 * RAND, MENUE_H - 4, i == 0 ? FARBE_AKTIV : FARBE_TASTE);
+    it.print(BREITE / 2, MENUE_Y[i] + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXTE[i]);
   }
 }
 
-// 0 = daneben, 1 = einrichten, 2 = umbenennen, 3 = zurück
+// 0 = daneben, 1 = einrichten, 2 = Obergrenze, 3 = umbenennen, 4 = zurück
 inline int kanal_menue_treffer(int y) {
-  for (int i = 0; i < 3; i++)
+  for (int i = 0; i < MENUE_N; i++)
     if (y >= MENUE_Y[i] && y < MENUE_Y[i] + MENUE_H) return i + 1;
   return 0;
 }
@@ -319,8 +321,13 @@ inline int kanal_menue_treffer(int y) {
 //
 // Unten immer: [Abbrechen] [Zurück] [Weiter / Übernehmen]
 
+inline int e_modus = 0;            // 0 = Dosierung einrichten, 1 = nur Obergrenze ändern
 inline int e_kanal = 1;            // 1..4
 inline int e_schritt = 1;          // 1..4
+inline float e_max_alt = NAN;      // Obergrenze laut Pumpe (NAN = unbekannt)
+inline float e_max_neu = -1.0f;    // neue Obergrenze nach Rückfrage (-1 = unverändert)
+// Rückfrage-Seite: Text und was bei "Ja" passiert
+inline std::string b_titel, b_zeile1, b_zeile2, b_zeile3, b_ja;
 inline std::string e_zahl;         // Eingabe im Zahlenfeld
 inline float e_wasser = 0.0f;
 inline float e_empf = 0.0f;
@@ -368,12 +375,28 @@ inline float zahl_wert(const std::string &s) {
   return strtof(t.c_str(), nullptr);
 }
 
-inline void einrichten_start(int kanal) {
+inline void einrichten_start(int kanal, float max_alt) {
+  e_modus = 0;
   e_kanal = kanal;
   e_schritt = 1;
+  e_max_alt = max_alt;
+  e_max_neu = -1.0f;
   e_fehler.clear();
   e_zahl = zahl_text(e_wasser, 0);
 }
+
+inline void obergrenze_start(int kanal, float max_alt) {
+  e_modus = 1;
+  e_kanal = kanal;
+  e_schritt = 1;
+  e_max_alt = max_alt;
+  e_max_neu = -1.0f;
+  e_fehler.clear();
+  e_zahl = zahl_text(max_alt, 1);
+}
+
+// Neue Obergrenze vorschlagen: Tagesmenge auf ganze ml aufrunden.
+inline float obergrenze_vorschlag(float menge) { return ceilf(menge - 0.001f); }
 
 // Zahlenfeld: true, wenn eine Taste getroffen wurde.
 inline bool zahlenfeld_taste(int x, int y) {
@@ -384,7 +407,8 @@ inline bool zahlenfeld_taste(int x, int y) {
   if (t[0] == '<') {
     if (!e_zahl.empty()) e_zahl.pop_back();
   } else if (t[0] == ',') {
-    if (e_schritt == 2 && e_zahl.find(',') == std::string::npos) e_zahl += e_zahl.empty() ? "0," : ",";
+    const bool komma_erlaubt = e_modus == 1 || e_schritt == 2;
+    if (komma_erlaubt && e_zahl.find(',') == std::string::npos) e_zahl += e_zahl.empty() ? "0," : ",";
   } else if (e_zahl.size() < 7) {
     if (e_zahl == "0") e_zahl.clear();
     e_zahl += t;
@@ -413,25 +437,81 @@ inline bool bezug_taste(int x, int y) {
 
 inline float e_tagesmenge() { return e_wasser * e_empf / BEZUG_L[e_bezug]; }
 
-// "Weiter" prüft die Eingabe des Schritts. true = weiter möglich.
-inline bool einrichten_weiter() {
+// Ergebnis von "Weiter"
+enum WeiterErgebnis : uint8_t { W_FEHLER, W_SCHRITT, W_RUECKFRAGE, W_SENDEN };
+
+static void rueckfrage_obergrenze(float menge) {
+  char t[64];
+  b_titel = "Obergrenze anheben?";
+  snprintf(t, sizeof(t), "Tagesmenge Kanal %d: %s ml", e_kanal, zahl_text(menge, 2).c_str());
+  b_zeile1 = t;
+  snprintf(t, sizeof(t), "Das ist mehr als die Obergrenze (%s ml).", zahl_text(e_max_alt, 1).c_str());
+  b_zeile2 = t;
+  snprintf(t, sizeof(t), "Ist die Menge richtig? Neue Grenze: %s ml", zahl_text(e_max_neu, 1).c_str());
+  b_zeile3 = t;
+  b_ja = "Ja, anheben";
+}
+
+// "Weiter" prüft die Eingabe des Schritts.
+inline WeiterErgebnis einrichten_weiter() {
   e_fehler.clear();
+  char t[64];
+  if (e_modus == 1) {
+    const float m = zahl_wert(e_zahl);
+    if (std::isnan(m) || m < 0.5f || m > 1000.0f) { e_fehler = "Bitte 0,5 bis 1000 ml eingeben"; return W_FEHLER; }
+    e_max_neu = roundf(m * 10.0f) / 10.0f;
+    const bool hoeher = std::isnan(e_max_alt) || e_max_neu > e_max_alt;
+    b_titel = hoeher ? "Obergrenze anheben?" : "Obergrenze senken?";
+    snprintf(t, sizeof(t), "Kanal %d: von %s auf %s ml pro Tag", e_kanal,
+             std::isnan(e_max_alt) ? "?" : zahl_text(e_max_alt, 1).c_str(), zahl_text(e_max_neu, 1).c_str());
+    b_zeile1 = t;
+    b_zeile2 = hoeher ? "Die Pumpe darf dann mehr pro Tag dosieren." : "Eine höhere Tagesmenge wird gesenkt.";
+    b_zeile3 = "Ist das richtig?";
+    b_ja = hoeher ? "Ja, anheben" : "Ja, senken";
+    return W_RUECKFRAGE;
+  }
   if (e_schritt == 1) {
     const float w = zahl_wert(e_zahl);
-    if (std::isnan(w) || w < 1.0f || w > 5000.0f) { e_fehler = "Bitte 1 bis 5000 l eingeben"; return false; }
+    if (std::isnan(w) || w < 1.0f || w > 5000.0f) { e_fehler = "Bitte 1 bis 5000 l eingeben"; return W_FEHLER; }
     e_wasser = roundf(w);
     e_zahl = zahl_text(e_empf, 2);
   } else if (e_schritt == 2) {
     const float e = zahl_wert(e_zahl);
-    if (std::isnan(e) || e <= 0.0f || e > 100.0f) { e_fehler = "Bitte mehr als 0 bis 100 ml eingeben"; return false; }
+    if (std::isnan(e) || e <= 0.0f || e > 100.0f) { e_fehler = "Bitte mehr als 0 bis 100 ml eingeben"; return W_FEHLER; }
     e_empf = roundf(e * 100.0f) / 100.0f;
+  } else if (e_schritt == 4) {
+    // Übernehmen: über der Obergrenze erst nachfragen
+    const float menge = roundf(e_tagesmenge() * 100.0f) / 100.0f;
+    if (!std::isnan(e_max_alt) && menge > e_max_alt) {
+      e_max_neu = obergrenze_vorschlag(menge);
+      rueckfrage_obergrenze(menge);
+      return W_RUECKFRAGE;
+    }
+    e_max_neu = -1.0f;
+    return W_SENDEN;
   }
   if (e_schritt < 4) e_schritt++;
-  return true;
+  return W_SCHRITT;
+}
+
+// Rückfrage-Seite: [Nein] links, [Ja ...] rechts (Lage wie beim Not-Aus).
+inline void rueckfrage_zeichnen(Display &it, BaseFont *schrift) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_WARNUNG);
+  it.print(RAND, KOPF_H / 2, schrift, Color::BLACK, TextAlign::CENTER_LEFT, b_titel.c_str());
+  it.print(BREITE / 2, 76, schrift, Color::WHITE, TextAlign::CENTER, b_zeile1.c_str());
+  it.print(BREITE / 2, 112, schrift, Color::WHITE, TextAlign::CENTER, b_zeile2.c_str());
+  it.print(BREITE / 2, 150, schrift, FARBE_WARNUNG, TextAlign::CENTER, b_zeile3.c_str());
+  it.filled_rectangle(FRAGE_ABBRUCH_X, FRAGE_Y, FRAGE_B, FRAGE_H, FARBE_TASTE);
+  it.print(FRAGE_ABBRUCH_X + FRAGE_B / 2, FRAGE_Y + FRAGE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Nein");
+  it.filled_rectangle(FRAGE_FREIGABE_X, FRAGE_Y, FRAGE_B, FRAGE_H, FARBE_TASTE_OK);
+  it.print(FRAGE_FREIGABE_X + FRAGE_B / 2, FRAGE_Y + FRAGE_H / 2, schrift, Color::WHITE, TextAlign::CENTER,
+           b_ja.c_str());
 }
 
 inline void einrichten_zurueck() {
   e_fehler.clear();
+  if (e_modus == 1) return;
   if (e_schritt == 2) e_zahl = zahl_text(e_wasser, 0);
   if (e_schritt == 3) e_zahl = zahl_text(e_empf, 2);
   if (e_schritt > 1) e_schritt--;
@@ -441,8 +521,12 @@ inline void einrichten_zeichnen(Display &it, BaseFont *schrift, const std::strin
   it.fill(Color::BLACK);
   it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
   char titel[64];
-  snprintf(titel, sizeof(titel), "Kanal %d%s%s  (%d/4)", e_kanal, loesung.empty() ? "" : ": ", loesung.c_str(),
-           e_schritt);
+  if (e_modus == 1) {
+    snprintf(titel, sizeof(titel), "Kanal %d%s%s: Obergrenze", e_kanal, loesung.empty() ? "" : ": ", loesung.c_str());
+  } else {
+    snprintf(titel, sizeof(titel), "Kanal %d%s%s  (%d/4)", e_kanal, loesung.empty() ? "" : ": ", loesung.c_str(),
+             e_schritt);
+  }
   it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, titel);
 
   auto feld = [&](const char *frage, const char *einheit) {
@@ -466,7 +550,11 @@ inline void einrichten_zeichnen(Display &it, BaseFont *schrift, const std::strin
   };
 
   char text[64];
-  if (e_schritt == 1) {
+  if (e_modus == 1) {
+    feld("Höchstens pro Tag", "ml");
+    snprintf(text, sizeof(text), "bisher: %s ml", std::isnan(e_max_alt) ? "unbekannt" : zahl_text(e_max_alt, 1).c_str());
+    it.print(RAND, 146, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, text);
+  } else if (e_schritt == 1) {
     feld("Netto-Wassermenge", "l");
   } else if (e_schritt == 2) {
     snprintf(text, sizeof(text), "Empfehlung pro %s / Tag", BEZUG_TEXT[e_bezug]);
@@ -486,7 +574,7 @@ inline void einrichten_zeichnen(Display &it, BaseFont *schrift, const std::strin
     it.print(RAND, 190, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, text);
   } else {
     const float x = e_tagesmenge();
-    it.print(RAND, 54, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Zusammenfassung");
+    it.print(RAND, 54, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Ist die Menge richtig?");
     snprintf(text, sizeof(text), "Wasser: %s l", zahl_text(e_wasser, 0).c_str());
     it.print(RAND, 84, schrift, Color::WHITE, TextAlign::TOP_LEFT, text);
     snprintf(text, sizeof(text), "Empfehlung: %s ml pro %s", zahl_text(e_empf, 2).c_str(), BEZUG_TEXT[e_bezug]);
@@ -495,7 +583,13 @@ inline void einrichten_zeichnen(Display &it, BaseFont *schrift, const std::strin
     it.print(RAND, 144, schrift, FARBE_OK, TextAlign::TOP_LEFT, text);
     snprintf(text, sizeof(text), "%d Gaben zu je ca. %s ml", e_anzahl, zahl_text(x / e_anzahl, 2).c_str());
     it.print(RAND, 170, schrift, Color::WHITE, TextAlign::TOP_LEFT, text);
-    it.print(RAND, 204, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Die Pumpe prüft gegen die Obergrenze.");
+    if (!std::isnan(e_max_alt) && roundf(x * 100.0f) / 100.0f > e_max_alt) {
+      snprintf(text, sizeof(text), "Über der Obergrenze (%s ml)!", zahl_text(e_max_alt, 1).c_str());
+      it.print(RAND, 204, schrift, FARBE_WARNUNG, TextAlign::TOP_LEFT, text);
+    } else {
+      snprintf(text, sizeof(text), "Obergrenze: %s ml", std::isnan(e_max_alt) ? "unbekannt" : zahl_text(e_max_alt, 1).c_str());
+      it.print(RAND, 204, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, text);
+    }
   }
 
   if (!e_fehler.empty()) it.print(RAND, 232, schrift, FARBE_WARNUNG, TextAlign::CENTER_LEFT, e_fehler.c_str());
@@ -505,7 +599,8 @@ inline void einrichten_zeichnen(Display &it, BaseFont *schrift, const std::strin
     const int bx = 8 + i * (EU_B + 8);
     Color f = FARBE_TASTE;
     const char *t = UNTEN[i];
-    if (i == 2) { f = e_schritt == 4 ? FARBE_TASTE_OK : FARBE_AKTIV; if (e_schritt == 4) t = "Übernehmen"; }
+    const bool letzter = e_modus == 1 || e_schritt == 4;
+    if (i == 2) { f = letzter ? FARBE_TASTE_OK : FARBE_AKTIV; if (letzter) t = "Übernehmen"; }
     if (i == 0) f = FARBE_TASTE_ABBRUCH;
     it.filled_rectangle(bx, EU_Y, EU_B, EU_H, f);
     it.print(bx + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, t);
