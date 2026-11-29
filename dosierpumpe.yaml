@@ -132,6 +132,14 @@ globals:
     type: bool
     restore_value: true
     initial_value: "false"
+  - id: wasser_g             # Netto-Wassermenge des Aquariums (l), 0 = nicht gesetzt
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: einrichten_gesehen   # zuletzt gesehener Übernahme-Zähler vom Display
+    type: float
+    restore_value: true
+    initial_value: "-1"
   - id: fuell_max_g          # Obergrenze pro Füllbefehl (ml)
     type: float
     restore_value: true
@@ -205,6 +213,10 @@ packet_transport:
       - aktiv_bs_k4
       - treiber_fehler
       - zeit_ok
+      - ueber_max_bs_k1
+      - ueber_max_bs_k2
+      - ueber_max_bs_k3
+      - ueber_max_bs_k4
 
 # ---------------------------------------------------------------- Motortreiber
 
@@ -315,6 +327,28 @@ script:
 # ---------------------------------------------------------------- Einstellungen
 
 number:
+  # Netto-Wassermenge, gilt für alle Kanäle im Modus "nach Wassermenge".
+  - platform: template
+    id: wasser
+    name: "Netto-Wassermenge"
+    icon: mdi:fishbowl-outline
+    unit_of_measurement: l
+    mode: box
+    min_value: 0
+    max_value: 5000
+    step: 1
+    update_interval: 2s
+    lambda: return id(wasser_g);
+    set_action:
+      - lambda: |-
+          ESP_LOGW("dosierung", "Netto-Wassermenge %.0f -> %.0f l", id(wasser_g), x);
+          id(wasser_g) = x;
+          id(wasser).publish_state(x);
+      - script.execute: berechnen_k1
+      - script.execute: berechnen_k2
+      - script.execute: berechnen_k3
+      - script.execute: berechnen_k4
+
   # Obergrenze pro Füllbefehl. Erhöhen nur entsperrt, wie die Tages-Obergrenzen.
   - platform: template
     id: fuell_max
@@ -525,6 +559,65 @@ sensor:
             id(quittung_bis) = millis() + 1500;
             id(not_aus).turn_off();
           }
+
+  # Einrichtung vom Display: Wassermenge, Empfehlung, Bezug und Anzahl Gaben
+  # für einen Kanal. Übernommen wird erst, wenn der Übernahme-Zähler steigt
+  # (gleiche Regeln wie beim Not-Aus). Jeder Wert läuft durch dieselben
+  # Prüfungen wie eine Eingabe in Home Assistant.
+  - platform: packet_transport
+    id: d_wasser
+    provider: aquarium-display
+    remote_id: es_wasser
+    internal: true
+  - platform: packet_transport
+    id: d_empf
+    provider: aquarium-display
+    remote_id: es_empf
+    internal: true
+  - platform: packet_transport
+    id: d_bezug
+    provider: aquarium-display
+    remote_id: es_bezug
+    internal: true
+  - platform: packet_transport
+    id: d_anzahl
+    provider: aquarium-display
+    remote_id: es_anzahl
+    internal: true
+  - platform: packet_transport
+    id: d_kanal
+    provider: aquarium-display
+    remote_id: es_kanal
+    internal: true
+  - platform: packet_transport
+    id: d_uebernahme
+    provider: aquarium-display
+    remote_id: es_uebernahme
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(einrichten_gesehen) < 0.0f || x < id(einrichten_gesehen)) { id(einrichten_gesehen) = x; return; }
+          if (x <= id(einrichten_gesehen)) return;
+          id(einrichten_gesehen) = x;
+          const int k = (int) id(d_kanal).state - 1;
+          const float w = id(d_wasser).state, e = id(d_empf).state, b = id(d_bezug).state, n = id(d_anzahl).state;
+          if (k < 0 || k > 3 || std::isnan(w) || std::isnan(e) || std::isnan(b) || std::isnan(n)) {
+            ESP_LOGW("dosierung", "Einrichtung vom Display unvollständig, nicht übernommen");
+            return;
+          }
+          esphome::number::Number *empf[4] = {id(empf_k1), id(empf_k2), id(empf_k3), id(empf_k4)};
+          esphome::number::Number *anzahl[4] = {id(anzahl_k1), id(anzahl_k2), id(anzahl_k3), id(anzahl_k4)};
+          esphome::select::Select *bezug[4] = {id(bezug_k1), id(bezug_k2), id(bezug_k3), id(bezug_k4)};
+          esphome::select::Select *eingabe[4] = {id(eingabe_k1), id(eingabe_k2), id(eingabe_k3), id(eingabe_k4)};
+          ESP_LOGW("dosierung", "Einrichtung vom Display für Kanal %d: %.0f l, %.2f ml pro %s, %.0f Gaben",
+                   k + 1, w, e, b < 0.5f ? "1 l" : (b < 1.5f ? "10 l" : "100 l"), n);
+          id(wasser).make_call().set_value(w).perform();
+          empf[k]->make_call().set_value(e).perform();
+          bezug[k]->make_call().set_index((size_t) std::max(0, std::min(2, (int) lroundf(b)))).perform();
+          anzahl[k]->make_call().set_value(n).perform();
+          eingabe[k]->make_call().set_index(1).perform();
+          id(quittung_bis) = millis() + 1500;
 
 text_sensor:
   # MAC-Adressen für Nachbau und Fehlersuche (Diagnose in Home Assistant).

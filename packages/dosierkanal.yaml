@@ -33,6 +33,71 @@ globals:
     type: uint32_t
     restore_value: true
     initial_value: "0"
+  - id: empf_g_k${k}         # Empfehlung (ml pro Bezugsmenge), Modus "nach Wassermenge"
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: ueber_max_g_k${k}    # berechnete Tagesmenge liegt über der Obergrenze
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+select:
+  # Wie die Tagesmenge entsteht.
+  - platform: template
+    id: eingabe_k${k}
+    name: "Kanal ${k} Eingabe"
+    icon: mdi:form-select
+    options:
+      - "Tagesmenge direkt"
+      - "nach Wassermenge"
+    initial_option: "Tagesmenge direkt"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    on_value:
+      - script.execute: berechnen_k${k}
+  # Worauf sich die Empfehlung bezieht (steht auf der Düngerflasche).
+  - platform: template
+    id: bezug_k${k}
+    name: "Kanal ${k} Empfehlung pro"
+    icon: mdi:cup-water
+    options:
+      - "1 l"
+      - "10 l"
+      - "100 l"
+    initial_option: "100 l"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    on_value:
+      - script.execute: berechnen_k${k}
+
+script:
+  # Modus "nach Wassermenge": Tagesmenge = Netto-Liter × Empfehlung ÷ Bezug.
+  # Liegt das Ergebnis über der Obergrenze, bleibt die bisherige Tagesmenge
+  # unverändert und "Kanal x über Obergrenze" meldet das Problem.
+  - id: berechnen_k${k}
+    mode: queued
+    then:
+      - lambda: |-
+          if (id(eingabe_k${k}).active_index() != 1) { id(ueber_max_g_k${k}) = false; return; }
+          static const float BEZUG[3] = {1.0f, 10.0f, 100.0f};
+          auto idx = id(bezug_k${k}).active_index();
+          const float bezug = (idx.has_value() && *idx < 3) ? BEZUG[*idx] : 100.0f;
+          const float x = roundf(id(wasser_g) * id(empf_g_k${k}) / bezug * 100.0f) / 100.0f;
+          if (x > id(max_g_k${k})) {
+            id(ueber_max_g_k${k}) = true;
+            ESP_LOGW("sicherheit", "Kanal ${k}: berechnete Tagesmenge %.2f ml liegt über der Obergrenze %.1f ml. "
+                     "Tagesmenge bleibt %.2f ml.", x, id(max_g_k${k}), id(tagesmenge_g_k${k}));
+            return;
+          }
+          id(ueber_max_g_k${k}) = false;
+          if (fabsf(x - id(tagesmenge_g_k${k})) > 0.001f) {
+            ESP_LOGW("dosierung", "Kanal ${k}: Tagesmenge %.2f -> %.2f ml (%.0f l x %.2f ml / %.0f l)",
+                     id(tagesmenge_g_k${k}), x, id(wasser_g), id(empf_g_k${k}), bezug);
+            id(tagesmenge_g_k${k}) = x;
+          }
 
 stepper:
   - platform: a4988
@@ -73,7 +138,10 @@ number:
     lambda: return id(tagesmenge_g_k${k});
     set_action:
       - lambda: |-
-          if (x > id(max_g_k${k})) {
+          if (id(eingabe_k${k}).active_index() == 1) {
+            ESP_LOGW("dosierung", "Kanal ${k}: Tagesmenge wird aus der Wassermenge berechnet. "
+                     "Zum direkten Eingeben 'Kanal ${k} Eingabe' auf 'Tagesmenge direkt' stellen.");
+          } else if (x > id(max_g_k${k})) {
             ESP_LOGW("sicherheit", "Kanal ${k}: Tagesmenge %.1f ml abgelehnt, Obergrenze ist %.1f ml",
                      x, id(max_g_k${k}));
           } else {
@@ -111,6 +179,27 @@ number:
             }
           }
           id(max_k${k}).publish_state(id(max_g_k${k}));
+      - script.execute: berechnen_k${k}
+
+  # Empfehlung des Düngerherstellers, z. B. "1 ml pro 100 l pro Tag".
+  # Wird nur im Modus "nach Wassermenge" verwendet.
+  - platform: template
+    id: empf_k${k}
+    name: "Kanal ${k} Empfehlung"
+    icon: mdi:flask-outline
+    unit_of_measurement: ml
+    mode: box
+    min_value: 0
+    max_value: 100
+    step: 0.01
+    update_interval: 2s
+    lambda: return id(empf_g_k${k});
+    set_action:
+      - lambda: |-
+          ESP_LOGI("dosierung", "Kanal ${k}: Empfehlung %.2f -> %.2f ml", id(empf_g_k${k}), x);
+          id(empf_g_k${k}) = x;
+          id(empf_k${k}).publish_state(x);
+      - script.execute: berechnen_k${k}
 
   # Kalibrierung. Normalerweise über "Kalibrierung übernehmen" gesetzt.
   - platform: template
@@ -280,6 +369,12 @@ binary_sensor:
     id: aktiv_bs_k${k}
     internal: true
     lambda: return id(aktiv_k${k}).state;
+  - platform: template
+    id: ueber_max_bs_k${k}
+    name: "Kanal ${k} über Obergrenze"
+    icon: mdi:alert
+    device_class: problem
+    lambda: return id(ueber_max_g_k${k});
   - platform: template
     name: "Kanal ${k} Schlauchwechsel fällig"
     icon: mdi:alert-circle-outline
