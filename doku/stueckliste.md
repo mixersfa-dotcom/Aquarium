@@ -36,11 +36,11 @@ PWM-Kanäle und LED-Treiber feststehen.
 | ☐ | 1 | ESP32-Board | ESP32-WROOM-32U mit 2,4-GHz-Antenne | Steuerung | vorhanden |
 | ☐ | 4 | Schrittmotortreiber | BIGTREETECH TMC2209 V1.3 | Motoransteuerung per UART | vorhanden |
 | ☐ | 4 | Kühlkörper für TMC2209 | klein, selbstklebend (liegen oft bei) | Wärme | prüfen |
-| ☐ | 1 | RTC-Modul | DS3231 (I2C), mit Halter für CR2032 | Uhrzeit ohne WLAN | kaufen |
-| ☐ | 1 | Knopfzelle | CR2032 | Pufferbatterie RTC | kaufen |
-| ☐ | 1 | OLED-Display | 0,96", SSD1306, 128×64, I2C, 3,3 V | Statusanzeige | kaufen |
-| ☐ | 4 | RGB-LEDs | WS2812B, 5 V (Streifenstück oder Einzelplatinen) | Status pro Kanal | kaufen |
-| ☐ | 1 | Not-Aus-Taster | Pilztaster mit **Öffner (NC)**, 22 mm Einbau | Not-Aus an der Pumpe | kaufen |
+| ☐ | 1 | RTC-Modul | DS3231 (I2C), mit Halter für CR2032 | Uhrzeit ohne WLAN | bestellt (2026-11-30) |
+| ☐ | 1 | Knopfzelle | CR2032 | Pufferbatterie RTC | bestellt (2026-11-30) |
+| ☐ | 1 | OLED-Display | 0,96", SSD1306, 128×64, I2C, 3,3 V | Statusanzeige | bestellt (2026-11-30) |
+| ☐ | 4 | RGB-LEDs | WS2812B, 5 V (Streifenstück oder Einzelplatinen) | Status pro Kanal | bestellt (2026-11-30) |
+| ☐ | 1 | Not-Aus-Taster | Pilztaster mit **Öffner (NC)**, 22 mm Einbau | Not-Aus an der Pumpe | bestellt (2026-11-30) |
 
 **Hinweis DS3231:** Viele Module haben eine Ladeschaltung für Akkus. Mit einer
 CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
