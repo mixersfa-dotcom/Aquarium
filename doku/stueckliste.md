@@ -14,7 +14,7 @@ PWM-Kanäle und LED-Treiber feststehen.
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
 | ☐ | 1 | Touch-Display LCDWIKI 4.0" ESP32-32E | Variante E32R40T (resistiver Touch) | Anzeige und Bedienung | vorhanden |
-| ☐ | 1 | USB-Netzteil | 5 V, mind. 1 A, USB-C oder USB-A | Dauerversorgung des Displays | kaufen |
+| ☐ | 1 | USB-Netzteil | 5 V, mind. 1 A, USB-C oder USB-A | Dauerversorgung des Displays | vorhanden |
 | ☐ | 1 | USB-C-Kabel | Länge passend zum Aufstellort | Versorgung | prüfen |
 
 ### Druckteile Touch-Display (`cad/stl/`, einfarbig)
@@ -25,7 +25,7 @@ PWM-Kanäle und LED-Treiber feststehen.
 | ☐ | 1 | Rückdeckel | `display-rueckdeckel.stl` | mit der Außenseite aufs Druckbett (im Slicer umdrehen) |
 | ☐ | 1 | Tischständer | `display-tischstaender.stl` | Neigung 65° |
 | ☐ | 1 | Wandhalter | `display-wandhalter.stl` | Gehäuse wird seitlich eingeschoben |
-| ☐ | 4 | Schraube | M3 × 12, Linsenkopf, für Kunststoff (selbstschneidend) | Deckel + Platine in den Rahmen | kaufen |
+| ☐ | 4 | Schraube | M3 × 12, Linsenkopf, für Kunststoff (selbstschneidend) | Deckel + Platine in den Rahmen | vorhanden |
 | ☐ | 2 | Schraube + Dübel | Ø 4 mm, für die Wand | nur für den Wandhalter | prüfen |
 | ☐ | – | Filament | PETG oder PLA | Druck | prüfen |
 
