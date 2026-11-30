@@ -51,7 +51,15 @@ H = 140.0                                # Höhe ohne Deckel
 KOPF_UNTEN = 38.0                        # Unterkante Pumpenkopf (Platz für Schläuche)
 ACHSE_Z = KOPF_UNTEN + KOPF / 2          # 66,5
 PUMPEN_X = [RAND + KOPF / 2 + i * TEILUNG for i in range(4)]
-LED_Z = 101.0                            # Lichtfenster der WS2812 über jedem Kopf
+LED_Z = 102.0                            # Lichtfenster der WS2812 über jedem Kopf
+LED_PLATINE = 10.6                       # WS2812B auf runder Platine Ø 10 mm (+ Spiel)
+LED_FENSTER = 5.0
+NOTAUS_LOCH = 16.3                       # Not-Aus 16 mm, Plattenstärke 1–5 mm erlaubt
+NOTAUS_PLATTE = 4.0                      # Front dort von innen auf 4 mm ausgespart
+NOTAUS_AUSSPARUNG = 28.0
+OLED_B, OLED_H = 29.2, 28.5              # Tasche für das Modul (28,7 x 27,8 laut Händler)
+OLED_FENSTER = (25.0, 14.0)
+OLED_VERSATZ = 2.0                       # Sichtfeld liegt ca. 2 mm über der Modulmitte
 BEDIEN_Z = 121.0                         # Höhe von Not-Aus und OLED
 NOTAUS_X = (PUMPEN_X[0] + PUMPEN_X[1]) / 2
 OLED_X = (PUMPEN_X[2] + PUMPEN_X[3]) / 2
@@ -126,18 +134,23 @@ for seite in ("links", "rechts"):
         for dx in (-LOCHBILD / 2, LOCHBILD / 2):
             for dz in (-LOCHBILD / 2, LOCHBILD / 2):
                 zyl(3.4, FRONT + 2, [px + dx, -1, ACHSE_Z + dz], "Y", "cut", G)
-        # Lichtfenster für die Kanal-LED (WS2812 sitzt innen dahinter)
-        box(px - 6, px + 6, -1, FRONT + 1, LED_Z - 2, LED_Z + 2, "cut", G)
+        # Kanal-LED: runde WS2812-Platine in einer Tasche von innen, Lichtloch nach vorn
+        zyl(LED_PLATINE, 3.5, [px, FRONT - 3.5, LED_Z], "Y", "cut", G)
+        zyl(LED_FENSTER, FRONT + 2, [px, -1, LED_Z], "Y", "cut", G)
 
     if links:
-        # Not-Aus, 22 mm Einbau
-        zyl(22.5, FRONT + 2, [NOTAUS_X, -1, BEDIEN_Z], "Y", "cut", G)
+        # Not-Aus 16 mm: Bohrung und Aussparung von innen auf 4 mm Plattenstärke
+        zyl(NOTAUS_LOCH, FRONT + 2, [NOTAUS_X, -1, BEDIEN_Z], "Y", "cut", G)
+        zyl(NOTAUS_AUSSPARUNG, FRONT - NOTAUS_PLATTE + 1, [NOTAUS_X, NOTAUS_PLATTE, BEDIEN_Z], "Y", "cut", G)
         # DC-Buchse in der Rückwand (5,5/2,1 mm Einbaubuchse, Bohrung bei Bedarf aufweiten)
         zyl(11.0, WAND + 2, [35.0, T - WAND - 1, 30.0], "Y", "cut", G)
     else:
-        # OLED 0,96": Tasche von innen (28 x 28,5, 2 mm tief) und Sichtfenster 25 x 14
-        box(OLED_X - 14, OLED_X + 14, FRONT - 2, FRONT + 1, BEDIEN_Z - 14.25, BEDIEN_Z + 14.25, "cut", G)
-        box(OLED_X - 12.5, OLED_X + 12.5, -1, FRONT, BEDIEN_Z - 7, BEDIEN_Z + 7, "cut", G)
+        # OLED 0,96": Tasche von innen (2 mm tief) und Sichtfenster
+        box(OLED_X - OLED_B / 2, OLED_X + OLED_B / 2, FRONT - 2, FRONT + 1, BEDIEN_Z - OLED_H / 2, BEDIEN_Z + OLED_H / 2,
+            "cut", G)
+        fb, fh = OLED_FENSTER
+        fz = BEDIEN_Z + OLED_VERSATZ
+        box(OLED_X - fb / 2, OLED_X + fb / 2, -1, FRONT, fz - fh / 2, fz + fh / 2, "cut", G)
         # Antenne (SMA-Buchse, U.FL-Kabel zum ESP32-WROOM-32U)
         zyl(6.5, WAND + 2, [B - 35.0, T - WAND - 1, 110.0], "Y", "cut", G)
 
@@ -177,9 +190,15 @@ for i, px in enumerate(PUMPEN_X, 1):
     box(px - 8, px + 8, -KOPF_T + 4, -4, KOPF_UNTEN - TUELLE, KOPF_UNTEN, "new", name=f"Referenz Tuellen {i}")
     box(px - NEMA / 2, px + NEMA / 2, FRONT, FRONT + MOTOR_T, ACHSE_Z - NEMA / 2, ACHSE_Z + NEMA / 2, "new",
         name=f"Referenz Motor {i}")
-box(NOTAUS_X - 15, NOTAUS_X + 15, FRONT, FRONT + 40, BEDIEN_Z - 15, BEDIEN_Z + 15, "new", name="Referenz Not-Aus")
-box(OLED_X - 13.6, OLED_X + 13.6, FRONT - 2, FRONT + 10, BEDIEN_Z - 13.9, BEDIEN_Z + 13.9, "new",
+# Not-Aus: Pilzkopf Ø 24,5 x 12 vor der Front, Körper Ø 16 hinten, gesamt 28 hoch, dazu Kabel
+zyl(24.5, 12.0, [NOTAUS_X, -12.0, BEDIEN_Z], "Y", "new", name="Referenz Not-Aus Kopf")
+zyl(15.5, 16.0 + 15.0, [NOTAUS_X, 0.5, BEDIEN_Z], "Y", "new", name="Referenz Not-Aus")
+box(OLED_X - 14.35, OLED_X + 14.35, FRONT - 2, FRONT + 2.1, BEDIEN_Z - 13.9, BEDIEN_Z + 13.9, "new",
     name="Referenz OLED")
+box(OLED_X - 5.1, OLED_X + 5.1, FRONT + 2.1, FRONT + 11, BEDIEN_Z + 10, BEDIEN_Z + 12.5, "new",
+    name="Referenz OLED Stifte")
+for i, px in enumerate(PUMPEN_X, 1):
+    zyl(10.0, 3.2, [px, FRONT - 3.3, LED_Z], "Y", "new", name=f"Referenz LED {i}")
 pl_y = T - WAND - PL_ABST - 1.6
 box(S - PL_B / 2, S + PL_B / 2, pl_y, pl_y + 1.6, PL_Z0, PL_Z0 + PL_H, "new", name="Referenz Platine")
 # Bauteile auf der Platine (TMC2209 mit Kühlkörper, ESP32): bis 30 mm hoch

@@ -775,7 +775,9 @@ font:
     size: 11
     glyphs: " !%()+,-./0123456789:<=>ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
 
-# OLED 128x64: eine Zeile pro Kanal (heute / Tagesmenge), unten der Status.
+# OLED 128x64, zweifarbig (QIQIAZI 0,96"): Zeilen 0–15 gelb, 16–63 blau.
+# Oben im gelben Bereich der Status, darunter eine Zeile pro Kanal
+# (heute / Tagesmenge). Adresse 0x3C (Lötbrücke "0x78" auf der Rückseite).
 display:
   - platform: ssd1306_i2c
     id: oled
@@ -785,16 +787,16 @@ display:
     lambda: |-
       using namespace dosierung;
       if (!verbunden) return;
+      it.print(0, 1, id(schrift_oled), id(status).state.c_str());
       for (int k = 0; k < KANAELE; k++) {
         const Kanal &c = kanal[k];
+        const int y = 16 + k * 12;
         if (!c.aktiv->state) {
-          it.printf(0, k * 12, id(schrift_oled), "K%d  aus", k + 1);
+          it.printf(0, y, id(schrift_oled), "K%d  aus", k + 1);
         } else {
-          it.printf(0, k * 12, id(schrift_oled), "K%d %6.2f / %6.2f ml", k + 1, *c.heute, *c.tagesmenge);
+          it.printf(0, y, id(schrift_oled), "K%d %6.2f / %6.2f ml", k + 1, *c.heute, *c.tagesmenge);
         }
       }
-      it.horizontal_line(0, 50, 128);
-      it.print(0, 52, id(schrift_oled), id(status).state.c_str());
 
 # 4 Status-LEDs, eine pro Kanal:
 #   rot blinkend  = Not-Aus           blau  = dosiert gerade

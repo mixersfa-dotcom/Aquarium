@@ -38,9 +38,9 @@ PWM-Kanäle und LED-Treiber feststehen.
 | ☐ | 4 | Kühlkörper für TMC2209 | klein, selbstklebend (liegen oft bei) | Wärme | prüfen |
 | ☐ | 1 | RTC-Modul | DS3231 (I2C), mit Halter für CR2032 | Uhrzeit ohne WLAN | kaufen |
 | ☐ | 1 | Knopfzelle | CR2032 | Pufferbatterie RTC | kaufen |
-| ☐ | 1 | OLED-Display | 0,96", SSD1306, 128×64, I2C, 3,3 V | Statusanzeige | kaufen |
-| ☐ | 4 | RGB-LEDs | WS2812B, 5 V (Streifenstück oder Einzelplatinen) | Status pro Kanal | kaufen |
-| ☐ | 1 | Not-Aus-Taster | Pilztaster mit **Öffner (NC)**, 22 mm Einbau | Not-Aus an der Pumpe | kaufen |
+| ☐ | 1 | OLED-Display | **QIQIAZI 0,96"** (Amazon B0F13SD2ZF, 3er-Pack), SSD1306, 128×64, I2C, 3,3–5 V, **zweifarbig: oben 16 Zeilen gelb, Rest blau**, Modul 28,7 × 27,8 × 4,1 mm, Adresse 0x3C | Statusanzeige | bestellt |
+| ☐ | 4 | RGB-LEDs | **WS2812B auf runder Einzelplatine Ø 10 mm** (GERUI, Amazon B0DRJMGT9C, 100 Stück), 5 V, Lötpads 5V/GND/Din/Dout auf der Rückseite | Status pro Kanal | bestellt |
+| ☐ | 1 | Not-Aus-Taster | **Gebildet 16 mm**, Variante NC (Amazon B0FFMTCFLK, 2 Stück): Öffner, verriegelnd (Drehen zum Entriegeln), Pilzkopf Ø 24,5 mm, Einbauloch 16 mm, Plattenstärke 1–5 mm, Kabel angeschlossen | Not-Aus an der Pumpe | bestellt |
 
 **Hinweis DS3231:** Viele Module haben eine Ladeschaltung für Akkus. Mit einer
 CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
@@ -95,7 +95,7 @@ breit, passt auf jedes Druckbett ab 150 mm). Dateien in `cad/stl/`.
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 1 | Gehäuse links (Druckteil) | `pumpe-gehaeuse-links.stl`: Kanal 1 und 2, Not-Aus (22 mm), DC-Buchse hinten | Gehäuse | drucken |
+| ☐ | 1 | Gehäuse links (Druckteil) | `pumpe-gehaeuse-links.stl`: Kanal 1 und 2, Not-Aus (16 mm, Front dort 4 mm), DC-Buchse hinten | Gehäuse | drucken |
 | ☐ | 1 | Gehäuse rechts (Druckteil) | `pumpe-gehaeuse-rechts.stl`: Kanal 3 und 4, OLED-Fenster, Antennenbohrung hinten | Gehäuse | drucken |
 | ☐ | 2 | Deckel (Druckteil) | `pumpe-deckel-links.stl`, `pumpe-deckel-rechts.stl` | Deckel mit Lüftung | drucken |
 | ☐ | 6 | Schraube + Mutter | M3 × 12 mit Mutter | Gehäusehälften am Mittelflansch verbinden | kaufen |

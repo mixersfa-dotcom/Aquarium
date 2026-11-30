@@ -273,17 +273,34 @@
   }
  },
  {
-  "command": "solid.box",
+  "command": "solid.cylinder",
   "params": {
-   "length": 12.0,
-   "width": 8.5,
-   "height": 4.0,
-   "corner": [
-    38.5,
-    -1,
-    99.0
+   "diameter": 10.6,
+   "height": 3.5,
+   "base": [
+    44.5,
+    3.0,
+    102.0
    ],
    "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 8.5,
+   "base": [
+    44.5,
+    -1,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Pumpe Gehaeuse links"
    ]
@@ -375,17 +392,17 @@
   }
  },
  {
-  "command": "solid.box",
+  "command": "solid.cylinder",
   "params": {
-   "length": 12.0,
-   "width": 8.5,
-   "height": 4.0,
-   "corner": [
-    106.5,
-    -1,
-    99.0
+   "diameter": 10.6,
+   "height": 3.5,
+   "base": [
+    112.5,
+    3.0,
+    102.0
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Pumpe Gehaeuse links"
    ]
@@ -394,11 +411,45 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 22.5,
+   "diameter": 5.0,
+   "height": 8.5,
+   "base": [
+    112.5,
+    -1,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 16.3,
    "height": 8.5,
    "base": [
     78.5,
     -1,
+    121.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 28.0,
+   "height": 3.5,
+   "base": [
+    78.5,
+    4.0,
     121.0
    ],
    "operation": "cut",
@@ -1232,17 +1283,34 @@
   }
  },
  {
-  "command": "solid.box",
+  "command": "solid.cylinder",
   "params": {
-   "length": 12.0,
-   "width": 8.5,
-   "height": 4.0,
-   "corner": [
-    174.5,
-    -1,
-    99.0
+   "diameter": 10.6,
+   "height": 3.5,
+   "base": [
+    180.5,
+    3.0,
+    102.0
    ],
    "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 8.5,
+   "base": [
+    180.5,
+    -1,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Pumpe Gehaeuse rechts"
    ]
@@ -1334,17 +1402,34 @@
   }
  },
  {
-  "command": "solid.box",
+  "command": "solid.cylinder",
   "params": {
-   "length": 12.0,
-   "width": 8.5,
-   "height": 4.0,
-   "corner": [
-    242.5,
-    -1,
-    99.0
+   "diameter": 10.6,
+   "height": 3.5,
+   "base": [
+    248.5,
+    3.0,
+    102.0
    ],
    "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 8.5,
+   "base": [
+    248.5,
+    -1,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Pumpe Gehaeuse rechts"
    ]
@@ -1353,11 +1438,11 @@
  {
   "command": "solid.box",
   "params": {
-   "length": 28.0,
+   "length": 29.2,
    "width": 3.0,
    "height": 28.5,
    "corner": [
-    200.5,
+    199.9,
     4.5,
     106.75
    ],
@@ -1376,7 +1461,7 @@
    "corner": [
     202.0,
     -1,
-    114.0
+    116.0
    ],
    "operation": "cut",
    "targets": [
@@ -2115,33 +2200,123 @@
   }
  },
  {
-  "command": "solid.box",
+  "command": "solid.cylinder",
   "params": {
-   "length": 30.0,
-   "width": 40.0,
-   "height": 30.0,
-   "corner": [
-    63.5,
-    6.5,
-    106.0
+   "diameter": 24.5,
+   "height": 12.0,
+   "base": [
+    78.5,
+    -12.0,
+    121.0
    ],
    "operation": "new",
+   "axis": "Y",
+   "body_name": "Referenz Not-Aus Kopf"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 15.5,
+   "height": 31.0,
+   "base": [
+    78.5,
+    0.5,
+    121.0
+   ],
+   "operation": "new",
+   "axis": "Y",
    "body_name": "Referenz Not-Aus"
   }
  },
  {
   "command": "solid.box",
   "params": {
-   "length": 27.2,
-   "width": 12.0,
+   "length": 28.7,
+   "width": 4.1,
    "height": 27.8,
    "corner": [
-    200.9,
+    200.15,
     4.5,
     107.1
    ],
    "operation": "new",
    "body_name": "Referenz OLED"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 10.2,
+   "width": 8.9,
+   "height": 2.5,
+   "corner": [
+    209.4,
+    8.6,
+    131.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz OLED Stifte"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.0,
+   "height": 3.2,
+   "base": [
+    44.5,
+    3.2,
+    102.0
+   ],
+   "operation": "new",
+   "axis": "Y",
+   "body_name": "Referenz LED 1"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.0,
+   "height": 3.2,
+   "base": [
+    112.5,
+    3.2,
+    102.0
+   ],
+   "operation": "new",
+   "axis": "Y",
+   "body_name": "Referenz LED 2"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.0,
+   "height": 3.2,
+   "base": [
+    180.5,
+    3.2,
+    102.0
+   ],
+   "operation": "new",
+   "axis": "Y",
+   "body_name": "Referenz LED 3"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.0,
+   "height": 3.2,
+   "base": [
+    248.5,
+    3.2,
+    102.0
+   ],
+   "operation": "new",
+   "axis": "Y",
+   "body_name": "Referenz LED 4"
   }
  },
  {

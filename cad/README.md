@@ -64,9 +64,15 @@ RESET-Taste (im Gehäuse nicht zugänglich, zum Flashen wird USB benutzt).
 - Die Frontplatte ist 6,5 mm dick und ersetzt die Distanzplatte. Die 4
   M3-Schrauben gehen durch Kopf und Front in den Motor (Lochbild 31 mm,
   Bohrung Ø 23 für den Motorbund).
-- Über jedem Kopf ein Lichtfenster 12 × 4 mm für die WS2812 des Kanals.
-- Links oben Not-Aus (Bohrung 22,5 mm), rechts oben OLED 0,96" in einer
-  Tasche von innen (28 × 28,5 mm, Fenster 25 × 14 mm).
+- Über jedem Kopf eine Kanal-LED: die runde WS2812-Platine (Ø 10 mm) sitzt
+  von innen in einer Tasche (Ø 10,6, 3,5 mm tief), nach vorn ein Lichtloch
+  Ø 5 mm. Festkleben, z. B. mit Heißkleber.
+- Links oben Not-Aus 16 mm (Bohrung 16,3 mm). Der Taster erlaubt nur 1–5 mm
+  Plattenstärke, deshalb ist die Front dort von innen auf 4 mm ausgespart
+  (Ø 28 mm für die Mutter).
+- Rechts oben OLED 0,96" (QIQIAZI) in einer Tasche von innen
+  (29,2 × 28,5 mm, 2 mm tief). Sichtfenster 25 × 14 mm, 2 mm über der
+  Modulmitte. Die Anschlussstifte zeigen nach oben.
 - Rückwand: DC-Buchse (Ø 11, links unten) und SMA-Antennenbuchse (Ø 6,5,
   rechts oben). Lochrasterplatine 150 × 100 mm senkrecht an der Rückwand auf
   4 Abstandshaltern (8 mm, Lochabstand 142 × 92 mm), über die Fuge hinweg.
@@ -80,5 +86,5 @@ Platzhaltern (Köpfe, Tüllen, Motoren, Not-Aus, OLED, Platine mit 30 mm
 hohen Bauteilen).
 
 Noch am echten Teil zu prüfen: Lage der Motorachse im Pumpenkopf (als mittig
-angenommen), Größe der DC-Einbaubuchse, Sitz des OLED-Fensters (je nach
-Modul), Bohrungen in der Lochrasterplatine.
+angenommen), Größe der DC-Einbaubuchse, Lage des OLED-Sichtfensters (keine Maßzeichnung
+vom Händler, aus Fotos abgeschätzt), Bohrungen in der Lochrasterplatine.
