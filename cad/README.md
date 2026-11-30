@@ -11,13 +11,21 @@ eigene STL-Dateien in `stl/`.
 | `stl/display-rueckdeckel.stl` | Touch-Display: Rückdeckel mit Stützen |
 | `stl/display-tischstaender.stl` | Tischständer, 65° Neigung |
 | `stl/display-wandhalter.stl` | Wandhalter (U-Schiene, Gehäuse seitlich einschieben) |
-| `stl/pumpe-distanzplatte.stl` | Distanzplatte Motor–Pumpenkopf, 6,5 mm, 4 × drucken |
+| `stl/pumpe-distanzplatte.stl` | Distanzplatte Motor–Pumpenkopf, 6,5 mm (nur ohne Pumpengehäuse nötig) |
+| `pumpengehaeuse.sc` | SolidCraft-Datei Pumpengehäuse, mit Platzhaltern für Köpfe, Motoren, Not-Aus, OLED und Platine |
+| `pumpengehaeuse_erzeugen.py` | Erzeugt `pumpengehaeuse.json`. Alle Maße stehen oben in der Datei. |
+| `stl/pumpe-gehaeuse-links.stl` | Pumpengehäuse, linke Hälfte (Kanal 1–2, Not-Aus, DC-Buchse) |
+| `stl/pumpe-gehaeuse-rechts.stl` | Pumpengehäuse, rechte Hälfte (Kanal 3–4, OLED, Antenne) |
+| `stl/pumpe-deckel-links.stl`, `stl/pumpe-deckel-rechts.stl` | Deckel des Pumpengehäuses |
+| `bilder/` | Vorschaubilder |
 
 ## Neu bauen nach Änderungen
 
 ```
 python cad/gehaeuse_erzeugen.py
 "C:\Program Files\SolidCraft\solidcraft-cli.exe" run cad/gehaeuse.json --save cad/gehaeuse.sc
+python cad/pumpengehaeuse_erzeugen.py
+"C:\Program Files\SolidCraft\solidcraft-cli.exe" run cad/pumpengehaeuse.json --save cad/pumpengehaeuse.sc
 ```
 
 ## Zusammenbau Touch-Display
@@ -43,3 +51,34 @@ Display und Gehäuse.
 Noch nicht am echten Teil geprüft: das Flachbandkabel des Displays an der
 Platinenkante (im 3D-Modell nicht enthalten) und die Lage der BOOT- und
 RESET-Taste (im Gehäuse nicht zugänglich, zum Flashen wird USB benutzt).
+
+## Pumpengehäuse (Variante 1, Frontreihe)
+
+![Vorderseite](bilder/pumpengehaeuse-vorn.png)
+
+- Außenmaß 293 × 85 × 143 mm (B × T × H). Zwei Hälften je 146,5 mm, am
+  Mittelflansch mit 6 × M3 × 12 und Muttern verbunden.
+- Pumpenköpfe C90A (57 × 57 mm) im Abstand von 68 mm. Dazwischen bleiben
+  11 mm für Deckel und Klappbügel. Unterkante der Köpfe 38 mm über dem
+  Tisch, darunter ist Platz für die Schläuche.
+- Die Frontplatte ist 6,5 mm dick und ersetzt die Distanzplatte. Die 4
+  M3-Schrauben gehen durch Kopf und Front in den Motor (Lochbild 31 mm,
+  Bohrung Ø 23 für den Motorbund).
+- Über jedem Kopf ein Lichtfenster 12 × 4 mm für die WS2812 des Kanals.
+- Links oben Not-Aus (Bohrung 22,5 mm), rechts oben OLED 0,96" in einer
+  Tasche von innen (28 × 28,5 mm, Fenster 25 × 14 mm).
+- Rückwand: DC-Buchse (Ø 11, links unten) und SMA-Antennenbuchse (Ø 6,5,
+  rechts oben). Lochrasterplatine 150 × 100 mm senkrecht an der Rückwand auf
+  4 Abstandshaltern (8 mm, Lochabstand 142 × 92 mm), über die Fuge hinweg.
+  Erst die Hälften verschrauben, dann die Platine einsetzen.
+- Lüftung: Schlitze in beiden Seitenwänden und im Deckel über der Platine.
+- Druck: Gehäusehälften auf dem Boden stehend, Deckel flach. Ohne
+  Stützmaterial, bis auf die Bohrungen in der Front (waagerecht, klein).
+
+Passtest in SolidCraft: keine Überschneidung zwischen Gehäuse und
+Platzhaltern (Köpfe, Tüllen, Motoren, Not-Aus, OLED, Platine mit 30 mm
+hohen Bauteilen).
+
+Noch am echten Teil zu prüfen: Lage der Motorachse im Pumpenkopf (als mittig
+angenommen), Größe der DC-Einbaubuchse, Sitz des OLED-Fensters (je nach
+Modul), Bohrungen in der Lochrasterplatine.
