@@ -84,6 +84,10 @@ globals:
     type: std::array<int, 4>
     restore_value: true
     initial_value: "{1, 1, 1, 1}"
+  - id: ew_bezug_eigen      # frei wählbare Bezugsmenge (l) je Kanal, Start 10 l
+    type: std::array<float, 4>
+    restore_value: true
+    initial_value: "{10.0f, 10.0f, 10.0f, 10.0f}"
   - id: uebernahme_g        # Übernahme-Zähler an die Pumpe (wie beim Not-Aus)
     type: float
     restore_value: true
@@ -146,6 +150,21 @@ text:
     optimistic: true
     restore_value: true
     initial_value: ""
+    entity_category: config
+
+select:
+  # Süßwasser: Einrichten über Wassermenge und Empfehlung.
+  # Seewasser: Tagesmenge direkt, Obergrenze zieht automatisch mit.
+  - platform: template
+    id: wassertyp
+    name: "Wassertyp"
+    icon: mdi:waves
+    options:
+      - "Süßwasser"
+      - "Seewasser"
+    initial_option: "Süßwasser"
+    optimistic: true
+    restore_value: true
     entity_category: config
 
 number:
@@ -246,6 +265,10 @@ packet_transport:
       - es_kanal
       - es_art
       - es_max
+      - es_menge
+      - es_aktiv
+      - es_erste
+      - es_letzte
       - es_uebernahme
 
 sensor:
@@ -291,6 +314,22 @@ sensor:
     internal: true
     update_interval: never
   - platform: template
+    id: es_menge
+    internal: true
+    update_interval: never
+  - platform: template
+    id: es_aktiv
+    internal: true
+    update_interval: never
+  - platform: template
+    id: es_erste
+    internal: true
+    update_interval: never
+  - platform: template
+    id: es_letzte
+    internal: true
+    update_interval: never
+  - platform: template
     id: es_uebernahme
     internal: true
     update_interval: 10s
@@ -333,6 +372,38 @@ sensor:
     id: p_lauf
     provider: aquarium-dosierpumpe
     remote_id: lauf_sensor
+  - platform: packet_transport
+    id: p_erste_k1
+    provider: aquarium-dosierpumpe
+    remote_id: erste_min_k1
+  - platform: packet_transport
+    id: p_erste_k2
+    provider: aquarium-dosierpumpe
+    remote_id: erste_min_k2
+  - platform: packet_transport
+    id: p_erste_k3
+    provider: aquarium-dosierpumpe
+    remote_id: erste_min_k3
+  - platform: packet_transport
+    id: p_erste_k4
+    provider: aquarium-dosierpumpe
+    remote_id: erste_min_k4
+  - platform: packet_transport
+    id: p_letzte_k1
+    provider: aquarium-dosierpumpe
+    remote_id: letzte_min_k1
+  - platform: packet_transport
+    id: p_letzte_k2
+    provider: aquarium-dosierpumpe
+    remote_id: letzte_min_k2
+  - platform: packet_transport
+    id: p_letzte_k3
+    provider: aquarium-dosierpumpe
+    remote_id: letzte_min_k3
+  - platform: packet_transport
+    id: p_letzte_k4
+    provider: aquarium-dosierpumpe
+    remote_id: letzte_min_k4
   - platform: packet_transport
     id: p_max_k1
     provider: aquarium-dosierpumpe
@@ -462,13 +533,19 @@ script:
             id(ew_wasser) = e_wasser;
             id(ew_empf)[k] = e_empf;
             id(ew_bezug)[k] = e_bezug;
-            id(ew_anzahl)[k] = e_anzahl;
+            id(ew_bezug_eigen)[k] = e_bezug_eigen;
           }
-          id(es_art).publish_state(e_modus == 1 ? 2.0f : 1.0f);
+          if (e_modus != 1) id(ew_anzahl)[k] = e_anzahl;
+          // Zeitfenster (bei "nur Obergrenze" nicht senden: -1)
+          id(es_erste).publish_state(e_modus == 1 ? -1.0f : (float) e_erste);
+          id(es_letzte).publish_state(e_modus == 1 ? -1.0f : (float) e_letzte);
+          // Art: 1 = Süßwasser-Einrichtung, 2 = nur Obergrenze, 3 = Seewasser (Tagesmenge direkt)
+          id(es_art).publish_state(e_modus == 1 ? 2.0f : (e_modus == 2 ? 3.0f : 1.0f));
           id(es_max).publish_state(e_max_neu);
+          id(es_menge).publish_state(e_menge);
           id(es_wasser).publish_state(e_wasser);
           id(es_empf).publish_state(e_empf);
-          id(es_bezug).publish_state((float) e_bezug);
+          id(es_bezug).publish_state(bezug_l());   // Bezugsmenge in Litern (1, eigene, 100)
           id(es_anzahl).publish_state((float) e_anzahl);
           id(es_kanal).publish_state((float) e_kanal);
       - delay: 1s
@@ -477,6 +554,23 @@ script:
           id(es_uebernahme).publish_state(id(uebernahme_g));
           ESP_LOGW("dosierung", "%s Kanal %d an die Pumpe gesendet",
                    aquarium_ui::e_modus == 1 ? "Obergrenze" : "Einrichtung", aquarium_ui::e_kanal);
+  # Kanal an der Pumpe ein- oder ausschalten (Art 4), gleicher Übernahme-Weg.
+  - id: kanal_schalten
+    mode: single
+    parameters:
+      kanal: int
+      aktiv: bool
+    then:
+      - lambda: |-
+          id(es_art).publish_state(4.0f);
+          id(es_kanal).publish_state((float) kanal);
+          id(es_aktiv).publish_state(aktiv ? 1.0f : 0.0f);
+          id(es_max).publish_state(-1.0f);
+      - delay: 1s
+      - lambda: |-
+          id(uebernahme_g) += 1.0f;
+          id(es_uebernahme).publish_state(id(uebernahme_g));
+          ESP_LOGW("dosierung", "Kanal %d %s an die Pumpe gesendet", kanal, aktiv ? "aktivieren" : "deaktivieren");
   # Not-Aus und Freigabe an die Pumpe (Zähler erhöhen).
   - id: notaus_senden
     mode: queued
@@ -742,13 +836,22 @@ display:
             id(p_ueber_max_k1).state, id(p_ueber_max_k2).state, id(p_ueber_max_k3).state, id(p_ueber_max_k4).state};
           for (int k = 0; k < DOS_KANAELE; k++) {
             const int y = DOS_Y0 + k * DOS_H;
+            // Farbmarkierung des Kanals: Streifen links, Kanalnummer in Kanalfarbe.
+            // Deaktivierte Kanäle in abgeschwächter Farbe.
+            const bool kanal_an = !verbunden || aktiv[k];
+            const Color kf = kanal_an ? kanal_farbe(k + 1) : kanal_farbe_aus(k + 1);
+            it.filled_rectangle(0, y - 2, 6, 46, kf);
+            // Kanalnummer und Lösungsname in Kanalfarbe.
             char zeile[64];
             if (loesung[k].empty()) {
-              snprintf(zeile, sizeof(zeile), "Kanal %d: antippen zum Einrichten", k + 1);
-              it.print(RAND, y, id(schrift_klein), FARBE_GRAU, TextAlign::TOP_LEFT, zeile);
+              snprintf(zeile, sizeof(zeile), "Kanal %d", k + 1);
+              int x1, y1, bw, bh;
+              it.get_text_bounds(RAND, y, zeile, id(schrift_klein), TextAlign::TOP_LEFT, &x1, &y1, &bw, &bh);
+              it.print(RAND, y, id(schrift_klein), kf, TextAlign::TOP_LEFT, zeile);
+              it.print(RAND + bw, y, id(schrift_klein), FARBE_GRAU, TextAlign::TOP_LEFT, ": antippen zum Einrichten");
             } else {
               snprintf(zeile, sizeof(zeile), "Kanal %d: %s", k + 1, loesung[k].c_str());
-              it.print(RAND, y, id(schrift_klein), Color::WHITE, TextAlign::TOP_LEFT, zeile);
+              it.print(RAND, y, id(schrift_klein), kf, TextAlign::TOP_LEFT, zeile);
             }
             // Name nutzt die ganze obere Zeile (bis 20 Zeichen).
             // Menge steht rechts neben dem Balken.
@@ -768,9 +871,11 @@ display:
               anteil = menge[k] > 0.0f ? heute[k] / menge[k] : 0.0f;
               farbe = Color::WHITE;
             }
-            const Color balkenfarbe = (k == laeuft && verbunden) ? FARBE_AKTIV
-                                     : (anteil >= 0.999f ? FARBE_OK : Color(0, 90, 140));
-            balken(it, RAND, y + 26, 330, 16, anteil, balkenfarbe);
+            // Balken in Kanalfarbe, grün wenn die Tagesmenge erreicht ist.
+            // Läuft der Kanal gerade, steht ein Pfeil vor dem Balken.
+            const Color balkenfarbe = anteil >= 0.999f ? FARBE_OK : kf;
+            balken(it, RAND + 4, y + 26, 326, 16, anteil, balkenfarbe);
+            if (k == laeuft && verbunden) it.filled_triangle(RAND - 4, y + 26, RAND - 4, y + 42, RAND + 3, y + 34, Color::WHITE);
             it.print(BREITE - RAND, y + 34, id(schrift_klein), farbe, TextAlign::CENTER_RIGHT, werte);
           }
 
@@ -861,7 +966,20 @@ display:
           const std::string loesung[4] = {
             id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
           const int k = id(menue_kanal);
-          aquarium_ui::kanal_menue(it, id(schrift_klein), k, loesung[(k - 1) & 3]);
+          const bool aktiv[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
+          aquarium_ui::kanal_menue(it, id(schrift_klein), k, loesung[(k - 1) & 3], aktiv[(k - 1) & 3],
+                                   id(pumpe_verbunden).state);
+
+      # -------------------------------------------------------- Aquarium
+      - id: seite_aquarium
+        lambda: |-
+          using namespace aquarium_ui;
+          auto zeit = id(ntp_zeit).now();
+          it.fill(Color::BLACK);
+          kopfzeile(it, id(schrift_klein), "Aquarium", zeit, id(pumpe_verbunden).state && id(p_notaus).state);
+          const auto idx = id(wassertyp).active_index();
+          aquarium_seite(it, id(schrift_klein), idx.has_value() ? (int) *idx : 0);
+          navigation(it, id(schrift_klein), 3);
 
       # ---------------------------------------- Einrichtungs-Assistent
       - id: seite_einrichten
@@ -971,9 +1089,10 @@ touchscreen:
             const int antwort = frage_treffer(x, y);
             if (antwort == 1) {
               e_max_neu = -1.0f;
-              id(anzeige).show_page(id(seite_einrichten));
+              id(anzeige).show_page(b_aktion == 2 ? id(seite_kanal_menue) : id(seite_einrichten));
             } else if (antwort == 2) {
-              id(einrichtung_senden).execute();
+              if (b_aktion == 2) id(kanal_schalten).execute(e_kanal, true);
+              else id(einrichtung_senden).execute();
               id(anzeige).show_page(id(seite_dosierung));
             }
             neu_zeichnen = antwort != 0;
@@ -982,21 +1101,48 @@ touchscreen:
             const int k = id(menue_kanal) - 1;
             const float max_pumpe[4] = {id(p_max_k1).state, id(p_max_k2).state, id(p_max_k3).state, id(p_max_k4).state};
             const float max_alt = id(pumpe_verbunden).state ? max_pumpe[k] : NAN;
+            const bool aktiv[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
+            const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state,
+                                    id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+            const auto wt = id(wassertyp).active_index();
+            const bool seewasser = wt.has_value() && *wt == 1;
             if (wahl == 1) {
-              // Vorschläge: zuletzt eingegebene Werte dieses Kanals
-              e_wasser = id(ew_wasser);
-              e_empf = id(ew_empf)[k];
-              e_bezug = std::max(0, std::min(2, id(ew_bezug)[k]));
+              // Vorschläge: zuletzt eingegebene Werte dieses Kanals, Zeitfenster von der Pumpe
               e_anzahl = std::max(1, std::min(12, id(ew_anzahl)[k]));
-              einrichten_start(k + 1, max_alt);
+              e_bezug_eigen = id(ew_bezug_eigen)[k] >= 1.0f ? id(ew_bezug_eigen)[k] : 10.0f;
+              e_bezug_eingabe = false;
+              const float erste[4] = {id(p_erste_k1).state, id(p_erste_k2).state, id(p_erste_k3).state, id(p_erste_k4).state};
+              const float letzte[4] = {id(p_letzte_k1).state, id(p_letzte_k2).state, id(p_letzte_k3).state, id(p_letzte_k4).state};
+              e_erste = (id(pumpe_verbunden).state && !std::isnan(erste[k])) ? (int) erste[k] : 480;
+              e_letzte = (id(pumpe_verbunden).state && !std::isnan(letzte[k])) ? (int) letzte[k] : 1200;
+              if (e_letzte < e_erste) e_letzte = e_erste;
+              if (seewasser) {
+                seewasser_start(k + 1, id(pumpe_verbunden).state ? menge[k] : NAN);
+              } else {
+                e_wasser = id(ew_wasser);
+                e_empf = id(ew_empf)[k];
+                e_bezug = std::max(0, std::min(2, id(ew_bezug)[k]));
+                einrichten_start(k + 1, max_alt);
+              }
               id(anzeige).show_page(id(seite_einrichten));
             } else if (wahl == 2) {
               obergrenze_start(k + 1, max_alt);
               id(anzeige).show_page(id(seite_einrichten));
             } else if (wahl == 3) {
+              // Ein/Aus: Deaktivieren sofort, Aktivieren nur nach Rückfrage.
+              if (id(pumpe_verbunden).state) {
+                if (aktiv[k]) {
+                  id(kanal_schalten).execute(k + 1, false);
+                  id(anzeige).show_page(id(seite_dosierung));
+                } else {
+                  rueckfrage_aktivieren(k + 1);
+                  id(anzeige).show_page(id(seite_rueckfrage));
+                }
+              }
+            } else if (wahl == 4) {
               tastatur_oeffnen(k + 1, loesung[k]->state, 20);
               id(anzeige).show_page(id(seite_tastatur));
-            } else if (wahl == 4) {
+            } else if (wahl == 5) {
               id(anzeige).show_page(id(seite_dosierung));
             }
             neu_zeichnen = wahl != 0;
@@ -1015,9 +1161,11 @@ touchscreen:
               } else if (erg == W_RUECKFRAGE) {
                 id(anzeige).show_page(id(seite_rueckfrage));
               }
-            } else if (e_modus == 1 || e_schritt <= 2) {
+            } else if (e_modus == 1 || (e_modus == 2 && e_schritt == 1) || (e_modus == 0 && e_schritt <= 2)) {
               if (!zahlenfeld_taste(x, y)) bezug_taste(x, y);
-            } else if (e_schritt == 3 && y >= 110 && y < 166) {
+            } else if (e_modus != 1 && e_schritt == schritt_zeit()) {
+              zeit_taste(x, y);
+            } else if (e_schritt == schritt_anzahl() && y >= 110 && y < 166) {
               const int r = plusminus_richtung(x);
               e_anzahl = std::max(1, std::min(12, e_anzahl + r));
             }
@@ -1029,6 +1177,13 @@ touchscreen:
                 id(seite_start), id(seite_dosierung), id(seite_licht), id(seite_optionen)};
               id(anzeige).show_page(ziele[nav]);
               neu_zeichnen = true;
+            } else if (seite == id(seite_aquarium)) {
+              const int wahl = aquarium_treffer(x, y);
+              if (wahl >= 0) {
+                id(wassertyp).make_call().set_index(wahl).perform();
+                ESP_LOGI("eingabe", "Wassertyp: %s", wahl == 1 ? "Seewasser" : "Süßwasser");
+                neu_zeichnen = true;
+              }
             } else if (seite == id(seite_geraete)) {
               if (ledtest_treffer(y)) {
                 id(rgb_test).execute();
@@ -1051,8 +1206,8 @@ touchscreen:
                 tastatur_oeffnen(ZIEL_ORT, id(wetter_ort).state, 28);
                 id(anzeige).show_page(id(seite_tastatur));
                 neu_zeichnen = true;
-              } else if (geraete_treffer(y)) {
-                id(anzeige).show_page(id(seite_geraete));
+              } else if (geraete_treffer(x, y) != 0) {
+                id(anzeige).show_page(geraete_treffer(x, y) == 1 ? id(seite_aquarium) : id(seite_geraete));
                 neu_zeichnen = true;
               } else {
                 const int zeile = plusminus_zeile(y);

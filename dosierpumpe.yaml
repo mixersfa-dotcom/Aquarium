@@ -208,6 +208,14 @@ packet_transport:
       - max_sensor_k2
       - max_sensor_k3
       - max_sensor_k4
+      - erste_min_k1
+      - erste_min_k2
+      - erste_min_k3
+      - erste_min_k4
+      - letzte_min_k1
+      - letzte_min_k2
+      - letzte_min_k3
+      - letzte_min_k4
       - lauf_sensor
     binary_sensors:
       - notaus_status
@@ -593,7 +601,31 @@ sensor:
     provider: aquarium-display
     remote_id: es_kanal
     internal: true
-  # Art der Übernahme: 1 = Einrichtung, 2 = nur Obergrenze.
+  # Zeitfenster (Minute des Tages) für Art 1 und 3
+  - platform: packet_transport
+    id: d_erste
+    provider: aquarium-display
+    remote_id: es_erste
+    internal: true
+  - platform: packet_transport
+    id: d_letzte
+    provider: aquarium-display
+    remote_id: es_letzte
+    internal: true
+  # Seewasser: Tagesmenge direkt (Art 3)
+  - platform: packet_transport
+    id: d_menge
+    provider: aquarium-display
+    remote_id: es_menge
+    internal: true
+  # Kanal ein/aus (Art 4): 1 = aktivieren, 0 = deaktivieren
+  - platform: packet_transport
+    id: d_aktiv
+    provider: aquarium-display
+    remote_id: es_aktiv
+    internal: true
+  # Art der Übernahme: 1 = Süßwasser-Einrichtung, 2 = nur Obergrenze,
+  # 3 = Seewasser (Tagesmenge direkt, Obergrenze = Tagesmenge), 4 = Kanal ein/aus.
   - platform: packet_transport
     id: d_art
     provider: aquarium-display
@@ -621,7 +653,17 @@ sensor:
           if (k < 0 || k > 3) { ESP_LOGW("dosierung", "Übernahme vom Display: ungültiger Kanal"); return; }
           const int art = std::isnan(id(d_art).state) ? 1 : (int) id(d_art).state;
 
-          // Obergrenze, am Display bestätigt
+          // Art 4: Kanal ein- oder ausschalten
+          if (art == 4) {
+            esphome::switch_::Switch *aktiv[4] = {id(aktiv_k1), id(aktiv_k2), id(aktiv_k3), id(aktiv_k4)};
+            const bool an = id(d_aktiv).state > 0.5f;
+            ESP_LOGW("dosierung", "Kanal %d vom Display %s", k + 1, an ? "aktiviert" : "deaktiviert");
+            if (an) aktiv[k]->turn_on(); else aktiv[k]->turn_off();
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+
+          // Obergrenze, am Display bestätigt (bei Art 3 automatisch = Tagesmenge)
           const float m = id(d_max).state;
           if (!std::isnan(m) && m >= 0.0f) {
             float *max_g[4] = {&id(max_g_k1), &id(max_g_k2), &id(max_g_k3), &id(max_g_k4)};
@@ -643,6 +685,40 @@ sensor:
             return;
           }
 
+          // Zeitfenster (Art 1 und 3): erste und letzte Gabe als Minute des Tages
+          const float ze = id(d_erste).state, zl = id(d_letzte).state;
+          if (!std::isnan(ze) && !std::isnan(zl) && ze >= 0 && ze < 1440 && zl >= 0 && zl < 1440) {
+            esphome::datetime::TimeEntity *erste[4] = {id(erste_k1), id(erste_k2), id(erste_k3), id(erste_k4)};
+            esphome::datetime::TimeEntity *letzte[4] = {id(letzte_k1), id(letzte_k2), id(letzte_k3), id(letzte_k4)};
+            const int e_min = (int) ze, l_min = std::max((int) zl, (int) ze);
+            auto c1 = erste[k]->make_call();
+            c1.set_hour(e_min / 60); c1.set_minute(e_min % 60); c1.set_second(0); c1.perform();
+            auto c2 = letzte[k]->make_call();
+            c2.set_hour(l_min / 60); c2.set_minute(l_min % 60); c2.set_second(0); c2.perform();
+            ESP_LOGW("dosierung", "Kanal %d: Zeitfenster %02d:%02d bis %02d:%02d", k + 1,
+                     e_min / 60, e_min % 60, l_min / 60, l_min % 60);
+          }
+
+          // Art 3: Seewasser, Tagesmenge direkt. Die Obergrenze wurde oben
+          // schon auf die Tagesmenge gesetzt.
+          if (art == 3) {
+            const float menge = id(d_menge).state, n = id(d_anzahl).state;
+            if (std::isnan(menge) || std::isnan(n)) {
+              ESP_LOGW("dosierung", "Seewasser-Einrichtung vom Display unvollständig, nicht übernommen");
+              return;
+            }
+            esphome::select::Select *eingabe[4] = {id(eingabe_k1), id(eingabe_k2), id(eingabe_k3), id(eingabe_k4)};
+            esphome::number::Number *tages[4] = {id(tagesmenge_k1), id(tagesmenge_k2), id(tagesmenge_k3), id(tagesmenge_k4)};
+            esphome::number::Number *anzahl[4] = {id(anzahl_k1), id(anzahl_k2), id(anzahl_k3), id(anzahl_k4)};
+            ESP_LOGW("dosierung", "Seewasser-Einrichtung vom Display für Kanal %d: %.2f ml in %.0f Gaben",
+                     k + 1, menge, n);
+            eingabe[k]->make_call().set_index(0).perform();     // erst auf "Tagesmenge direkt"
+            tages[k]->make_call().set_value(menge).perform();   // läuft durch die normale Prüfung
+            anzahl[k]->make_call().set_value(n).perform();
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+
           const float w = id(d_wasser).state, e = id(d_empf).state, b = id(d_bezug).state, n = id(d_anzahl).state;
           if (std::isnan(w) || std::isnan(e) || std::isnan(b) || std::isnan(n)) {
             ESP_LOGW("dosierung", "Einrichtung vom Display unvollständig, nicht übernommen");
@@ -650,13 +726,14 @@ sensor:
           }
           esphome::number::Number *empf[4] = {id(empf_k1), id(empf_k2), id(empf_k3), id(empf_k4)};
           esphome::number::Number *anzahl[4] = {id(anzahl_k1), id(anzahl_k2), id(anzahl_k3), id(anzahl_k4)};
-          esphome::select::Select *bezug[4] = {id(bezug_k1), id(bezug_k2), id(bezug_k3), id(bezug_k4)};
+          esphome::number::Number *bezug[4] = {id(bezug_k1), id(bezug_k2), id(bezug_k3), id(bezug_k4)};
           esphome::select::Select *eingabe[4] = {id(eingabe_k1), id(eingabe_k2), id(eingabe_k3), id(eingabe_k4)};
-          ESP_LOGW("dosierung", "Einrichtung vom Display für Kanal %d: %.0f l, %.2f ml pro %s, %.0f Gaben",
-                   k + 1, w, e, b < 0.5f ? "1 l" : (b < 1.5f ? "10 l" : "100 l"), n);
+          // b = Bezugsmenge in Litern (z. B. 1, 10, 33, 100)
+          ESP_LOGW("dosierung", "Einrichtung vom Display für Kanal %d: %.0f l, %.2f ml pro %.0f l, %.0f Gaben",
+                   k + 1, w, e, b, n);
           id(wasser).make_call().set_value(w).perform();
           empf[k]->make_call().set_value(e).perform();
-          bezug[k]->make_call().set_index((size_t) std::max(0, std::min(2, (int) lroundf(b)))).perform();
+          bezug[k]->make_call().set_value(std::max(1.0f, std::min(1000.0f, b))).perform();
           anzahl[k]->make_call().set_value(n).perform();
           eingabe[k]->make_call().set_index(1).perform();
           id(quittung_bis) = millis() + 1500;
