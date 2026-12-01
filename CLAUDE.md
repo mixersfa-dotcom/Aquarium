@@ -31,9 +31,29 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
    - **Board (festgelegt 2026-12-01):** **ESP32-WROOM-32U DevKitC V4** (USB-C, externe Antenne), in ESPHome `board: esp32dev`. Die Antenne muss angeschlossen sein, bevor das Gerät funkt.
    - **Pins (festgelegt 2026-12-01):** Kanal 1–11 = GPIO 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32. PWM 1 kHz. Frei: GPIO 4, 13, 14, 33 sowie die Eingänge 34, 35, 36, 39.
    - Wetterort: Das Display sucht den Ort per Namen (Open-Meteo-Ortssuche) und sendet die Koordinaten per ESP-NOW. In Home Assistant können die Koordinaten auch direkt gesetzt werden.
-3. **Touch-Display** (fertiges ESP32-Touch-Display-Board mit eigenem Controller): zeigt Werte der beiden anderen Geräte an und nimmt Eingaben entgegen. Der Ort für die Wetterdaten wird über Display bzw. Tastatur eingegeben. **Modell: LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (siehe unten).
+3. **Touch-Display** (fertiges ESP32-Touch-Display-Board mit eigenem Controller): zeigt Werte der beiden anderen Geräte an und nimmt Eingaben entgegen. Der Ort für die Wetterdaten wird über Display bzw. Tastatur eingegeben.
+   - **Neu (Entscheidung 2026-12-01): Waveshare ESP32-S3-Touch-LCD-4.3B**, Oberfläche mit **LVGL** (siehe unten). Noch nicht gekauft, noch nicht getestet.
+   - Bisher: **LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (`touch-display.yaml`). Bleibt lauffähig, bis das neue Display läuft.
 
-### Touch-Display E32R40T (bestätigt)
+### Touch-Display Waveshare ESP32-S3-Touch-LCD-4.3B (neu)
+
+Quelle: offizieller Schaltplan `ESP32-S3-Touch-LCD-4.3B-Sch.pdf` und Beispiele im Repository waveshareteam/ESP32-S3-Touch-LCD-4.3B (gelesen 2026-12-01). Nur diese Pins verwenden.
+
+- Modul: ESP32-S3-WROOM-1-N16R8 (16 MB Flash, 8 MB Octal-PSRAM). WLAN vorhanden, ESP-NOW möglich.
+- Display: 4,3", 800 × 480, RGB parallel 16 Bit, Pixeltakt 16 MHz. Die Pins entsprechen dem ESPHome-Modell `ESP32-S3-TOUCH-LCD-4.3` (`mipi_rgb`): DE 5, HSYNC 46, VSYNC 3, PCLK 7, R 1/2/42/41/40, G 39/0/45/48/47/21, B 14/38/18/17/10.
+- I2C (Touch, IO-Expander, RTC): SDA = IO8, SCL = IO9.
+- Touch: GT911 kapazitiv, IRQ = IO4, Reset = EXIO1.
+- IO-Expander: CH422G (I2C). EXIO0 = DI0, EXIO1 = Touch-Reset, EXIO2 = Hintergrundbeleuchtung an/aus (DISP), EXIO3 = LCD-Reset, EXIO4 = SD-CS, EXIO5 = DI1. OD0/OD1 = DO0/DO1.
+- **Hintergrundbeleuchtung nur an/aus** (über EXIO2), laut Schaltplan nicht per PWM dimmbar.
+- RS485 (isoliert): RXD = IO43, TXD = IO44. Das sind die Pins von UART0, das Log läuft deshalb über USB (USB-Serial-JTAG).
+- CAN (isoliert): TX = IO15, RX = IO16.
+- USB: IO19/IO20 (USB-C).
+- SD-Karte: MOSI IO11, SCK IO12, MISO IO13, CS über EXIO4.
+- RTC PCF85063A am I2C-Bus, Interrupt IO6.
+- Versorgung: VIN über Schraubklemme, Schaltregler SY8293 auf 5 V, Schutzdiode SMAJ36CA. 12 V passen.
+- Freie GPIOs: praktisch keine. Nutzbar wären IO15/IO16, wenn CAN nicht gebraucht wird.
+
+### Touch-Display E32R40T (bisher, bestätigt)
 
 Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Display (Abschnitt 4.2). Nur diese Pins verwenden, nichts anderes annehmen.
 
