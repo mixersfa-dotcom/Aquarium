@@ -8,6 +8,8 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
 
 1. **Dosierpumpe** (ESP32): 4 Kanäle (mindestens 3), je eine **Schlauchpumpe** (Peristaltik) an einem Schrittmotor **NEMA 17 flach** mit Treiber TMC2209. Zusätzlich ein Status-LED-Display am Modul.
    - Controller (laut Nutzer, 2026-11-29): **ESP32-WROOM-32U** mit externer 2,4-GHz-Antenne (U.FL). Gleicher Chip und gleiche GPIOs wie ESP32-WROOM-32, in ESPHome `board: esp32dev`. Die Antenne muss angeschlossen sein, bevor das Gerät funkt.
+   - Board (laut Nutzer, 2026-12-01): **ESP32-WROOM-32U DevKitC V4** aus dem 3er-Pack (wie bei der Lichtsteuerung). Schaltplan und Lochraster-Layout der Pumpe (Europlatine 160 × 100 mm): `doku/verkabelung-dosierpumpe.md`.
+   - OLED (bestellt): 0,96" SSD1306 **zweifarbig** – obere 16 Pixelreihen gelb (Zustand, Uhrzeit), untere 48 blau (Kanäle).
    - Motordaten (bestätigt 2026-11-29): 42 × 23 mm, 2-phasig, 4 Leitungen, Haltemoment 0,16 Nm, 1,8° (200 Schritte/Umdrehung), 3,6 V / 1,0 A, Wicklungswiderstand 3,6 Ω.
    - Treiber: **BIGTREETECH TMC2209 V1.3** (Messwiderstand 0,11 Ω), per UART angesteuert. Treiberstrom: nie über 1,0 A einstellen. 16 Mikroschritte. Die UART-Einstellung wird vor jedem Lauf geschrieben und zurückgelesen. Ohne Bestätigung wird nicht gepumpt, weil sonst MS1/MS2 die Mikroschritte bestimmen (Kanal 1 würde doppelt so viel fördern).
    - Die Pumpen können in beide Richtungen fördern. Trotzdem gibt es pro Kanal eine Einstellung für die Drehrichtung.
@@ -25,10 +27,40 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
      | WS2812 Daten (4 LEDs, eine pro Kanal) | 23 |
      | Not-Aus-Taster (Öffner gegen GND, 10 kΩ Pull-up, High = Not-Aus) | 34 |
      | Reserviert für RS485 TX / RX | 14 / 35 |
-2. **Lichtsteuerung** (ESP32): ca. 7 PWM-Kanäle, Tagesverlauf mit Dimmung nach aktuellen Wetterdaten.
-3. **Touch-Display** (fertiges ESP32-Touch-Display-Board mit eigenem Controller): zeigt Werte der beiden anderen Geräte an und nimmt Eingaben entgegen. Der Ort für die Wetterdaten wird über Display bzw. Tastatur eingegeben. **Modell: LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (siehe unten).
+2. **Lichtsteuerung** (ESP32): **11 PWM-Kanäle** (festgelegt 2026-12-01, Kanal 8–11 Reserve; jeder Kanal kann an einen anderen gekoppelt werden), Tagesverlauf mit Dimmung nach aktuellen Wetterdaten.
+   - Firmware `lichtsteuerung.yaml` (Stand 2026-12-01).
+   - **Festgelegt (2026-12-01):** 12-V-LED-Streifen, **gerechnet mit 30 W pro Kanal** (2,5 A, zusammen 330 W). Pro Kanal ein MOSFET **IRLB8721**, selbst auf einer Europlatine 160 × 100 mm gelötet (100 Ω GPIO→Gate, 10 kΩ Gate→GND). ESP32 und Step-down sitzen daneben, der ESP32 hängt über Stecker J1 daran. +12 V zu den Streifen über Kfz-Sicherungsverteiler (11 × 4 A, dazu 1 A für den Step-down), Hauptsicherung 40 A, Netzteil mind. 400 W. Schaltplan und Lochraster-Layout: `doku/verkabelung-lichtsteuerung.md`.
+   - **Board (festgelegt 2026-12-01):** **ESP32-WROOM-32U DevKitC V4** (USB-C, externe Antenne), in ESPHome `board: esp32dev`. Die Antenne muss angeschlossen sein, bevor das Gerät funkt.
+   - **Pins (festgelegt 2026-12-01):** Kanal 1–11 = GPIO 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32. PWM 1 kHz. Frei: GPIO 4, 13, 14, 33 sowie die Eingänge 34, 35, 36, 39.
+   - Wetterort: Das Display sucht den Ort per Namen (Open-Meteo-Ortssuche) und sendet die Koordinaten per ESP-NOW. In Home Assistant können die Koordinaten auch direkt gesetzt werden.
+3. **Touch-Display** (fertiges ESP32-Touch-Display-Board mit eigenem Controller): zeigt Werte der beiden anderen Geräte an und nimmt Eingaben entgegen. Der Ort für die Wetterdaten wird über Display bzw. Tastatur eingegeben.
+   - **Neu (Entscheidung 2026-12-01): Waveshare ESP32-S3-Touch-LCD-4.3B** (IPS, Typ B), Oberfläche mit **LVGL** (siehe unten). Bestellt am 2026-12-01, noch nicht getestet.
+   - Firmware `touch-display-43b.yaml` (kompiliert, nicht am Gerät getestet). Aufbau: `packages/display43b/` mit `hardware.yaml`, `einstellungen.yaml`, `funk.yaml`, `oberflaeche.yaml`, Logik in `include/bedienung.h`. Stil laut Vorschau: dunkel, Karten, Türkis als Akzent. Gleicher Gerätename `aquarium-display` wie das alte Display: es darf nur eines laufen.
+   - Hilfeseite (Fragezeichen oben rechts): QR-Code auf `doku/anleitung.md` (Adresse in der Substitution `hilfe_url`) und Kurzanleitung. Die Anleitung bei Änderungen an der Bedienung mitpflegen.
+   - SD-Karte wird nicht gebraucht (Einstellungen im Flash).
+   - Bildschirm geht nach einstellbarer Zeit aus (Hintergrundbeleuchtung nur an/aus). Die erste Berührung weckt nur, außer auf der Stelle des Not-Aus-Knopfs: dort löst sie den Not-Aus sofort aus.
+   - Symbolschrift `fonts/materialdesignicons-webfont.ttf` liegt im Projekt (Lizenz daneben), weil GitHub-Downloads beim Bauen in der Cloud gesperrt sind.
+   - Bisher: **LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (`touch-display.yaml`). Bleibt lauffähig, bis das neue Display läuft.
 
-### Touch-Display E32R40T (bestätigt)
+### Touch-Display Waveshare ESP32-S3-Touch-LCD-4.3B (neu)
+
+Quelle: offizieller Schaltplan `ESP32-S3-Touch-LCD-4.3B-Sch.pdf` und Beispiele im Repository waveshareteam/ESP32-S3-Touch-LCD-4.3B (gelesen 2026-12-01). Nur diese Pins verwenden.
+
+- Modul: ESP32-S3-WROOM-1-N16R8 (16 MB Flash, 8 MB Octal-PSRAM). WLAN vorhanden, ESP-NOW möglich.
+- Display: 4,3", 800 × 480, RGB parallel 16 Bit, Pixeltakt 16 MHz. Die Pins entsprechen dem ESPHome-Modell `ESP32-S3-TOUCH-LCD-4.3` (`mipi_rgb`): DE 5, HSYNC 46, VSYNC 3, PCLK 7, R 1/2/42/41/40, G 39/0/45/48/47/21, B 14/38/18/17/10.
+- I2C (Touch, IO-Expander, RTC): SDA = IO8, SCL = IO9.
+- Touch: GT911 kapazitiv, IRQ = IO4, Reset = EXIO1.
+- IO-Expander: CH422G (I2C). EXIO0 = DI0, EXIO1 = Touch-Reset, EXIO2 = Hintergrundbeleuchtung an/aus (DISP), EXIO3 = LCD-Reset, EXIO4 = SD-CS, EXIO5 = DI1. OD0/OD1 = DO0/DO1.
+- **Hintergrundbeleuchtung nur an/aus** (über EXIO2), laut Schaltplan nicht per PWM dimmbar.
+- RS485 (isoliert): RXD = IO43, TXD = IO44. Das sind die Pins von UART0, das Log läuft deshalb über USB (USB-Serial-JTAG).
+- CAN (isoliert): TX = IO15, RX = IO16.
+- USB: IO19/IO20 (USB-C).
+- SD-Karte: MOSI IO11, SCK IO12, MISO IO13, CS über EXIO4.
+- RTC PCF85063A am I2C-Bus, Interrupt IO6.
+- Versorgung: VIN über Schraubklemme, Schaltregler SY8293 auf 5 V, Schutzdiode SMAJ36CA. 12 V passen.
+- Freie GPIOs: praktisch keine. Nutzbar wären IO15/IO16, wenn CAN nicht gebraucht wird.
+
+### Touch-Display E32R40T (bisher, bestätigt)
 
 Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Display (Abschnitt 4.2). Nur diese Pins verwenden, nichts anderes annehmen.
 
@@ -88,7 +120,9 @@ Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Disp
 
 ## Lichtlogik
 
-- 7 Kanäle, Helligkeit pro Kanal über den Tag.
+- 11 Kanäle, Helligkeit pro Kanal über den Tag. Ein Kanal kann an einen anderen gekoppelt werden und läuft dann genau wie dieser.
+- Pro Kanal sind Name und Farbe am Display einstellbar (nur Anzeige, gespeichert auf dem Display). Name und Balken erscheinen in der Kanalfarbe. Bei „automatisch“ wird die Farbe am Namen erkannt (z. B. „Blau“ → blau).
+- **Mondlicht (2026-12-01):** Ein Kanal kann als Mondkanal gewählt werden. Nachts leuchtet er nach der Mondphase (aus dem Datum berechnet, weltweit gleich; Wolken dimmen mit) oder mit fester Stärke. Optional läuft er tagsüber im normalen Tagesverlauf mit. Übergang weich mit der Tageskurve. Einstellbar am Display (Seite „Mondlicht“, Übernahme per Zähler wie bei den Kanälen) und in Home Assistant.
 - Wetter (z. B. Bewölkung) dimmt das Licht, ohne die Kanalverhältnisse zu zerstören.
 - Bei Ausfall der Wetterdaten wird auf einen festen Standard-Tagesverlauf zurückgefallen.
 
@@ -97,6 +131,7 @@ Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Disp
 - Arbeite im Modus „Ask permissions“. Vor dem Flashen immer kurz sagen, welches Gerät und welcher Port gemeint sind.
 - Zugangsdaten (WLAN, API-Schlüssel, OTA-Passwort, Home-Assistant-Token) stehen nur in `secrets.yaml`. Niemals in andere Dateien schreiben, in Logs ausgeben oder committen. `secrets.yaml` gehört in `.gitignore`.
 - Erst `esphome config`, dann `esphome compile`, dann erst flashen.
+- **Display-Änderungen immer in BEIDEN Varianten umsetzen (Vorgabe des Nutzers, 2026-12-01):** neues Display 4.3B (`touch-display-43b.yaml`, `packages/display43b/`, `include/bedienung.h`) **und** bisheriges E32R40T (`touch-display.yaml`, `include/aquarium_ui.h`). Funktionen gleich, Aussehen an die jeweilige Größe angepasst. Beide prüfen und kompilieren.
 - Bei jeder Änderung an Dosiermengen oder Sicherheitswerten die Wirkung im Klartext erklären.
 - Keine Annahmen über Hardware, die hier als „offen“ steht. Nachfragen.
 - **Stückliste `doku/stueckliste.md` immer aktuell halten:** Ändert sich etwas an Hardware, Verkabelung oder Bauteilen, oder meldet der Nutzer ein Teil als gekauft oder vorhanden, die Stückliste im selben Zug anpassen (Status vorhanden/bestellt/kaufen/prüfen, neue Teile ergänzen, wegfallende streichen) und es kurz erwähnen.

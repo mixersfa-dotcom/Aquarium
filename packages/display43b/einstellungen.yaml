@@ -1,0 +1,398 @@
+# Einstellungen des Touch-Displays 4.3B (Package).
+# Alles, was im Flash gespeichert wird und in Home Assistant erscheint.
+# Texte (Lösungsnamen, Lichtnamen, Wetterort) und Lichtfarben liegen nur auf
+# dem Display, weil packet_transport keine Texte übertragen kann.
+
+globals:
+  # Zähler für Not-Aus und Freigabe an die Pumpe (steigende Zähler, siehe CLAUDE.md).
+  - id: notaus_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: freigabe_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  # Not-Aus gedrückt, aber von der Pumpe noch nicht bestätigt.
+  - id: notaus_wartet
+    type: bool
+    initial_value: "false"
+  # Übernahme-Zähler für die Einrichtung eines Dosierkanals.
+  - id: uebernahme_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  # Zuletzt eingegebene Werte des Assistenten (Vorschlag beim nächsten Mal).
+  - id: ew_wasser
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: ew_empf
+    type: std::array<float, 4>
+    restore_value: true
+  - id: ew_bezug
+    type: std::array<int, 4>
+    restore_value: true
+    initial_value: "{2, 2, 2, 2}"
+  - id: ew_anzahl
+    type: std::array<int, 4>
+    restore_value: true
+    initial_value: "{1, 1, 1, 1}"
+  - id: ew_bezug_eigen      # frei wählbare Bezugsmenge (l) je Kanal, Start 10 l
+    type: std::array<float, 4>
+    restore_value: true
+    initial_value: "{10.0f, 10.0f, 10.0f, 10.0f}"
+  # Kanal, dessen Menü gerade offen ist (Dosierung 1..4, Licht 1..11).
+  - id: menue_kanal
+    type: int
+    initial_value: "1"
+  - id: licht_kanal
+    type: int
+    initial_value: "1"
+  # Wetterort: gefundene Koordinaten und Zähler an die Lichtsteuerung.
+  - id: ort_breite_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: ort_laenge_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: ort_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  # Ortssuche: 0 = nichts, 1 = sucht, 2 = gefunden, 3 = nicht gefunden, 4 = Fehler
+  - id: ort_status
+    type: int
+    initial_value: "0"
+  # Kanal-Einstellung an die Lichtsteuerung (Zähler).
+  - id: licht_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  # Mond-Einstellungen an die Lichtsteuerung (Zähler).
+  - id: mond_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  # Wohin die Tastatur schreibt: 0 = Wetterort, 1..4 = Lösung, 11..21 = Lichtname.
+  - id: tastatur_ziel
+    type: int
+    initial_value: "0"
+  # Von welcher Seite die Hilfe geöffnet wurde (0 Start, 1 Dosierung, 2 Licht, 3 Optionen).
+  - id: hilfe_von
+    type: int
+    initial_value: "0"
+  # Bildschirm aus (Hintergrundbeleuchtung aus, Berührung weckt).
+  - id: dunkel
+    type: bool
+    initial_value: "false"
+
+text:
+  # Ort für die Wetterdaten (Eingabe). Die Koordinaten sucht das Display selbst.
+  - platform: template
+    id: wetter_ort
+    name: "Wetterort"
+    icon: mdi:map-marker
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  # Gefundener Ort laut Ortssuche, z. B. "Recife, Brasilien".
+  - platform: template
+    id: ort_gefunden
+    name: "Wetterort gefunden"
+    icon: mdi:map-marker-check
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: diagnostic
+  # Name der Dosierlösung pro Kanal. max_length zählt Bytes (Umlaute = 2).
+  - platform: template
+    id: loesung_k1
+    name: "Kanal 1 Lösung"
+    icon: mdi:flask
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: loesung_k2
+    name: "Kanal 2 Lösung"
+    icon: mdi:flask
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: loesung_k3
+    name: "Kanal 3 Lösung"
+    icon: mdi:flask
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: loesung_k4
+    name: "Kanal 4 Lösung"
+    icon: mdi:flask
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  # Namen der Lichtkanäle (z. B. "Weiß", "Blau").
+  - platform: template
+    id: licht_name_k1
+    name: "Licht Kanal 1 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k2
+    name: "Licht Kanal 2 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k3
+    name: "Licht Kanal 3 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k4
+    name: "Licht Kanal 4 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k5
+    name: "Licht Kanal 5 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k6
+    name: "Licht Kanal 6 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k7
+    name: "Licht Kanal 7 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k8
+    name: "Licht Kanal 8 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k9
+    name: "Licht Kanal 9 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k10
+    name: "Licht Kanal 10 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k11
+    name: "Licht Kanal 11 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+
+# Farbe der Lichtkanäle (nur Anzeige). Reihenfolge wie LICHT_FARBE_NAME in
+# include/bedienung.h.
+select:
+  # Süßwasser: Einrichten über Wassermenge und Empfehlung.
+  # Seewasser: Tagesmenge direkt, Obergrenze zieht automatisch mit.
+  - platform: template
+    id: wassertyp
+    name: "Wassertyp"
+    icon: mdi:waves
+    options:
+      - "Süßwasser"
+      - "Seewasser"
+    initial_option: "Süßwasser"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k1
+    name: "Licht Kanal 1 Farbe"
+    icon: mdi:palette
+    options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+    initial_option: "automatisch"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k2
+    name: "Licht Kanal 2 Farbe"
+    icon: mdi:palette
+    options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+    initial_option: "automatisch"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k3
+    name: "Licht Kanal 3 Farbe"
+    icon: mdi:palette
+    options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+    initial_option: "automatisch"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k4
+    name: "Licht Kanal 4 Farbe"
+    icon: mdi:palette
+    options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+    initial_option: "automatisch"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k5
+    name: "Licht Kanal 5 Farbe"
+    icon: mdi:palette
+    options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+    initial_option: "automatisch"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k6
+    name: "Licht Kanal 6 Farbe"
+    icon: mdi:palette
+    options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+    initial_option: "automatisch"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k7
+    name: "Licht Kanal 7 Farbe"
+    icon: mdi:palette
+    options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+    initial_option: "automatisch"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k8
+    name: "Licht Kanal 8 Farbe"
+    icon: mdi:palette
+    options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+    initial_option: "automatisch"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k9
+    name: "Licht Kanal 9 Farbe"
+    icon: mdi:palette
+    options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+    initial_option: "automatisch"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k10
+    name: "Licht Kanal 10 Farbe"
+    icon: mdi:palette
+    options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+    initial_option: "automatisch"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k11
+    name: "Licht Kanal 11 Farbe"
+    icon: mdi:palette
+    options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+    initial_option: "automatisch"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
+number:
+  # Nach so vielen Sekunden ohne Berührung geht der Bildschirm aus.
+  # Die Hintergrundbeleuchtung des 4.3B kann nur an/aus, nicht dimmen.
+  - platform: template
+    id: aus_nach
+    name: "Bildschirm aus nach"
+    icon: mdi:timer-outline
+    unit_of_measurement: "s"
+    min_value: 0
+    max_value: 900
+    step: 30
+    initial_value: 120
+    optimistic: true
+    restore_value: true
+    entity_category: config

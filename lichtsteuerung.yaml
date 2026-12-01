@@ -1,0 +1,864 @@
+# Lichtsteuerung für die Aquarium-Steuerung
+# 11 PWM-Kanäle, Tagesverlauf mit Sonnenauf- und -untergang, Dimmung nach den
+# aktuellen Wetterdaten eines frei wählbaren Ortes (Open-Meteo, ohne API-Schlüssel).
+#
+# Hardware (festgelegt 2026-12-01):
+#  - Board: ESP32-WROOM-32U DevKitC V4 (USB-C) mit externer Antenne
+#    (Antenne vor dem Einschalten anstecken). In ESPHome: esp32dev.
+#  - 11 Kanäle für 12-V-LED-Streifen, pro Kanal ein MOSFET IRLB8721,
+#    PWM 1 kHz. Schaltplan: doku/verkabelung-lichtsteuerung.md
+# Noch offen: welche Farbe an welchem Kanal hängt (nur für die Namen).
+#
+# Ablauf:
+#  - Uhrzeit per NTP. Ohne gültige Uhrzeit gilt "Licht ohne Uhrzeit" (Start: aus).
+#  - Tagesverlauf: feste Zeiten oder Sonnenauf-/-untergang des Wetterorts.
+#  - Wetter: alle 15 Minuten. Die Bewölkung dimmt alle Kanäle mit demselben
+#    Faktor, das Verhältnis der Kanäle bleibt erhalten.
+#  - Sind die Wetterdaten älter als 2 Stunden oder fehlen sie, läuft der
+#    feste Standard-Tagesverlauf (Wetterfaktor 1).
+#  - ESP-NOW zum Display: sendet Helligkeiten und Wetter, empfängt Wetterort
+#    (als Koordinaten) und das Maximum einzelner Kanäle.
+#  - Mondlicht: Ein Kanal kann als Mondkanal festgelegt werden. Nachts
+#    leuchtet er nach der Mondphase (aus dem Datum berechnet) oder mit fester
+#    Stärke. Tagsüber kann er im normalen Tagesverlauf mitlaufen.
+#  - Kanäle koppeln ("brücken"): Jeder Kanal kann einem anderen folgen und
+#    läuft dann genau wie dieser. So können zwei MOSFET-Kanäle einen großen
+#    Streifen gemeinsam schalten, oder ein Reservekanal läuft mit.
+
+substitutions:
+  geraetename: aquarium-licht
+  freundlicher_name: "Aquarium Licht"
+  zeitzone: Europe/Berlin
+  # Pins festgelegt 2026-12-01: reine Ausgänge, keine Strapping-Pins.
+  # Kanal 8 bis 11 sind Reserve.
+  pin_k1: GPIO16
+  pin_k2: GPIO17
+  pin_k3: GPIO18
+  pin_k4: GPIO19
+  pin_k5: GPIO21
+  pin_k6: GPIO22
+  pin_k7: GPIO23
+  pin_k8: GPIO25
+  pin_k9: GPIO26
+  pin_k10: GPIO27
+  pin_k11: GPIO32
+  # 1 kHz: passt zu den IRLB8721. Beim ESP32 ergibt das 16 Bit Auflösung,
+  # also feines Dimmen im Dunkeln.
+  pwm_frequenz: 1000Hz
+
+esphome:
+  name: ${geraetename}
+  friendly_name: ${freundlicher_name}
+  includes:
+    - include/licht.h
+    - include/funk.h
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+packages:
+  basis: !include packages/basis.yaml
+  kanal1: !include { file: packages/lichtkanal.yaml, vars: { k: "1", pin: "${pin_k1}" } }
+  kanal2: !include { file: packages/lichtkanal.yaml, vars: { k: "2", pin: "${pin_k2}" } }
+  kanal3: !include { file: packages/lichtkanal.yaml, vars: { k: "3", pin: "${pin_k3}" } }
+  kanal4: !include { file: packages/lichtkanal.yaml, vars: { k: "4", pin: "${pin_k4}" } }
+  kanal5: !include { file: packages/lichtkanal.yaml, vars: { k: "5", pin: "${pin_k5}" } }
+  kanal6: !include { file: packages/lichtkanal.yaml, vars: { k: "6", pin: "${pin_k6}" } }
+  kanal7: !include { file: packages/lichtkanal.yaml, vars: { k: "7", pin: "${pin_k7}" } }
+  kanal8: !include { file: packages/lichtkanal.yaml, vars: { k: "8", pin: "${pin_k8}" } }
+  kanal9: !include { file: packages/lichtkanal.yaml, vars: { k: "9", pin: "${pin_k9}" } }
+  kanal10: !include { file: packages/lichtkanal.yaml, vars: { k: "10", pin: "${pin_k10}" } }
+  kanal11: !include { file: packages/lichtkanal.yaml, vars: { k: "11", pin: "${pin_k11}" } }
+
+wifi:
+  on_connect:
+    - delay: 10s
+    - script.execute: wetter_holen
+
+# ---------------------------------------------------------------- Globale Werte
+
+globals:
+  - id: stufe                # aktuelle Helligkeit pro Kanal (0..1)
+    type: std::array<float, 11>
+  - id: an_wirksam_g         # wirksamer Beginn/Ende des Tages (Minute), für das Display
+    type: int
+    initial_value: "-1"
+  - id: aus_wirksam_g
+    type: int
+    initial_value: "-1"
+  - id: mond_g               # beleuchteter Anteil des Mondes (0..1), NAN = unbekannt
+    type: float
+    initial_value: "NAN"
+  - id: mond_alter_g         # Tage seit Neumond, -1 = unbekannt
+    type: float
+    initial_value: "-1"
+  - id: kurve_g              # Tagesverlauf (0..1)
+    type: float
+    initial_value: "0"
+  - id: faktor_g             # Wetterfaktor, sanft nachgeführt (0..1)
+    type: float
+    initial_value: "1"
+  # Wetterort als Koordinaten (vom Display oder aus Home Assistant).
+  - id: breite_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: laenge_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: ort_gesetzt_g
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  # Letzte Wetterdaten. Absichtlich nicht im Flash: nach einem Neustart
+  # gelten sie als veraltet, bis neue geholt sind.
+  - id: wolken_g
+    type: float
+    initial_value: "NAN"
+  - id: code_g
+    type: int
+    initial_value: "-1"
+  - id: wetter_ms            # Zeitpunkt der letzten erfolgreichen Abfrage (millis), 0 = nie
+    type: uint32_t
+    initial_value: "0"
+  - id: sonne_auf_g          # Sonnenaufgang am Wetterort (Minute, Ortszeit dort), -1 = unbekannt
+    type: int
+    initial_value: "-1"
+  - id: sonne_unter_g
+    type: int
+    initial_value: "-1"
+  # Zuletzt gesehene Zähler vom Display (-1 = noch nie empfangen).
+  - id: ort_gesehen
+    type: float
+    restore_value: true
+    initial_value: "-1"
+  - id: kanal_gesehen
+    type: float
+    restore_value: true
+    initial_value: "-1"
+  - id: mond_gesehen         # zuletzt gesehener Mond-Zähler vom Display
+    type: float
+    restore_value: true
+    initial_value: "-1"
+
+# ---------------------------------------------------------------- Einstellungen
+
+datetime:
+  - platform: template
+    id: licht_an
+    type: time
+    name: "Sonnenaufgang Beginn"
+    icon: mdi:weather-sunset-up
+    optimistic: true
+    restore_value: true
+    initial_value: "11:00"
+  - platform: template
+    id: licht_aus
+    type: time
+    name: "Sonnenuntergang Ende"
+    icon: mdi:weather-sunset-down
+    optimistic: true
+    restore_value: true
+    initial_value: "20:00"
+
+number:
+  - platform: template
+    id: rampe
+    name: "Dauer Auf- und Untergang"
+    icon: mdi:timer-sand
+    unit_of_measurement: min
+    min_value: 0
+    max_value: 240
+    step: 5
+    initial_value: 60
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  # Bei 100 % Bewölkung wird um so viel gedimmt. 0 = Wetter dimmt nicht.
+  - platform: template
+    id: wolken_dimmung
+    name: "Wolken dimmen um bis zu"
+    icon: mdi:weather-cloudy
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 90
+    step: 5
+    initial_value: 40
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  # Mondlicht bei Vollmond (Modus "nach Mondphase"). Bei Neumond 0.
+  - platform: template
+    id: mond_max
+    name: "Mondlicht bei Vollmond"
+    icon: mdi:moon-full
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 30
+    step: 0.5
+    initial_value: 5
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  # Mondlicht im Modus "feste Stärke", jede Nacht gleich.
+  - platform: template
+    id: mond_fest
+    name: "Mondlicht feste Stärke"
+    icon: mdi:moon-first-quarter
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 30
+    step: 0.5
+    initial_value: 3
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  # Helligkeit (Anteil vom Maximum), solange keine gültige Uhrzeit da ist.
+  - platform: template
+    id: ohne_zeit
+    name: "Licht ohne Uhrzeit"
+    icon: mdi:clock-alert-outline
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 5
+    initial_value: 0
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  # Wetterort als Koordinaten. Am Display wird der Ort per Namen gesucht und
+  # die Koordinaten hierher gesendet.
+  - platform: template
+    id: breite
+    name: "Wetterort Breitengrad"
+    icon: mdi:latitude
+    unit_of_measurement: "°"
+    min_value: -90
+    max_value: 90
+    step: 0.0001
+    mode: box
+    update_interval: 10s
+    entity_category: config
+    lambda: "return id(ort_gesetzt_g) ? id(breite_g) : NAN;"
+    set_action:
+      - lambda: |-
+          id(breite_g) = x;
+          id(ort_gesetzt_g) = true;
+          ESP_LOGI("wetter", "Breitengrad %.4f", x);
+      - script.execute: wetter_holen
+  - platform: template
+    id: laenge
+    name: "Wetterort Längengrad"
+    icon: mdi:longitude
+    unit_of_measurement: "°"
+    min_value: -180
+    max_value: 180
+    step: 0.0001
+    mode: box
+    update_interval: 10s
+    entity_category: config
+    lambda: "return id(ort_gesetzt_g) ? id(laenge_g) : NAN;"
+    set_action:
+      - lambda: |-
+          id(laenge_g) = x;
+          id(ort_gesetzt_g) = true;
+          ESP_LOGI("wetter", "Längengrad %.4f", x);
+      - script.execute: wetter_holen
+
+select:
+  # Welcher Kanal ist der Mondkanal?
+  - platform: template
+    id: mond_kanal
+    name: "Mondkanal"
+    icon: mdi:weather-night
+    options: ["keiner", "Kanal 1", "Kanal 2", "Kanal 3", "Kanal 4", "Kanal 5", "Kanal 6", "Kanal 7", "Kanal 8", "Kanal 9", "Kanal 10", "Kanal 11"]
+    initial_option: "keiner"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  # Wie stark leuchtet der Mondkanal nachts?
+  - platform: template
+    id: mond_modus
+    name: "Mondlicht"
+    icon: mdi:moon-waning-crescent
+    options: ["aus", "nach Mondphase", "feste Stärke"]
+    initial_option: "nach Mondphase"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: verlauf
+    name: "Tagesverlauf"
+    icon: mdi:sun-clock
+    options:
+      - "Feste Zeiten"
+      - "Wie am Wetterort"
+    initial_option: "Feste Zeiten"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
+switch:
+  # Mondkanal tagsüber im normalen Tagesverlauf mitlaufen lassen (mit seinem
+  # Maximum). Aus: Der Kanal leuchtet nur nachts als Mond.
+  - platform: template
+    id: mond_tagsueber
+    name: "Mondkanal auch im Tagesverlauf"
+    icon: mdi:theme-light-dark
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+  - platform: template
+    id: wetter_an
+    name: "Wetter berücksichtigen"
+    icon: mdi:weather-partly-cloudy
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  # Zum Prüfen der Verkabelung: alle Kanäle auf ihr Maximum, ohne Wetter.
+  # Schaltet sich nach 30 Minuten selbst ab.
+  - platform: template
+    id: hand_an
+    name: "Testlicht (alle Kanäle auf Maximum)"
+    icon: mdi:lightbulb-on
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - logger.log: "Testlicht an (30 min)"
+      - delay: 30min
+      - switch.turn_off: hand_an
+    on_turn_off:
+      - logger.log: "Testlicht aus, zurück zum Tagesverlauf"
+
+button:
+  - platform: template
+    name: "Wetter jetzt abrufen"
+    icon: mdi:cloud-download
+    entity_category: config
+    on_press:
+      - script.execute: wetter_holen
+
+# ---------------------------------------------------------------- Wetter
+
+http_request:
+  id: web
+  timeout: 10s
+  verify_ssl: true
+
+script:
+  - id: wetter_holen
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: return !id(ort_gesetzt_g);
+          then:
+            - logger.log:
+                level: WARN
+                format: "Kein Wetterort gesetzt, Standard-Tagesverlauf"
+          else:
+            - if:
+                condition:
+                  wifi.connected:
+                then:
+                  - http_request.get:
+                      url: !lambda |-
+                        char url[220];
+                        snprintf(url, sizeof(url),
+                                 "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
+                                 "&current=cloud_cover,weather_code&daily=sunrise,sunset"
+                                 "&forecast_days=1&timezone=auto",
+                                 id(breite_g), id(laenge_g));
+                        return std::string(url);
+                      capture_response: true
+                      max_response_buffer_size: 4kB
+                      on_response:
+                        then:
+                          - lambda: |-
+                              if (response->status_code != 200) {
+                                ESP_LOGW("wetter", "Open-Meteo antwortet mit %d", response->status_code);
+                                return;
+                              }
+                              const bool ok = json::parse_json(body, [](JsonObject root) -> bool {
+                                JsonObject jetzt = root["current"];
+                                if (jetzt.isNull() || !jetzt["cloud_cover"].is<float>()) return false;
+                                id(wolken_g) = jetzt["cloud_cover"].as<float>();
+                                id(code_g) = jetzt["weather_code"] | -1;
+                                id(sonne_auf_g) = licht::iso_minute(root["daily"]["sunrise"][0] | "");
+                                id(sonne_unter_g) = licht::iso_minute(root["daily"]["sunset"][0] | "");
+                                return true;
+                              });
+                              if (!ok) { ESP_LOGW("wetter", "Wetterdaten nicht lesbar"); return; }
+                              id(wetter_ms) = millis();
+                              if (id(wetter_ms) == 0) id(wetter_ms) = 1;
+                              ESP_LOGI("wetter", "Bewölkung %.0f %%, %s, Sonne %02d:%02d bis %02d:%02d (Ortszeit)",
+                                       id(wolken_g), licht::wetter_text(id(code_g)),
+                                       id(sonne_auf_g) / 60, id(sonne_auf_g) % 60,
+                                       id(sonne_unter_g) / 60, id(sonne_unter_g) % 60);
+                      on_error:
+                        then:
+                          - logger.log:
+                              level: WARN
+                              format: "Wetter konnte nicht abgerufen werden"
+
+interval:
+  - interval: 15min
+    then:
+      - script.execute: wetter_holen
+
+  # Helligkeit jede Sekunde neu berechnen. Die Änderung pro Sekunde ist so
+  # klein, dass kein Sprung zu sehen ist.
+  - interval: 1s
+    then:
+      - lambda: |-
+          using namespace licht;
+          esphome::output::FloatOutput *aus[KANAELE] = {
+            id(pwm_k1), id(pwm_k2), id(pwm_k3), id(pwm_k4), id(pwm_k5), id(pwm_k6), id(pwm_k7), id(pwm_k8), id(pwm_k9),
+            id(pwm_k10), id(pwm_k11)};
+          esphome::number::Number *maximum[KANAELE] = {
+            id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5), id(max_k6), id(max_k7),
+            id(max_k8), id(max_k9), id(max_k10), id(max_k11)};
+
+          // Wetterfaktor sanft nachführen (etwa 5 Minuten bis zum neuen Wert).
+          const bool wetter_ok = id(wetter_ms) != 0 && millis() - id(wetter_ms) < WETTER_GUELTIG_MS;
+          const float ziel = (id(wetter_an).state && wetter_ok)
+                             ? wetterfaktor(id(wolken_g), id(wolken_dimmung).state) : 1.0f;
+          id(faktor_g) += (ziel - id(faktor_g)) / 300.0f;
+
+          auto t = id(ntp_zeit).now();
+          float kurve, faktor = id(faktor_g);
+          if (id(hand_an).state) {
+            kurve = 1.0f;
+            faktor = 1.0f;
+          } else if (!zeit_gueltig(t)) {
+            kurve = std::isnan(id(ohne_zeit).state) ? 0.0f : id(ohne_zeit).state / 100.0f;
+            faktor = 1.0f;
+          } else {
+            int an = id(licht_an).hour * 60 + id(licht_an).minute;
+            int ende = id(licht_aus).hour * 60 + id(licht_aus).minute;
+            if (id(verlauf).active_index() == 1 && wetter_ok && id(sonne_auf_g) >= 0 && id(sonne_unter_g) >= 0) {
+              an = id(sonne_auf_g);
+              ende = id(sonne_unter_g);
+            }
+            id(an_wirksam_g) = an;
+            id(aus_wirksam_g) = ende;
+            const float jetzt = t.hour * 60.0f + t.minute + t.second / 60.0f;
+            kurve = tageskurve(jetzt, an, ende, std::isnan(id(rampe).state) ? 60.0f : id(rampe).state);
+          }
+          id(kurve_g) = kurve;
+
+          // Mond: Phase aus dem Datum, Mondlicht nur nachts (weicher Übergang
+          // mit dem Tagesverlauf). Im Modus "nach Mondphase" dimmen Wolken mit.
+          float mond = 0.0f;
+          int mk = -1;
+          if (zeit_gueltig(t)) {
+            const double alter = licht::mond_alter((double) t.timestamp);
+            id(mond_alter_g) = (float) alter;
+            id(mond_g) = licht::mond_beleuchtung(alter);
+            auto mi = id(mond_kanal).active_index();
+            auto mm = id(mond_modus).active_index();
+            mk = mi.has_value() ? (int) *mi - 1 : -1;
+            const int modus = mm.has_value() ? (int) *mm : 0;
+            if (mk >= 0 && !id(hand_an).state) {
+              if (modus == 1) mond = (std::isnan(id(mond_max).state) ? 0.0f : id(mond_max).state / 100.0f) * id(mond_g) * id(faktor_g);
+              else if (modus == 2) mond = std::isnan(id(mond_fest).state) ? 0.0f : id(mond_fest).state / 100.0f;
+              mond *= (1.0f - kurve);
+            }
+          }
+
+          esphome::select::Select *kopplung[KANAELE] = {
+            id(koppel_k1), id(koppel_k2), id(koppel_k3), id(koppel_k4), id(koppel_k5), id(koppel_k6),
+            id(koppel_k7), id(koppel_k8), id(koppel_k9), id(koppel_k10), id(koppel_k11)};
+          for (int k = 0; k < KANAELE; k++) {
+            // Gekoppelter Kanal: Maximum des Kanals nehmen, dem er folgt.
+            const int q = quelle(k, [&](int i) -> int {
+              auto idx = kopplung[i]->active_index();
+              return idx.has_value() ? (int) *idx - 1 : -1;
+            });
+            float m = maximum[q]->state;
+            if (std::isnan(m)) m = 0.0f;
+            float anteil = m / 100.0f * kurve * faktor;
+            // Mondkanal (und Kanäle, die ihm folgen): nachts Mondlicht.
+            if (mk >= 0 && q == mk) {
+              if (!id(mond_tagsueber).state && !id(hand_an).state) anteil = 0.0f;
+              anteil = std::max(anteil, mond);
+            }
+            anteil = std::min(std::max(anteil, 0.0f), 1.0f);
+            id(stufe)[k] = anteil;
+            // Gamma-Korrektur: Das Auge sieht Helligkeit nicht linear.
+            aus[k]->set_level(powf(anteil, 2.2f));
+          }
+
+# ---------------------------------------------------------------- ESP-NOW
+# Direkter, verschlüsselter Funk zum Display (wie bei der Dosierpumpe).
+espnow:
+  id: funk
+  # Das Display wird automatisch gekoppelt (am Gerätenamen erkannt).
+  on_unknown_peer:
+    then:
+      - lambda: |-
+          kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-display");
+
+packet_transport:
+  - platform: espnow
+    id: funk_daten
+    update_interval: 5s
+    encryption:
+      key: !secret espnow_schluessel
+    rolling_code_enable: true
+    ping_pong_enable: true
+    providers:
+      - name: aquarium-display
+        encryption:
+          key: !secret espnow_schluessel
+    sensors:
+      - stufe_k1
+      - stufe_k2
+      - stufe_k3
+      - stufe_k4
+      - stufe_k5
+      - stufe_k6
+      - stufe_k7
+      - stufe_k8
+      - stufe_k9
+      - stufe_k10
+      - stufe_k11
+      - max_s_k1
+      - max_s_k2
+      - max_s_k3
+      - max_s_k4
+      - max_s_k5
+      - max_s_k6
+      - max_s_k7
+      - max_s_k8
+      - max_s_k9
+      - max_s_k10
+      - max_s_k11
+      - koppel_s_k1
+      - koppel_s_k2
+      - koppel_s_k3
+      - koppel_s_k4
+      - koppel_s_k5
+      - koppel_s_k6
+      - koppel_s_k7
+      - koppel_s_k8
+      - koppel_s_k9
+      - koppel_s_k10
+      - koppel_s_k11
+      - gesamt
+      - wolken
+      - wetter_code
+      - an_min
+      - aus_min
+      - rampe_min
+      - mond_beleuchtung
+      - mond_alter
+      - mond_kanal_s
+      - mond_modus_s
+      - mond_max_s
+      - mond_fest_s
+      - mond_tags_s
+    binary_sensors:
+      - wetter_aktuell
+      - zeit_ok
+      - testlicht
+      - ort_ok
+
+sensor:
+  # Tagesverlauf × Wetter in Prozent (für Display und Home Assistant).
+  - platform: template
+    id: gesamt
+    name: "Tageslicht"
+    icon: mdi:white-balance-sunny
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: |-
+      const float f = id(hand_an).state ? 1.0f : id(faktor_g);
+      return id(kurve_g) * f * 100.0f;
+    filters:
+      - delta: 0.5
+  - platform: template
+    id: wolken
+    name: "Bewölkung am Wetterort"
+    icon: mdi:cloud-percent
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: return id(wolken_g);
+  # Mond
+  - platform: template
+    id: mond_beleuchtung
+    name: "Mond beleuchtet"
+    icon: mdi:moon-waxing-gibbous
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: return id(mond_g) * 100.0f;
+  - platform: template
+    id: mond_alter
+    name: "Mondalter"
+    icon: mdi:calendar-clock
+    unit_of_measurement: d
+    accuracy_decimals: 1
+    update_interval: 60s
+    entity_category: diagnostic
+    lambda: "return id(mond_alter_g) < 0 ? NAN : id(mond_alter_g);"
+  - platform: template
+    id: mond_kanal_s
+    internal: true
+    update_interval: 10s
+    lambda: |-
+      auto i = id(mond_kanal).active_index();
+      return i.has_value() ? (float) *i : 0.0f;
+  # Aktuelle Mond-Einstellungen für das Display
+  - platform: template
+    id: mond_modus_s
+    internal: true
+    update_interval: 10s
+    lambda: |-
+      auto i = id(mond_modus).active_index();
+      return i.has_value() ? (float) *i : 0.0f;
+  - platform: template
+    id: mond_max_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(mond_max).state;
+  - platform: template
+    id: mond_fest_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(mond_fest).state;
+  - platform: template
+    id: mond_tags_s
+    internal: true
+    update_interval: 10s
+    lambda: "return id(mond_tagsueber).state ? 1.0f : 0.0f;"
+
+  # Vom Display: Mond-Einstellungen. Übernommen erst, wenn der Zähler steigt
+  # (gleiches Verfahren wie bei den Kanälen). Jeder Wert wird begrenzt.
+  - platform: packet_transport
+    id: d_m_kanal
+    provider: aquarium-display
+    remote_id: m_kanal
+    internal: true
+  - platform: packet_transport
+    id: d_m_modus
+    provider: aquarium-display
+    remote_id: m_modus
+    internal: true
+  - platform: packet_transport
+    id: d_m_max
+    provider: aquarium-display
+    remote_id: m_max
+    internal: true
+  - platform: packet_transport
+    id: d_m_fest
+    provider: aquarium-display
+    remote_id: m_fest
+    internal: true
+  - platform: packet_transport
+    id: d_m_tags
+    provider: aquarium-display
+    remote_id: m_tags
+    internal: true
+  - platform: packet_transport
+    id: d_m_zaehler
+    provider: aquarium-display
+    remote_id: m_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(mond_gesehen) < 0.0f || x < id(mond_gesehen)) { id(mond_gesehen) = x; return; }
+          if (x <= id(mond_gesehen)) return;
+          id(mond_gesehen) = x;
+          const float k = id(d_m_kanal).state, mo = id(d_m_modus).state, mx = id(d_m_max).state,
+                      fe = id(d_m_fest).state, ta = id(d_m_tags).state;
+          if (std::isnan(k) || std::isnan(mo) || std::isnan(mx) || std::isnan(fe) || std::isnan(ta)) {
+            ESP_LOGW("licht", "Mond-Einstellung vom Display unvollständig, nicht übernommen");
+            return;
+          }
+          const int ki = std::max(0, std::min(11, (int) lroundf(k)));
+          const int mi = std::max(0, std::min(2, (int) lroundf(mo)));
+          id(mond_kanal).make_call().set_index(ki).perform();
+          id(mond_modus).make_call().set_index(mi).perform();
+          id(mond_max).make_call().set_value(std::min(std::max(mx, 0.0f), 30.0f)).perform();
+          id(mond_fest).make_call().set_value(std::min(std::max(fe, 0.0f), 30.0f)).perform();
+          if (ta > 0.5f) id(mond_tagsueber).turn_on(); else id(mond_tagsueber).turn_off();
+          ESP_LOGI("licht", "Vom Display: Mondkanal %d, Modus %d, Vollmond %.1f %%, fest %.1f %%, tagsüber %s",
+                   ki, mi, mx, fe, ta > 0.5f ? "ja" : "nein");
+  # Wirksame Zeiten des Tagesverlaufs, für die Kurve auf dem Display.
+  - platform: template
+    id: an_min
+    internal: true
+    update_interval: 30s
+    lambda: "return id(an_wirksam_g) < 0 ? NAN : (float) id(an_wirksam_g);"
+  - platform: template
+    id: aus_min
+    internal: true
+    update_interval: 30s
+    lambda: "return id(aus_wirksam_g) < 0 ? NAN : (float) id(aus_wirksam_g);"
+  - platform: template
+    id: rampe_min
+    internal: true
+    update_interval: 30s
+    lambda: return id(rampe).state;
+  - platform: template
+    id: wetter_code
+    internal: true
+    update_interval: 60s
+    lambda: return (float) id(code_g);
+  - platform: template
+    name: "Wetterfaktor"
+    icon: mdi:weather-cloudy-clock
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 60s
+    entity_category: diagnostic
+    lambda: return id(faktor_g) * 100.0f;
+
+  # Vom Display: Wetterort als Koordinaten. Übernommen wird, wenn der
+  # Ort-Zähler des Displays sich ändert (auch beim ersten Empfang, damit ein
+  # neues Lichtgerät den Ort sofort bekommt).
+  - platform: packet_transport
+    id: d_breite
+    provider: aquarium-display
+    remote_id: l_breite
+    internal: true
+  - platform: packet_transport
+    id: d_laenge
+    provider: aquarium-display
+    remote_id: l_laenge
+    internal: true
+  - platform: packet_transport
+    id: d_ort_zaehler
+    provider: aquarium-display
+    remote_id: l_ort_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x) || x <= 0.0f || x == id(ort_gesehen)) return;
+          id(ort_gesehen) = x;
+          const float b = id(d_breite).state, l = id(d_laenge).state;
+          if (std::isnan(b) || std::isnan(l) || fabsf(b) > 90.0f || fabsf(l) > 180.0f) {
+            ESP_LOGW("wetter", "Wetterort vom Display ungültig, nicht übernommen");
+            return;
+          }
+          id(breite_g) = b;
+          id(laenge_g) = l;
+          id(ort_gesetzt_g) = true;
+          ESP_LOGI("wetter", "Wetterort vom Display: %.4f, %.4f", b, l);
+          id(wetter_holen).execute();
+
+  # Vom Display: Maximum eines Kanals. Übernommen erst, wenn der Zähler
+  # steigt (gleiches Verfahren wie bei der Pumpe). Der erste Wert nach
+  # dem Einrichten wird nur gemerkt.
+  - platform: packet_transport
+    id: d_kanal
+    provider: aquarium-display
+    remote_id: l_kanal
+    internal: true
+  - platform: packet_transport
+    id: d_max
+    provider: aquarium-display
+    remote_id: l_max
+    internal: true
+  - platform: packet_transport
+    id: d_kanal_zaehler
+    provider: aquarium-display
+    remote_id: l_kanal_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(kanal_gesehen) < 0.0f || x < id(kanal_gesehen)) { id(kanal_gesehen) = x; return; }
+          if (x <= id(kanal_gesehen)) return;
+          id(kanal_gesehen) = x;
+          const int k = (int) id(d_kanal).state - 1;
+          const float m = id(d_max).state;
+          if (k < 0 || k >= licht::KANAELE || std::isnan(m)) {
+            ESP_LOGW("licht", "Kanal-Einstellung vom Display ungültig");
+            return;
+          }
+          esphome::number::Number *maximum[licht::KANAELE] = {
+            id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5), id(max_k6), id(max_k7),
+            id(max_k8), id(max_k9), id(max_k10), id(max_k11)};
+          ESP_LOGI("licht", "Vom Display: Kanal %d Maximum %.0f %%", k + 1, m);
+          maximum[k]->make_call().set_value(std::min(std::max(m, 0.0f), 100.0f)).perform();
+
+binary_sensor:
+  - platform: template
+    id: wetter_aktuell
+    name: "Wetterdaten aktuell"
+    icon: mdi:cloud-check-outline
+    entity_category: diagnostic
+    lambda: return id(wetter_ms) != 0 && millis() - id(wetter_ms) < licht::WETTER_GUELTIG_MS;
+  - platform: template
+    id: zeit_ok
+    name: "Uhrzeit gültig"
+    icon: mdi:clock-check-outline
+    entity_category: diagnostic
+    lambda: return licht::zeit_gueltig(id(ntp_zeit).now());
+  - platform: template
+    id: testlicht
+    internal: true
+    lambda: return id(hand_an).state;
+  - platform: template
+    id: ort_ok
+    internal: true
+    lambda: return id(ort_gesetzt_g);
+  - platform: packet_transport
+    type: status
+    name: "Display verbunden"
+    provider: aquarium-display
+
+text_sensor:
+  - platform: wifi_info
+    mac_address:
+      name: "Eigene MAC"
+      entity_category: diagnostic
+  - platform: template
+    name: "Gekoppeltes Display"
+    icon: mdi:link-variant
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      const std::string t = kopplung::mac_text(kopplung::partner_mac);
+      return t.empty() ? std::string("noch nicht gefunden") : t;
+  - platform: template
+    name: "Wetter"
+    icon: mdi:weather-partly-cloudy
+    update_interval: 60s
+    lambda: |-
+      if (!id(ort_gesetzt_g)) return {"kein Wetterort"};
+      if (id(wetter_ms) == 0 || millis() - id(wetter_ms) >= licht::WETTER_GUELTIG_MS)
+        return {"keine Daten, Standardverlauf"};
+      char t[48];
+      snprintf(t, sizeof(t), "%s, %.0f %% Wolken", licht::wetter_text(id(code_g)), id(wolken_g));
+      return {t};
+  - platform: template
+    name: "Mondphase"
+    icon: mdi:moon-waning-gibbous
+    update_interval: 300s
+    lambda: |-
+      if (id(mond_alter_g) < 0) return {"unbekannt"};
+      return {licht::mond_name(id(mond_alter_g))};
+  - platform: template
+    name: "Status"
+    icon: mdi:information-outline
+    update_interval: 5s
+    lambda: |-
+      if (id(hand_an).state) return {"Testlicht"};
+      if (!licht::zeit_gueltig(id(ntp_zeit).now())) return {"Keine gültige Uhrzeit"};
+      const float k = id(kurve_g);
+      if (k <= 0.0f) return {"Nacht"};
+      if (k >= 1.0f) return {"Tag"};
+      return {"Übergang"};

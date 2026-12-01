@@ -1,0 +1,1985 @@
+# Oberfläche des Touch-Displays 4.3B mit LVGL (Package).
+#
+# Stil: dunkler Hintergrund, abgerundete Karten, Türkis als einzige
+# Akzentfarbe. Gelb und Rot nur bei Warnungen und beim Not-Aus.
+# Farben stehen als Konstanten in include/bedienung.h.
+#
+# Aufbau:
+#   - Schriften
+#   - LVGL: Kopfzeile, Navigation, Weck-Schicht (top_layer) und die Seiten
+#       Start, Dosierung, Kanal-Menü, Einrichtung, Rückfrage, Not-Aus-Frage,
+#       Licht, Licht-Kanal, Optionen, Geräte, Tastatur
+#   - Skripte: Seiten öffnen und füllen
+#   - Aktualisierung: einmal pro Sekunde alle Werte, Bildschirm aus
+
+# ---------------------------------------------------------------- Schriften
+# 4 Bit pro Pixel: weiche Kanten, scharfe Schrift.
+
+font:
+  - file: { type: gfonts, family: Roboto, weight: 400 }
+    id: f14
+    size: 14
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: "äöüÄÖÜß·–…°"
+  - file: { type: gfonts, family: Roboto, weight: 400 }
+    id: f18
+    size: 18
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: "äöüÄÖÜß·–…°"
+  - file: { type: gfonts, family: Roboto, weight: 500 }
+    id: f22
+    size: 22
+    bpp: 4
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: "äöüÄÖÜß·–…°"
+  - file: { type: gfonts, family: Roboto, weight: 700 }
+    id: f32b
+    size: 32
+    bpp: 4
+    glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ- 0123456789+"
+  - file: { type: gfonts, family: Roboto, weight: 300 }
+    id: f44
+    size: 44
+    bpp: 4
+    glyphs: "0123456789 %-"
+  - file: { type: gfonts, family: Roboto, weight: 300 }
+    id: f80
+    size: 80
+    bpp: 4
+    glyphs: "0123456789:-"
+  # Text mit Mondsymbol für den Knopf "Mondlicht".
+  - file: { type: gfonts, family: Roboto, weight: 400 }
+    id: f_icon_text
+    size: 16
+    bpp: 4
+    glyphs: "Mondlicht "
+    extras:
+      - file: fonts/materialdesignicons-webfont.ttf
+        glyphs: ["\U000F0594"]
+  # Symbole (Material Design Icons) für Navigation und Not-Aus.
+  # Schriftdatei liegt im Projekt (fonts/, Lizenz daneben), damit ohne Internet gebaut werden kann.
+  - file: fonts/materialdesignicons-webfont.ttf
+    id: f_icon
+    size: 28
+    bpp: 4
+    glyphs:
+      - "\U000F02DC"   # home
+      - "\U000F058C"   # water
+      - "\U000F05A8"   # white-balance-sunny
+      - "\U000F0493"   # cog
+      - "\U000F0028"   # alert-octagon
+      - "\U000F02D7"   # help-circle
+      - "\U000F0594"   # weather-night
+
+# ---------------------------------------------------------------- LVGL
+
+lvgl:
+  id: oberflaeche
+  displays: anzeige
+  touchscreens: beruehrung
+  buffer_size: 25%
+  default_font: f18
+  bg_color: 0x0A141C
+
+  theme:
+    label:
+      text_color: 0xE8F0F4
+    button:
+      bg_color: 0x17293A
+      bg_opa: cover
+      radius: 12
+      border_width: 0
+      shadow_width: 0
+      text_color: 0xE8F0F4
+      pressed:
+        bg_color: 0x223A4F
+    slider:
+      bg_color: 0x223A4F
+      indicator:
+        bg_color: 0x22C3B0
+      knob:
+        bg_color: 0xE8F0F4
+        pad_all: 6
+    dropdown:
+      bg_color: 0x17293A
+      border_width: 0
+      radius: 12
+      text_color: 0xE8F0F4
+    textarea:
+      bg_color: 0x17293A
+      border_width: 2
+      border_color: 0x223A4F
+      radius: 12
+      text_color: 0xE8F0F4
+      text_font: f22
+
+  style_definitions:
+    - id: st_seite
+      bg_color: 0x0A141C
+      bg_opa: cover
+      pad_all: 0
+      border_width: 0
+    - id: st_karte
+      bg_color: 0x122130
+      bg_opa: cover
+      radius: 16
+      border_width: 0
+      pad_all: 12
+    - id: st_leer
+      bg_opa: transp
+      border_width: 0
+      pad_all: 0
+      radius: 0
+    - id: st_klein_grau
+      text_font: f14
+      text_color: 0x8BA1B0
+      text_letter_space: 1
+    - id: st_punkt
+      width: 10
+      height: 10
+      radius: 5
+      bg_opa: cover
+      bg_color: 0x8BA1B0
+      border_width: 0
+      pad_all: 0
+    - id: st_taste_ok
+      bg_color: 0x1A8F84
+    - id: st_taste_abbruch
+      bg_color: 0x6E2A2E
+
+  # ------------------------------------------------------------ immer sichtbar
+  top_layer:
+    widgets:
+      # Kopfzeile: Seitentitel, Verbindungen, Uhrzeit
+      - obj:
+          id: kopf
+          x: 0
+          y: 0
+          width: 800
+          height: 52
+          styles: st_leer
+          bg_color: 0x0A141C
+          bg_opa: cover
+          scrollable: false
+          widgets:
+            - label:
+                id: lbl_titel
+                x: 20
+                align: left_mid
+                text: "Aquarium"
+                text_font: f22
+            - obj:
+                align: right_mid
+                x: -16
+                width: size_content
+                height: 36
+                styles: st_leer
+                scrollable: false
+                layout:
+                  type: flex
+                  flex_flow: row
+                  flex_align_cross: center
+                  pad_column: 8
+                widgets:
+                  - obj:
+                      styles: st_leer
+                      bg_color: 0x122130
+                      bg_opa: cover
+                      radius: 14
+                      pad_left: 10
+                      pad_right: 10
+                      height: 28
+                      width: size_content
+                      scrollable: false
+                      layout: { type: flex, flex_flow: row, flex_align_cross: center, pad_column: 6 }
+                      widgets:
+                        - obj: { id: punkt_pumpe, styles: st_punkt }
+                        - label: { text: "Pumpe", styles: st_klein_grau }
+                  - obj:
+                      styles: st_leer
+                      bg_color: 0x122130
+                      bg_opa: cover
+                      radius: 14
+                      pad_left: 10
+                      pad_right: 10
+                      height: 28
+                      width: size_content
+                      scrollable: false
+                      layout: { type: flex, flex_flow: row, flex_align_cross: center, pad_column: 6 }
+                      widgets:
+                        - obj: { id: punkt_licht, styles: st_punkt }
+                        - label: { text: "Licht", styles: st_klein_grau }
+                  - obj:
+                      styles: st_leer
+                      bg_color: 0x122130
+                      bg_opa: cover
+                      radius: 14
+                      pad_left: 10
+                      pad_right: 10
+                      height: 28
+                      width: size_content
+                      scrollable: false
+                      layout: { type: flex, flex_flow: row, flex_align_cross: center, pad_column: 6 }
+                      widgets:
+                        - obj: { id: punkt_wlan, styles: st_punkt }
+                        - label: { text: "WLAN", styles: st_klein_grau }
+                  - label:
+                      id: lbl_uhr
+                      text: "--:--"
+                      text_font: f22
+                      pad_left: 8
+                  # Hilfe: Anleitung und QR-Code
+                  - button:
+                      id: btn_hilfe
+                      width: 44
+                      height: 40
+                      bg_opa: transp
+                      on_click:
+                        - script.execute: hilfe_oeffnen
+                      widgets:
+                        - label: { text: "\U000F02D7", text_font: f_icon, text_color: 0x22C3B0, align: center }
+
+      # Navigation unten
+      - obj:
+          id: nav
+          x: 0
+          y: 416
+          width: 800
+          height: 64
+          styles: st_leer
+          bg_color: 0x0D1A24
+          bg_opa: cover
+          border_width: 1
+          border_side: top
+          border_color: 0x223A4F
+          scrollable: false
+          layout:
+            type: flex
+            flex_flow: row
+            flex_align_main: space_evenly
+            flex_align_cross: center
+          widgets:
+            - button:
+                width: 180
+                height: 58
+                bg_opa: transp
+                layout: { type: flex, flex_flow: column, flex_align_main: center, flex_align_cross: center, pad_row: 0 }
+                on_click:
+                  lvgl.page.show: seite_start
+                widgets:
+                  - label: { id: nav_i0, text: "\U000F02DC", text_font: f_icon }
+                  - label: { id: nav_t0, text: "Start", text_font: f14 }
+            - button:
+                width: 180
+                height: 58
+                bg_opa: transp
+                layout: { type: flex, flex_flow: column, flex_align_main: center, flex_align_cross: center, pad_row: 0 }
+                on_click:
+                  lvgl.page.show: seite_dosierung
+                widgets:
+                  - label: { id: nav_i1, text: "\U000F058C", text_font: f_icon }
+                  - label: { id: nav_t1, text: "Dosierung", text_font: f14 }
+            - button:
+                width: 180
+                height: 58
+                bg_opa: transp
+                layout: { type: flex, flex_flow: column, flex_align_main: center, flex_align_cross: center, pad_row: 0 }
+                on_click:
+                  lvgl.page.show: seite_licht
+                widgets:
+                  - label: { id: nav_i2, text: "\U000F05A8", text_font: f_icon }
+                  - label: { id: nav_t2, text: "Licht", text_font: f14 }
+            - button:
+                width: 180
+                height: 58
+                bg_opa: transp
+                layout: { type: flex, flex_flow: column, flex_align_main: center, flex_align_cross: center, pad_row: 0 }
+                on_click:
+                  lvgl.page.show: seite_optionen
+                widgets:
+                  - label: { id: nav_i3, text: "\U000F0493", text_font: f_icon }
+                  - label: { id: nav_t3, text: "Optionen", text_font: f14 }
+
+      # Weck-Schicht: liegt bei dunklem Bildschirm über allem und fängt die
+      # erste Berührung ab, damit sie nichts darunter auslöst. AUSNAHME
+      # Not-Aus: Beim Dunkelwerden springt die Anzeige auf die Startseite.
+      # Ein Tipp auf die Stelle des Not-Aus-Knopfs löst ihn sofort aus.
+      - obj:
+          id: weckschicht
+          x: 0
+          y: 0
+          width: 800
+          height: 480
+          styles: st_leer
+          hidden: true
+          clickable: true
+          scrollable: false
+          on_press:
+            - lambda: |-
+                lv_point_t p;
+                lv_indev_get_point(lv_indev_active(), &p);
+                id(dunkel) = false;
+                id(hintergrund).turn_on();
+                bedienung::sichtbar(id(weckschicht), false);
+                lv_area_t a;
+                lv_obj_get_coords(id(btn_notaus), &a);
+                const bool auf_notaus = p.x >= a.x1 && p.x <= a.x2 && p.y >= a.y1 && p.y <= a.y2;
+                const bool notaus_aktiv = id(pumpe_verbunden).state && id(p_notaus).state;
+                if (lv_screen_active() == id(seite_start)->obj && auf_notaus && !notaus_aktiv) {
+                  ESP_LOGW("sicherheit", "Not-Aus aus dem dunklen Bildschirm ausgelöst");
+                  id(notaus_senden).execute();
+                }
+
+  pages:
+    # ---------------------------------------------------------- Start
+    - id: seite_start
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        # Uhr
+        - obj:
+            x: 16
+            y: 60
+            width: 270
+            height: 196
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { text: "HEUTE", styles: st_klein_grau, x: 4, y: 0 }
+              - label: { id: lbl_uhr_gross, text: "--:--", text_font: f80, x: 0, y: 18 }
+              - label: { id: lbl_datum, text: "", text_color: 0x8BA1B0, x: 4, y: 112 }
+              - label:
+                  id: lbl_ort_start
+                  text: ""
+                  styles: st_klein_grau
+                  text_letter_space: 0
+                  x: 4
+                  y: 144
+                  width: 240
+                  long_mode: dot
+        # Not-Aus
+        - button:
+            id: btn_notaus
+            x: 16
+            y: 264
+            width: 270
+            height: 146
+            radius: 16
+            bg_color: 0xE5484D
+            pressed:
+              bg_color: 0xB52A30
+            layout: { type: flex, flex_flow: column, flex_align_main: center, flex_align_cross: center, pad_row: 2 }
+            on_click:
+              - lambda: |-
+                  // Auslösen sofort, Aufheben nur über die Rückfrage.
+                  // Ohne Verbindung wird trotzdem gesendet (kommt an, sobald sie steht).
+                  const bool notaus_aktiv = id(pumpe_verbunden).state && id(p_notaus).state;
+                  if (!notaus_aktiv) id(notaus_senden).execute();
+                  else id(notaus_frage_zeigen).execute();
+            widgets:
+              - label: { id: lbl_notaus_icon, text: "\U000F0028", text_font: f_icon }
+              - label: { id: lbl_notaus, text: "NOT-AUS", text_font: f32b }
+              - label: { id: lbl_notaus_unter, text: "alle Pumpen stoppen", text_font: f14 }
+        # Dosierung heute
+        - obj:
+            x: 298
+            y: 60
+            width: 486
+            height: 196
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { text: "DOSIERUNG HEUTE", styles: st_klein_grau, x: 4, y: 0 }
+              - label: { id: lbl_pumpe_status, text: "", text_font: f14, align: top_right, y: -2 }
+              - obj:
+                  id: mini_liste
+                  x: 0
+                  y: 26
+                  width: 462
+                  height: 140
+                  styles: st_leer
+                  scrollable: false
+                  layout: { type: flex, flex_flow: row, flex_align_main: space_between, flex_align_cross: center }
+                  # Inhalt wird beim Start in C++ erzeugt (include/bedienung.h).
+                  widgets: []
+        # Licht
+        - obj:
+            x: 298
+            y: 264
+            width: 486
+            height: 146
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { text: "LICHT", styles: st_klein_grau, x: 4, y: 0 }
+              - label: { id: lbl_licht_prozent, text: "--", text_font: f44, x: 2, y: 18 }
+              - label:
+                  id: lbl_licht_wetter
+                  text: ""
+                  text_font: f14
+                  text_color: 0x8BA1B0
+                  x: 4
+                  y: 72
+                  width: 210
+                  long_mode: dot
+              - label:
+                  id: lbl_mond
+                  text: ""
+                  text_font: f14
+                  text_color: 0x8BA1B0
+                  x: 4
+                  y: 94
+                  width: 210
+                  long_mode: dot
+              - obj:
+                  id: kurve_flaeche
+                  x: 220
+                  y: 0
+                  width: 236
+                  height: 100
+                  styles: st_leer
+                  scrollable: false
+                  widgets:
+                    - line:
+                        id: kurve
+                        points: ["0,96", "236,96"]
+                        line_width: 3
+                        line_color: 0x22C3B0
+                        line_rounded: true
+                    - obj:
+                        id: kurve_punkt
+                        width: 12
+                        height: 12
+                        radius: 6
+                        bg_color: 0xF2C94C
+                        bg_opa: cover
+                        border_width: 0
+                        hidden: true
+              - label: { id: lbl_kurve_an, text: "", styles: st_klein_grau, text_letter_space: 0, x: 220, y: 102 }
+              - label: { id: lbl_kurve_aus, text: "", styles: st_klein_grau, text_letter_space: 0, x: 416, y: 102 }
+
+    # ---------------------------------------------------------- Dosierung
+    # Vier Karten (Ring, Lösung, ml). Eine Karte antippen öffnet das Kanal-Menü.
+    - id: seite_dosierung
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        # Unsichtbarer Ring: sorgt dafür, dass LVGL den Baustein "arc" einbaut
+        # (die Ringe selbst werden in include/bedienung.h erzeugt).
+        - arc: { id: ring_vorlage, hidden: true, width: 10, height: 10 }
+        - obj:
+            id: dos_liste
+            x: 16
+            y: 68
+            width: 768
+            height: 320
+            styles: st_leer
+            scrollable: false
+            layout: { type: flex, flex_flow: row, flex_align_main: space_between, flex_align_cross: center }
+            # Inhalt wird beim Start in C++ erzeugt (include/bedienung.h).
+            widgets: []
+
+    # ---------------------------------------------------------- Kanal-Menü
+    - id: seite_kanal_menue
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - obj:
+            align: center
+            y: 30
+            width: 540
+            height: 384
+            styles: st_karte
+            scrollable: false
+            layout: { type: flex, flex_flow: column, flex_align_cross: center, pad_row: 12 }
+            widgets:
+              - label: { id: lbl_menue_titel, text: "Kanal", text_font: f22 }
+              - button:
+                  width: 500
+                  height: 50
+                  styles: st_taste_ok
+                  on_click:
+                    - lambda: |-
+                        using namespace bedienung;
+                        const int k = id(menue_kanal) - 1;
+                        const bool verb = id(pumpe_verbunden).state;
+                        const float max_p[4] = {id(p_max_k1).state, id(p_max_k2).state, id(p_max_k3).state, id(p_max_k4).state};
+                        const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state,
+                                                id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+                        const float erste[4] = {id(p_erste_k1).state, id(p_erste_k2).state, id(p_erste_k3).state, id(p_erste_k4).state};
+                        const float letzte[4] = {id(p_letzte_k1).state, id(p_letzte_k2).state, id(p_letzte_k3).state, id(p_letzte_k4).state};
+                        // Vorschläge: zuletzt eingegebene Werte dieses Kanals, Zeitfenster von der Pumpe
+                        e_anzahl = std::max(1, std::min(12, id(ew_anzahl)[k]));
+                        e_bezug_eigen = id(ew_bezug_eigen)[k] >= 1.0f ? id(ew_bezug_eigen)[k] : 10.0f;
+                        e_bezug_eingabe = false;
+                        e_erste = (verb && !std::isnan(erste[k]) && erste[k] >= 0) ? (int) erste[k] : 480;
+                        e_letzte = (verb && !std::isnan(letzte[k]) && letzte[k] >= 0) ? (int) letzte[k] : 1200;
+                        if (e_letzte < e_erste) e_letzte = e_erste;
+                        const auto wt = id(wassertyp).active_index();
+                        if (wt.has_value() && *wt == 1) {
+                          seewasser_start(k + 1, verb ? menge[k] : NAN);
+                        } else {
+                          e_wasser = id(ew_wasser);
+                          e_empf = id(ew_empf)[k];
+                          e_bezug = std::max(0, std::min(2, id(ew_bezug)[k]));
+                          einrichten_start(k + 1, verb ? max_p[k] : NAN);
+                        }
+                    - script.execute: assistent_oeffnen
+                  widgets:
+                    - label: { text: "Dosierung einrichten", align: center }
+              - button:
+                  width: 500
+                  height: 50
+                  on_click:
+                    - lambda: |-
+                        const int k = id(menue_kanal) - 1;
+                        const float max_p[4] = {id(p_max_k1).state, id(p_max_k2).state, id(p_max_k3).state, id(p_max_k4).state};
+                        bedienung::obergrenze_start(k + 1, id(pumpe_verbunden).state ? max_p[k] : NAN);
+                    - script.execute: assistent_oeffnen
+                  widgets:
+                    - label: { text: "Obergrenze ändern", align: center }
+              # Ein/Aus: Deaktivieren wirkt sofort, Aktivieren nur nach Rückfrage.
+              - button:
+                  id: bt_menue_aktiv
+                  width: 500
+                  height: 50
+                  on_click:
+                    - lambda: |-
+                        using namespace bedienung;
+                        if (!id(pumpe_verbunden).state) return;
+                        const int k = id(menue_kanal) - 1;
+                        const bool aktiv[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
+                        if (aktiv[k]) {
+                          id(kanal_schalten).execute(k + 1, false);
+                          id(zurueck_zur_dosierung).execute();
+                        } else {
+                          rueckfrage_aktivieren(k + 1);
+                          id(rueckfrage_fuellen).execute();
+                        }
+                  widgets:
+                    - label: { id: lbl_menue_aktiv, text: "Kanal deaktivieren", align: center }
+              - button:
+                  width: 500
+                  height: 50
+                  on_click:
+                    - lambda: id(tastatur_ziel) = id(menue_kanal);
+                    - script.execute: tastatur_oeffnen
+                  widgets:
+                    - label: { text: "Lösung umbenennen", align: center }
+              - button:
+                  width: 500
+                  height: 50
+                  on_click:
+                    lvgl.page.show: seite_dosierung
+                  widgets:
+                    - label: { text: "Zurück", align: center }
+
+    # ---------------------------------------------------------- Einrichtungs-Assistent
+    # Links Frage, Eingabe und Hinweise, rechts das Zahlenfeld, unten die Tasten.
+    - id: seite_einrichten
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_e_titel, text: "", text_font: f22, x: 24, y: 62 }
+        - label:
+            id: lbl_e_frage
+            text: ""
+            text_color: 0x8BA1B0
+            x: 24
+            y: 98
+            width: 390
+            long_mode: wrap
+        - textarea:
+            id: ta_zahl
+            x: 24
+            y: 150
+            width: 300
+            height: 60
+            one_line: true
+            max_length: 7
+            accepted_chars: "0123456789,"
+            text: ""
+        - label: { id: lbl_e_einheit, text: "", text_color: 0x8BA1B0, x: 336, y: 168 }
+        # Bezug der Empfehlung (Schritt 2)
+        - button:
+            id: bz0
+            x: 24
+            y: 228
+            width: 120
+            height: 52
+            hidden: true
+            on_click:
+              - lambda: |-
+                  lv_textarea_set_text(id(ta_zahl), bedienung::bezug_waehlen(0, lv_textarea_get_text(id(ta_zahl))).c_str());
+              - script.execute: assistent_aktualisieren
+            widgets:
+              - label: { text: "pro 1 l", align: center }
+        - button:
+            id: bz1
+            x: 154
+            y: 228
+            width: 120
+            height: 52
+            hidden: true
+            on_click:
+              - lambda: |-
+                  lv_textarea_set_text(id(ta_zahl), bedienung::bezug_waehlen(1, lv_textarea_get_text(id(ta_zahl))).c_str());
+              - script.execute: assistent_aktualisieren
+            widgets:
+              - label: { id: lbl_bz1, text: "pro 10 l", align: center }
+        - button:
+            id: bz2
+            x: 284
+            y: 228
+            width: 120
+            height: 52
+            hidden: true
+            on_click:
+              - lambda: |-
+                  lv_textarea_set_text(id(ta_zahl), bedienung::bezug_waehlen(2, lv_textarea_get_text(id(ta_zahl))).c_str());
+              - script.execute: assistent_aktualisieren
+            widgets:
+              - label: { text: "pro 100 l", align: center }
+        # Anzahl der Gaben (Schritt 3)
+        - obj:
+            id: zeile_anzahl
+            x: 24
+            y: 150
+            width: 380
+            height: 64
+            styles: st_leer
+            hidden: true
+            scrollable: false
+            widgets:
+              - button:
+                  x: 0
+                  width: 90
+                  height: 60
+                  on_click:
+                    - lambda: bedienung::e_anzahl = std::max(1, bedienung::e_anzahl - 1);
+                    - script.execute: assistent_aktualisieren
+                  widgets:
+                    - label: { text: "-", text_font: f32b, align: center }
+              - label: { id: lbl_anzahl, text: "1", text_font: f44, align: center }
+              - button:
+                  align: top_right
+                  width: 90
+                  height: 60
+                  on_click:
+                    - lambda: bedienung::e_anzahl = std::min(12, bedienung::e_anzahl + 1);
+                    - script.execute: assistent_aktualisieren
+                  widgets:
+                    - label: { text: "+", text_font: f32b, align: center }
+        # Zeitfenster (erste und letzte Gabe, 30-Minuten-Schritte)
+        - obj:
+            id: zeile_zeit
+            x: 24
+            y: 140
+            width: 600
+            height: 140
+            styles: st_leer
+            hidden: true
+            scrollable: false
+            widgets:
+              - label: { text: "Erste Gabe", text_color: 0x8BA1B0, x: 0, y: 18 }
+              - button:
+                  x: 180
+                  y: 0
+                  width: 80
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::zeit_erste(-1);
+                    - script.execute: assistent_aktualisieren
+                  widgets:
+                    - label: { text: "-", text_font: f32b, align: center }
+              - label: { id: lbl_zeit_erste, text: "08:00", text_font: f32b, x: 286, y: 8 }
+              - button:
+                  x: 400
+                  y: 0
+                  width: 80
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::zeit_erste(1);
+                    - script.execute: assistent_aktualisieren
+                  widgets:
+                    - label: { text: "+", text_font: f32b, align: center }
+              - label: { id: lbl_zeit_l_text, text: "Letzte Gabe", text_color: 0x8BA1B0, x: 0, y: 90 }
+              - button:
+                  id: bt_zeit_l_minus
+                  x: 180
+                  y: 72
+                  width: 80
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::zeit_letzte(-1);
+                    - script.execute: assistent_aktualisieren
+                  widgets:
+                    - label: { text: "-", text_font: f32b, align: center }
+              - label: { id: lbl_zeit_letzte, text: "20:00", text_font: f32b, x: 286, y: 80 }
+              - button:
+                  id: bt_zeit_l_plus
+                  x: 400
+                  y: 72
+                  width: 80
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::zeit_letzte(1);
+                    - script.execute: assistent_aktualisieren
+                  widgets:
+                    - label: { text: "+", text_font: f32b, align: center }
+        - label:
+            id: lbl_e_info
+            text: ""
+            text_color: 0x8BA1B0
+            x: 24
+            y: 296
+            width: 390
+            long_mode: wrap
+        # Zusammenfassung (Schritt 4)
+        - label:
+            id: lbl_e_zusammen
+            text: ""
+            x: 24
+            y: 140
+            width: 700
+            long_mode: wrap
+            text_line_space: 6
+            hidden: true
+        - label: { id: lbl_e_fehler, text: "", text_color: 0xF2A93B, x: 24, y: 326 }
+        - keyboard:
+            id: kb_zahl
+            x: 430
+            y: 62
+            width: 354
+            height: 280
+            textarea: ta_zahl
+            mode: NUMBER
+            bg_color: 0x0A141C
+            items:
+              bg_color: 0x17293A
+              text_color: 0xE8F0F4
+              text_font: f22
+              radius: 10
+              border_width: 0
+              checked:
+                bg_color: 0x223A4F
+            on_ready:
+              - script.execute: assistent_weiter
+        - button:
+            x: 24
+            y: 360
+            width: 240
+            height: 52
+            styles: st_taste_abbruch
+            on_click:
+              lvgl.page.show: seite_dosierung
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            x: 280
+            y: 360
+            width: 240
+            height: 52
+            on_click:
+              - lambda: |-
+                  using namespace bedienung;
+                  if (!einrichten_zurueck()) {
+                    id(zeige_kanal_menue).execute();
+                    return;
+                  }
+                  lv_textarea_set_text(id(ta_zahl), e_vorgabe().c_str());
+              - script.execute: assistent_aktualisieren
+            widgets:
+              - label: { text: "Zurück", align: center }
+        - button:
+            x: 536
+            y: 360
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - script.execute: assistent_weiter
+            widgets:
+              - label: { id: lbl_weiter, text: "Weiter", align: center }
+
+    # ---------------------------------------------------------- Rückfrage (Obergrenze, Kanal aktivieren)
+    - id: seite_rueckfrage
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - obj:
+            align: center
+            width: 680
+            height: 340
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { id: lbl_b_titel, text: "", text_font: f22, text_color: 0xF2A93B, x: 8, y: 8 }
+              - label: { id: lbl_b1, text: "", x: 8, y: 64 }
+              - label: { id: lbl_b2, text: "", x: 8, y: 100 }
+              - label: { id: lbl_b3, text: "", text_color: 0xF2A93B, x: 8, y: 146 }
+              - button:
+                  x: 8
+                  y: 236
+                  width: 300
+                  height: 64
+                  on_click:
+                    - lambda: |-
+                        bedienung::e_max_neu = -1.0f;
+                        if (bedienung::b_aktion == 2) id(zeige_kanal_menue).execute();
+                        else id(zurueck_zum_assistenten).execute();
+                  widgets:
+                    - label: { text: "Nein", align: center }
+              - button:
+                  align: top_right
+                  x: -8
+                  y: 236
+                  width: 300
+                  height: 64
+                  styles: st_taste_ok
+                  on_click:
+                    - lambda: |-
+                        if (bedienung::b_aktion == 2) id(kanal_schalten).execute(bedienung::e_kanal, true);
+                        else id(einrichtung_senden).execute();
+                    - lvgl.page.show: seite_dosierung
+                  widgets:
+                    - label: { id: lbl_b_ja, text: "Ja", align: center }
+
+    # ---------------------------------------------------------- Not-Aus aufheben?
+    # "Freigeben" liegt bewusst NICHT dort, wo der Not-Aus-Knopf war,
+    # damit ein doppeltes Antippen nicht versehentlich freigibt.
+    - id: seite_notaus_frage
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - obj:
+            align: center
+            width: 680
+            height: 340
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { text: "Not-Aus aufheben?", text_font: f22, text_color: 0xE5484D, x: 8, y: 8 }
+              - label: { text: "Danach darf die Dosierpumpe wieder nach Zeitplan dosieren.", x: 8, y: 64 }
+              - label: { text: "Ist die Ursache behoben?", text_color: 0x8BA1B0, x: 8, y: 110 }
+              - button:
+                  x: 8
+                  y: 236
+                  width: 300
+                  height: 64
+                  on_click:
+                    lvgl.page.show: seite_start
+                  widgets:
+                    - label: { text: "Abbrechen", align: center }
+              - button:
+                  align: top_right
+                  x: -8
+                  y: 236
+                  width: 300
+                  height: 64
+                  styles: st_taste_ok
+                  on_click:
+                    - script.execute: freigabe_senden
+                    - lvgl.page.show: seite_start
+                  widgets:
+                    - label: { text: "Freigeben", align: center }
+
+    # ---------------------------------------------------------- Licht
+    # Elf Zeilen (Name und Balken in der Kanalfarbe), zum Scrollen.
+    - id: seite_licht
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label:
+            id: lbl_licht_kopf
+            text: ""
+            text_color: 0x8BA1B0
+            x: 24
+            y: 62
+            width: 590
+            long_mode: dot
+        - button:
+            x: 624
+            y: 54
+            width: 160
+            height: 32
+            on_click:
+              - script.execute: mond_oeffnen
+            widgets:
+              - label: { text: "\U000F0594  Mondlicht", text_font: f_icon_text, align: center }
+        - obj:
+            id: licht_liste
+            x: 16
+            y: 90
+            width: 768
+            height: 320
+            styles: st_leer
+            scrollable: true
+            scroll_dir: VER
+            layout: { type: flex, flex_flow: column, pad_row: 6 }
+            # Inhalt wird beim Start in C++ erzeugt (include/bedienung.h).
+            widgets: []
+
+    # ---------------------------------------------------------- Licht: ein Kanal
+    - id: seite_licht_kanal
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_lk_titel, text: "", text_font: f22, x: 24, y: 62 }
+        - label: { id: lbl_lk_jetzt, text: "", text_color: 0x8BA1B0, x: 24, y: 98 }
+        - label: { text: "Maximum", x: 24, y: 150 }
+        - slider:
+            id: sl_max
+            x: 180
+            y: 156
+            width: 440
+            height: 14
+            min_value: 0
+            max_value: 100
+            value: 50
+            on_value:
+              - lambda: |-
+                  char t[8];
+                  snprintf(t, sizeof(t), "%d %%", (int) x);
+                  bedienung::setze_text(id(lbl_lk_max), t);
+        - label: { id: lbl_lk_max, text: "50 %", text_font: f22, x: 650, y: 146 }
+        - label: { text: "Farbe", x: 24, y: 222 }
+        - dropdown:
+            id: dd_farbe
+            x: 180
+            y: 208
+            width: 300
+            height: 52
+            options: ["automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"]
+            dropdown_list:
+              text_font: f18
+              bg_color: 0x17293A
+              text_color: 0xE8F0F4
+              max_height: 220
+            on_change:
+              - script.execute: licht_kanal_vorschau
+        - obj:
+            id: lk_farbfeld
+            x: 500
+            y: 212
+            width: 60
+            height: 44
+            radius: 10
+            border_width: 0
+            bg_opa: cover
+            bg_color: 0xE8F0F4
+        - label:
+            id: lbl_lk_hinweis
+            text: ""
+            text_font: f14
+            text_color: 0x8BA1B0
+            x: 24
+            y: 284
+            width: 752
+            long_mode: wrap
+        - button:
+            x: 24
+            y: 360
+            width: 240
+            height: 52
+            styles: st_taste_abbruch
+            on_click:
+              lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            x: 280
+            y: 360
+            width: 240
+            height: 52
+            on_click:
+              - lambda: id(tastatur_ziel) = 10 + id(licht_kanal);
+              - script.execute: tastatur_oeffnen
+            widgets:
+              - label: { text: "Umbenennen", align: center }
+        - button:
+            x: 536
+            y: 360
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - lambda: |-
+                  // Farbe wird auf dem Display gespeichert, das Maximum an die Lichtsteuerung gesendet.
+                  esphome::select::Select *fs[11] = {
+                    id(licht_farbe_k1), id(licht_farbe_k2), id(licht_farbe_k3), id(licht_farbe_k4), id(licht_farbe_k5),
+                    id(licht_farbe_k6), id(licht_farbe_k7), id(licht_farbe_k8), id(licht_farbe_k9), id(licht_farbe_k10),
+                    id(licht_farbe_k11)};
+                  const int k = (id(licht_kanal) - 1) % 11;
+                  fs[k]->make_call().set_index(id(dd_farbe)->get_selected_index()).perform();
+                  id(l_kanal).publish_state((float) id(licht_kanal));
+                  id(l_max).publish_state((float) lv_slider_get_value(id(sl_max)));
+              - script.execute: licht_kanal_senden
+              - lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Übernehmen", align: center }
+
+    # ---------------------------------------------------------- Mondlicht
+    - id: seite_mond
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_m_phase, text: "", text_color: 0x8BA1B0, x: 24, y: 60 }
+        - label: { text: "Mondkanal", x: 24, y: 108 }
+        - dropdown:
+            id: dd_m_kanal
+            x: 260
+            y: 94
+            width: 340
+            height: 48
+            options: ["keiner"]
+            dropdown_list:
+              text_font: f18
+              bg_color: 0x17293A
+              text_color: 0xE8F0F4
+              max_height: 260
+        - label: { text: "Mondlicht", x: 24, y: 160 }
+        - dropdown:
+            id: dd_m_modus
+            x: 260
+            y: 146
+            width: 340
+            height: 48
+            options: ["aus", "nach Mondphase", "feste Stärke"]
+            dropdown_list:
+              text_font: f18
+              bg_color: 0x17293A
+              text_color: 0xE8F0F4
+        - label: { text: "Bei Vollmond", x: 24, y: 212 }
+        - slider:
+            id: sl_m_max
+            x: 260
+            y: 218
+            width: 380
+            height: 14
+            min_value: 0
+            max_value: 60
+            value: 10
+            on_value:
+              - lambda: |-
+                  char t[12];
+                  snprintf(t, sizeof(t), "%.1f %%", x / 2.0f);
+                  for (char *p = t; *p; p++) if (*p == '.') *p = ',';
+                  bedienung::setze_text(id(lbl_m_max), t);
+        - label: { id: lbl_m_max, text: "", text_font: f22, x: 660, y: 206 }
+        - label: { text: "Feste Stärke", x: 24, y: 260 }
+        - slider:
+            id: sl_m_fest
+            x: 260
+            y: 266
+            width: 380
+            height: 14
+            min_value: 0
+            max_value: 60
+            value: 6
+            on_value:
+              - lambda: |-
+                  char t[12];
+                  snprintf(t, sizeof(t), "%.1f %%", x / 2.0f);
+                  for (char *p = t; *p; p++) if (*p == '.') *p = ',';
+                  bedienung::setze_text(id(lbl_m_fest), t);
+        - label: { id: lbl_m_fest, text: "", text_font: f22, x: 660, y: 254 }
+        - label: { text: "Auch im Tagesverlauf", x: 24, y: 310 }
+        - switch:
+            id: sw_m_tags
+            x: 260
+            y: 302
+            width: 76
+            height: 38
+            bg_color: 0x223A4F
+            indicator:
+              checked:
+                bg_color: 0x22C3B0
+        - label:
+            text: "an: läuft tagsüber normal mit"
+            text_font: f14
+            text_color: 0x8BA1B0
+            x: 352
+            y: 312
+        - button:
+            x: 24
+            y: 360
+            width: 360
+            height: 52
+            styles: st_taste_abbruch
+            on_click:
+              lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            x: 416
+            y: 360
+            width: 360
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - lambda: |-
+                  id(m_kanal).publish_state((float) id(dd_m_kanal)->get_selected_index());
+                  id(m_modus).publish_state((float) id(dd_m_modus)->get_selected_index());
+                  id(m_max).publish_state(lv_slider_get_value(id(sl_m_max)) / 2.0f);
+                  id(m_fest).publish_state(lv_slider_get_value(id(sl_m_fest)) / 2.0f);
+                  id(m_tags).publish_state(lv_obj_has_state(id(sw_m_tags), LV_STATE_CHECKED) ? 1.0f : 0.0f);
+              - script.execute: mond_senden
+              - lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Übernehmen", align: center }
+
+    # ---------------------------------------------------------- Optionen
+    - id: seite_optionen
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+        - script.execute: wassertyp_zeigen
+      widgets:
+        - obj:
+            x: 16
+            y: 60
+            width: 768
+            height: 112
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { text: "WETTERORT", styles: st_klein_grau, x: 4, y: 0 }
+              - label:
+                  id: lbl_ort
+                  text: ""
+                  text_font: f22
+                  x: 4
+                  y: 26
+                  width: 560
+                  long_mode: dot
+              - label: { id: lbl_ort_status, text: "", text_font: f14, x: 4, y: 62 }
+              - button:
+                  align: right_mid
+                  width: 150
+                  height: 60
+                  styles: st_taste_ok
+                  on_click:
+                    - lambda: id(tastatur_ziel) = 0;
+                    - script.execute: tastatur_oeffnen
+                  widgets:
+                    - label: { text: "Ändern", align: center }
+        - obj:
+            x: 16
+            y: 184
+            width: 768
+            height: 112
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { text: "BILDSCHIRM AUS NACH", styles: st_klein_grau, x: 4, y: 0 }
+              - slider:
+                  id: sl_aus
+                  x: 8
+                  y: 50
+                  width: 400
+                  height: 14
+                  min_value: 0
+                  max_value: 30
+                  value: 4
+                  on_value:
+                    - lambda: |-
+                        char t[24];
+                        const int s = (int) x * 30;
+                        if (s == 0) snprintf(t, sizeof(t), "nie");
+                        else if (s < 60) snprintf(t, sizeof(t), "%d s", s);
+                        else snprintf(t, sizeof(t), "%d:%02d min", s / 60, s % 60);
+                        bedienung::setze_text(id(lbl_aus), t);
+                  on_release:
+                    - lambda: id(aus_nach).make_call().set_value(lv_slider_get_value(id(sl_aus)) * 30.0f).perform();
+              - label: { id: lbl_aus, text: "", text_font: f22, x: 430, y: 38 }
+              - button:
+                  align: right_mid
+                  width: 150
+                  height: 60
+                  on_click:
+                    - script.execute: bildschirm_aus
+                  widgets:
+                    - label: { text: "Jetzt aus", align: center }
+        - obj:
+            x: 16
+            y: 308
+            width: 500
+            height: 84
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { text: "AQUARIUM", styles: st_klein_grau, x: 4, y: 0 }
+              - button:
+                  id: bt_suess
+                  x: 120
+                  y: 4
+                  width: 170
+                  height: 52
+                  on_click:
+                    - lambda: id(wassertyp).make_call().set_index(0).perform();
+                    - script.execute: wassertyp_zeigen
+                  widgets:
+                    - label: { text: "Süßwasser", align: center }
+              - button:
+                  id: bt_see
+                  x: 300
+                  y: 4
+                  width: 170
+                  height: 52
+                  on_click:
+                    - lambda: id(wassertyp).make_call().set_index(1).perform();
+                    - script.execute: wassertyp_zeigen
+                  widgets:
+                    - label: { text: "Seewasser", align: center }
+        - button:
+            x: 528
+            y: 308
+            width: 256
+            height: 84
+            on_click:
+              lvgl.page.show: seite_geraete
+            widgets:
+              - label: { text: "Geräte und Funk", align: center }
+
+    # ---------------------------------------------------------- Geräte und Funk
+    # MAC-Adressen und Kopplungsstatus, für Nachbau und Fehlersuche.
+    - id: seite_geraete
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - obj:
+            x: 16
+            y: 60
+            width: 768
+            height: 280
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label:
+                  id: lbl_geraete
+                  text: ""
+                  x: 4
+                  y: 4
+                  width: 740
+                  long_mode: wrap
+                  text_line_space: 8
+        - button:
+            x: 16
+            y: 352
+            width: 240
+            height: 56
+            on_click:
+              lvgl.page.show: seite_optionen
+            widgets:
+              - label: { text: "Zurück", align: center }
+
+    # ---------------------------------------------------------- Hilfe
+    # QR-Code zur ausführlichen Anleitung (doku/anleitung.md) und eine
+    # Kurzanleitung zum Scrollen.
+    - id: seite_hilfe
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - obj:
+            x: 16
+            y: 60
+            width: 250
+            height: 300
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - qrcode:
+                  id: qr_hilfe
+                  align: top_mid
+                  y: 4
+                  size: 210
+                  text: "${hilfe_url}"
+                  light_color: 0xFFFFFF
+                  dark_color: 0x000000
+              - label:
+                  align: bottom_mid
+                  text: "Anleitung auf dem\nHandy öffnen"
+                  text_font: f14
+                  text_color: 0x8BA1B0
+                  text_align: center
+        - obj:
+            x: 278
+            y: 60
+            width: 506
+            height: 300
+            styles: st_karte
+            scrollable: true
+            scroll_dir: VER
+            widgets:
+              - label:
+                  width: 470
+                  long_mode: wrap
+                  text_font: f14
+                  text_line_space: 4
+                  text: |-
+                    START
+                    Uhrzeit, Not-Aus, Dosierung von heute, Licht mit Wetter und Mond.
+
+                    NOT-AUS
+                    Antippen stoppt sofort alle Pumpen (orange = gesendet, gelb = aktiv). Aufheben: gelben Knopf antippen und "Freigeben" bestätigen. Der Taster an der Pumpe bleibt immer wirksam.
+
+                    DOSIERUNG
+                    Karte antippen: Dosierung einrichten (Wassermenge, Empfehlung von der Flasche, Gaben pro Tag), Obergrenze ändern oder Lösung umbenennen. Eine höhere Obergrenze muss ausdrücklich bestätigt werden.
+
+                    LICHT
+                    Zeile antippen: Maximum, Farbe und Name des Kanals. Wolken dimmen alle Kanäle gleich. Ohne Wetterdaten läuft der feste Tagesverlauf. Der Mondkanal leuchtet nachts nach der Mondphase oder fest: Knopf "Mondlicht" auf der Licht-Seite.
+
+                    OPTIONEN
+                    Wetterort per Namen suchen, Bildschirm-Abschaltung, Geräte und Funk (MAC-Adressen, Verbindung).
+
+                    BILDSCHIRM AUS
+                    Die erste Berührung weckt nur. Ausnahme: ein Tipp auf die Stelle des Not-Aus löst ihn sofort aus.
+        - button:
+            x: 16
+            y: 368
+            width: 240
+            height: 44
+            on_click:
+              - script.execute: hilfe_zurueck
+            widgets:
+              - label: { text: "Zurück", align: center }
+
+    # ---------------------------------------------------------- Tastatur
+    # Für Wetterort, Lösungsnamen und Lichtnamen. Deutsche Belegung mit
+    # Umlauten (include/bedienung.h).
+    - id: seite_tastatur
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_t_titel, text: "", text_font: f22, x: 24, y: 62 }
+        - textarea:
+            id: ta_text
+            x: 16
+            y: 96
+            width: 768
+            height: 60
+            one_line: true
+            max_length: 28
+            text: ""
+        - keyboard:
+            id: kb_text
+            x: 0
+            y: 168
+            width: 800
+            height: 312
+            textarea: ta_text
+            mode: TEXT_UPPER
+            bg_color: 0x0A141C
+            items:
+              bg_color: 0x17293A
+              text_color: 0xE8F0F4
+              text_font: f22
+              radius: 10
+              border_width: 0
+              checked:
+                bg_color: 0x223A4F
+            on_ready:
+              - script.execute: tastatur_fertig
+            on_cancel:
+              - script.execute: tastatur_zurueck
+        # Nur damit LVGL die Schrift mit den Tastatur-Symbolen einbaut
+        # (Rückfall für die eigenen Schriften, siehe on_boot).
+        - label: { id: lbl_symbole, text: "", text_font: montserrat_22, hidden: true }
+
+# ---------------------------------------------------------------- Start
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: |-
+            using namespace bedienung;
+            // Symbole der Tastatur (Löschen, OK, Pfeile) aus der LVGL-Schrift
+            symbol_rueckfall(id(f22)->get_lv_font(), &lv_font_montserrat_22);
+            tastatur_deutsch(id(kb_text)->obj);
+            tastatur_zahlen(id(kb_zahl)->obj);
+            // Listen einmal erzeugen
+            mini_ringe_bauen(id(mini_liste), id(f14)->get_lv_font(), id(f14)->get_lv_font());
+            dosier_karten_bauen(id(dos_liste), id(f22)->get_lv_font(), id(f18)->get_lv_font(), id(f14)->get_lv_font());
+            licht_zeilen_bauen(id(licht_liste), id(f18)->get_lv_font(), id(f14)->get_lv_font());
+            bei_dosier_klick = [](int k) {
+              id(menue_kanal) = k;
+              id(zeige_kanal_menue).execute();
+            };
+            bei_licht_klick = [](int k) {
+              id(licht_kanal) = k;
+              id(licht_kanal_oeffnen).execute();
+            };
+            // Regler "Bildschirm aus nach" auf den gespeicherten Wert
+            const float s = std::isnan(id(aus_nach).state) ? 120.0f : id(aus_nach).state;
+            lv_slider_set_value(id(sl_aus), (int32_t) lroundf(s / 30.0f), LV_ANIM_OFF);
+            lv_obj_send_event(id(sl_aus), LV_EVENT_VALUE_CHANGED, nullptr);
+        - script.execute: nav_aktualisieren
+
+# ---------------------------------------------------------------- Skripte
+
+script:
+  # Kopfzeile und Navigation an die aktive Seite anpassen.
+  - id: nav_aktualisieren
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          lv_obj_t *s = lv_screen_active();
+          int aktiv = -1;
+          const char *titel = "Aquarium";
+          bool nav_an = true;
+          if (s == id(seite_start)->obj) { aktiv = 0; }
+          else if (s == id(seite_dosierung)->obj) { aktiv = 1; titel = "Dosierung"; }
+          else if (s == id(seite_kanal_menue)->obj) { aktiv = 1; titel = "Dosierung"; }
+          else if (s == id(seite_einrichten)->obj || s == id(seite_rueckfrage)->obj) { titel = "Dosierung einrichten"; nav_an = false; }
+          else if (s == id(seite_notaus_frage)->obj) { titel = "Not-Aus"; nav_an = false; }
+          else if (s == id(seite_licht)->obj) { aktiv = 2; titel = "Licht"; }
+          else if (s == id(seite_licht_kanal)->obj) { titel = "Licht"; nav_an = false; }
+          else if (s == id(seite_mond)->obj) { titel = "Mondlicht"; nav_an = false; }
+          else if (s == id(seite_optionen)->obj) { aktiv = 3; titel = "Optionen"; }
+          else if (s == id(seite_geraete)->obj) { aktiv = 3; titel = "Geräte und Funk"; }
+          else if (s == id(seite_tastatur)->obj) { titel = "Eingabe"; nav_an = false; }
+          else if (s == id(seite_hilfe)->obj) { titel = "Hilfe"; nav_an = false; }
+          sichtbar(id(btn_hilfe), s != id(seite_hilfe)->obj);
+          setze_text(id(lbl_titel), titel);
+          sichtbar(id(nav), nav_an);
+          lv_obj_t *icons[4] = {id(nav_i0), id(nav_i1), id(nav_i2), id(nav_i3)};
+          lv_obj_t *texte[4] = {id(nav_t0), id(nav_t1), id(nav_t2), id(nav_t3)};
+          for (int i = 0; i < 4; i++) {
+            setze_textfarbe(icons[i], i == aktiv ? AKZENT : GRAU);
+            setze_textfarbe(texte[i], i == aktiv ? AKZENT : GRAU);
+          }
+
+  # Hilfe öffnen und merken, woher sie kam
+  - id: hilfe_oeffnen
+    then:
+      - lambda: |-
+          lv_obj_t *s = lv_screen_active();
+          id(hilfe_von) = s == id(seite_dosierung)->obj ? 1 : s == id(seite_licht)->obj ? 2
+                        : (s == id(seite_optionen)->obj || s == id(seite_geraete)->obj) ? 3 : 0;
+      - lvgl.page.show: seite_hilfe
+  - id: hilfe_zurueck
+    then:
+      - lambda: |-
+          switch (id(hilfe_von)) {
+            case 1: id(zeige_dosierung).execute(); break;
+            case 2: id(zeige_licht).execute(); break;
+            case 3: id(zeige_optionen).execute(); break;
+            default: id(zeige_start).execute(); break;
+          }
+  - id: zeige_start
+    then:
+      - lvgl.page.show: seite_start
+  - id: zeige_dosierung
+    then:
+      - lvgl.page.show: seite_dosierung
+  - id: zeige_licht
+    then:
+      - lvgl.page.show: seite_licht
+  - id: zeige_optionen
+    then:
+      - lvgl.page.show: seite_optionen
+
+  # Bildschirm aus: zurück zur Startseite, Weck-Schicht davor, Licht aus.
+  - id: bildschirm_aus
+    then:
+      - lvgl.page.show: seite_start
+      - lambda: |-
+          id(dunkel) = true;
+          bedienung::sichtbar(id(weckschicht), true);
+      - switch.turn_off: hintergrund
+
+  # Not-Aus-Rückfrage
+  - id: notaus_frage_zeigen
+    then:
+      - lvgl.page.show: seite_notaus_frage
+
+  # Kanal-Menü der Dosierung öffnen
+  - id: zeige_kanal_menue
+    then:
+      - lambda: |-
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const int k = id(menue_kanal);
+          char t[64];
+          if (ls[(k - 1) & 3].empty()) snprintf(t, sizeof(t), "Kanal %d", k);
+          else snprintf(t, sizeof(t), "Kanal %d · %s", k, ls[(k - 1) & 3].c_str());
+          bedienung::setze_text(id(lbl_menue_titel), t);
+          const bool aktiv[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
+          const bool verb = id(pumpe_verbunden).state;
+          bedienung::setze_text(id(lbl_menue_aktiv),
+                                !verb ? "Ein/Aus: Pumpe nicht verbunden" : (aktiv[(k - 1) & 3] ? "Kanal deaktivieren" : "Kanal aktivieren"));
+          lv_obj_set_style_bg_color(id(bt_menue_aktiv), bedienung::farbe(verb && !aktiv[(k - 1) & 3] ? 0x1F6F4A : 0x17293A), 0);
+      - lvgl.page.show: seite_kanal_menue
+
+  # Einrichtungs-Assistent öffnen (Werte vorher in bedienung:: gesetzt)
+  - id: assistent_oeffnen
+    then:
+      - lambda: lv_textarea_set_text(id(ta_zahl), bedienung::e_vorgabe().c_str());
+      - script.execute: assistent_aktualisieren
+      - lvgl.page.show: seite_einrichten
+
+  # Assistent an den aktuellen Schritt anpassen
+  - id: assistent_aktualisieren
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          setze_text(id(lbl_e_titel), e_titel(ls[(e_kanal - 1) & 3]).c_str());
+          setze_text(id(lbl_e_frage), e_frage().c_str());
+          setze_text(id(lbl_e_einheit), e_einheit());
+          const bool zf = e_mit_zahlenfeld();
+          sichtbar(id(ta_zahl), zf);
+          sichtbar(id(lbl_e_einheit), zf);
+          sichtbar(id(kb_zahl)->obj, zf);
+          const bool bz = e_ist_bezug();
+          lv_obj_t *bzt[3] = {id(bz0), id(bz1), id(bz2)};
+          for (int i = 0; i < 3; i++) {
+            sichtbar(bzt[i], bz);
+            lv_obj_set_style_bg_color(bzt[i], farbe(i == e_bezug ? AKZENT : KARTE2), 0);
+          }
+          setze_text(id(lbl_bz1), ("pro " + bezug_text(1)).c_str());
+          const bool an = e_ist_anzahl();
+          sichtbar(id(zeile_anzahl), an);
+          char t[8];
+          snprintf(t, sizeof(t), "%d", e_anzahl);
+          setze_text(id(lbl_anzahl), t);
+          const bool zt = e_ist_zeit();
+          sichtbar(id(zeile_zeit), zt);
+          setze_text(id(lbl_zeit_erste), uhrzeit(e_erste).c_str());
+          setze_text(id(lbl_zeit_letzte), uhrzeit(e_letzte).c_str());
+          const bool zwei = e_anzahl > 1;
+          sichtbar(id(lbl_zeit_l_text), zwei);
+          sichtbar(id(lbl_zeit_letzte), zwei);
+          sichtbar(id(bt_zeit_l_minus), zwei);
+          sichtbar(id(bt_zeit_l_plus), zwei);
+          const bool zus = e_modus != 1 && e_schritt == schritt_letzter();
+          sichtbar(id(lbl_e_zusammen), zus);
+          setze_text(id(lbl_e_zusammen), zus ? e_info().c_str() : "");
+          setze_text(id(lbl_e_info), zus ? "" : e_info().c_str());
+          setze_text(id(lbl_e_fehler), e_fehler.c_str());
+          setze_text(id(lbl_weiter), e_letzter_schritt() ? "Übernehmen" : "Weiter");
+
+  # "Weiter" bzw. "Übernehmen" im Assistenten
+  - id: assistent_weiter
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const auto erg = einrichten_weiter(lv_textarea_get_text(id(ta_zahl)));
+          if (erg == W_SCHRITT) {
+            lv_textarea_set_text(id(ta_zahl), e_vorgabe().c_str());
+          } else if (erg == W_RUECKFRAGE) {
+            id(rueckfrage_fuellen).execute();
+          } else if (erg == W_SENDEN) {
+            id(einrichtung_senden).execute();
+            id(zurueck_zur_dosierung).execute();
+          }
+      - script.execute: assistent_aktualisieren
+  - id: rueckfrage_zeigen
+    then:
+      - lvgl.page.show: seite_rueckfrage
+  # Rückfrage mit den Texten aus bedienung:: füllen und zeigen
+  - id: rueckfrage_fuellen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          setze_text(id(lbl_b_titel), b_titel.c_str());
+          setze_text(id(lbl_b1), b_zeile1.c_str());
+          setze_text(id(lbl_b2), b_zeile2.c_str());
+          setze_text(id(lbl_b3), b_zeile3.c_str());
+          setze_text(id(lbl_b_ja), b_ja.c_str());
+      - lvgl.page.show: seite_rueckfrage
+  - id: zurueck_zum_assistenten
+    then:
+      - lvgl.page.show: seite_einrichten
+  # Gewählten Wassertyp auf der Optionen-Seite hervorheben
+  - id: wassertyp_zeigen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const auto wt = id(wassertyp).active_index();
+          const bool see = wt.has_value() && *wt == 1;
+          lv_obj_set_style_bg_color(id(bt_suess), farbe(see ? KARTE2 : AKZENT), 0);
+          lv_obj_set_style_bg_color(id(bt_see), farbe(see ? AKZENT : KARTE2), 0);
+  - id: zurueck_zur_dosierung
+    then:
+      - lvgl.page.show: seite_dosierung
+
+  # Licht-Kanal öffnen (licht_kanal vorher gesetzt)
+  - id: licht_kanal_oeffnen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const int k = (id(licht_kanal) - 1) % 11;
+          const float maximum[11] = {
+            id(lp_max_k1).state, id(lp_max_k2).state, id(lp_max_k3).state, id(lp_max_k4).state, id(lp_max_k5).state,
+            id(lp_max_k6).state, id(lp_max_k7).state, id(lp_max_k8).state, id(lp_max_k9).state, id(lp_max_k10).state,
+            id(lp_max_k11).state};
+          esphome::select::Select *fs[11] = {
+            id(licht_farbe_k1), id(licht_farbe_k2), id(licht_farbe_k3), id(licht_farbe_k4), id(licht_farbe_k5),
+            id(licht_farbe_k6), id(licht_farbe_k7), id(licht_farbe_k8), id(licht_farbe_k9), id(licht_farbe_k10),
+            id(licht_farbe_k11)};
+          const float m = (id(licht_verbunden).state && !std::isnan(maximum[k])) ? maximum[k] : 50.0f;
+          lv_slider_set_value(id(sl_max), (int32_t) lroundf(m), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_max), LV_EVENT_VALUE_CHANGED, nullptr);
+          auto idx = fs[k]->active_index();
+          id(dd_farbe)->set_selected_index(idx.has_value() ? *idx : 0, LV_ANIM_OFF);
+      - script.execute: licht_kanal_vorschau
+      - lvgl.page.show: seite_licht_kanal
+
+  # Mondlicht-Seite mit den aktuellen Werten der Lichtsteuerung öffnen
+  - id: mond_oeffnen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          // Kanalliste mit Namen: "keiner", "Kanal 1 · Weiß", ...
+          const std::string namen[11] = {
+            id(licht_name_k1).state, id(licht_name_k2).state, id(licht_name_k3).state, id(licht_name_k4).state,
+            id(licht_name_k5).state, id(licht_name_k6).state, id(licht_name_k7).state, id(licht_name_k8).state,
+            id(licht_name_k9).state, id(licht_name_k10).state, id(licht_name_k11).state};
+          std::string opt = "keiner";
+          for (int k = 0; k < 11; k++) {
+            opt += "\nKanal " + std::to_string(k + 1);
+            if (!namen[k].empty()) opt += " · " + namen[k];
+          }
+          lv_dropdown_set_options(id(dd_m_kanal)->obj, opt.c_str());
+          const bool lv = id(licht_verbunden).state;
+          auto wert = [&](float v, float ersatz) { return (lv && !std::isnan(v)) ? v : ersatz; };
+          id(dd_m_kanal)->set_selected_index((size_t) wert(id(lp_mond_kanal).state, 0), LV_ANIM_OFF);
+          id(dd_m_modus)->set_selected_index((size_t) wert(id(lp_mond_modus).state, 1), LV_ANIM_OFF);
+          lv_slider_set_value(id(sl_m_max), (int32_t) lroundf(wert(id(lp_mond_max).state, 5.0f) * 2.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_m_max), LV_EVENT_VALUE_CHANGED, nullptr);
+          lv_slider_set_value(id(sl_m_fest), (int32_t) lroundf(wert(id(lp_mond_fest).state, 3.0f) * 2.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_m_fest), LV_EVENT_VALUE_CHANGED, nullptr);
+          if (wert(id(lp_mond_tags).state, 1.0f) > 0.5f) lv_obj_add_state(id(sw_m_tags), LV_STATE_CHECKED);
+          else lv_obj_remove_state(id(sw_m_tags), LV_STATE_CHECKED);
+          char t[96];
+          const float mb = id(lp_mond).state, ma = id(lp_mond_alter).state;
+          if (!lv) snprintf(t, sizeof(t), "Lichtsteuerung nicht verbunden: Werte unbekannt");
+          else if (std::isnan(mb) || std::isnan(ma)) snprintf(t, sizeof(t), "Mondphase unbekannt (keine Uhrzeit)");
+          else snprintf(t, sizeof(t), "Heute: %s, %.0f %% beleuchtet", licht::mond_name(ma), mb);
+          setze_text(id(lbl_m_phase), t);
+      - lvgl.page.show: seite_mond
+
+  # Titel, Farbfeld und Hinweis der Licht-Kanal-Seite
+  - id: licht_kanal_vorschau
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const int k = (id(licht_kanal) - 1) % 11;
+          const std::string namen[11] = {
+            id(licht_name_k1).state, id(licht_name_k2).state, id(licht_name_k3).state, id(licht_name_k4).state,
+            id(licht_name_k5).state, id(licht_name_k6).state, id(licht_name_k7).state, id(licht_name_k8).state,
+            id(licht_name_k9).state, id(licht_name_k10).state, id(licht_name_k11).state};
+          const float stufe[11] = {
+            id(lp_stufe_k1).state, id(lp_stufe_k2).state, id(lp_stufe_k3).state, id(lp_stufe_k4).state,
+            id(lp_stufe_k5).state, id(lp_stufe_k6).state, id(lp_stufe_k7).state, id(lp_stufe_k8).state,
+            id(lp_stufe_k9).state, id(lp_stufe_k10).state, id(lp_stufe_k11).state};
+          const float koppel[11] = {
+            id(lp_koppel_k1).state, id(lp_koppel_k2).state, id(lp_koppel_k3).state, id(lp_koppel_k4).state,
+            id(lp_koppel_k5).state, id(lp_koppel_k6).state, id(lp_koppel_k7).state, id(lp_koppel_k8).state,
+            id(lp_koppel_k9).state, id(lp_koppel_k10).state, id(lp_koppel_k11).state};
+          const int wahl = (int) id(dd_farbe)->get_selected_index();
+          const int f = licht_farbe(wahl, namen[k]);
+          char t[80];
+          snprintf(t, sizeof(t), "Kanal %d · %s", k + 1, licht_name(k + 1, namen[k]).c_str());
+          setze_text(id(lbl_lk_titel), t);
+          setze_textfarbe(id(lbl_lk_titel), f > 0 ? LICHT_FARBE_HEX[f] : TEXT);
+          lv_obj_set_style_bg_color(id(lk_farbfeld), farbe(f > 0 ? LICHT_FARBE_HEX[f] : LINIE), 0);
+          if (!id(licht_verbunden).state) snprintf(t, sizeof(t), "Lichtsteuerung nicht verbunden");
+          else if (std::isnan(stufe[k])) snprintf(t, sizeof(t), "Jetzt: --");
+          else snprintf(t, sizeof(t), "Jetzt: %.0f %%", stufe[k]);
+          setze_text(id(lbl_lk_jetzt), t);
+          const int gk = std::isnan(koppel[k]) ? 0 : (int) koppel[k];
+          if (gk > 0) snprintf(t, sizeof(t), "Gekoppelt an Kanal %d: läuft wie dieser.", gk);
+          else if (wahl == 0) snprintf(t, sizeof(t), "%s", f > 0 ? "Farbe aus dem Namen erkannt." : "automatisch: Farbe kommt aus dem Namen.");
+          else snprintf(t, sizeof(t), "Maximum = Helligkeit bei vollem Tag ohne Wolken.");
+          setze_text(id(lbl_lk_hinweis), t);
+
+  # Tastatur öffnen für tastatur_ziel (0 = Wetterort, 1..4 = Lösung, 11..21 = Licht)
+  - id: tastatur_oeffnen
+    then:
+      - lambda: |-
+          const int z = id(tastatur_ziel);
+          esphome::text::Text *ls[4] = {id(loesung_k1), id(loesung_k2), id(loesung_k3), id(loesung_k4)};
+          esphome::text::Text *ln[11] = {
+            id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4), id(licht_name_k5),
+            id(licht_name_k6), id(licht_name_k7), id(licht_name_k8), id(licht_name_k9), id(licht_name_k10),
+            id(licht_name_k11)};
+          char t[48];
+          std::string text;
+          int max = 28;
+          if (z == 0) {
+            snprintf(t, sizeof(t), "Wetterort eingeben (z. B. Recife)");
+            text = id(wetter_ort).state;
+          } else if (z >= 1 && z <= 4) {
+            snprintf(t, sizeof(t), "Kanal %d: Name der Lösung", z);
+            text = ls[z - 1]->state;
+            max = 20;
+          } else {
+            snprintf(t, sizeof(t), "Licht Kanal %d: Name", z - 10);
+            text = ln[(z - 11) % 11]->state;
+            max = 16;
+          }
+          while (bedienung::utf8_laenge(text) > (size_t) max) bedienung::utf8_loeschen(text);
+          bedienung::setze_text(id(lbl_t_titel), t);
+          lv_textarea_set_max_length(id(ta_text), max);
+          lv_textarea_set_text(id(ta_text), text.c_str());
+          lv_keyboard_set_mode(id(kb_text)->obj, text.empty() ? LV_KEYBOARD_MODE_TEXT_UPPER : LV_KEYBOARD_MODE_TEXT_LOWER);
+      - lvgl.page.show: seite_tastatur
+
+  # Tastatur mit OK verlassen: Text speichern
+  - id: tastatur_fertig
+    then:
+      - lambda: |-
+          std::string text = lv_textarea_get_text(id(ta_text));
+          // Leerzeichen am Anfang und Ende entfernen
+          const size_t a = text.find_first_not_of(' ');
+          text = (a == std::string::npos) ? "" : text.substr(a, text.find_last_not_of(' ') - a + 1);
+          const int z = id(tastatur_ziel);
+          esphome::text::Text *ls[4] = {id(loesung_k1), id(loesung_k2), id(loesung_k3), id(loesung_k4)};
+          esphome::text::Text *ln[11] = {
+            id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4), id(licht_name_k5),
+            id(licht_name_k6), id(licht_name_k7), id(licht_name_k8), id(licht_name_k9), id(licht_name_k10),
+            id(licht_name_k11)};
+          if (z == 0) {
+            id(wetter_ort).make_call().set_value(text).perform();
+            ESP_LOGI("eingabe", "Wetterort gesetzt: '%s'", text.c_str());
+            id(ort_suchen).execute();
+          } else if (z >= 1 && z <= 4) {
+            ls[z - 1]->make_call().set_value(text).perform();
+            ESP_LOGI("eingabe", "Kanal %d Lösung: '%s'", z, text.c_str());
+          } else {
+            ln[(z - 11) % 11]->make_call().set_value(text).perform();
+            ESP_LOGI("eingabe", "Licht Kanal %d Name: '%s'", z - 10, text.c_str());
+          }
+      - script.execute: tastatur_zurueck
+
+  # Zurück zu der Seite, von der die Tastatur geöffnet wurde
+  - id: tastatur_zurueck
+    then:
+      - if:
+          condition:
+            lambda: return id(tastatur_ziel) == 0;
+          then:
+            - lvgl.page.show: seite_optionen
+          else:
+            - if:
+                condition:
+                  lambda: return id(tastatur_ziel) <= 4;
+                then:
+                  - lvgl.page.show: seite_dosierung
+                else:
+                  - script.execute: licht_kanal_vorschau
+                  - lvgl.page.show: seite_licht_kanal
+
+# ---------------------------------------------------------------- Aktualisierung
+
+interval:
+  # Alle Werte einmal pro Sekunde. Texte werden nur bei Änderung neu gesetzt.
+  - interval: 1s
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          static const char *const TAGE[7] = {"Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"};
+          static const char *const MONATE[12] = {"Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
+                                                 "August", "September", "Oktober", "November", "Dezember"};
+          auto zeit = id(ntp_zeit).now();
+          char t[160];
+
+          // ------------------------------------------ Kopfzeile
+          const bool pv = id(pumpe_verbunden).state;
+          const bool lv = id(licht_verbunden).state;
+          const bool notaus = pv && id(p_notaus).state;
+          const bool wartet = id(notaus_wartet) && !notaus;
+          if (zeit.is_valid()) zeit.strftime(t, sizeof(t), "%H:%M");
+          else snprintf(t, sizeof(t), "--:--");
+          setze_text(id(lbl_uhr), t);
+          setze_text(id(lbl_uhr_gross), t);
+          lv_obj_set_style_bg_color(id(punkt_pumpe), farbe(!pv ? GRAU : (notaus ? ROT : GUT)), 0);
+          lv_obj_set_style_bg_color(id(punkt_licht), farbe(lv ? GUT : GRAU), 0);
+          lv_obj_set_style_bg_color(id(punkt_wlan), farbe(std::isnan(id(wlan_signal).state) ? GRAU : AKZENT), 0);
+          lv_obj_set_style_bg_color(id(kopf), farbe(notaus ? 0x5A1A1D : HINTERGRUND), 0);
+
+          // ------------------------------------------ Start: Uhr und Ort
+          if (zeit.is_valid() && zeit.day_of_week >= 1 && zeit.day_of_week <= 7 && zeit.month >= 1 && zeit.month <= 12)
+            snprintf(t, sizeof(t), "%s, %d. %s", TAGE[zeit.day_of_week - 1], zeit.day_of_month, MONATE[zeit.month - 1]);
+          else
+            snprintf(t, sizeof(t), "Uhrzeit nicht gestellt");
+          setze_text(id(lbl_datum), t);
+          const std::string &ort = id(ort_gefunden).state;
+          snprintf(t, sizeof(t), "Wetterort: %s", ort.empty() ? "nicht gesetzt" : ort.c_str());
+          setze_text(id(lbl_ort_start), t);
+
+          // ------------------------------------------ Start: Not-Aus
+          if (notaus) {
+            lv_obj_set_style_bg_color(id(btn_notaus), farbe(0xF2C94C), 0);
+            setze_text(id(lbl_notaus), "NOT-AUS AKTIV");
+            setze_text(id(lbl_notaus_unter), "antippen zum Freigeben");
+          } else if (wartet) {
+            lv_obj_set_style_bg_color(id(btn_notaus), farbe(0xFF7A1A), 0);
+            setze_text(id(lbl_notaus), "GESENDET");
+            setze_text(id(lbl_notaus_unter), pv ? "wartet auf die Pumpe" : "Pumpe nicht verbunden");
+          } else {
+            lv_obj_set_style_bg_color(id(btn_notaus), farbe(ROT), 0);
+            setze_text(id(lbl_notaus), "NOT-AUS");
+            setze_text(id(lbl_notaus_unter), pv ? "alle Pumpen stoppen" : "Pumpe nicht verbunden");
+          }
+          const uint32_t nf = (notaus || wartet) ? 0x101010 : 0xFFFFFF;
+          setze_textfarbe(id(lbl_notaus), nf);
+          setze_textfarbe(id(lbl_notaus_unter), nf);
+          setze_textfarbe(id(lbl_notaus_icon), nf);
+
+          // ------------------------------------------ Pumpe: Zustand
+          const int laeuft = std::isnan(id(p_lauf).state) ? -1 : (int) id(p_lauf).state - 1;
+          uint32_t pf = GRAU;
+          if (!pv) snprintf(t, sizeof(t), "nicht verbunden");
+          else if (notaus) { snprintf(t, sizeof(t), "NOT-AUS"); pf = ROT; }
+          else if (id(p_treiber_fehler).state) { snprintf(t, sizeof(t), "Treiberfehler"); pf = WARNUNG; }
+          else if (!id(p_zeit_ok).state) { snprintf(t, sizeof(t), "keine Uhrzeit"); pf = WARNUNG; }
+          else if (laeuft >= 0) { snprintf(t, sizeof(t), "dosiert K%d", laeuft + 1); pf = AKZENT; }
+          else { snprintf(t, sizeof(t), "bereit"); pf = GUT; }
+          setze_text(id(lbl_pumpe_status), t);
+          setze_textfarbe(id(lbl_pumpe_status), pf);
+
+          // ------------------------------------------ Dosierung (Start und Dosierseite)
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const float heute[4] = {id(p_heute_k1).state, id(p_heute_k2).state, id(p_heute_k3).state, id(p_heute_k4).state};
+          const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state, id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+          const bool aktiv[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
+          const bool ueber[4] = {id(p_ueber_max_k1).state, id(p_ueber_max_k2).state, id(p_ueber_max_k3).state, id(p_ueber_max_k4).state};
+          for (int k = 0; k < 4; k++) {
+            mini_ring_setzen(k, ls[k], heute[k], menge[k], aktiv[k], ueber[k], pv);
+            dosier_karte_setzen(k, ls[k], heute[k], menge[k], aktiv[k], laeuft == k && pv, ueber[k], pv);
+          }
+
+          // ------------------------------------------ Licht: Wettertext
+          const float gesamt = id(lp_gesamt).state;
+          if (lv && !std::isnan(gesamt)) snprintf(t, sizeof(t), "%.0f %%", gesamt);
+          else snprintf(t, sizeof(t), "--");
+          setze_text(id(lbl_licht_prozent), t);
+          if (!lv) snprintf(t, sizeof(t), "Lichtsteuerung nicht verbunden");
+          else if (id(lp_test).state) snprintf(t, sizeof(t), "Testlicht an");
+          else if (!id(lp_zeit).state) snprintf(t, sizeof(t), "Lichtsteuerung ohne Uhrzeit");
+          else if (!id(lp_ort).state) snprintf(t, sizeof(t), "kein Wetterort, Standardverlauf");
+          else if (!id(lp_wetter).state) snprintf(t, sizeof(t), "keine Wetterdaten, Standardverlauf");
+          else snprintf(t, sizeof(t), "%s · %.0f %% Wolken",
+                        licht::wetter_text(std::isnan(id(lp_code).state) ? -1 : (int) id(lp_code).state),
+                        id(lp_wolken).state);
+          setze_text(id(lbl_licht_wetter), t);
+          char m[64];
+          const float mb = id(lp_mond).state, ma = id(lp_mond_alter).state;
+          char mk[48];
+          if (lv && !std::isnan(mb) && !std::isnan(ma)) {
+            snprintf(m, sizeof(m), "Mond: %s, %.0f %%", licht::mond_name(ma), mb);
+            snprintf(mk, sizeof(mk), "Mond: %.0f %%, %s", mb, licht::mond_kurz(ma));
+          } else {
+            snprintf(m, sizeof(m), "Mond: --");
+            snprintf(mk, sizeof(mk), "Mond: --");
+          }
+          setze_text(id(lbl_mond), mk);
+          char kopf[200];
+          snprintf(kopf, sizeof(kopf), "%s   ·   %s", t, m);
+          setze_text(id(lbl_licht_kopf), kopf);
+
+          // ------------------------------------------ Licht: Tageskurve
+          static int an_alt = -2, aus_alt = -2;
+          static float rampe_alt = -1.0f;
+          const float an_f = id(lp_an).state, aus_f = id(lp_aus).state, rampe = id(lp_rampe).state;
+          const bool kurve_ok = lv && !std::isnan(an_f) && !std::isnan(aus_f);
+          if (kurve_ok) {
+            const int an = (int) an_f, aus = (int) aus_f;
+            const float r = std::isnan(rampe) ? 60.0f : rampe;
+            if (an != an_alt || aus != aus_alt || r != rampe_alt) {
+              an_alt = an; aus_alt = aus; rampe_alt = r;
+              kurve_berechnen(an, aus, r, 236, 100);
+              lv_line_set_points(id(kurve)->obj, kurve_punkte, KURVE_PUNKTE);
+              snprintf(t, sizeof(t), "%02d:%02d", an / 60, an % 60);
+              setze_text(id(lbl_kurve_an), t);
+              snprintf(t, sizeof(t), "%02d:%02d", aus / 60, aus % 60);
+              setze_text(id(lbl_kurve_aus), t);
+            }
+            if (zeit.is_valid()) {
+              const float jetzt = zeit.hour * 60.0f + zeit.minute;
+              const float w = licht::tageskurve(jetzt, an, aus, r);
+              lv_obj_set_pos(id(kurve_punkt), (int32_t) (236.0f * jetzt / 1440.0f) - 6, (int32_t) (96 - w * 88) - 6);
+            }
+          }
+          sichtbar(id(kurve)->obj, kurve_ok);
+          sichtbar(id(kurve_punkt), kurve_ok && zeit.is_valid());
+
+          // ------------------------------------------ Licht: Zeilen
+          const std::string namen[11] = {
+            id(licht_name_k1).state, id(licht_name_k2).state, id(licht_name_k3).state, id(licht_name_k4).state,
+            id(licht_name_k5).state, id(licht_name_k6).state, id(licht_name_k7).state, id(licht_name_k8).state,
+            id(licht_name_k9).state, id(licht_name_k10).state, id(licht_name_k11).state};
+          const float stufe[11] = {
+            id(lp_stufe_k1).state, id(lp_stufe_k2).state, id(lp_stufe_k3).state, id(lp_stufe_k4).state,
+            id(lp_stufe_k5).state, id(lp_stufe_k6).state, id(lp_stufe_k7).state, id(lp_stufe_k8).state,
+            id(lp_stufe_k9).state, id(lp_stufe_k10).state, id(lp_stufe_k11).state};
+          const float maximum[11] = {
+            id(lp_max_k1).state, id(lp_max_k2).state, id(lp_max_k3).state, id(lp_max_k4).state,
+            id(lp_max_k5).state, id(lp_max_k6).state, id(lp_max_k7).state, id(lp_max_k8).state,
+            id(lp_max_k9).state, id(lp_max_k10).state, id(lp_max_k11).state};
+          const float koppel[11] = {
+            id(lp_koppel_k1).state, id(lp_koppel_k2).state, id(lp_koppel_k3).state, id(lp_koppel_k4).state,
+            id(lp_koppel_k5).state, id(lp_koppel_k6).state, id(lp_koppel_k7).state, id(lp_koppel_k8).state,
+            id(lp_koppel_k9).state, id(lp_koppel_k10).state, id(lp_koppel_k11).state};
+          esphome::select::Select *fs[11] = {
+            id(licht_farbe_k1), id(licht_farbe_k2), id(licht_farbe_k3), id(licht_farbe_k4), id(licht_farbe_k5),
+            id(licht_farbe_k6), id(licht_farbe_k7), id(licht_farbe_k8), id(licht_farbe_k9), id(licht_farbe_k10),
+            id(licht_farbe_k11)};
+          const int mond_kanal = std::isnan(id(lp_mond_kanal).state) ? 0 : (int) id(lp_mond_kanal).state;
+          for (int k = 0; k < 11; k++) {
+            auto idx = fs[k]->active_index();
+            licht_zeile_setzen(k, namen[k], stufe[k], maximum[k], std::isnan(koppel[k]) ? 0 : (int) koppel[k],
+                               idx.has_value() ? (int) *idx : 0, lv, mond_kanal == k + 1);
+          }
+
+          // ------------------------------------------ Optionen
+          const std::string &eingabe = id(wetter_ort).state;
+          setze_text(id(lbl_ort), eingabe.empty() ? "nicht gesetzt" : (ort.empty() ? eingabe.c_str() : ort.c_str()));
+          static const char *const SUCHE[5] = {"", "sucht ...", "gefunden", "nicht gefunden, anders schreiben?", "Fehler: kein WLAN oder Dienst nicht erreichbar"};
+          const int st = std::max(0, std::min(4, id(ort_status)));
+          setze_text(id(lbl_ort_status), SUCHE[st]);
+          setze_textfarbe(id(lbl_ort_status), st >= 3 ? WARNUNG : (st == 2 ? GUT : GRAU));
+
+          // ------------------------------------------ Geräte und Funk
+          const std::string pm = kopplung::mac_text(kopplung::partner_mac);
+          const std::string lm = kopplung::mac_text(kopplung::licht_mac);
+          snprintf(t, sizeof(t), "Dieses Display:  %s\nDosierpumpe:  %s  (%s)\nLichtsteuerung:  %s  (%s)",
+                   esphome::get_mac_address_pretty().c_str(),
+                   pm.empty() ? "noch nicht gefunden" : pm.c_str(), pv ? "verbunden" : "getrennt",
+                   lm.empty() ? "noch nicht gefunden" : lm.c_str(), lv ? "verbunden" : "getrennt");
+          setze_text(id(lbl_geraete), t);
+
+          // ------------------------------------------ Bildschirm aus
+          const float s = id(aus_nach).state;
+          if (!id(dunkel) && !std::isnan(s) && s > 0.0f && lv_display_get_inactive_time(nullptr) > (uint32_t) (s * 1000.0f))
+            id(bildschirm_aus).execute();

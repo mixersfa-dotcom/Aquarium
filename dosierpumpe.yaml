@@ -775,9 +775,13 @@ font:
     size: 11
     glyphs: " !%()+,-./0123456789:<=>ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
 
-# OLED 128x64, zweifarbig (QIQIAZI 0,96"): Zeilen 0–15 gelb, 16–63 blau.
-# Oben im gelben Bereich der Status, darunter eine Zeile pro Kanal
-# (heute / Tagesmenge). Adresse 0x3C (Lötbrücke "0x78" auf der Rückseite).
+# OLED 128x64, zweifarbig (0,96", SSD1306): Die oberen 16 Pixelreihen leuchten
+# fest gelb, die unteren 48 blau. Deshalb:
+#   gelb (y 0..15):  Zustand links, Uhrzeit rechts. Warnungen stehen hier.
+#   blau (y 16..63): vier Kanäle à 12 Pixel, "heute / Tagesmenge ml",
+#                    Zahlen rechtsbündig. Der laufende Kanal ist hell hinterlegt.
+# Auf einem einfarbigen OLED sieht es genauso aus, nur in einer Farbe.
+# Adresse 0x3C (Lötbrücke "0x78" auf der Rückseite des QIQIAZI-Moduls).
 display:
   - platform: ssd1306_i2c
     id: oled
@@ -787,15 +791,52 @@ display:
     lambda: |-
       using namespace dosierung;
       if (!verbunden) return;
-      it.print(0, 1, id(schrift_oled), id(status).state.c_str());
+      auto komma = [](char *t) { for (char *p = t; *p; p++) if (*p == '.') *p = ','; };
+
+      // ---------------- gelbe Zeile: Zustand (wichtigstes zuerst) und Uhrzeit
+      auto t = id(ntp_zeit).now();
+      const float intervall = id(schlauch_intervall).state;
+      const float schlauch[KANAELE] = {id(schlauch_tage_k1).state, id(schlauch_tage_k2).state,
+                                       id(schlauch_tage_k3).state, id(schlauch_tage_k4).state};
+      const bool ueber[KANAELE] = {id(ueber_max_g_k1), id(ueber_max_g_k2), id(ueber_max_g_k3), id(ueber_max_g_k4)};
+      char zustand[24];
+      snprintf(zustand, sizeof(zustand), "Bereit");
+      if (id(not_aus_g)) snprintf(zustand, sizeof(zustand), "NOT-AUS");
+      else if (id(treiber_fehler_g)) snprintf(zustand, sizeof(zustand), "Treiberfehler");
+      else if (!zeit_gueltig(t)) snprintf(zustand, sizeof(zustand), "Keine Uhrzeit");
+      else if (lauf.kanal >= 0) {
+        static const char *const ARTEN[3] = {"Dosiert", "Füllt", "Kalibriert"};
+        snprintf(zustand, sizeof(zustand), "%s K%d", ARTEN[lauf.art], lauf.kanal + 1);
+      } else {
+        for (int k = 0; k < KANAELE; k++) {
+          if (ueber[k]) { snprintf(zustand, sizeof(zustand), "Obergrenze K%d!", k + 1); break; }
+          if (!std::isnan(schlauch[k]) && schlauch[k] >= intervall) { snprintf(zustand, sizeof(zustand), "Schlauch K%d!", k + 1); break; }
+        }
+      }
+      it.print(0, 2, id(schrift_oled), zustand);
+      if (t.is_valid()) it.strftime(127, 2, id(schrift_oled), TextAlign::TOP_RIGHT, "%H:%M", t);
+
+      // ---------------- blaue Zeilen: Kanäle
       for (int k = 0; k < KANAELE; k++) {
         const Kanal &c = kanal[k];
         const int y = 16 + k * 12;
+        const bool laeuft = lauf.kanal == k;
+        const Color farbe = laeuft ? COLOR_OFF : COLOR_ON;
+        if (laeuft) it.filled_rectangle(0, y, 128, 12);
+        it.printf(1, y, id(schrift_oled), farbe, "K%d", k + 1);
         if (!c.aktiv->state) {
-          it.printf(0, y, id(schrift_oled), "K%d  aus", k + 1);
-        } else {
-          it.printf(0, y, id(schrift_oled), "K%d %6.2f / %6.2f ml", k + 1, *c.heute, *c.tagesmenge);
+          it.print(22, y, id(schrift_oled), farbe, "aus");
+          continue;
         }
+        char heute[12], menge[12];
+        snprintf(heute, sizeof(heute), "%.2f", *c.heute);
+        snprintf(menge, sizeof(menge), "%.2f", *c.tagesmenge);
+        komma(heute);
+        komma(menge);
+        it.print(64, y, id(schrift_oled), farbe, TextAlign::TOP_RIGHT, heute);
+        it.print(70, y, id(schrift_oled), farbe, "/");
+        it.print(110, y, id(schrift_oled), farbe, TextAlign::TOP_RIGHT, menge);
+        it.print(127, y, id(schrift_oled), farbe, TextAlign::TOP_RIGHT, "ml");
       }
 
 # 4 Status-LEDs, eine pro Kanal:
@@ -810,7 +851,7 @@ light:
     pin: GPIO23
     num_leds: 4
     chipset: WS2812
-    rgb_order: GRB
+    channel_colors: GRB
     restore_mode: ALWAYS_ON
     default_transition_length: 0s
     entity_category: config

@@ -247,23 +247,25 @@ inline int plusminus_richtung(int x) {
 
 inline bool ort_treffer(int y) { return y >= OPT_ORT_Y && y < OPT_ORT_Y + OPT_ORT_H; }
 
-// Zwei Tasten unten auf der Optionsseite: "Aquarium" links, "Geräte und Funk" rechts.
+// Drei Tasten unten auf der Optionsseite: "Aquarium", "Geräte und Funk", "Hilfe".
 static const int GERAETE_Y = 230;
 static const int GERAETE_H = 36;
 static const int UNTEN_B = (BREITE - 2 * RAND - 8) / 2;
 
 inline void geraete_taste(Display &it, BaseFont *schrift) {
-  it.filled_rectangle(RAND, GERAETE_Y, UNTEN_B, GERAETE_H, FARBE_TASTE);
-  it.print(RAND + UNTEN_B / 2, GERAETE_Y + GERAETE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Aquarium");
-  it.filled_rectangle(RAND + UNTEN_B + 8, GERAETE_Y, UNTEN_B, GERAETE_H, FARBE_TASTE);
-  it.print(RAND + UNTEN_B + 8 + UNTEN_B / 2, GERAETE_Y + GERAETE_H / 2, schrift, Color::WHITE, TextAlign::CENTER,
-           "Geräte und Funk");
+  const int b = (BREITE - 2 * RAND - 2 * 8) / 3;
+  static const char *const TEXT[3] = {"Aquarium", "Geräte und Funk", "Hilfe"};
+  for (int i = 0; i < 3; i++) {
+    const int x = RAND + i * (b + 8);
+    it.filled_rectangle(x, GERAETE_Y, b, GERAETE_H, i == 2 ? FARBE_AKTIV : FARBE_TASTE);
+    it.print(x + b / 2, GERAETE_Y + GERAETE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXT[i]);
+  }
 }
-
-// 0 = daneben, 1 = Aquarium, 2 = Geräte und Funk
+// 0 = daneben, 1 = Aquarium, 2 = Geräte und Funk, 3 = Hilfe
 inline int geraete_treffer(int x, int y) {
   if (y < GERAETE_Y - 2 || y >= GERAETE_Y + GERAETE_H + 2) return 0;
-  return x < BREITE / 2 ? 1 : 2;
+  const int b = (BREITE - 2 * RAND - 2 * 8) / 3;
+  return std::max(1, std::min(3, (x - RAND + 4) / (b + 8) + 1));
 }
 
 // Seite "Aquarium": Wassertyp. 0 = Süßwasser, 1 = Seewasser.
@@ -309,7 +311,8 @@ inline bool ledtest_treffer(int y) { return y >= LEDTEST_Y && y < LEDTEST_Y + LE
 // Seite "Geräte und Funk": eigene MAC und gekoppelte Partner. Für den Nachbau
 // und die Fehlersuche; koppeln geschieht automatisch.
 inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eigene_mac,
-                          const std::string &pumpe_mac, bool pumpe_verbunden, const char *led_wert) {
+                          const std::string &pumpe_mac, bool pumpe_verbunden, const std::string &licht_mac,
+                          bool licht_verbunden, const char *led_wert) {
   int y = GER_Y0;
   auto zeile = [&](const char *titel, const char *wert, Color farbe, const char *status, Color status_farbe) {
     it.print(RAND, y, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, titel);
@@ -324,7 +327,12 @@ inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eig
     zeile("Dosierpumpe", pumpe_mac.c_str(), Color::WHITE, pumpe_verbunden ? "verbunden" : "getrennt",
           pumpe_verbunden ? FARBE_OK : FARBE_WARNUNG);
   }
-  zeile("Lichtsteuerung", "noch nicht vorhanden", FARBE_GRAU, nullptr, Color::WHITE);
+  if (licht_mac.empty()) {
+    zeile("Lichtsteuerung", "noch nicht gefunden", FARBE_WARNUNG, nullptr, Color::WHITE);
+  } else {
+    zeile("Lichtsteuerung", licht_mac.c_str(), Color::WHITE, licht_verbunden ? "verbunden" : "getrennt",
+          licht_verbunden ? FARBE_OK : FARBE_WARNUNG);
+  }
   plusminus_bei(it, schrift, LEDHELL_Y, LEDHELL_H, "LED-Helligkeit", led_wert);
   // Taste für den Test der eingebauten RGB-LED
   it.filled_rectangle(RAND, LEDTEST_Y, BREITE - 2 * RAND, LEDTEST_H, FARBE_TASTE);
@@ -860,10 +868,325 @@ inline void utf8_loeschen(std::string &s) {
   s.erase(i);
 }
 
+// ------------------------------------------------------------ Lichtseite
+//
+// Elf Kanäle auf zwei Blättern (Reiter "K1–6" und "K7–11"), damit die Zeilen
+// groß genug zum Antippen bleiben. Eine Zeile antippen öffnet die Kanal-Seite: Maximum
+// mit Plus/Minus einstellen, Kanal umbenennen. Gesendet wird erst mit
+// "Übernehmen" (Zähler an die Lichtsteuerung, wie bei der Pumpe).
+
+static const int LICHT_KANAELE = 11;
+static const int LICHT_PRO_BLATT = 6;
+static const int LICHT_REITER_Y = 44;  // Reiter y 44 – 75
+static const int LICHT_REITER_H = 32;
+static const int LICHT_Y0 = 78;   // Oberkante der ersten Zeile
+static const int LICHT_H = 32;    // 6 Zeilen bis y = 270
+
+inline int licht_blatt = 0;       // 0 = Kanal 1–6, 1 = Kanal 7–11
+
+inline int licht_erster() { return licht_blatt * LICHT_PRO_BLATT; }
+inline int licht_letzter() { return std::min(LICHT_KANAELE, licht_erster() + LICHT_PRO_BLATT); }
+
+// Reiter oben auf der Lichtseite: zwei Blätter mit Kanälen und "Mond".
+static const int LICHT_REITER_N = 3;
+inline void licht_reiter(Display &it, BaseFont *schrift) {
+  static const char *const TEXT[LICHT_REITER_N] = {"Kanal 1 - 6", "Kanal 7 - 11", "Mondlicht"};
+  const int b = (BREITE - 4 * 8) / LICHT_REITER_N;
+  for (int i = 0; i < LICHT_REITER_N; i++) {
+    const int x = 8 + i * (b + 8);
+    it.filled_rectangle(x, LICHT_REITER_Y, b, LICHT_REITER_H - 4, i == licht_blatt ? FARBE_AKTIV : FARBE_TASTE);
+    it.print(x + b / 2, LICHT_REITER_Y + (LICHT_REITER_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXT[i]);
+  }
+}
+
+// Reiter getroffen? -1 = nein, 0/1 = Blatt gewechselt, 2 = Mondlicht öffnen.
+inline int licht_reiter_treffer(int x, int y) {
+  if (y < LICHT_REITER_Y || y >= LICHT_REITER_Y + LICHT_REITER_H) return -1;
+  const int i = std::min(LICHT_REITER_N - 1, std::max(0, (x - 4) / ((BREITE - 4 * 8) / LICHT_REITER_N + 8)));
+  if (i < 2) licht_blatt = i;
+  return i;
+}
+static const int LICHT_BALKEN_X = 132;
+static const int LICHT_BALKEN_B = 228;
+
+// Welche Kanalzeile wurde getroffen? -1 = keine. 0 = Kanal 1 ...
+inline int licht_treffer(int y) {
+  if (y < LICHT_Y0) return -1;
+  const int k = licht_erster() + (y - LICHT_Y0) / LICHT_H;
+  return k < licht_letzter() ? k : -1;
+}
+
+// ------------------------------------------------------------ Lichtfarben
+//
+// Jeder Lichtkanal hat eine Farbe (Auswahl auf dem Display). Name und Balken
+// werden in dieser Farbe gezeichnet. "auto" erkennt die Farbe am Namen:
+// Heißt der Kanal "Blau" oder "Blau links", wird er blau.
+// Die Reihenfolge muss zu den Optionen der Auswahl in touch-display.yaml passen.
+
+static const int LICHT_FARBEN = 11;
+static const char *const LICHT_FARBE_NAME[LICHT_FARBEN] = {
+    "auto", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett", "Pink"};
+static const Color LICHT_FARBE_RGB[LICHT_FARBEN] = {
+    Color(255, 255, 255), Color(255, 255, 255), Color(255, 200, 120), Color(70, 130, 255), Color(90, 90, 255),
+    Color(0, 220, 230),   Color(60, 220, 80),   Color(255, 70, 60),   Color(255, 180, 0),  Color(180, 100, 255),
+    Color(255, 110, 190)};
+
+// Kleinbuchstaben, auch für Ä, Ö, Ü (UTF-8).
+inline std::string licht_klein(const std::string &s) {
+  std::string t;
+  for (size_t i = 0; i < s.size(); i++) {
+    unsigned char c = s[i];
+    if (c == 0xC3 && i + 1 < s.size()) {
+      unsigned char d = s[i + 1];
+      if (d == 0x84 || d == 0x96 || d == 0x9C) d += 0x20;  // Ä Ö Ü -> ä ö ü
+      t += (char) c;
+      t += (char) d;
+      i++;
+    } else {
+      t += (char) tolower(c);
+    }
+  }
+  return t;
+}
+
+// Farbe aus dem Namen erkennen. 0 = keine erkannt.
+inline int licht_farbe_aus_name(const std::string &name) {
+  const std::string n = licht_klein(name);
+  auto hat = [&](const char *w) { return n.find(w) != std::string::npos; };
+  if (hat("uv") || hat("violett") || hat("lila")) return 9;
+  if (hat("royal")) return 4;
+  if (hat("cyan") || hat("türkis") || hat("tuerkis")) return 5;
+  if (hat("blau") || hat("blue")) return 3;
+  if (hat("grün") || hat("gruen") || hat("green")) return 6;
+  if (hat("pink") || hat("rosa") || hat("magenta")) return 10;
+  if (hat("amber") || hat("gelb") || hat("orange")) return 8;
+  if (hat("warm")) return 2;
+  if (hat("rot") || hat("red")) return 7;
+  if (hat("weiß") || hat("weiss") || hat("white") || hat("kalt")) return 1;
+  return 0;
+}
+
+// Wirksame Farbe: gewählte Farbe, bei "auto" die aus dem Namen. 0 = keine.
+inline int licht_farbe(int wahl, const std::string &name) {
+  if (wahl >= 1 && wahl < LICHT_FARBEN) return wahl;
+  return licht_farbe_aus_name(name);
+}
+
+// Name eines Lichtkanals, sonst "Kanal k".
+inline std::string licht_name(int kanal, const std::string &name) {
+  if (!name.empty()) return name;
+  char t[12];
+  snprintf(t, sizeof(t), "Kanal %d", kanal);
+  return t;
+}
+
+// Eine Zeile: Name, Balken mit aktueller Helligkeit und Strich beim Maximum,
+// rechts "aktuell / Maximum". Ein gekoppelter Kanal zeigt "= K7" statt des Maximums.
+inline void licht_zeile(Display &it, BaseFont *schrift, int k, const std::string &name, float aktuell, float maximum,
+                        bool verbunden, int gekoppelt = 0, int farbwahl = 0, bool mond = false) {
+  const int f = licht_farbe(farbwahl, name);
+  const Color name_farbe = f > 0 ? LICHT_FARBE_RGB[f] : Color::WHITE;
+  const Color balken_farbe = f > 0 ? LICHT_FARBE_RGB[f] : Color(230, 200, 60);
+  const int y = LICHT_Y0 + (k - licht_erster()) * LICHT_H;
+  const int my = y + LICHT_H / 2;
+  // Name höchstens 10 Zeichen, damit er nicht in den Balken läuft.
+  std::string n = licht_name(k + 1, name);
+  while (utf8_laenge(n) > 10) utf8_loeschen(n);
+  it.print(RAND, my, schrift, name_farbe, TextAlign::CENTER_LEFT, n.c_str());
+  const bool werte = verbunden && !std::isnan(aktuell) && !std::isnan(maximum);
+  balken(it, LICHT_BALKEN_X, y + 6, LICHT_BALKEN_B, LICHT_H - 12, werte ? aktuell / 100.0f : NAN,
+         balken_farbe);
+  if (werte && maximum > 0.0f) {
+    const int mx = LICHT_BALKEN_X + 2 + (int) ((LICHT_BALKEN_B - 4) * std::min(maximum, 100.0f) / 100.0f);
+    it.vertical_line(mx, y + 3, LICHT_H - 6, Color::WHITE);
+  }
+  char t[20];
+  if (werte && mond) snprintf(t, sizeof(t), "%.0f %% Mond", aktuell);
+  else if (werte && gekoppelt > 0) snprintf(t, sizeof(t), "%.0f %% =K%d", aktuell, gekoppelt);
+  else if (werte) snprintf(t, sizeof(t), "%.0f/%.0f %%", aktuell, maximum);
+  else snprintf(t, sizeof(t), "-- %%");
+  it.print(BREITE - RAND, my, schrift, werte ? Color::WHITE : FARBE_GRAU, TextAlign::CENTER_RIGHT, t);
+}
+
+// Kanal-Seite: Zustand der Bearbeitung
+inline int lk_kanal = 1;        // 1..11
+inline int lk_wert = 50;        // neues Maximum (%)
+inline float lk_alt = NAN;      // Maximum laut Lichtsteuerung
+inline int lk_farbe = 0;        // Farbwahl (Index in LICHT_FARBE_NAME)
+
+inline void licht_kanal_start(int kanal, float maximum, int farbe = 0) {
+  lk_kanal = kanal;
+  lk_farbe = (farbe >= 0 && farbe < LICHT_FARBEN) ? farbe : 0;
+  lk_alt = maximum;
+  lk_wert = std::isnan(maximum) ? 50 : (int) lroundf(maximum);
+}
+
+// Plus/Minus in 5-%-Schritten, 0 bis 100.
+inline void licht_kanal_schritt(int richtung) {
+  int v = lk_wert + richtung * 5;
+  if (richtung > 0) v = (v / 5) * 5;
+  else if (lk_wert % 5 != 0) v = (lk_wert / 5) * 5;
+  lk_wert = std::max(0, std::min(100, v));
+}
+
+static const int LK_PM_Y = 86;    // Zeile "Maximum"
+static const int LK_PM_H = 50;
+static const int LK_FB_Y = 140;   // Zeile "Farbe"
+static const int LK_FB_H = 50;
+inline bool licht_kanal_pm_treffer(int y) { return y >= LK_PM_Y && y < LK_PM_Y + LK_PM_H; }
+inline bool licht_kanal_fb_treffer(int y) { return y >= LK_FB_Y && y < LK_FB_Y + LK_FB_H; }
+
+// Farbe weiterschalten (rundum).
+inline void licht_farbe_schritt(int richtung) {
+  lk_farbe = (lk_farbe + richtung + LICHT_FARBEN) % LICHT_FARBEN;
+}
+
+inline void licht_kanal_zeichnen(Display &it, BaseFont *schrift, const std::string &name, float aktuell,
+                                 bool verbunden, int gekoppelt = 0) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  char t[64];
+  snprintf(t, sizeof(t), "Licht Kanal %d%s%s", lk_kanal, name.empty() ? "" : ": ", name.c_str());
+  const int f = licht_farbe(lk_farbe, name);
+  it.print(RAND, KOPF_H / 2, schrift, f > 0 ? LICHT_FARBE_RGB[f] : Color::WHITE, TextAlign::CENTER_LEFT, t);
+
+  // Zustand: jetzt und bisheriges Maximum in einer Zeile
+  char jetzt[16], bisher[16];
+  if (std::isnan(aktuell)) snprintf(jetzt, sizeof(jetzt), "--");
+  else snprintf(jetzt, sizeof(jetzt), "%.0f %%", aktuell);
+  if (std::isnan(lk_alt)) snprintf(bisher, sizeof(bisher), "?");
+  else snprintf(bisher, sizeof(bisher), "%.0f %%", lk_alt);
+  if (!verbunden) snprintf(t, sizeof(t), "Lichtsteuerung nicht verbunden");
+  else snprintf(t, sizeof(t), "Jetzt: %s   Maximum bisher: %s", jetzt, bisher);
+  it.print(RAND, 52, schrift, verbunden ? FARBE_GRAU : FARBE_WARNUNG, TextAlign::TOP_LEFT, t);
+
+  snprintf(t, sizeof(t), "%d %%", lk_wert);
+  plusminus_bei(it, schrift, LK_PM_Y, LK_PM_H, "Maximum", t);
+
+  // Farbe: Feld mit der wirksamen Farbe, daneben der Name der Auswahl
+  plusminus_bei(it, schrift, LK_FB_Y, LK_FB_H, "Farbe", "");
+  const Color c = f > 0 ? LICHT_FARBE_RGB[f] : FARBE_GRAU;
+  it.filled_rectangle(110, LK_FB_Y + 12, 50, LK_FB_H - 24, c);
+  it.rectangle(110, LK_FB_Y + 12, 50, LK_FB_H - 24, FARBE_RAHMEN);
+  if (lk_farbe == 0 && f > 0) snprintf(t, sizeof(t), "auto");
+  else snprintf(t, sizeof(t), "%s", LICHT_FARBE_NAME[lk_farbe]);
+  it.print((PM_MINUS_X + PM_B + PM_PLUS_X) / 2, LK_FB_Y + LK_FB_H / 2, schrift, lk_farbe == 0 ? Color::WHITE : c,
+           TextAlign::CENTER, t);
+
+  if (gekoppelt > 0) {
+    snprintf(t, sizeof(t), "Gekoppelt an Kanal %d: läuft wie dieser.", gekoppelt);
+    it.print(RAND, 204, schrift, FARBE_WARNUNG, TextAlign::TOP_LEFT, t);
+  } else if (lk_farbe == 0) {
+    it.print(RAND, 204, schrift, FARBE_GRAU, TextAlign::TOP_LEFT,
+             f > 0 ? "Farbe aus dem Namen erkannt." : "auto: Farbe kommt aus dem Namen.");
+  } else {
+    it.print(RAND, 204, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Maximum: bei vollem Tag ohne Wolken.");
+  }
+
+  static const char *const UNTEN[3] = {"Abbrechen", "Umbenennen", "Übernehmen"};
+  static const Color FARBEN[3] = {FARBE_TASTE_ABBRUCH, FARBE_TASTE, FARBE_TASTE_OK};
+  for (int i = 0; i < 3; i++) {
+    const int bx = 8 + i * (EU_B + 8);
+    it.filled_rectangle(bx, EU_Y, EU_B, EU_H, FARBEN[i]);
+    it.print(bx + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, UNTEN[i]);
+  }
+}
+
+// ------------------------------------------------------------ Mondlicht
+//
+// Fünf Zeilen mit Plus/Minus, unten [Abbrechen] und [Übernehmen].
+// Gesendet wird erst mit "Übernehmen" (Zähler an die Lichtsteuerung).
+
+inline int mo_kanal = 0;        // 0 = keiner, 1..11
+inline int mo_modus = 1;        // 0 = aus, 1 = nach Mondphase, 2 = feste Stärke
+inline int mo_max_halb = 10;    // Stärke bei Vollmond in halben Prozent (0..60)
+inline int mo_fest_halb = 6;    // feste Stärke in halben Prozent (0..60)
+inline bool mo_tags = true;     // Mondkanal auch im Tagesverlauf
+
+static const int MOND_Y0 = 76;
+static const int MOND_H = 34;
+static const int MOND_ZEILEN = 5;
+
+inline void mond_start(float kanal, float modus, float maximum, float fest, float tags) {
+  mo_kanal = std::isnan(kanal) ? 0 : std::max(0, std::min(11, (int) lroundf(kanal)));
+  mo_modus = std::isnan(modus) ? 1 : std::max(0, std::min(2, (int) lroundf(modus)));
+  mo_max_halb = std::isnan(maximum) ? 10 : std::max(0, std::min(60, (int) lroundf(maximum * 2.0f)));
+  mo_fest_halb = std::isnan(fest) ? 6 : std::max(0, std::min(60, (int) lroundf(fest * 2.0f)));
+  mo_tags = std::isnan(tags) ? true : tags > 0.5f;
+}
+
+// Welche Zeile? -1 = keine
+inline int mond_zeile(int y) {
+  if (y < MOND_Y0 || y >= MOND_Y0 + MOND_ZEILEN * MOND_H) return -1;
+  return (y - MOND_Y0) / MOND_H;
+}
+
+inline void mond_schritt(int zeile, int r) {
+  if (zeile == 0) mo_kanal = (mo_kanal + r + 12) % 12;
+  else if (zeile == 1) mo_modus = (mo_modus + r + 3) % 3;
+  else if (zeile == 2) mo_max_halb = std::max(0, std::min(60, mo_max_halb + r));
+  else if (zeile == 3) mo_fest_halb = std::max(0, std::min(60, mo_fest_halb + r));
+  else if (zeile == 4) mo_tags = !mo_tags;
+}
+
+inline std::string halbe_prozent(int h) {
+  char t[12];
+  snprintf(t, sizeof(t), "%d,%d %%", h / 2, (h % 2) * 5);
+  return t;
+}
+
+inline void mond_zeichnen(Display &it, BaseFont *schrift, const char *phase, const std::string *namen) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, "Mondlicht");
+  it.print(RAND, 48, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, phase);
+  static const char *const MODUS[3] = {"aus", "Mondphase", "fest"};
+  char k[24];
+  if (mo_kanal == 0) snprintf(k, sizeof(k), "keiner");
+  else if (namen != nullptr && !namen[mo_kanal - 1].empty()) snprintf(k, sizeof(k), "K%d %s", mo_kanal, namen[mo_kanal - 1].c_str());
+  else snprintf(k, sizeof(k), "Kanal %d", mo_kanal);
+  std::string kt = k;
+  while (utf8_laenge(kt) > 9) utf8_loeschen(kt);
+  plusminus_bei(it, schrift, MOND_Y0, MOND_H, "Mondkanal", kt.c_str());
+  plusminus_bei(it, schrift, MOND_Y0 + MOND_H, MOND_H, "Mondlicht", MODUS[mo_modus]);
+  plusminus_bei(it, schrift, MOND_Y0 + 2 * MOND_H, MOND_H, "Bei Vollmond", halbe_prozent(mo_max_halb).c_str());
+  plusminus_bei(it, schrift, MOND_Y0 + 3 * MOND_H, MOND_H, "Feste Stärke", halbe_prozent(mo_fest_halb).c_str());
+  plusminus_bei(it, schrift, MOND_Y0 + 4 * MOND_H, MOND_H, "Auch tagsüber", mo_tags ? "an" : "aus");
+  const int b1 = 8, b3 = 8 + 2 * (EU_B + 8);
+  it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE_ABBRUCH);
+  it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Abbrechen");
+  it.filled_rectangle(b3, EU_Y, EU_B, EU_H, FARBE_TASTE_OK);
+  it.print(b3 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Übernehmen");
+}
+
+// ------------------------------------------------------------ Hilfe
+// QR-Code zur Anleitung (wird in der YAML gezeichnet) und Kurzanleitung.
+static const int HILFE_ZURUECK_Y = 268;
+inline void hilfe_text(Display &it, BaseFont *schrift) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, "Hilfe");
+  static const char *const ZEILEN[] = {
+      "Anleitung: QR-Code mit", "dem Handy scannen.", "",
+      "Not-Aus: antippen = Stopp.", "Gelb antippen = Freigabe.", "",
+      "Dosierung/Licht: Zeile", "antippen zum Einstellen.", "",
+      "Erste Berührung weckt nur,", "außer auf dem Not-Aus."};
+  int y = 50;
+  for (const char *z : ZEILEN) {
+    it.print(200, y, schrift, z[0] ? Color::WHITE : FARBE_GRAU, TextAlign::TOP_LEFT, z);
+    y += z[0] ? 20 : 8;
+  }
+  it.filled_rectangle(8, HILFE_ZURUECK_Y, BREITE - 16, 44, FARBE_TASTE);
+  it.print(BREITE / 2, HILFE_ZURUECK_Y + 22, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
+}
+inline bool hilfe_zurueck_treffer(int y) { return y >= HILFE_ZURUECK_Y - 4; }
+
 // ------------------------------------------------------------ Tastatur
 
-// Ziel der Eingabe: 0 = Wetterort, 1 bis 4 = Lösung von Kanal 1 bis 4.
+// Ziel der Eingabe: 0 = Wetterort, 1 bis 4 = Lösung von Kanal 1 bis 4,
+// 11 bis 21 = Name von Lichtkanal 1 bis 11.
 static const int ZIEL_ORT = 0;
+static const int ZIEL_LICHT = 10;
 
 enum TastenArt : uint8_t { T_ZEICHEN, T_UMSCHALT, T_LOESCHEN, T_LEER, T_OK, T_ABBRUCH };
 enum TastaturErgebnis : uint8_t { E_NICHTS, E_GEAENDERT, E_OK, E_ABBRUCH };
@@ -981,6 +1304,8 @@ inline void tastatur_zeichnen(Display &it, BaseFont *schrift) {
   char titel[48];
   if (t_ziel == ZIEL_ORT) {
     snprintf(titel, sizeof(titel), "Wetterort eingeben");
+  } else if (t_ziel > ZIEL_LICHT) {
+    snprintf(titel, sizeof(titel), "Licht Kanal %d: Name eingeben", t_ziel - ZIEL_LICHT);
   } else {
     snprintf(titel, sizeof(titel), "Kanal %d: Lösung eingeben", t_ziel);
   }

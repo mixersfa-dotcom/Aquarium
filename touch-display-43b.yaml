@@ -1,0 +1,54 @@
+# Touch-Display für die Aquarium-Steuerung, neues Board:
+# Waveshare ESP32-S3-Touch-LCD-4.3B (800 × 480, kapazitiver Touch, IPS).
+# Pins laut offiziellem Schaltplan, siehe CLAUDE.md.
+#
+# Stand 2026-12-01: erste Fassung, kompiliert, noch nicht am Gerät getestet.
+#
+# Aufbau (ein Thema pro Datei):
+#   packages/basis.yaml                 WLAN, API, OTA, NTP (alle Geräte)
+#   packages/display43b/hardware.yaml   Display, Touch, IO-Expander, RTC, Bildschirm an/aus
+#   packages/display43b/einstellungen.yaml  gespeicherte Werte, Namen, Farben
+#   packages/display43b/funk.yaml       ESP-NOW zu Pumpe und Licht, Ortssuche, Befehle
+#   packages/display43b/oberflaeche.yaml    LVGL-Seiten und Bedienung
+#   include/bedienung.h                 Bedienlogik, Listen, Tastatur
+#   include/licht.h, include/funk.h     gemeinsam mit den anderen Geräten
+#
+# Gerätename wie beim bisherigen Display: Pumpe und Lichtsteuerung koppeln
+# sich automatisch über diesen Namen. Es darf immer nur EIN Display laufen.
+
+substitutions:
+  geraetename: aquarium-display
+  freundlicher_name: "Aquarium Display"
+  zeitzone: Europe/Berlin
+  # Ziel des QR-Codes auf der Hilfeseite: die Anleitung im Repository.
+  # Liegt sie woanders (z. B. eigene Webseite), hier ändern.
+  hilfe_url: "https://github.com/mixersfa-dotcom/Aquarium/blob/main/doku/anleitung.md"
+
+esphome:
+  name: ${geraetename}
+  friendly_name: ${freundlicher_name}
+  includes:
+    - include/funk.h
+    - include/licht.h
+    - include/bedienung.h
+  on_boot:
+    # Uhrzeit aus der eingebauten RTC, bis NTP da ist.
+    - priority: 200
+      then:
+        - pcf85063.read_time:
+            id: rtc_zeit
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+
+packages:
+  basis: !include packages/basis.yaml
+  hardware: !include packages/display43b/hardware.yaml
+  einstellungen: !include packages/display43b/einstellungen.yaml
+  funk: !include packages/display43b/funk.yaml
+  oberflaeche: !include packages/display43b/oberflaeche.yaml

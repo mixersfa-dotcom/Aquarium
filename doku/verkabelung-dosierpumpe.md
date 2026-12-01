@@ -123,6 +123,81 @@ deutlich unter 1 A. Ein 12-V-Netzteil mit 2 A reicht, 3 A sind Reserve.
 Der TMC2209 braucht bei 0,6 A keinen großen Kühlkörper, ein kleiner aufgeklebter
 schadet nicht.
 
+## Schaltplan
+
+Erzeugt von `schaltplan_pumpe_erzeugen.py`. Gleiche Netznamen (Fähnchen) sind
+miteinander verbunden.
+
+![Schaltplan Dosierpumpe](schaltplan-dosierpumpe.svg)
+
+## Lochraster-Layout
+
+Europlatine 160 × 100 mm (63 × 39 Löcher), Ansicht von oben. Erzeugt von
+`lochraster_pumpe_erzeugen.py`.
+
+![Lochraster-Layout Dosierpumpe](lochraster-dosierpumpe.svg)
+
+**Aufbau-Prinzip:**
+- Blanke Brücken auf der Unterseite nur für Leistung: +12-V-Schiene (Reihe 1),
+  GND-Schiene (Reihe 11), Motorspulen, Elkos.
+- Drei blanke Sammelschienen für die Logik: **EN** (Reihe 12), **UART**
+  (Reihe 13), **3,3 V** (Reihe 14), jeweils Spalte 22–60.
+- Alle Signale als **isolierte Drähte** (z. B. Kupferlack- oder
+  Wire-Wrap-Draht). Sie dürfen sich kreuzen. STEP/DIR laufen in eigenen
+  Gassen (Reihe 15–19 und 36–38).
+- ESP32 DevKitC V4 liegt unten links in zwei Buchsenleisten 1 × 19
+  (Abstand 10 Löcher), **USB zum Platinenrand**, damit man flashen kann,
+  ohne etwas auszubauen. Unter dem ESP32 dürfen Drähte durchlaufen.
+
+| Teil | Lage (Spalte, Reihe) |
+|---|---|
+| X1 Versorgung 12 V | linker Rand, (0,1) +12 V, (0,3) GND |
+| Step-down 12 → 5 V | Spalte 2–6, Reihe 5–9 (IN+ 2/5, IN− 2/9, OUT+ 6/5, OUT− 6/9) |
+| TMC 1–4 | linke Leiste Spalte 24/34/44/54, rechte Leiste +5, Reihe 2–9 |
+| Elko je Treiber | Spalte +6, Reihe 2 (Plus) und 3 (Minus) |
+| Motorstecker M1–M4 | JST-XH 4-polig, Spalte +7, Reihe 4–7 |
+| ESP32 | obere Leiste Reihe 23, untere Reihe 33, Spalte 2–20 |
+| J2 OLED, J3 RTC | Reihe 27, Spalte 30–33 und 35–38 (GND, VCC, SCL, SDA) |
+| J4 LEDs | Reihe 27, Spalte 41–43 (5 V, DIN, GND) |
+| J5 Not-Aus | Spalte 62, Reihe 24 (SIG) und 25 (GND) |
+| J6 RS485 (Reserve) | Spalte 62, Reihe 27–29 (TX 14, RX 35, GND) |
+| 10 kΩ EN-Pull-up | stehend zwischen EN- und 3,3-V-Schiene (Spalte 60) |
+| 10 kΩ Not-Aus-Pull-up | Spalte 60, Reihe 16–20 |
+| 1 kΩ UART-TX | Reihe 35, Spalte 22–26 |
+| 330 Ω WS2812 | Reihe 31, Spalte 22–26 |
+
+**Drahtliste (isolierte Drähte):**
+
+| Von | Nach | Zweck |
+|---|---|---|
+| ESP32 GPIO 25 / 26 | TMC 1 STEP / DIR | Kanal 1 |
+| ESP32 GPIO 27 / 33 | TMC 2 STEP / DIR | Kanal 2 |
+| ESP32 GPIO 32 / 4 | TMC 3 STEP / DIR | Kanal 3 |
+| ESP32 GPIO 18 / 19 | TMC 4 STEP / DIR | Kanal 4 |
+| ESP32 GPIO 13 | EN-Schiene | Treiber ein/aus |
+| ESP32 GPIO 17 (TX) | 1 kΩ → UART-Schiene | UART senden |
+| ESP32 GPIO 16 (RX) | UART-Seite des 1 kΩ | UART lesen |
+| ESP32 3V3 | 3,3-V-Schiene | Logik-Versorgung |
+| ESP32 5V | Step-down OUT+ und J4 5 V | 5-V-Versorgung |
+| ESP32 GND | Stecker-GND (Reihe 28) | Masse |
+| Stecker-GND | Haupt-GND (Reihe 11) | Masse |
+| je Treiber EN / UART / VIO | EN- / UART- / 3,3-V-Schiene | Treiber-Logik |
+| je Treiber MS1 / MS2 | GND oder 3,3 V laut Adresstabelle | UART-Adresse |
+| ESP32 GPIO 21 / 22 | J2 und J3 SDA / SCL | I2C |
+| J2 / J3 VCC | 3,3-V-Schiene | OLED, RTC |
+| ESP32 GPIO 23 | 330 Ω → J4 DIN | WS2812 |
+| ESP32 GPIO 34 | J5 SIG (mit 10 kΩ nach 3,3 V) | Not-Aus |
+| ESP32 GPIO 14 / 35 | J6 TX / RX | RS485-Reserve, nur bei Bedarf |
+
+**Reihenfolge beim Löten:**
+1. Blanke Schienen (+12 V, GND, EN, UART, 3,3 V) und die Motorbrücken legen.
+2. Buchsenleisten (Treiber 2 × 1×8, ESP32 2 × 1×19), Elkos, Stecker,
+   Widerstände einlöten. **Elko-Polung beachten.**
+3. Isolierte Drähte nach der Drahtliste ziehen.
+4. Ohne gesteckte Module: Durchgang prüfen (+12 V gegen GND darf **keinen**
+   Durchgang haben), dann 12 V anlegen und den Step-down auf 5,0 V stellen.
+5. Erst dann ESP32 und Treiber stecken. Motoren nie unter Spannung stecken.
+
 ## Offene Punkte
 
 - Beim BTT TMC2209 V1.3 vor dem Löten prüfen, ob der EN-Pin einen eigenen

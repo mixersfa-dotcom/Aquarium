@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<style>
+  :root{
+    --bg:#0a141c; --karte:#122130; --karte2:#17293a; --linie:#223a4f;
+    --text:#e8f0f4; --grau:#8ba1b0; --akzent:#22c3b0; --akzent2:#1a8f84;
+    --warn:#f2a93b; --rot:#e5484d; --ok:#4cc38a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:800px;height:480px;background:var(--bg);color:var(--text);
+       font-family:"Roboto","Helvetica Neue",Arial,sans-serif;overflow:hidden}
+  .kopf{height:52px;display:flex;align-items:center;padding:0 20px;gap:14px}
+  .kopf .titel{font-size:22px;font-weight:500;letter-spacing:.3px}
+  .kopf .platz{flex:1}
+  .chip{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--grau);
+        background:var(--karte);border-radius:14px;padding:5px 11px}
+  .punkt{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  .uhrklein{font-size:20px;font-weight:500}
+  .raster>*{min-width:0}.raster{display:grid;grid-template-columns:270px 1fr;grid-template-rows:196px 146px;
+          gap:12px;padding:0 16px;height:352px}
+  .karte{background:var(--karte);border-radius:18px;padding:16px 18px;position:relative}
+  .klein{font-size:13px;color:var(--grau);text-transform:uppercase;letter-spacing:1px}
+  .uhr{font-size:76px;font-weight:300;line-height:1;margin-top:12px;letter-spacing:-1px}
+  .datum{font-size:17px;color:var(--grau);margin-top:6px}
+  .zeile{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:15px}
+  .notaus{grid-row:2;background:linear-gradient(180deg,#d63a40,#b52a30);border-radius:18px;
+          display:flex;flex-direction:column;align-items:center;justify-content:center;
+          box-shadow:0 0 0 3px rgba(229,72,77,.25) inset}
+  .notaus .gross{font-size:34px;font-weight:700;letter-spacing:2px}
+  .notaus .unter{font-size:14px;opacity:.85;margin-top:4px}
+  .dos{grid-column:2;grid-row:1}
+  .kanaele{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  .kanal{background:var(--karte2);border-radius:14px;padding:10px 8px;text-align:center}
+  .ring{width:78px;height:78px;margin:0 auto}
+  .kname{font-size:15px;margin-top:6px}
+  .kwert{font-size:13px;color:var(--grau);margin-top:2px}
+  .licht{grid-column:2;grid-row:2;display:flex;gap:16px}
+  .licht .links{flex:1;min-width:0}
+  .gross2{font-size:38px;font-weight:300;margin-top:6px}
+  .wetter{font-size:14px;color:var(--grau);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:215px}
+  .nav{position:absolute;bottom:0;left:0;right:0;height:64px;display:flex;
+       justify-content:space-around;align-items:center;background:#0d1a24;border-top:1px solid var(--linie)}
+  .nav div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:var(--grau);width:120px}
+  .nav .an{color:var(--akzent)}
+  .nav .an svg{stroke:var(--akzent)}
+  svg{display:block}
+  .status{position:absolute;top:16px;right:18px;font-size:13px;color:var(--ok);
+          background:rgba(76,195,138,.12);padding:3px 10px;border-radius:10px}
+</style></head>
+<body>
+  <div class="kopf">
+    <div class="titel">Aquarium</div>
+    <div class="platz"></div>
+    <div class="chip"><span class="punkt"></span>Pumpe</div>
+    <div class="chip"><span class="punkt"></span>Licht</div>
+    <div class="chip"><span class="punkt" style="background:var(--akzent)"></span>WLAN</div>
+    <div class="uhrklein">14:32</div><svg width="28" height="28" viewBox="0 0 24 24" fill="#22c3b0"><circle cx="12" cy="12" r="10"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#0a141c" font-family="Arial">?</text></svg>
+  </div>
+
+  <div class="raster">
+    <div class="karte">
+      <div class="klein">Heute</div>
+      <div class="uhr">14:32</div>
+      <div class="datum">Dienstag, 1. Dezember</div>
+      <div class="zeile" style="color:var(--grau)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8ba1b0" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Wetterort: Recife, Brasilien
+      </div>
+    </div>
+
+    <div class="karte dos">
+      <div class="klein">Dosierung heute</div>
+      <div class="status">bereit</div>
+      <div class="kanaele" id="kanaele"></div>
+    </div>
+
+    <div class="notaus">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 8v5M12 16.5v.5"/></svg>
+      <div class="gross">NOT-AUS</div>
+      <div class="unter">alle Pumpen stoppen</div>
+    </div>
+
+    <div class="karte licht">
+      <div class="links">
+        <div class="klein">Licht</div>
+        <div class="gross2">72 %</div>
+        <div class="wetter">teils bewölkt · 38 % Wolken</div><div class="wetter">Mond: 56 %, abnehmend</div>
+      </div>
+      <svg width="250" height="120" viewBox="0 0 250 120">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#22c3b0" stop-opacity=".45"/><stop offset="1" stop-color="#22c3b0" stop-opacity="0"/></linearGradient></defs>
+        <path d="M10 100 C40 100 50 30 80 24 L170 24 C200 30 210 100 240 100 Z" fill="url(#g)"/>
+        <path d="M10 100 C40 100 50 30 80 24 L170 24 C200 30 210 100 240 100" fill="none" stroke="#22c3b0" stroke-width="3"/>
+        <line x1="10" y1="100" x2="240" y2="100" stroke="#223a4f"/>
+        <line x1="140" y1="16" x2="140" y2="104" stroke="#e8f0f4" stroke-dasharray="3 3"/>
+        <circle cx="140" cy="24" r="6" fill="#f2c94c"/>
+        <text x="10" y="117" fill="#8ba1b0" font-size="11">11:00</text>
+        <text x="214" y="117" fill="#8ba1b0" font-size="11">20:00</text>
+        <text x="146" y="14" fill="#e8f0f4" font-size="11">jetzt</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="an"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8ba1b0" stroke-width="2"><path d="M3 11l9-7 9 7v9H5v-9"/></svg>Start</div>
+    <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8ba1b0" stroke-width="2"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Dosierung</div>
+    <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8ba1b0" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>Licht</div>
+    <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8ba1b0" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Optionen</div>
+  </div>
+
+<script>
+  const k=[["Eisen",1.2,2.0,"#22c3b0"],["NPK",3.0,3.0,"#4cc38a"],["Mangan",0.4,1.0,"#22c3b0"],["Kalium",0,1.5,"#22c3b0"]];
+  const el=document.getElementById('kanaele');
+  for(const [n,h,m,f] of k){
+    const a=m>0?h/m:0, r=32, u=2*Math.PI*r, voll=a>=0.999;
+    el.insertAdjacentHTML('beforeend',`<div class="kanal">
+      <svg class="ring" viewBox="0 0 78 78"><circle cx="39" cy="39" r="${r}" fill="none" stroke="#223a4f" stroke-width="7"/>
+      <circle cx="39" cy="39" r="${r}" fill="none" stroke="${voll?'#4cc38a':f}" stroke-width="7" stroke-linecap="round"
+        stroke-dasharray="${u*a} ${u}" transform="rotate(-90 39 39)"/>
+      <text x="39" y="44" text-anchor="middle" fill="#e8f0f4" font-size="15">${Math.round(a*100)}%</text></svg>
+      <div class="kname">${n}</div><div class="kwert">${h.toFixed(1).replace('.',',')} / ${m.toFixed(1).replace('.',',')} ml</div></div>`);
+  }
+</script>
+</body></html>

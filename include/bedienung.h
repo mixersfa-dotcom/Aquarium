@@ -1,0 +1,803 @@
+// Bedienlogik und Listenbausteine für das Touch-Display Waveshare 4.3B (LVGL).
+//
+// Aufteilung:
+//   - Farben und Texthilfen
+//   - Lichtfarben (Auswahl und Erkennung am Namen)
+//   - Einrichtungs-Assistent der Dosierung (nur Logik, ohne Zeichnen)
+//   - Dosier-Karten und Licht-Zeilen (werden einmal beim Start erzeugt,
+//     danach nur noch mit neuen Werten versorgt)
+//
+// Das Aussehen der festen Seiten steht in packages/display43b/oberflaeche.yaml.
+// Was ein Tipp bewirkt (Seite wechseln, senden), steht ebenfalls dort.
+
+#pragma once
+
+#include "esphome.h"
+#include "licht.h"
+#include <cmath>
+#include <functional>
+#include <string>
+
+namespace bedienung {
+
+// ------------------------------------------------------------ Farben
+// Dunkler, ruhiger Stil. Türkis ist die einzige Akzentfarbe, Gelb und Rot
+// erscheinen nur bei Warnungen und beim Not-Aus.
+static const uint32_t HINTERGRUND = 0x0A141C;
+static const uint32_t KARTE = 0x122130;
+static const uint32_t KARTE2 = 0x17293A;
+static const uint32_t LINIE = 0x223A4F;
+static const uint32_t TEXT = 0xE8F0F4;
+static const uint32_t GRAU = 0x8BA1B0;
+static const uint32_t AKZENT = 0x22C3B0;
+static const uint32_t GUT = 0x4CC38A;
+static const uint32_t WARNUNG = 0xF2A93B;
+static const uint32_t ROT = 0xE5484D;
+
+inline lv_color_t farbe(uint32_t hex) { return lv_color_hex(hex); }
+
+// Feste Farbe je Dosierkanal (wie beim bisherigen Display): 1 Hellblau, 2 Violett,
+// 3 Türkis, 4 Pink. Deaktivierte Kanäle abgeschwächt.
+static const uint32_t KANAL_FARBE[4] = {0x3CA0FF, 0xAA5AFF, 0x00C8AA, 0xFF5A96};
+inline uint32_t kanal_farbe(int kanal) { return KANAL_FARBE[(kanal - 1) & 3]; }
+inline uint32_t kanal_farbe_aus(int kanal) {
+  const uint32_t c = kanal_farbe(kanal);
+  return (((c >> 16) & 0xFF) / 3) << 16 | (((c >> 8) & 0xFF) / 3) << 8 | ((c & 0xFF) / 3);
+}
+
+// Text nur setzen, wenn er sich ändert (spart Neuzeichnen).
+inline void setze_text(lv_obj_t *obj, const char *text) {
+  if (obj == nullptr) return;
+  const char *alt = lv_label_get_text(obj);
+  if (alt != nullptr && strcmp(alt, text) == 0) return;
+  lv_label_set_text(obj, text);
+}
+
+inline void setze_textfarbe(lv_obj_t *obj, uint32_t hex) {
+  if (obj != nullptr) lv_obj_set_style_text_color(obj, farbe(hex), 0);
+}
+
+inline void sichtbar(lv_obj_t *obj, bool an) {
+  if (obj == nullptr) return;
+  if (an) lv_obj_remove_flag(obj, LV_OBJ_FLAG_HIDDEN);
+  else lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
+}
+
+// ------------------------------------------------------------ UTF-8 und Zahlen
+
+// Anzahl Zeichen (nicht Bytes). Umlaute sind in UTF-8 zwei Bytes lang.
+inline size_t utf8_laenge(const std::string &s) {
+  size_t n = 0;
+  for (char c : s)
+    if ((c & 0xC0) != 0x80) n++;
+  return n;
+}
+
+// Letztes Zeichen löschen, auch wenn es ein Umlaut ist.
+inline void utf8_loeschen(std::string &s) {
+  if (s.empty()) return;
+  size_t i = s.size() - 1;
+  while (i > 0 && (static_cast<unsigned char>(s[i]) & 0xC0) == 0x80) i--;
+  s.erase(i);
+}
+
+// Zahl mit deutschem Komma, ohne überflüssige Nullen. 0 und NAN = "".
+inline std::string zahl_text(float v, int nachkomma) {
+  if (v <= 0.0f || std::isnan(v)) return "";
+  char t[16];
+  snprintf(t, sizeof(t), "%.*f", nachkomma, v);
+  std::string s(t);
+  if (s.find('.') != std::string::npos) {
+    while (!s.empty() && s.back() == '0') s.pop_back();
+    if (!s.empty() && s.back() == '.') s.pop_back();
+  }
+  for (auto &c : s)
+    if (c == '.') c = ',';
+  return s;
+}
+
+inline float zahl_wert(const std::string &s) {
+  if (s.empty()) return NAN;
+  std::string t = s;
+  for (auto &c : t)
+    if (c == ',') c = '.';
+  char *ende = nullptr;
+  const float v = strtof(t.c_str(), &ende);
+  return (ende == t.c_str()) ? NAN : v;
+}
+
+// ------------------------------------------------------------ Lichtfarben
+//
+// Jeder Lichtkanal hat eine Farbe (Auswahl auf dem Display). Name und Balken
+// erscheinen in dieser Farbe. "automatisch" erkennt die Farbe am Namen.
+// Die Reihenfolge muss zu den Optionen der Auswahl passen (einstellungen.yaml).
+
+static const int LICHT_FARBEN = 11;
+static const char *const LICHT_FARBE_NAME[LICHT_FARBEN] = {
+    "automatisch", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett/UV", "Pink"};
+static const uint32_t LICHT_FARBE_HEX[LICHT_FARBEN] = {0xE8F0F4, 0xFFFFFF, 0xFFC878, 0x4682FF, 0x5A5AFF, 0x00DCE6,
+                                                       0x3CDC50, 0xFF463C, 0xFFB400, 0xB464FF, 0xFF6EBE};
+
+// Kleinbuchstaben, auch für Ä, Ö, Ü (UTF-8).
+inline std::string klein(const std::string &s) {
+  std::string t;
+  for (size_t i = 0; i < s.size(); i++) {
+    const unsigned char c = s[i];
+    if (c == 0xC3 && i + 1 < s.size()) {
+      unsigned char d = s[i + 1];
+      if (d == 0x84 || d == 0x96 || d == 0x9C) d += 0x20;  // Ä Ö Ü -> ä ö ü
+      t += (char) c;
+      t += (char) d;
+      i++;
+    } else {
+      t += (char) tolower(c);
+    }
+  }
+  return t;
+}
+
+// Farbe aus dem Namen erkennen. 0 = keine erkannt.
+inline int farbe_aus_name(const std::string &name) {
+  const std::string n = klein(name);
+  auto hat = [&](const char *w) { return n.find(w) != std::string::npos; };
+  if (hat("uv") || hat("violett") || hat("lila")) return 9;
+  if (hat("royal")) return 4;
+  if (hat("cyan") || hat("türkis") || hat("tuerkis")) return 5;
+  if (hat("blau") || hat("blue")) return 3;
+  if (hat("grün") || hat("gruen") || hat("green")) return 6;
+  if (hat("pink") || hat("rosa") || hat("magenta")) return 10;
+  if (hat("amber") || hat("gelb") || hat("orange")) return 8;
+  if (hat("warm")) return 2;
+  if (hat("rot") || hat("red")) return 7;
+  if (hat("weiß") || hat("weiss") || hat("white") || hat("kalt")) return 1;
+  return 0;
+}
+
+// Wirksame Farbe: gewählte Farbe, bei "automatisch" die aus dem Namen. 0 = keine.
+inline int licht_farbe(int wahl, const std::string &name) {
+  if (wahl >= 1 && wahl < LICHT_FARBEN) return wahl;
+  return farbe_aus_name(name);
+}
+
+// ------------------------------------------------------------ Einrichtungs-Assistent
+//
+// Gleiche Logik wie beim bisherigen Display (include/aquarium_ui.h), ohne Zeichnen.
+// Modus 0 = Süßwasser: 1 Wassermenge, 2 Empfehlung (pro 1 l / eigene Menge / 100 l),
+//                      3 Gaben pro Tag, 4 Zeitfenster, 5 Zusammenfassung
+// Modus 1 = nur Obergrenze ändern (ein Schritt, danach Rückfrage)
+// Modus 2 = Seewasser: 1 Tagesmenge direkt, 2 Gaben, 3 Zeitfenster, 4 Zusammenfassung
+//           (Obergrenze zieht automatisch auf die Tagesmenge mit)
+// An die Pumpe geht die Bezugsmenge immer in LITERN (1, eigene Menge, 100).
+
+inline int e_modus = 0;
+inline float e_menge = 0.0f;         // Tagesmenge direkt (Seewasser)
+inline int b_aktion = 1;             // "Ja" auf der Rückfrage: 1 = senden, 2 = Kanal aktivieren
+inline int e_kanal = 1;              // 1..4
+inline int e_schritt = 1;
+inline float e_max_alt = NAN;        // Obergrenze laut Pumpe (NAN = unbekannt)
+inline float e_max_neu = -1.0f;      // neue Obergrenze (-1 = unverändert)
+inline float e_wasser = 0.0f;
+inline float e_empf = 0.0f;
+inline int e_bezug = 2;              // 0 = 1 l, 1 = eigene Menge, 2 = 100 l
+inline float e_bezug_eigen = 10.0f;  // eigene Bezugsmenge in Litern
+inline bool e_bezug_eingabe = false; // Eingabefeld bearbeitet gerade die eigene Bezugsmenge
+inline int e_erste = 480;            // Zeitfenster: erste Gabe (Minute des Tages)
+inline int e_letzte = 1200;          // Zeitfenster: letzte Gabe
+inline int e_anzahl = 1;
+inline std::string e_fehler;
+inline std::string b_titel, b_zeile1, b_zeile2, b_zeile3, b_ja;
+
+static const int ZEIT_SCHRITT = 30;  // Minuten
+
+inline float bezug_l() { return e_bezug == 0 ? 1.0f : (e_bezug == 1 ? e_bezug_eigen : 100.0f); }
+inline std::string bezug_text(int i) {
+  char t[16];
+  if (i == 0) return "1 l";
+  if (i == 2) return "100 l";
+  snprintf(t, sizeof(t), "%.0f l", e_bezug_eigen);
+  return t;
+}
+inline std::string uhrzeit(int minute) {
+  char t[8];
+  snprintf(t, sizeof(t), "%02d:%02d", (minute / 60) % 24, minute % 60);
+  return t;
+}
+inline float e_tagesmenge() { return e_wasser * e_empf / bezug_l(); }
+inline float obergrenze_vorschlag(float menge) { return ceilf(menge - 0.001f); }
+
+inline int schritt_anzahl() { return e_modus == 2 ? 2 : 3; }
+inline int schritt_zeit() { return e_modus == 2 ? 3 : 4; }
+inline int schritt_letzter() { return e_modus == 2 ? 4 : (e_modus == 1 ? 1 : 5); }
+inline bool e_letzter_schritt() { return e_schritt == schritt_letzter(); }
+
+inline void einrichten_start(int kanal, float max_alt) {
+  e_modus = 0; e_kanal = kanal; e_schritt = 1; e_max_alt = max_alt; e_max_neu = -1.0f;
+  e_bezug_eingabe = false; e_fehler.clear();
+}
+inline void obergrenze_start(int kanal, float max_alt) {
+  e_modus = 1; e_kanal = kanal; e_schritt = 1; e_max_alt = max_alt; e_max_neu = -1.0f; e_fehler.clear();
+}
+inline void seewasser_start(int kanal, float menge_alt) {
+  e_modus = 2; e_kanal = kanal; e_schritt = 1; e_max_neu = -1.0f; e_fehler.clear();
+  e_menge = std::isnan(menge_alt) ? 0.0f : menge_alt;
+}
+// Rückfrage vor dem Aktivieren eines Kanals (Deaktivieren geht ohne).
+inline void rueckfrage_aktivieren(int kanal) {
+  char t[64];
+  e_kanal = kanal;
+  b_aktion = 2;
+  snprintf(t, sizeof(t), "Kanal %d aktivieren?", kanal);
+  b_titel = t;
+  b_zeile1 = "Die Pumpe dosiert diesen Kanal dann wieder nach Zeitplan.";
+  b_zeile2 = "";
+  b_zeile3 = "Sind Tagesmenge und Schlauch in Ordnung?";
+  b_ja = "Ja, aktivieren";
+}
+
+// Inhalt des Eingabefelds für den aktuellen Schritt.
+inline std::string e_vorgabe() {
+  if (e_modus == 1) return zahl_text(e_max_alt, 1);
+  if (e_modus == 2) return e_schritt == 1 ? zahl_text(e_menge, 2) : "";
+  if (e_schritt == 1) return zahl_text(e_wasser, 0);
+  if (e_schritt == 2) return e_bezug_eingabe ? zahl_text(e_bezug_eigen, 0) : zahl_text(e_empf, 2);
+  return "";
+}
+inline bool e_mit_zahlenfeld() {
+  return e_modus == 1 || (e_modus == 2 && e_schritt == 1) || (e_modus == 0 && e_schritt <= 2);
+}
+inline bool e_ist_anzahl() { return e_modus != 1 && e_schritt == schritt_anzahl(); }
+inline bool e_ist_zeit() { return e_modus != 1 && e_schritt == schritt_zeit(); }
+inline bool e_ist_bezug() { return e_modus == 0 && e_schritt == 2; }
+
+inline std::string e_titel(const std::string &loesung) {
+  char t[80];
+  if (e_modus == 1)
+    snprintf(t, sizeof(t), "Kanal %d%s%s: Obergrenze", e_kanal, loesung.empty() ? "" : " · ", loesung.c_str());
+  else
+    snprintf(t, sizeof(t), "Kanal %d%s%s  ·  Schritt %d von %d%s", e_kanal, loesung.empty() ? "" : " · ",
+             loesung.c_str(), e_schritt, schritt_letzter(), e_modus == 2 ? "  (Seewasser)" : "");
+  return t;
+}
+inline std::string e_frage() {
+  if (e_modus == 1) return "Höchstens pro Tag";
+  if (e_modus == 2 && e_schritt == 1) return "Tagesmenge (Seewasser)";
+  if (e_modus == 0 && e_schritt == 1) return "Netto-Wassermenge des Aquariums";
+  if (e_ist_bezug()) {
+    if (e_bezug_eingabe) return "Bezugsmenge laut Flasche (z. B. 33), dann Weiter";
+    return "Empfehlung pro " + bezug_text(e_bezug) + " und Tag (steht auf der Flasche)";
+  }
+  if (e_ist_anzahl()) return "Wie oft pro Tag dosieren?";
+  if (e_ist_zeit()) return e_anzahl <= 1 ? "Uhrzeit der Gabe" : "Zeitfenster: erste und letzte Gabe";
+  return "Ist die Menge richtig?";
+}
+inline const char *e_einheit() {
+  if (e_modus == 1 || (e_modus == 2 && e_schritt == 1)) return "ml";
+  if (e_modus == 0 && e_schritt == 1) return "l";
+  if (e_ist_bezug()) return e_bezug_eingabe ? "l" : "ml";
+  return "";
+}
+inline std::string zeitfenster_text() {
+  if (e_anzahl <= 1) return "Gabe um " + uhrzeit(e_erste);
+  if (e_anzahl <= 4) {
+    std::string t = "Gaben um ";
+    for (int i = 0; i < e_anzahl; i++) {
+      const int m = e_erste + (int) lroundf((float) (e_letzte - e_erste) * i / (e_anzahl - 1));
+      if (i) t += ", ";
+      t += uhrzeit(m);
+    }
+    return t;
+  }
+  return "Gaben von " + uhrzeit(e_erste) + " bis " + uhrzeit(e_letzte);
+}
+// Hinweis unter der Eingabe bzw. Zusammenfassung.
+inline std::string e_info() {
+  char t[240];
+  if (e_modus == 1) {
+    snprintf(t, sizeof(t), "Bisher: %s ml", std::isnan(e_max_alt) ? "unbekannt" : zahl_text(e_max_alt, 1).c_str());
+    return t;
+  }
+  const float x = e_modus == 2 ? e_menge : e_tagesmenge();
+  if (e_ist_anzahl()) {
+    snprintf(t, sizeof(t), "Je Gabe ca. %s ml", zahl_text(x / e_anzahl, 2).c_str());
+    return t;
+  }
+  if (e_ist_zeit()) return zeitfenster_text();
+  if (e_schritt == schritt_letzter()) {
+    if (e_modus == 2) {
+      snprintf(t, sizeof(t), "Tagesmenge: %s ml\n%d Gaben zu je ca. %s ml\n%s\nObergrenze wird auf %s ml gesetzt.",
+               zahl_text(e_menge, 2).c_str(), e_anzahl, zahl_text(e_menge / e_anzahl, 2).c_str(),
+               zeitfenster_text().c_str(), zahl_text(e_menge, 2).c_str());
+      return t;
+    }
+    const bool ueber = !std::isnan(e_max_alt) && roundf(x * 100.0f) / 100.0f > e_max_alt;
+    snprintf(t, sizeof(t), "%s l, %s ml pro %s\nTagesmenge: %s ml\n%d Gaben zu je ca. %s ml\n%s\n%s %s ml",
+             zahl_text(e_wasser, 0).c_str(), zahl_text(e_empf, 2).c_str(), bezug_text(e_bezug).c_str(),
+             zahl_text(x, 2).c_str(), e_anzahl, zahl_text(x / e_anzahl, 2).c_str(), zeitfenster_text().c_str(),
+             ueber ? "Über der Obergrenze:" : "Obergrenze:",
+             std::isnan(e_max_alt) ? "unbekannt" : zahl_text(e_max_alt, 1).c_str());
+    return t;
+  }
+  return "";
+}
+
+// Bezugstaste gewählt. "eingabe" = aktueller Inhalt des Eingabefelds.
+// Gibt den neuen Inhalt des Eingabefelds zurück.
+inline std::string bezug_waehlen(int i, const std::string &eingabe) {
+  if (!e_bezug_eingabe) {
+    const float e = zahl_wert(eingabe);
+    if (!std::isnan(e)) e_empf = roundf(e * 100.0f) / 100.0f;
+  }
+  e_bezug = i;
+  e_bezug_eingabe = (i == 1);
+  e_fehler.clear();
+  return e_vorgabe();
+}
+
+// Zeitfenster in 30-Minuten-Schritten.
+inline void zeit_erste(int r) {
+  e_erste = std::max(0, std::min(1410, e_erste + r * ZEIT_SCHRITT));
+  if (e_anzahl <= 1) e_letzte = e_erste;
+  else if (e_letzte < e_erste) e_letzte = e_erste;
+}
+inline void zeit_letzte(int r) {
+  if (e_anzahl > 1) e_letzte = std::max(e_erste, std::min(1410, e_letzte + r * ZEIT_SCHRITT));
+}
+
+enum WeiterErgebnis : uint8_t { W_FEHLER, W_SCHRITT, W_RUECKFRAGE, W_SENDEN };
+
+static void rueckfrage_obergrenze(float menge) {
+  char t[80];
+  b_titel = "Obergrenze anheben?";
+  snprintf(t, sizeof(t), "Tagesmenge Kanal %d: %s ml", e_kanal, zahl_text(menge, 2).c_str());
+  b_zeile1 = t;
+  snprintf(t, sizeof(t), "Das ist mehr als die Obergrenze (%s ml).", zahl_text(e_max_alt, 1).c_str());
+  b_zeile2 = t;
+  snprintf(t, sizeof(t), "Ist die Menge richtig? Neue Grenze: %s ml", zahl_text(e_max_neu, 1).c_str());
+  b_zeile3 = t;
+  b_ja = "Ja, anheben";
+  b_aktion = 1;
+}
+
+// "Weiter" bzw. "Übernehmen": prüft die Eingabe des Schritts.
+inline WeiterErgebnis einrichten_weiter(const std::string &eingabe) {
+  e_fehler.clear();
+  char t[80];
+  b_aktion = 1;
+  if (e_modus == 2) {
+    if (e_schritt == 1) {
+      const float m = zahl_wert(eingabe);
+      if (std::isnan(m) || m < 0.1f || m > 1000.0f) { e_fehler = "Bitte 0,1 bis 1000 ml eingeben"; return W_FEHLER; }
+      e_menge = roundf(m * 100.0f) / 100.0f;
+    } else if (e_schritt == schritt_letzter()) {
+      e_max_neu = e_menge;   // Obergrenze zieht automatisch mit (Entscheidung des Nutzers)
+      return W_SENDEN;
+    }
+    if (e_schritt == schritt_anzahl() && e_anzahl <= 1) e_letzte = e_erste;
+    e_schritt++;
+    return W_SCHRITT;
+  }
+  if (e_modus == 1) {
+    const float m = zahl_wert(eingabe);
+    if (std::isnan(m) || m < 0.5f || m > 1000.0f) { e_fehler = "Bitte 0,5 bis 1000 ml eingeben"; return W_FEHLER; }
+    e_max_neu = roundf(m * 10.0f) / 10.0f;
+    const bool hoeher = std::isnan(e_max_alt) || e_max_neu > e_max_alt;
+    b_titel = hoeher ? "Obergrenze anheben?" : "Obergrenze senken?";
+    snprintf(t, sizeof(t), "Kanal %d: von %s auf %s ml pro Tag", e_kanal,
+             std::isnan(e_max_alt) ? "?" : zahl_text(e_max_alt, 1).c_str(), zahl_text(e_max_neu, 1).c_str());
+    b_zeile1 = t;
+    b_zeile2 = hoeher ? "Die Pumpe darf dann mehr pro Tag dosieren." : "Eine höhere Tagesmenge wird gesenkt.";
+    b_zeile3 = "Ist das richtig?";
+    b_ja = hoeher ? "Ja, anheben" : "Ja, senken";
+    return W_RUECKFRAGE;
+  }
+  if (e_schritt == 1) {
+    const float w = zahl_wert(eingabe);
+    if (std::isnan(w) || w < 1.0f || w > 5000.0f) { e_fehler = "Bitte 1 bis 5000 l eingeben"; return W_FEHLER; }
+    e_wasser = roundf(w);
+  } else if (e_schritt == 2 && e_bezug_eingabe) {
+    const float b = zahl_wert(eingabe);
+    if (std::isnan(b) || b < 1.0f || b > 1000.0f) { e_fehler = "Bitte 1 bis 1000 l eingeben"; return W_FEHLER; }
+    e_bezug_eigen = roundf(b);
+    e_bezug = 1;
+    e_bezug_eingabe = false;
+    return W_SCHRITT;   // bleibt in Schritt 2, jetzt die Empfehlung
+  } else if (e_schritt == 2) {
+    const float e = zahl_wert(eingabe);
+    if (std::isnan(e) || e <= 0.0f || e > 100.0f) { e_fehler = "Bitte mehr als 0 bis 100 ml eingeben"; return W_FEHLER; }
+    e_empf = roundf(e * 100.0f) / 100.0f;
+  } else if (e_schritt == schritt_anzahl()) {
+    if (e_anzahl <= 1) e_letzte = e_erste;
+  } else if (e_schritt == schritt_letzter()) {
+    const float menge = roundf(e_tagesmenge() * 100.0f) / 100.0f;
+    if (!std::isnan(e_max_alt) && menge > e_max_alt) {
+      e_max_neu = obergrenze_vorschlag(menge);
+      rueckfrage_obergrenze(menge);
+      return W_RUECKFRAGE;
+    }
+    e_max_neu = -1.0f;
+    return W_SENDEN;
+  }
+  if (e_schritt < schritt_letzter()) e_schritt++;
+  return W_SCHRITT;
+}
+
+// "Zurück" im Assistenten. false = schon am Anfang (zurück ins Kanal-Menü).
+inline bool einrichten_zurueck() {
+  e_fehler.clear();
+  if (e_modus == 1) return false;
+  if (e_modus == 0 && e_schritt == 2 && e_bezug_eingabe) { e_bezug_eingabe = false; return true; }
+  if (e_schritt <= 1) return false;
+  e_schritt--;
+  return true;
+}
+
+// ------------------------------------------------------------ Gemeinsame Bausteine
+
+// Karte: abgerundete Fläche im Kartenstil.
+inline lv_obj_t *karte(lv_obj_t *eltern, uint32_t hex = KARTE) {
+  lv_obj_t *k = lv_obj_create(eltern);
+  lv_obj_set_style_bg_color(k, farbe(hex), 0);
+  lv_obj_set_style_bg_opa(k, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(k, 16, 0);
+  lv_obj_set_style_border_width(k, 0, 0);
+  lv_obj_set_style_pad_all(k, 12, 0);
+  lv_obj_remove_flag(k, LV_OBJ_FLAG_SCROLLABLE);
+  return k;
+}
+
+inline lv_obj_t *label(lv_obj_t *eltern, const lv_font_t *schrift, uint32_t hex, const char *text = "") {
+  lv_obj_t *l = lv_label_create(eltern);
+  lv_obj_set_style_text_font(l, schrift, 0);
+  lv_obj_set_style_text_color(l, farbe(hex), 0);
+  lv_label_set_text(l, text);
+  return l;
+}
+
+// ------------------------------------------------------------ Dosier-Karten
+
+static const int DOS_KANAELE = 4;
+
+struct DosierKarte {
+  lv_obj_t *karte, *kopf, *ring, *prozent, *name, *werte, *zustand;
+};
+inline DosierKarte dosier_karten[DOS_KANAELE];
+// Wird beim Antippen einer Karte aufgerufen (Kanal 1..4). Wird in der YAML gesetzt.
+inline std::function<void(int)> bei_dosier_klick;
+
+inline void dosier_klick_cb(lv_event_t *e) {
+  const int k = (int) (intptr_t) lv_event_get_user_data(e);
+  if (bei_dosier_klick) bei_dosier_klick(k);
+}
+
+// Vier Karten nebeneinander in "eltern" (ein Flex-Container in Zeilenrichtung).
+inline void dosier_karten_bauen(lv_obj_t *eltern, const lv_font_t *gross, const lv_font_t *mittel,
+                                const lv_font_t *klein) {
+  for (int k = 0; k < DOS_KANAELE; k++) {
+    DosierKarte &d = dosier_karten[k];
+    d.karte = karte(eltern, KARTE2);
+    lv_obj_set_size(d.karte, 176, 300);
+    lv_obj_set_flex_flow(d.karte, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(d.karte, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_row(d.karte, 6, 0);
+    lv_obj_add_flag(d.karte, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_bg_color(d.karte, farbe(LINIE), LV_STATE_PRESSED);
+    lv_obj_add_event_cb(d.karte, dosier_klick_cb, LV_EVENT_CLICKED, (void *) (intptr_t) (k + 1));
+
+    char t[16];
+    snprintf(t, sizeof(t), "Kanal %d", k + 1);
+    d.kopf = label(d.karte, klein, kanal_farbe(k + 1), t);
+    // Farbstreifen oben in der Kanalfarbe
+    lv_obj_set_style_border_side(d.karte, LV_BORDER_SIDE_TOP, 0);
+    lv_obj_set_style_border_width(d.karte, 4, 0);
+    lv_obj_set_style_border_color(d.karte, farbe(kanal_farbe(k + 1)), 0);
+
+    d.ring = lv_arc_create(d.karte);
+    lv_obj_set_size(d.ring, 130, 130);
+    lv_arc_set_bg_angles(d.ring, 0, 360);
+    lv_arc_set_rotation(d.ring, 270);
+    lv_arc_set_range(d.ring, 0, 1000);
+    lv_arc_set_value(d.ring, 0);
+    lv_obj_remove_style(d.ring, nullptr, LV_PART_KNOB);
+    lv_obj_remove_flag(d.ring, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_arc_width(d.ring, 12, LV_PART_MAIN);
+    lv_obj_set_style_arc_width(d.ring, 12, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_color(d.ring, farbe(LINIE), LV_PART_MAIN);
+    lv_obj_set_style_arc_color(d.ring, farbe(kanal_farbe(k + 1)), LV_PART_INDICATOR);
+    lv_obj_set_style_arc_rounded(d.ring, true, LV_PART_INDICATOR);
+
+    d.prozent = label(d.ring, mittel, TEXT, "--");
+    lv_obj_center(d.prozent);
+
+    d.name = label(d.karte, mittel, TEXT, "");
+    lv_label_set_long_mode(d.name, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(d.name, 156);
+    lv_obj_set_style_text_align(d.name, LV_TEXT_ALIGN_CENTER, 0);
+    d.werte = label(d.karte, klein, GRAU, "-- / -- ml");
+    d.zustand = label(d.karte, klein, GRAU, "");
+    (void) gross;
+  }
+}
+
+// Eine Karte mit neuen Werten versorgen.
+inline void dosier_karte_setzen(int k, const std::string &loesung, float heute, float menge, bool aktiv, bool laeuft,
+                                bool ueber_max, bool verbunden) {
+  if (k < 0 || k >= DOS_KANAELE || dosier_karten[k].karte == nullptr) return;
+  DosierKarte &d = dosier_karten[k];
+  setze_text(d.name, loesung.empty() ? "nicht eingerichtet" : loesung.c_str());
+  setze_textfarbe(d.name, loesung.empty() ? GRAU : TEXT);
+
+  // Kanalfarbe, deaktivierte Kanäle abgeschwächt
+  const uint32_t kf = (!verbunden || aktiv) ? kanal_farbe(k + 1) : kanal_farbe_aus(k + 1);
+  setze_textfarbe(d.kopf, kf);
+  lv_obj_set_style_border_color(d.karte, farbe(kf), 0);
+  char t[40];
+  float anteil = 0.0f;
+  uint32_t ringfarbe = kf;
+  if (!verbunden || std::isnan(heute) || std::isnan(menge)) {
+    setze_text(d.prozent, "--");
+    setze_text(d.werte, "-- / -- ml");
+    setze_text(d.zustand, verbunden ? "" : "nicht verbunden");
+    setze_textfarbe(d.zustand, GRAU);
+  } else if (!aktiv) {
+    setze_text(d.prozent, "aus");
+    snprintf(t, sizeof(t), "Tagesmenge %s ml", zahl_text(menge, 2).empty() ? "0" : zahl_text(menge, 2).c_str());
+    setze_text(d.werte, t);
+    setze_text(d.zustand, "Kanal aus");
+    setze_textfarbe(d.zustand, GRAU);
+  } else {
+    anteil = menge > 0.0f ? heute / menge : 0.0f;
+    snprintf(t, sizeof(t), "%.0f %%", std::min(anteil, 1.0f) * 100.0f);
+    setze_text(d.prozent, t);
+    snprintf(t, sizeof(t), "%.1f / %.1f ml", heute, menge);
+    for (char *p = t; *p; p++)
+      if (*p == '.') *p = ',';
+    setze_text(d.werte, t);
+    if (ueber_max) {
+      setze_text(d.zustand, "über Obergrenze!");
+      setze_textfarbe(d.zustand, WARNUNG);
+      ringfarbe = WARNUNG;
+    } else if (laeuft) {
+      setze_text(d.zustand, "dosiert gerade");
+      setze_textfarbe(d.zustand, AKZENT);
+    } else if (anteil >= 0.999f) {
+      setze_text(d.zustand, "Tagesmenge erreicht");
+      setze_textfarbe(d.zustand, GUT);
+      ringfarbe = GUT;
+    } else {
+      setze_text(d.zustand, "");
+    }
+  }
+  lv_arc_set_value(d.ring, (int32_t) (std::min(std::max(anteil, 0.0f), 1.0f) * 1000.0f));
+  lv_obj_set_style_arc_color(d.ring, farbe(ringfarbe), LV_PART_INDICATOR);
+}
+
+// ------------------------------------------------------------ Startseite: kleine Ringe
+
+struct MiniRing {
+  lv_obj_t *ring, *prozent, *name, *werte;
+};
+inline MiniRing mini_ringe[DOS_KANAELE];
+
+// Vier kleine Ringe nebeneinander (Dosierung auf der Startseite).
+inline void mini_ringe_bauen(lv_obj_t *eltern, const lv_font_t *mittel, const lv_font_t *klein) {
+  for (int k = 0; k < DOS_KANAELE; k++) {
+    MiniRing &m = mini_ringe[k];
+    lv_obj_t *spalte = karte(eltern, KARTE2);
+    lv_obj_set_size(spalte, 106, 138);
+    lv_obj_set_style_pad_all(spalte, 6, 0);
+    lv_obj_set_flex_flow(spalte, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(spalte, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_row(spalte, 2, 0);
+    lv_obj_remove_flag(spalte, LV_OBJ_FLAG_CLICKABLE);
+
+    m.ring = lv_arc_create(spalte);
+    lv_obj_set_size(m.ring, 72, 72);
+    lv_arc_set_bg_angles(m.ring, 0, 360);
+    lv_arc_set_rotation(m.ring, 270);
+    lv_arc_set_range(m.ring, 0, 1000);
+    lv_arc_set_value(m.ring, 0);
+    lv_obj_remove_style(m.ring, nullptr, LV_PART_KNOB);
+    lv_obj_remove_flag(m.ring, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_arc_width(m.ring, 7, LV_PART_MAIN);
+    lv_obj_set_style_arc_width(m.ring, 7, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_color(m.ring, farbe(LINIE), LV_PART_MAIN);
+    lv_obj_set_style_arc_color(m.ring, farbe(kanal_farbe(k + 1)), LV_PART_INDICATOR);
+    lv_obj_set_style_arc_rounded(m.ring, true, LV_PART_INDICATOR);
+    m.prozent = label(m.ring, klein, TEXT, "--");
+    lv_obj_center(m.prozent);
+
+    m.name = label(spalte, mittel, TEXT, "");
+    lv_label_set_long_mode(m.name, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(m.name, 96);
+    lv_obj_set_style_text_align(m.name, LV_TEXT_ALIGN_CENTER, 0);
+    m.werte = label(spalte, klein, GRAU, "");
+  }
+}
+
+inline void mini_ring_setzen(int k, const std::string &loesung, float heute, float menge, bool aktiv,
+                             bool ueber_max, bool verbunden) {
+  if (k < 0 || k >= DOS_KANAELE || mini_ringe[k].ring == nullptr) return;
+  MiniRing &m = mini_ringe[k];
+  char t[32];
+  snprintf(t, sizeof(t), "K%d", k + 1);
+  setze_text(m.name, loesung.empty() ? t : loesung.c_str());
+  const uint32_t kf = (!verbunden || aktiv) ? kanal_farbe(k + 1) : kanal_farbe_aus(k + 1);
+  setze_textfarbe(m.name, kf);
+  float anteil = 0.0f;
+  uint32_t ringfarbe = kf;
+  if (!verbunden || std::isnan(heute) || std::isnan(menge)) {
+    setze_text(m.prozent, "--");
+    setze_text(m.werte, "");
+  } else if (!aktiv) {
+    setze_text(m.prozent, "aus");
+    setze_text(m.werte, "");
+  } else {
+    anteil = menge > 0.0f ? heute / menge : 0.0f;
+    snprintf(t, sizeof(t), "%.0f%%", std::min(anteil, 1.0f) * 100.0f);
+    setze_text(m.prozent, t);
+    snprintf(t, sizeof(t), "%.1f/%.1f ml", heute, menge);
+    for (char *p = t; *p; p++)
+      if (*p == '.') *p = ',';
+    setze_text(m.werte, t);
+    if (ueber_max) ringfarbe = WARNUNG;
+    else if (anteil >= 0.999f) ringfarbe = GUT;
+  }
+  lv_arc_set_value(m.ring, (int32_t) (std::min(std::max(anteil, 0.0f), 1.0f) * 1000.0f));
+  lv_obj_set_style_arc_color(m.ring, farbe(ringfarbe), LV_PART_INDICATOR);
+}
+
+// ------------------------------------------------------------ Tastaturen
+//
+// Deutsche Tastatur (QWERTZ mit Umlauten und ß) für die eingebaute
+// LVGL-Tastatur. Steuertasten behalten die LVGL-Symbole, damit die Tastatur
+// sie erkennt (Löschen, Umschalten, Abbrechen, GUT).
+
+static const lv_buttonmatrix_ctrl_t T_ZEICHEN = (lv_buttonmatrix_ctrl_t) 4;
+static const lv_buttonmatrix_ctrl_t T_STEUER =
+    (lv_buttonmatrix_ctrl_t) (6 | LV_BUTTONMATRIX_CTRL_CHECKED | LV_BUTTONMATRIX_CTRL_NO_REPEAT);
+static const lv_buttonmatrix_ctrl_t T_LEER = (lv_buttonmatrix_ctrl_t) 16;
+
+static const char *const TASTEN_KLEIN[] = {
+    "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "ß", LV_SYMBOL_BACKSPACE, "\n",
+    "q", "w", "e", "r", "t", "z", "u", "i", "o", "p", "ü", "\n",
+    "a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä", "\n",
+    "ABC", "y", "x", "c", "v", "b", "n", "m", ",", ".", "-", "\n",
+    LV_SYMBOL_CLOSE, LV_SYMBOL_LEFT, " ", LV_SYMBOL_RIGHT, LV_SYMBOL_OK, ""};
+static const char *const TASTEN_GROSS[] = {
+    "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "ß", LV_SYMBOL_BACKSPACE, "\n",
+    "Q", "W", "E", "R", "T", "Z", "U", "I", "O", "P", "Ü", "\n",
+    "A", "S", "D", "F", "G", "H", "J", "K", "L", "Ö", "Ä", "\n",
+    "abc", "Y", "X", "C", "V", "B", "N", "M", ",", ".", "-", "\n",
+    LV_SYMBOL_CLOSE, LV_SYMBOL_LEFT, " ", LV_SYMBOL_RIGHT, LV_SYMBOL_OK, ""};
+static const lv_buttonmatrix_ctrl_t TASTEN_CTRL[] = {
+    T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN,
+    T_ZEICHEN, T_STEUER,
+    T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN,
+    T_ZEICHEN,
+    T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN,
+    T_ZEICHEN,
+    T_STEUER, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_ZEICHEN,
+    T_ZEICHEN,
+    T_STEUER, T_STEUER, T_LEER, T_STEUER, T_STEUER};
+
+// Zahlenfeld mit Komma für den Einrichtungs-Assistenten.
+static const char *const TASTEN_ZAHL[] = {
+    "1", "2", "3", LV_SYMBOL_BACKSPACE, "\n",
+    "4", "5", "6", LV_SYMBOL_LEFT, "\n",
+    "7", "8", "9", LV_SYMBOL_RIGHT, "\n",
+    ",", "0", LV_SYMBOL_OK, ""};
+static const lv_buttonmatrix_ctrl_t TASTEN_ZAHL_CTRL[] = {
+    T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_STEUER,
+    T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_STEUER,
+    T_ZEICHEN, T_ZEICHEN, T_ZEICHEN, T_STEUER,
+    T_ZEICHEN, T_ZEICHEN, (lv_buttonmatrix_ctrl_t) (10 | LV_BUTTONMATRIX_CTRL_CHECKED)};
+
+inline void tastatur_deutsch(lv_obj_t *kb) {
+  lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_LOWER, TASTEN_KLEIN, TASTEN_CTRL);
+  lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_UPPER, TASTEN_GROSS, TASTEN_CTRL);
+  lv_keyboard_set_mode(kb, LV_KEYBOARD_MODE_TEXT_UPPER);
+}
+
+inline void tastatur_zahlen(lv_obj_t *kb) {
+  lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_NUMBER, TASTEN_ZAHL, TASTEN_ZAHL_CTRL);
+  lv_keyboard_set_mode(kb, LV_KEYBOARD_MODE_NUMBER);
+}
+
+// Eigene Schriften bekommen die LVGL-Schrift als Rückfall, damit die
+// Symbole der Tastatur (Löschen, GUT, Pfeile) angezeigt werden.
+inline void symbol_rueckfall(const lv_font_t *schrift, const lv_font_t *symbole) {
+  const_cast<lv_font_t *>(schrift)->fallback = symbole;
+}
+
+// ------------------------------------------------------------ Licht-Zeilen
+
+static const int LICHT_KANAELE = 11;
+
+struct LichtZeile {
+  lv_obj_t *zeile, *name, *balken, *wert;
+};
+inline LichtZeile licht_zeilen[LICHT_KANAELE];
+inline std::function<void(int)> bei_licht_klick;  // Kanal 1..11
+
+inline void licht_klick_cb(lv_event_t *e) {
+  const int k = (int) (intptr_t) lv_event_get_user_data(e);
+  if (bei_licht_klick) bei_licht_klick(k);
+}
+
+// Elf Zeilen untereinander in "eltern" (scrollbarer Flex-Container, Spalte).
+inline void licht_zeilen_bauen(lv_obj_t *eltern, const lv_font_t *mittel, const lv_font_t *klein) {
+  for (int k = 0; k < LICHT_KANAELE; k++) {
+    LichtZeile &z = licht_zeilen[k];
+    z.zeile = karte(eltern, KARTE);
+    lv_obj_set_size(z.zeile, lv_pct(100), 52);
+    lv_obj_set_style_pad_ver(z.zeile, 6, 0);
+    lv_obj_set_style_pad_hor(z.zeile, 16, 0);
+    lv_obj_add_flag(z.zeile, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_bg_color(z.zeile, farbe(LINIE), LV_STATE_PRESSED);
+    lv_obj_add_event_cb(z.zeile, licht_klick_cb, LV_EVENT_CLICKED, (void *) (intptr_t) (k + 1));
+
+    z.name = label(z.zeile, mittel, TEXT, "");
+    lv_label_set_long_mode(z.name, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(z.name, 190);
+    lv_obj_align(z.name, LV_ALIGN_LEFT_MID, 0, 0);
+
+    z.balken = lv_bar_create(z.zeile);
+    lv_obj_set_size(z.balken, 380, 14);
+    lv_obj_align(z.balken, LV_ALIGN_LEFT_MID, 200, 0);
+    lv_bar_set_range(z.balken, 0, 1000);
+    lv_obj_set_style_bg_color(z.balken, farbe(LINIE), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(z.balken, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_radius(z.balken, 7, LV_PART_MAIN);
+    lv_obj_set_style_radius(z.balken, 7, LV_PART_INDICATOR);
+    lv_obj_remove_flag(z.balken, LV_OBJ_FLAG_CLICKABLE);
+
+    z.wert = label(z.zeile, klein, GRAU, "-- %");
+    lv_obj_align(z.wert, LV_ALIGN_RIGHT_MID, 0, 0);
+  }
+}
+
+inline std::string licht_name(int kanal, const std::string &name) {
+  if (!name.empty()) return name;
+  char t[12];
+  snprintf(t, sizeof(t), "Kanal %d", kanal);
+  return t;
+}
+
+// Eine Zeile mit neuen Werten versorgen. gekoppelt: 0 = eigenständig, sonst Kanal.
+inline void licht_zeile_setzen(int k, const std::string &name, float stufe, float maximum, int gekoppelt,
+                               int farbwahl, bool verbunden, bool mond = false) {
+  if (k < 0 || k >= LICHT_KANAELE || licht_zeilen[k].zeile == nullptr) return;
+  LichtZeile &z = licht_zeilen[k];
+  const int f = licht_farbe(farbwahl, name);
+  setze_text(z.name, licht_name(k + 1, name).c_str());
+  setze_textfarbe(z.name, f > 0 ? LICHT_FARBE_HEX[f] : TEXT);
+  lv_obj_set_style_bg_color(z.balken, farbe(f > 0 ? LICHT_FARBE_HEX[f] : AKZENT), LV_PART_INDICATOR);
+
+  char t[32];
+  const bool werte = verbunden && !std::isnan(stufe) && !std::isnan(maximum);
+  if (werte && mond) snprintf(t, sizeof(t), "%.0f %%  · Mond", stufe);
+  else if (werte && gekoppelt > 0) snprintf(t, sizeof(t), "%.0f %%  = K%d", stufe, gekoppelt);
+  else if (werte) snprintf(t, sizeof(t), "%.0f / %.0f %%", stufe, maximum);
+  else snprintf(t, sizeof(t), "-- %%");
+  setze_text(z.wert, t);
+  setze_textfarbe(z.wert, werte ? TEXT : GRAU);
+  lv_bar_set_value(z.balken, werte ? (int32_t) (std::min(std::max(stufe, 0.0f), 100.0f) * 10.0f) : 0, LV_ANIM_OFF);
+}
+
+// ------------------------------------------------------------ Tageskurve Licht
+//
+// Linie für die Startseite: Verlauf über den Tag (0..1440 min) als Punkte.
+static const int KURVE_PUNKTE = 49;
+inline lv_point_precise_t kurve_punkte[KURVE_PUNKTE];
+
+// Punkte berechnen. b/h = Größe der Fläche in Pixeln.
+inline void kurve_berechnen(int an, int aus, float rampe, int b, int h) {
+  for (int i = 0; i < KURVE_PUNKTE; i++) {
+    const float minute = 1440.0f * i / (KURVE_PUNKTE - 1);
+    const float wert = licht::tageskurve(minute, an, aus, rampe);
+    kurve_punkte[i].x = (lv_value_precise_t) (b * i / (KURVE_PUNKTE - 1));
+    kurve_punkte[i].y = (lv_value_precise_t) (h - 4 - wert * (h - 12));
+  }
+}
+
+}  // namespace bedienung
