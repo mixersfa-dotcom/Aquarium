@@ -36,20 +36,20 @@ def mosfet(cx,cy,name):
 a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Arial, Helvetica, sans-serif">')
 a(f'<rect width="{W}" height="{H}" fill="white"/>')
 text(20,32,"Lichtsteuerung: 7 Kanäle für 12-V-LED-Streifen (MOSFET IRLB8721, selbst gelötet)",20,weight="bold")
-text(20,54,"Stand 2026-12-01 · Board und GPIOs sind ein VORSCHLAG (noch nicht bestätigt) · Leistung je Kanal angenommen bis 25 W (ca. 2,1 A)",13,c=ROT)
+text(20,54,"Stand 2026-12-01 · Board und GPIOs sind ein VORSCHLAG (noch nicht bestätigt) · Leistung je Kanal gerechnet mit 30 W (2,5 A)",13,c=ROT)
 
 Y12, YGND = 130, 760
 # Netzteil
 rect(20,85,170,120,fill="#fafafa"); text(105,108,"Netzteil 12 V",14,"middle",weight="bold")
-text(105,126,"z. B. Mean Well LRS-350-12",11,"middle",GRAU); text(105,141,"(mind. 250 W bei 7 × 25 W)",11,"middle",GRAU)
+text(105,126,"z. B. Mean Well LRS-350-12",11,"middle",GRAU); text(105,141,"(mind. 260 W bei 7 × 30 W)",11,"middle",GRAU)
 text(30,170,"230 V: L / N / PE",11,c=GRAU); text(30,186,"(Schutzleiter anschließen)",11,c=GRAU)
 klemme(190,Y12); text(196,Y12-8,"+V",12,c=ROT)
 klemme(190,185); text(196,180,"−V",12,c=BLAU)
 # Hauptsicherung
-line(195,Y12,225,Y12,ROT,3); rect(225,Y12-7,40,14,ROT); line(225,Y12,265,Y12,ROT,1.5); text(245,Y12+24,"F1  20 A träge",12,"middle",ROT)
-line(265,Y12,1250,Y12,ROT,4); text(1250,Y12-8,"+12 V (Leitung 2,5 mm²)",12,"end",ROT)
+line(195,Y12,225,Y12,ROT,3); rect(225,Y12-7,40,14,ROT); line(225,Y12,265,Y12,ROT,1.5); text(245,Y12+24,"F1  25 A träge",12,"middle",ROT)
+line(265,Y12,1250,Y12,ROT,4); text(1250,Y12-8,"+12 V (Leitung 4 mm²) → Sicherungsverteiler",12,"end",ROT)
 line(195,185,210,185,BLAU,3); line(210,185,210,YGND,BLAU,4)
-line(210,YGND,1250,YGND,BLAU,4); text(1250,YGND+18,"GND-Schiene (2,5 mm² bzw. verzinnter Draht 1,5 mm² auf der Platine)",12,"end",BLAU)
+line(210,YGND,1250,YGND,BLAU,4); text(1250,YGND+18,"GND (4 mm² zum Netzteil, auf der Platine Kupferdraht 2,5 mm²)",12,"end",BLAU)
 
 # Step-down
 rect(40,250,150,70,fill="#fafafa"); text(115,275,"Step-down",14,"middle",weight="bold"); text(115,293,"12 V → 5 V, mind. 1 A",11,"middle",GRAU)
@@ -64,17 +64,17 @@ gpios = [16,17,18,19,21,22,23]
 for i,g in enumerate(gpios):
     y = 465 + i*34
     line(210,y,232,y); text(204,y+4,f"GPIO{g}",12,"end")
-    text(238,y+4,f"→ G{i+1}",12,c=GRAU)
+    text(238,y+4,f"J1 → G{i+1}",12,c=GRAU)
 
 # Kanäle
 X0, DX = 380, 125
 for i,g in enumerate(gpios):
     cx = X0 + i*DX
     dot(cx,Y12,ROT)
-    sich_v(cx,Y12,215,f"F{i+2} 3 A",ROT)
+    sich_v(cx,Y12,215,f"F{i+2} 4 A",ROT)
     klemme(cx,228); text(cx+9,232,f"LED+ K{i+1}",11,c=ROT)
     line(cx,215,cx,223,ROT)
-    rect(cx-40,250,80,80,GRAU,"#fffde7",dash="5,4"); text(cx,280,"LED-Streifen",11,"middle"); text(cx,296,f"Kanal {i+1}",12,"middle",weight="bold"); text(cx,312,"12 V, ≤ 25 W",11,"middle",GRAU)
+    rect(cx-40,250,80,80,GRAU,"#fffde7",dash="5,4"); text(cx,280,"LED-Streifen",11,"middle"); text(cx,296,f"Kanal {i+1}",12,"middle",weight="bold"); text(cx,312,"12 V, ≤ 30 W",11,"middle",GRAU)
     line(cx,233,cx,250,ROT,2,"4,3"); line(cx,330,cx,347,SCHWARZ,2,"4,3")
     klemme(cx,352); text(cx+9,356,f"LED− K{i+1}",11)
     line(cx,357,cx,440)
@@ -90,15 +90,15 @@ for i,g in enumerate(gpios):
     line(gx-8,640,gx-8,YGND,BLAU,1.5); dot(gx-8,YGND,BLAU)
 
 # Platinenrahmen
-rect(300,365,880,365,GRAU,dash="8,6"); text(1175,382,"Lochrasterplatine (Steuerseite)",12,"end",GRAU)
+rect(300,365,880,365,GRAU,dash="8,6"); text(1175,382,"Lochrasterplatine (Layout: lochraster-lichtsteuerung.svg)",12,"end",GRAU)
 
 # Hinweise
 hy = 800
 text(20,hy,"Hinweise",14,weight="bold")
 notes = [
- "• Strom der Streifen nicht über die Lochraster-Leiterbahnen: +12 V geht von F2–F8 direkt zum Streifen, die GND-Rückleitung über eine verzinnte Drahtschiene (1,5 mm²) zur GND-Klemme.",
+ "• Strom der Streifen nicht über die Lochraster-Leiterbahnen: +12 V geht von F2–F8 direkt zum Streifen, die GND-Rückleitung über eine Kupferdraht-Schiene (2,5 mm²) zur GND-Klemme. F2–F8 sitzen in einem Kfz-Sicherungsverteiler.",
  "• 10 kΩ Gate–GND hält jeden Kanal beim Einschalten, Flashen und Neustart sicher aus. 100 Ω begrenzt den Umladestrom des Gates.",
- "• GND von Netzteil, Step-down und ESP32 sind verbunden (gemeinsame Masse), sonst funktioniert das Schalten nicht.",
+ "• GND von Netzteil, Step-down und ESP32 sind verbunden (gemeinsame Masse). Step-down sitzt auf der Platine, der ESP32 hängt über Stecker J1 (5 V, GND, G1–G7) daran.",
  "• IRLB8721 von vorn (Schrift lesbar, Beine unten): links G, Mitte D, rechts S. Die Metallfahne ist D (nicht mit GND verbinden).",
 ]
 for j,n in enumerate(notes): text(20,hy+22+j*18,n,12)
