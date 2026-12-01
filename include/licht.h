@@ -64,6 +64,14 @@ inline const char *mond_name(double alter) {
   return NAMEN[((int) (teil + 0.5)) % 8];
 }
 
+// Kurzform für enge Stellen (Startseite).
+inline const char *mond_kurz(double alter) {
+  if (alter < 0 || std::isnan(alter)) return "unbekannt";
+  static const char *const NAMEN[8] = {"Neumond", "zunehmend", "Halbmond", "zunehmend",
+                                       "Vollmond", "abnehmend", "Halbmond", "abnehmend"};
+  return NAMEN[((int) (alter / MOND_ZYKLUS * 8.0 + 0.5)) % 8];
+}
+
 // Weicher Übergang 0..1 (Kosinus), damit Auf- und Untergang nicht ruckeln.
 inline float weich(float x) {
   if (x <= 0.0f) return 0.0f;

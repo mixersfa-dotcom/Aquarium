@@ -1567,9 +1567,15 @@ interval:
           setze_text(id(lbl_licht_wetter), t);
           char m[64];
           const float mb = id(lp_mond).state, ma = id(lp_mond_alter).state;
-          if (lv && !std::isnan(mb) && !std::isnan(ma)) snprintf(m, sizeof(m), "Mond: %s, %.0f %%", licht::mond_name(ma), mb);
-          else snprintf(m, sizeof(m), "Mond: --");
-          setze_text(id(lbl_mond), m);
+          char mk[48];
+          if (lv && !std::isnan(mb) && !std::isnan(ma)) {
+            snprintf(m, sizeof(m), "Mond: %s, %.0f %%", licht::mond_name(ma), mb);
+            snprintf(mk, sizeof(mk), "Mond: %.0f %%, %s", mb, licht::mond_kurz(ma));
+          } else {
+            snprintf(m, sizeof(m), "Mond: --");
+            snprintf(mk, sizeof(mk), "Mond: --");
+          }
+          setze_text(id(lbl_mond), mk);
           char kopf[200];
           snprintf(kopf, sizeof(kopf), "%s   ·   %s", t, m);
           setze_text(id(lbl_licht_kopf), kopf);
