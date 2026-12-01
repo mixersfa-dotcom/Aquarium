@@ -494,9 +494,9 @@ lvgl:
       widgets:
         - obj:
             align: center
-            y: 0
+            y: 30
             width: 540
-            height: 360
+            height: 384
             styles: st_karte
             scrollable: false
             layout: { type: flex, flex_flow: column, flex_align_cross: center, pad_row: 12 }
@@ -504,25 +504,40 @@ lvgl:
               - label: { id: lbl_menue_titel, text: "Kanal", text_font: f22 }
               - button:
                   width: 500
-                  height: 58
+                  height: 50
                   styles: st_taste_ok
                   on_click:
                     - lambda: |-
                         using namespace bedienung;
                         const int k = id(menue_kanal) - 1;
+                        const bool verb = id(pumpe_verbunden).state;
                         const float max_p[4] = {id(p_max_k1).state, id(p_max_k2).state, id(p_max_k3).state, id(p_max_k4).state};
-                        // Vorschläge: zuletzt eingegebene Werte dieses Kanals
-                        e_wasser = id(ew_wasser);
-                        e_empf = id(ew_empf)[k];
-                        e_bezug = std::max(0, std::min(2, id(ew_bezug)[k]));
+                        const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state,
+                                                id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+                        const float erste[4] = {id(p_erste_k1).state, id(p_erste_k2).state, id(p_erste_k3).state, id(p_erste_k4).state};
+                        const float letzte[4] = {id(p_letzte_k1).state, id(p_letzte_k2).state, id(p_letzte_k3).state, id(p_letzte_k4).state};
+                        // Vorschläge: zuletzt eingegebene Werte dieses Kanals, Zeitfenster von der Pumpe
                         e_anzahl = std::max(1, std::min(12, id(ew_anzahl)[k]));
-                        einrichten_start(k + 1, id(pumpe_verbunden).state ? max_p[k] : NAN);
+                        e_bezug_eigen = id(ew_bezug_eigen)[k] >= 1.0f ? id(ew_bezug_eigen)[k] : 10.0f;
+                        e_bezug_eingabe = false;
+                        e_erste = (verb && !std::isnan(erste[k]) && erste[k] >= 0) ? (int) erste[k] : 480;
+                        e_letzte = (verb && !std::isnan(letzte[k]) && letzte[k] >= 0) ? (int) letzte[k] : 1200;
+                        if (e_letzte < e_erste) e_letzte = e_erste;
+                        const auto wt = id(wassertyp).active_index();
+                        if (wt.has_value() && *wt == 1) {
+                          seewasser_start(k + 1, verb ? menge[k] : NAN);
+                        } else {
+                          e_wasser = id(ew_wasser);
+                          e_empf = id(ew_empf)[k];
+                          e_bezug = std::max(0, std::min(2, id(ew_bezug)[k]));
+                          einrichten_start(k + 1, verb ? max_p[k] : NAN);
+                        }
                     - script.execute: assistent_oeffnen
                   widgets:
                     - label: { text: "Dosierung einrichten", align: center }
               - button:
                   width: 500
-                  height: 58
+                  height: 50
                   on_click:
                     - lambda: |-
                         const int k = id(menue_kanal) - 1;
@@ -531,9 +546,29 @@ lvgl:
                     - script.execute: assistent_oeffnen
                   widgets:
                     - label: { text: "Obergrenze ändern", align: center }
+              # Ein/Aus: Deaktivieren wirkt sofort, Aktivieren nur nach Rückfrage.
+              - button:
+                  id: bt_menue_aktiv
+                  width: 500
+                  height: 50
+                  on_click:
+                    - lambda: |-
+                        using namespace bedienung;
+                        if (!id(pumpe_verbunden).state) return;
+                        const int k = id(menue_kanal) - 1;
+                        const bool aktiv[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
+                        if (aktiv[k]) {
+                          id(kanal_schalten).execute(k + 1, false);
+                          id(zurueck_zur_dosierung).execute();
+                        } else {
+                          rueckfrage_aktivieren(k + 1);
+                          id(rueckfrage_fuellen).execute();
+                        }
+                  widgets:
+                    - label: { id: lbl_menue_aktiv, text: "Kanal deaktivieren", align: center }
               - button:
                   width: 500
-                  height: 58
+                  height: 50
                   on_click:
                     - lambda: id(tastatur_ziel) = id(menue_kanal);
                     - script.execute: tastatur_oeffnen
@@ -541,7 +576,7 @@ lvgl:
                     - label: { text: "Lösung umbenennen", align: center }
               - button:
                   width: 500
-                  height: 58
+                  height: 50
                   on_click:
                     lvgl.page.show: seite_dosierung
                   widgets:
@@ -584,7 +619,8 @@ lvgl:
             height: 52
             hidden: true
             on_click:
-              - lambda: bedienung::e_bezug = 0;
+              - lambda: |-
+                  lv_textarea_set_text(id(ta_zahl), bedienung::bezug_waehlen(0, lv_textarea_get_text(id(ta_zahl))).c_str());
               - script.execute: assistent_aktualisieren
             widgets:
               - label: { text: "pro 1 l", align: center }
@@ -596,10 +632,11 @@ lvgl:
             height: 52
             hidden: true
             on_click:
-              - lambda: bedienung::e_bezug = 1;
+              - lambda: |-
+                  lv_textarea_set_text(id(ta_zahl), bedienung::bezug_waehlen(1, lv_textarea_get_text(id(ta_zahl))).c_str());
               - script.execute: assistent_aktualisieren
             widgets:
-              - label: { text: "pro 10 l", align: center }
+              - label: { id: lbl_bz1, text: "pro 10 l", align: center }
         - button:
             id: bz2
             x: 284
@@ -608,7 +645,8 @@ lvgl:
             height: 52
             hidden: true
             on_click:
-              - lambda: bedienung::e_bezug = 2;
+              - lambda: |-
+                  lv_textarea_set_text(id(ta_zahl), bedienung::bezug_waehlen(2, lv_textarea_get_text(id(ta_zahl))).c_str());
               - script.execute: assistent_aktualisieren
             widgets:
               - label: { text: "pro 100 l", align: center }
@@ -639,6 +677,63 @@ lvgl:
                   height: 60
                   on_click:
                     - lambda: bedienung::e_anzahl = std::min(12, bedienung::e_anzahl + 1);
+                    - script.execute: assistent_aktualisieren
+                  widgets:
+                    - label: { text: "+", text_font: f32b, align: center }
+        # Zeitfenster (erste und letzte Gabe, 30-Minuten-Schritte)
+        - obj:
+            id: zeile_zeit
+            x: 24
+            y: 140
+            width: 600
+            height: 140
+            styles: st_leer
+            hidden: true
+            scrollable: false
+            widgets:
+              - label: { text: "Erste Gabe", text_color: 0x8BA1B0, x: 0, y: 18 }
+              - button:
+                  x: 180
+                  y: 0
+                  width: 80
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::zeit_erste(-1);
+                    - script.execute: assistent_aktualisieren
+                  widgets:
+                    - label: { text: "-", text_font: f32b, align: center }
+              - label: { id: lbl_zeit_erste, text: "08:00", text_font: f32b, x: 286, y: 8 }
+              - button:
+                  x: 400
+                  y: 0
+                  width: 80
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::zeit_erste(1);
+                    - script.execute: assistent_aktualisieren
+                  widgets:
+                    - label: { text: "+", text_font: f32b, align: center }
+              - label: { id: lbl_zeit_l_text, text: "Letzte Gabe", text_color: 0x8BA1B0, x: 0, y: 90 }
+              - button:
+                  id: bt_zeit_l_minus
+                  x: 180
+                  y: 72
+                  width: 80
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::zeit_letzte(-1);
+                    - script.execute: assistent_aktualisieren
+                  widgets:
+                    - label: { text: "-", text_font: f32b, align: center }
+              - label: { id: lbl_zeit_letzte, text: "20:00", text_font: f32b, x: 286, y: 80 }
+              - button:
+                  id: bt_zeit_l_plus
+                  x: 400
+                  y: 72
+                  width: 80
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::zeit_letzte(1);
                     - script.execute: assistent_aktualisieren
                   widgets:
                     - label: { text: "+", text_font: f32b, align: center }
@@ -698,11 +793,10 @@ lvgl:
             on_click:
               - lambda: |-
                   using namespace bedienung;
-                  if (e_schritt == 1 || e_modus == 1) {
+                  if (!einrichten_zurueck()) {
                     id(zeige_kanal_menue).execute();
                     return;
                   }
-                  einrichten_zurueck();
                   lv_textarea_set_text(id(ta_zahl), e_vorgabe().c_str());
               - script.execute: assistent_aktualisieren
             widgets:
@@ -718,7 +812,7 @@ lvgl:
             widgets:
               - label: { id: lbl_weiter, text: "Weiter", align: center }
 
-    # ---------------------------------------------------------- Rückfrage (Obergrenze)
+    # ---------------------------------------------------------- Rückfrage (Obergrenze, Kanal aktivieren)
     - id: seite_rueckfrage
       styles: st_seite
       scrollable: false
@@ -742,8 +836,10 @@ lvgl:
                   width: 300
                   height: 64
                   on_click:
-                    - lambda: bedienung::e_max_neu = -1.0f;
-                    - lvgl.page.show: seite_einrichten
+                    - lambda: |-
+                        bedienung::e_max_neu = -1.0f;
+                        if (bedienung::b_aktion == 2) id(zeige_kanal_menue).execute();
+                        else id(zurueck_zum_assistenten).execute();
                   widgets:
                     - label: { text: "Nein", align: center }
               - button:
@@ -754,7 +850,9 @@ lvgl:
                   height: 64
                   styles: st_taste_ok
                   on_click:
-                    - script.execute: einrichtung_senden
+                    - lambda: |-
+                        if (bedienung::b_aktion == 2) id(kanal_schalten).execute(bedienung::e_kanal, true);
+                        else id(einrichtung_senden).execute();
                     - lvgl.page.show: seite_dosierung
                   widgets:
                     - label: { id: lbl_b_ja, text: "Ja", align: center }
@@ -1057,6 +1155,7 @@ lvgl:
       scrollable: false
       on_load:
         - script.execute: nav_aktualisieren
+        - script.execute: wassertyp_zeigen
       widgets:
         - obj:
             x: 16
@@ -1123,11 +1222,42 @@ lvgl:
                     - script.execute: bildschirm_aus
                   widgets:
                     - label: { text: "Jetzt aus", align: center }
-        - button:
+        - obj:
             x: 16
             y: 308
-            width: 768
-            height: 60
+            width: 500
+            height: 84
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { text: "AQUARIUM", styles: st_klein_grau, x: 4, y: 0 }
+              - button:
+                  id: bt_suess
+                  x: 120
+                  y: 4
+                  width: 170
+                  height: 52
+                  on_click:
+                    - lambda: id(wassertyp).make_call().set_index(0).perform();
+                    - script.execute: wassertyp_zeigen
+                  widgets:
+                    - label: { text: "Süßwasser", align: center }
+              - button:
+                  id: bt_see
+                  x: 300
+                  y: 4
+                  width: 170
+                  height: 52
+                  on_click:
+                    - lambda: id(wassertyp).make_call().set_index(1).perform();
+                    - script.execute: wassertyp_zeigen
+                  widgets:
+                    - label: { text: "Seewasser", align: center }
+        - button:
+            x: 528
+            y: 308
+            width: 256
+            height: 84
             on_click:
               lvgl.page.show: seite_geraete
             widgets:
@@ -1401,6 +1531,11 @@ script:
           if (ls[(k - 1) & 3].empty()) snprintf(t, sizeof(t), "Kanal %d", k);
           else snprintf(t, sizeof(t), "Kanal %d · %s", k, ls[(k - 1) & 3].c_str());
           bedienung::setze_text(id(lbl_menue_titel), t);
+          const bool aktiv[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
+          const bool verb = id(pumpe_verbunden).state;
+          bedienung::setze_text(id(lbl_menue_aktiv),
+                                !verb ? "Ein/Aus: Pumpe nicht verbunden" : (aktiv[(k - 1) & 3] ? "Kanal deaktivieren" : "Kanal aktivieren"));
+          lv_obj_set_style_bg_color(id(bt_menue_aktiv), bedienung::farbe(verb && !aktiv[(k - 1) & 3] ? 0x1F6F4A : 0x17293A), 0);
       - lvgl.page.show: seite_kanal_menue
 
   # Einrichtungs-Assistent öffnen (Werte vorher in bedienung:: gesetzt)
@@ -1423,18 +1558,28 @@ script:
           sichtbar(id(ta_zahl), zf);
           sichtbar(id(lbl_e_einheit), zf);
           sichtbar(id(kb_zahl)->obj, zf);
-          const bool bz = e_modus == 0 && e_schritt == 2;
+          const bool bz = e_ist_bezug();
           lv_obj_t *bzt[3] = {id(bz0), id(bz1), id(bz2)};
           for (int i = 0; i < 3; i++) {
             sichtbar(bzt[i], bz);
             lv_obj_set_style_bg_color(bzt[i], farbe(i == e_bezug ? AKZENT : KARTE2), 0);
           }
-          const bool an = e_modus == 0 && e_schritt == 3;
+          setze_text(id(lbl_bz1), ("pro " + bezug_text(1)).c_str());
+          const bool an = e_ist_anzahl();
           sichtbar(id(zeile_anzahl), an);
           char t[8];
           snprintf(t, sizeof(t), "%d", e_anzahl);
           setze_text(id(lbl_anzahl), t);
-          const bool zus = e_modus == 0 && e_schritt == 4;
+          const bool zt = e_ist_zeit();
+          sichtbar(id(zeile_zeit), zt);
+          setze_text(id(lbl_zeit_erste), uhrzeit(e_erste).c_str());
+          setze_text(id(lbl_zeit_letzte), uhrzeit(e_letzte).c_str());
+          const bool zwei = e_anzahl > 1;
+          sichtbar(id(lbl_zeit_l_text), zwei);
+          sichtbar(id(lbl_zeit_letzte), zwei);
+          sichtbar(id(bt_zeit_l_minus), zwei);
+          sichtbar(id(bt_zeit_l_plus), zwei);
+          const bool zus = e_modus != 1 && e_schritt == schritt_letzter();
           sichtbar(id(lbl_e_zusammen), zus);
           setze_text(id(lbl_e_zusammen), zus ? e_info().c_str() : "");
           setze_text(id(lbl_e_info), zus ? "" : e_info().c_str());
@@ -1450,12 +1595,7 @@ script:
           if (erg == W_SCHRITT) {
             lv_textarea_set_text(id(ta_zahl), e_vorgabe().c_str());
           } else if (erg == W_RUECKFRAGE) {
-            setze_text(id(lbl_b_titel), b_titel.c_str());
-            setze_text(id(lbl_b1), b_zeile1.c_str());
-            setze_text(id(lbl_b2), b_zeile2.c_str());
-            setze_text(id(lbl_b3), b_zeile3.c_str());
-            setze_text(id(lbl_b_ja), b_ja.c_str());
-            id(rueckfrage_zeigen).execute();
+            id(rueckfrage_fuellen).execute();
           } else if (erg == W_SENDEN) {
             id(einrichtung_senden).execute();
             id(zurueck_zur_dosierung).execute();
@@ -1464,6 +1604,29 @@ script:
   - id: rueckfrage_zeigen
     then:
       - lvgl.page.show: seite_rueckfrage
+  # Rückfrage mit den Texten aus bedienung:: füllen und zeigen
+  - id: rueckfrage_fuellen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          setze_text(id(lbl_b_titel), b_titel.c_str());
+          setze_text(id(lbl_b1), b_zeile1.c_str());
+          setze_text(id(lbl_b2), b_zeile2.c_str());
+          setze_text(id(lbl_b3), b_zeile3.c_str());
+          setze_text(id(lbl_b_ja), b_ja.c_str());
+      - lvgl.page.show: seite_rueckfrage
+  - id: zurueck_zum_assistenten
+    then:
+      - lvgl.page.show: seite_einrichten
+  # Gewählten Wassertyp auf der Optionen-Seite hervorheben
+  - id: wassertyp_zeigen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const auto wt = id(wassertyp).active_index();
+          const bool see = wt.has_value() && *wt == 1;
+          lv_obj_set_style_bg_color(id(bt_suess), farbe(see ? KARTE2 : AKZENT), 0);
+          lv_obj_set_style_bg_color(id(bt_see), farbe(see ? AKZENT : KARTE2), 0);
   - id: zurueck_zur_dosierung
     then:
       - lvgl.page.show: seite_dosierung

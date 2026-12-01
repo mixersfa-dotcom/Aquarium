@@ -38,6 +38,10 @@ globals:
     type: std::array<int, 4>
     restore_value: true
     initial_value: "{1, 1, 1, 1}"
+  - id: ew_bezug_eigen      # frei wählbare Bezugsmenge (l) je Kanal, Start 10 l
+    type: std::array<float, 4>
+    restore_value: true
+    initial_value: "{10.0f, 10.0f, 10.0f, 10.0f}"
   # Kanal, dessen Menü gerade offen ist (Dosierung 1..4, Licht 1..11).
   - id: menue_kanal
     type: int
@@ -264,6 +268,19 @@ text:
 # Farbe der Lichtkanäle (nur Anzeige). Reihenfolge wie LICHT_FARBE_NAME in
 # include/bedienung.h.
 select:
+  # Süßwasser: Einrichten über Wassermenge und Empfehlung.
+  # Seewasser: Tagesmenge direkt, Obergrenze zieht automatisch mit.
+  - platform: template
+    id: wassertyp
+    name: "Wassertyp"
+    icon: mdi:waves
+    options:
+      - "Süßwasser"
+      - "Seewasser"
+    initial_option: "Süßwasser"
+    optimistic: true
+    restore_value: true
+    entity_category: config
   - platform: template
     id: licht_farbe_k1
     name: "Licht Kanal 1 Farbe"

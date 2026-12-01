@@ -43,6 +43,10 @@ packet_transport:
       - es_kanal
       - es_art
       - es_max
+      - es_menge
+      - es_aktiv
+      - es_erste
+      - es_letzte
       - es_uebernahme
       - l_breite
       - l_laenge
@@ -100,6 +104,22 @@ sensor:
     update_interval: never
   - platform: template
     id: es_max
+    internal: true
+    update_interval: never
+  - platform: template
+    id: es_menge
+    internal: true
+    update_interval: never
+  - platform: template
+    id: es_aktiv
+    internal: true
+    update_interval: never
+  - platform: template
+    id: es_erste
+    internal: true
+    update_interval: never
+  - platform: template
+    id: es_letzte
     internal: true
     update_interval: never
   - platform: template
@@ -166,6 +186,39 @@ sensor:
     lambda: return id(mond_zaehler_g);
 
   # ------------------------------------------------ von der Pumpe
+  # Zeitfenster je Kanal (Minute des Tages)
+  - platform: packet_transport
+    id: p_erste_k1
+    provider: aquarium-dosierpumpe
+    remote_id: erste_min_k1
+  - platform: packet_transport
+    id: p_erste_k2
+    provider: aquarium-dosierpumpe
+    remote_id: erste_min_k2
+  - platform: packet_transport
+    id: p_erste_k3
+    provider: aquarium-dosierpumpe
+    remote_id: erste_min_k3
+  - platform: packet_transport
+    id: p_erste_k4
+    provider: aquarium-dosierpumpe
+    remote_id: erste_min_k4
+  - platform: packet_transport
+    id: p_letzte_k1
+    provider: aquarium-dosierpumpe
+    remote_id: letzte_min_k1
+  - platform: packet_transport
+    id: p_letzte_k2
+    provider: aquarium-dosierpumpe
+    remote_id: letzte_min_k2
+  - platform: packet_transport
+    id: p_letzte_k3
+    provider: aquarium-dosierpumpe
+    remote_id: letzte_min_k3
+  - platform: packet_transport
+    id: p_letzte_k4
+    provider: aquarium-dosierpumpe
+    remote_id: letzte_min_k4
   - platform: packet_transport
     id: p_heute_k1
     provider: aquarium-dosierpumpe
@@ -513,13 +566,19 @@ script:
             id(ew_wasser) = e_wasser;
             id(ew_empf)[k] = e_empf;
             id(ew_bezug)[k] = e_bezug;
-            id(ew_anzahl)[k] = e_anzahl;
+            id(ew_bezug_eigen)[k] = e_bezug_eigen;
           }
-          id(es_art).publish_state(e_modus == 1 ? 2.0f : 1.0f);
+          if (e_modus != 1) id(ew_anzahl)[k] = e_anzahl;
+          // Zeitfenster (bei "nur Obergrenze" nicht senden: -1)
+          id(es_erste).publish_state(e_modus == 1 ? -1.0f : (float) e_erste);
+          id(es_letzte).publish_state(e_modus == 1 ? -1.0f : (float) e_letzte);
+          // Art: 1 = Süßwasser-Einrichtung, 2 = nur Obergrenze, 3 = Seewasser (Tagesmenge direkt)
+          id(es_art).publish_state(e_modus == 1 ? 2.0f : (e_modus == 2 ? 3.0f : 1.0f));
           id(es_max).publish_state(e_max_neu);
+          id(es_menge).publish_state(e_menge);
           id(es_wasser).publish_state(e_wasser);
           id(es_empf).publish_state(e_empf);
-          id(es_bezug).publish_state((float) e_bezug);
+          id(es_bezug).publish_state(bezug_l());   // Bezugsmenge in LITERN (1, eigene, 100), nicht der Index
           id(es_anzahl).publish_state((float) e_anzahl);
           id(es_kanal).publish_state((float) e_kanal);
       - delay: 1s
@@ -528,6 +587,24 @@ script:
           id(es_uebernahme).publish_state(id(uebernahme_g));
           ESP_LOGW("dosierung", "%s Kanal %d an die Pumpe gesendet",
                    bedienung::e_modus == 1 ? "Obergrenze" : "Einrichtung", bedienung::e_kanal);
+
+  # Kanal an der Pumpe ein- oder ausschalten (Art 4), gleicher Übernahme-Weg.
+  - id: kanal_schalten
+    mode: single
+    parameters:
+      kanal: int
+      aktiv: bool
+    then:
+      - lambda: |-
+          id(es_art).publish_state(4.0f);
+          id(es_kanal).publish_state((float) kanal);
+          id(es_aktiv).publish_state(aktiv ? 1.0f : 0.0f);
+          id(es_max).publish_state(-1.0f);
+      - delay: 1s
+      - lambda: |-
+          id(uebernahme_g) += 1.0f;
+          id(es_uebernahme).publish_state(id(uebernahme_g));
+          ESP_LOGW("dosierung", "Kanal %d %s an die Pumpe gesendet", kanal, aktiv ? "aktivieren" : "deaktivieren");
 
   # Maximum eines Lichtkanals an die Lichtsteuerung senden.
   # Erwartet licht_kanal (1..11) und den Wert in l_max (vorher gesetzt).

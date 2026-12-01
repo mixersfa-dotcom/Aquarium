@@ -5,7 +5,7 @@ Diese Anleitung öffnet sich über den QR-Code auf der Hilfeseite des Displays
 Waveshare 4.3B und was die drei Geräte tun.
 
 > **Bisheriges Display (E32R40T, 4"):** Gleiche Funktionen, andere Lage:
-> Hilfe unter **Optionen → Hilfe**, Mondlicht als Reiter **„Mondlicht“** auf
+> Hilfe unter **Optionen → Hilfe**, Wassertyp unter **Optionen → Aquarium**, Mondlicht als Reiter **„Mondlicht“** auf
 > der Licht-Seite, Einstellungen mit Plus/Minus statt Schiebereglern.
 
 ## Die Geräte
@@ -44,15 +44,28 @@ ausfällt.
 
 ## Dosierung
 
+Jede Kanal-Karte hat ihre feste Farbe: Kanal 1 Hellblau, 2 Violett,
+3 Türkis, 4 Pink. Deaktivierte Kanäle erscheinen abgeschwächt.
+
 Eine Kanal-Karte antippen öffnet das Menü:
 
-1. **Dosierung einrichten**: Netto-Wassermenge, Empfehlung von der
-   Düngerflasche (ml pro 1, 10 oder 100 l), Anzahl der Gaben pro Tag. Zum
-   Schluss zeigt das Display die Tagesmenge. Liegt sie über der Obergrenze,
-   fragt es ausdrücklich nach.
+1. **Dosierung einrichten**, je nach Wassertyp (siehe Optionen):
+   - **Süßwasser**: Netto-Wassermenge, Empfehlung von der Düngerflasche
+     (ml pro **1 l**, pro **eigener Menge** wie 33 l oder pro **100 l**),
+     Anzahl der Gaben pro Tag, Zeitfenster. Zum Schluss zeigt das Display
+     die Tagesmenge. Liegt sie über der Obergrenze, fragt es ausdrücklich
+     nach („Ja, anheben“).
+   - **Seewasser**: Tagesmenge direkt in ml, Gaben pro Tag, Zeitfenster.
+     Die Obergrenze wird automatisch auf die Tagesmenge gesetzt. Deshalb
+     fragt die Zusammenfassung: „Ist die Menge richtig?“
+   - **Zeitfenster**: erste und letzte Gabe in 30-Minuten-Schritten, die
+     Gaben werden gleichmäßig dazwischen verteilt. Bei einer Gabe gibt es
+     nur eine Uhrzeit.
 2. **Obergrenze ändern**: höchste Tagesmenge des Kanals. Jede Änderung muss
    bestätigt werden.
-3. **Lösung umbenennen**: Name des Düngers (z. B. „Eisen“).
+3. **Kanal deaktivieren / aktivieren**: Deaktivieren wirkt sofort,
+   Aktivieren erst nach einer Rückfrage.
+4. **Lösung umbenennen**: Name des Düngers (z. B. „Eisen“).
 
 Die Pumpe dosiert nur mit gültiger Uhrzeit (NTP oder Uhrenmodul). Die
 Tagesmenge wird nie überschritten.
@@ -89,6 +102,8 @@ Mondlicht.
 
 ## Optionen
 
+- **Aquarium**: Wassertyp **Süßwasser** oder **Seewasser**. Er bestimmt,
+  wie „Dosierung einrichten“ fragt (siehe oben).
 - **Wetterort**: „Ändern“ tippen, Ort eingeben (z. B. „Recife“). Das
   Display sucht den Ort und zeigt „gefunden“ mit Land. Danach holt die
   Lichtsteuerung das Wetter dort.
