@@ -8,6 +8,8 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
 
 1. **Dosierpumpe** (ESP32): 4 Kanäle (mindestens 3), je eine **Schlauchpumpe** (Peristaltik) an einem Schrittmotor **NEMA 17 flach** mit Treiber TMC2209. Zusätzlich ein Status-LED-Display am Modul.
    - Controller (laut Nutzer, 2026-11-29): **ESP32-WROOM-32U** mit externer 2,4-GHz-Antenne (U.FL). Gleicher Chip und gleiche GPIOs wie ESP32-WROOM-32, in ESPHome `board: esp32dev`. Die Antenne muss angeschlossen sein, bevor das Gerät funkt.
+   - Board (laut Nutzer, 2026-12-01): **ESP32-WROOM-32U DevKitC V4** aus dem 3er-Pack (wie bei der Lichtsteuerung). Lochraster-Layout der Pumpe (Europlatine 160 × 100 mm): `doku/verkabelung-dosierpumpe.md`, Abschnitt „Lochraster-Layout“.
+   - OLED (bestellt): 0,96" SSD1306 **zweifarbig** – obere 16 Pixelreihen gelb (Zustand, Uhrzeit), untere 48 blau (Kanäle).
    - Motordaten (bestätigt 2026-11-29): 42 × 23 mm, 2-phasig, 4 Leitungen, Haltemoment 0,16 Nm, 1,8° (200 Schritte/Umdrehung), 3,6 V / 1,0 A, Wicklungswiderstand 3,6 Ω.
    - Treiber: **BIGTREETECH TMC2209 V1.3** (Messwiderstand 0,11 Ω), per UART angesteuert. Treiberstrom: nie über 1,0 A einstellen. 16 Mikroschritte. Die UART-Einstellung wird vor jedem Lauf geschrieben und zurückgelesen. Ohne Bestätigung wird nicht gepumpt, weil sonst MS1/MS2 die Mikroschritte bestimmen (Kanal 1 würde doppelt so viel fördern).
    - Die Pumpen können in beide Richtungen fördern. Trotzdem gibt es pro Kanal eine Einstellung für die Drehrichtung.

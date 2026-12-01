@@ -33,12 +33,12 @@ Status: **vorhanden** = laut Nutzer schon da · **bestellt** = unterwegs ·
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 1 | ESP32-Board | ESP32-WROOM-32U mit 2,4-GHz-Antenne | Steuerung | vorhanden |
+| ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4 (USB-C, Antenne) aus dem 3er-Pack, siehe Lichtsteuerung | Steuerung | bestellt (2026-12-01) |
 | ☐ | 4 | Schrittmotortreiber | BIGTREETECH TMC2209 V1.3 | Motoransteuerung per UART | vorhanden |
 | ☐ | 4 | Kühlkörper für TMC2209 | klein, selbstklebend (liegen oft bei) | Wärme | prüfen |
 | ☐ | 1 | RTC-Modul | DS3231 (I2C), mit Halter für CR2032 | Uhrzeit ohne WLAN | bestellt (2026-11-30) |
 | ☐ | 1 | Knopfzelle | CR2032 | Pufferbatterie RTC | bestellt (2026-11-30) |
-| ☐ | 1 | OLED-Display | 0,96", SSD1306, 128×64, I2C, 3,3 V | Statusanzeige | bestellt (2026-11-30) |
+| ☐ | 1 | OLED-Display | 0,96", SSD1306, 128×64, I2C, 3,3 V, **zweifarbig gelb/blau** (obere 16 Reihen gelb) | Statusanzeige | bestellt (2026-11-30) |
 | ☐ | 4 | RGB-LEDs | WS2812B, 5 V (Streifenstück oder Einzelplatinen) | Status pro Kanal | bestellt (2026-11-30) |
 | ☐ | 1 | Not-Aus-Taster | Pilztaster mit **Öffner (NC)**, 22 mm Einbau | Not-Aus an der Pumpe | bestellt (2026-11-30) |
 
@@ -62,10 +62,14 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ☐ | 2 | Widerstand | 10 kΩ | Pull-up EN (GPIO 13) und Not-Aus (GPIO 34) | kaufen |
 | ☐ | 1 | Widerstand | 1 kΩ | UART-TX zu den Treibern | kaufen |
 | ☐ | 1 | Widerstand | 330 Ω | Datenleitung WS2812 | kaufen |
-| ☐ | 1 | Lochrasterplatine | ca. 10 × 15 cm | Aufbau | kaufen |
+| ☐ | 1 | Lochrasterplatine | Europlatine 160 × 100 mm, Raster 2,54 mm (Layout: `doku/lochraster-dosierpumpe.svg`) | Aufbau | kaufen |
 | ☐ | 4 × 2 | Buchsenleiste | 1×8, Raster 2,54 mm | Steckplätze für die TMC2209 | kaufen |
-| ☐ | 2 | Buchsenleiste | passend zur Pinzahl des ESP32-Boards | Steckplatz ESP32 | kaufen |
-| ☐ | 4 | Steckverbinder 4-polig | z. B. JST-XH oder Schraubklemmen | Motoranschluss | kaufen |
+| ☐ | 2 | Buchsenleiste | 1×19, Raster 2,54 mm (DevKitC V4, Abstand 25,4 mm) | Steckplatz ESP32 | kaufen |
+| ☐ | 1 | Schraubklemme | 2-polig, Raster 5,08 mm | X1, 12 V Eingang | kaufen |
+| ☐ | 1 | Stiftleisten-Set | 2 × 4-polig (OLED, RTC), 2 × 3-polig (LEDs, RS485), 1 × 2-polig (Not-Aus), dazu Dupont-Kabel | J2–J6 | kaufen |
+| ☐ | 1 | Kupferdraht verzinnt | 0,6–0,8 mm, blank | Schienen auf der Unterseite | prüfen |
+| ☐ | 1 | Isolierter Draht | Kupferlack- oder Wire-Wrap-Draht | Signale auf der Platine | prüfen |
+| ☐ | 4 | Steckverbinder 4-polig | JST-XH (Platinenseite stehend) mit passenden Kabeln | Motoranschluss M1–M4 | kaufen |
 | ☐ | 1 | Schaltlitze | 0,25 mm² (Signale) und 0,5 mm² (12 V) | Verdrahtung | prüfen |
 | ☐ | 1 | Gehäuse | spritzwassergeschützt (IP54), mit Kabelverschraubungen | Schutz vor Feuchtigkeit | kaufen |
 
@@ -96,7 +100,7 @@ Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4, USB-C, mit Antennen-Kit (3er-Pack, 2 Stück Reserve) | Steuerung | bestellt (2026-12-01) |
+| ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4, USB-C, mit Antennen-Kit (3er-Pack: 1 Licht, 1 Pumpe, 1 Reserve) | Steuerung | bestellt (2026-12-01) |
 | ☐ | 11 | MOSFET | IRLB8721 (TO-220), Logic-Level | schaltet je einen Streifen | kaufen |
 | ☐ | 11 | Widerstand | 100 Ω | GPIO → Gate | kaufen |
 | ☐ | 11 | Widerstand | 10 kΩ | Gate → GND, Licht beim Start aus | kaufen |
