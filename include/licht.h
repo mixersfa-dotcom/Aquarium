@@ -14,13 +14,26 @@
 
 namespace licht {
 
-static const int KANAELE = 7;
+static const int KANAELE = 9;
 static const int MIN_JAHR = 2026;  // Uhrzeit davor gilt als ungültig (wie bei der Pumpe)
 
 // Wetterdaten gelten so lange als aktuell. Danach Standard-Tagesverlauf.
 static const uint32_t WETTER_GUELTIG_MS = 2UL * 60UL * 60UL * 1000UL;  // 2 Stunden
 
 inline bool zeit_gueltig(const esphome::ESPTime &t) { return t.is_valid() && t.year >= MIN_JAHR; }
+
+// Kopplung ("Brücke"): Welchem Kanal folgt Kanal k? folgt(i) liefert den
+// Kanal, dem i folgt (-1 = eigenständig). Ketten werden aufgelöst
+// (K9 → K8 → K7 ergibt K7). Bei einem Ring bleibt der Kanal eigenständig.
+template<typename F> inline int quelle(int k, F folgt) {
+  int q = k;
+  for (int n = 0; n < KANAELE; n++) {
+    const int z = folgt(q);
+    if (z < 0 || z >= KANAELE || z == q) return q;
+    q = z;
+  }
+  return k;  // Ring, z. B. K1 → K2 → K1
+}
 
 // Weicher Übergang 0..1 (Kosinus), damit Auf- und Untergang nicht ruckeln.
 inline float weich(float x) {

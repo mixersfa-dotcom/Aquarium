@@ -1,5 +1,5 @@
 # Lichtsteuerung für die Aquarium-Steuerung
-# 7 PWM-Kanäle, Tagesverlauf mit Sonnenauf- und -untergang, Dimmung nach den
+# 9 PWM-Kanäle, Tagesverlauf mit Sonnenauf- und -untergang, Dimmung nach den
 # aktuellen Wetterdaten eines frei wählbaren Ortes (Open-Meteo, ohne API-Schlüssel).
 #
 # !!! HARDWARE NOCH NICHT FESTGELEGT !!!
@@ -19,12 +19,16 @@
 #    feste Standard-Tagesverlauf (Wetterfaktor 1).
 #  - ESP-NOW zum Display: sendet Helligkeiten und Wetter, empfängt Wetterort
 #    (als Koordinaten) und das Maximum einzelner Kanäle.
+#  - Kanäle koppeln ("brücken"): Jeder Kanal kann einem anderen folgen und
+#    läuft dann genau wie dieser. So können zwei MOSFET-Kanäle einen großen
+#    Streifen gemeinsam schalten, oder ein Reservekanal läuft mit.
 
 substitutions:
   geraetename: aquarium-licht
   freundlicher_name: "Aquarium Licht"
   zeitzone: Europe/Berlin
   # VORSCHLAG, nicht bestätigt: reine Ausgänge, keine Strapping-Pins.
+  # Kanal 8 und 9 sind Reserve (Festlegung 2026-12-01: 9 Kanäle).
   # GPIO 16/17 sind bei Boards mit PSRAM (WROVER) belegt.
   pin_k1: GPIO16
   pin_k2: GPIO17
@@ -33,6 +37,8 @@ substitutions:
   pin_k5: GPIO21
   pin_k6: GPIO22
   pin_k7: GPIO23
+  pin_k8: GPIO25
+  pin_k9: GPIO26
   # VORSCHLAG: 1 kHz verträgt die Mehrzahl der LED-Treiber mit PWM-Eingang.
   # Beim ESP32 ergibt das 16 Bit Auflösung, also feines Dimmen im Dunkeln.
   pwm_frequenz: 1000Hz
@@ -58,6 +64,8 @@ packages:
   kanal5: !include { file: packages/lichtkanal.yaml, vars: { k: "5", pin: "${pin_k5}" } }
   kanal6: !include { file: packages/lichtkanal.yaml, vars: { k: "6", pin: "${pin_k6}" } }
   kanal7: !include { file: packages/lichtkanal.yaml, vars: { k: "7", pin: "${pin_k7}" } }
+  kanal8: !include { file: packages/lichtkanal.yaml, vars: { k: "8", pin: "${pin_k8}" } }
+  kanal9: !include { file: packages/lichtkanal.yaml, vars: { k: "9", pin: "${pin_k9}" } }
 
 wifi:
   on_connect:
@@ -68,7 +76,7 @@ wifi:
 
 globals:
   - id: stufe                # aktuelle Helligkeit pro Kanal (0..1)
-    type: std::array<float, 7>
+    type: std::array<float, 9>
   - id: kurve_g              # Tagesverlauf (0..1)
     type: float
     initial_value: "0"
@@ -334,9 +342,10 @@ interval:
       - lambda: |-
           using namespace licht;
           esphome::output::FloatOutput *aus[KANAELE] = {
-            id(pwm_k1), id(pwm_k2), id(pwm_k3), id(pwm_k4), id(pwm_k5), id(pwm_k6), id(pwm_k7)};
+            id(pwm_k1), id(pwm_k2), id(pwm_k3), id(pwm_k4), id(pwm_k5), id(pwm_k6), id(pwm_k7), id(pwm_k8), id(pwm_k9)};
           esphome::number::Number *maximum[KANAELE] = {
-            id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5), id(max_k6), id(max_k7)};
+            id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5), id(max_k6), id(max_k7),
+            id(max_k8), id(max_k9)};
 
           // Wetterfaktor sanft nachführen (etwa 5 Minuten bis zum neuen Wert).
           const bool wetter_ok = id(wetter_ms) != 0 && millis() - id(wetter_ms) < WETTER_GUELTIG_MS;
@@ -364,8 +373,16 @@ interval:
           }
           id(kurve_g) = kurve;
 
+          esphome::select::Select *kopplung[KANAELE] = {
+            id(koppel_k1), id(koppel_k2), id(koppel_k3), id(koppel_k4), id(koppel_k5), id(koppel_k6),
+            id(koppel_k7), id(koppel_k8), id(koppel_k9)};
           for (int k = 0; k < KANAELE; k++) {
-            float m = maximum[k]->state;
+            // Gekoppelter Kanal: Maximum des Kanals nehmen, dem er folgt.
+            const int q = quelle(k, [&](int i) -> int {
+              auto idx = kopplung[i]->active_index();
+              return idx.has_value() ? (int) *idx - 1 : -1;
+            });
+            float m = maximum[q]->state;
             if (std::isnan(m)) m = 0.0f;
             const float anteil = std::min(std::max(m / 100.0f * kurve * faktor, 0.0f), 1.0f);
             id(stufe)[k] = anteil;
@@ -403,6 +420,8 @@ packet_transport:
       - stufe_k5
       - stufe_k6
       - stufe_k7
+      - stufe_k8
+      - stufe_k9
       - max_s_k1
       - max_s_k2
       - max_s_k3
@@ -410,6 +429,17 @@ packet_transport:
       - max_s_k5
       - max_s_k6
       - max_s_k7
+      - max_s_k8
+      - max_s_k9
+      - koppel_s_k1
+      - koppel_s_k2
+      - koppel_s_k3
+      - koppel_s_k4
+      - koppel_s_k5
+      - koppel_s_k6
+      - koppel_s_k7
+      - koppel_s_k8
+      - koppel_s_k9
       - gesamt
       - wolken
       - wetter_code
@@ -519,7 +549,8 @@ sensor:
             return;
           }
           esphome::number::Number *maximum[licht::KANAELE] = {
-            id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5), id(max_k6), id(max_k7)};
+            id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5), id(max_k6), id(max_k7),
+            id(max_k8), id(max_k9)};
           ESP_LOGI("licht", "Vom Display: Kanal %d Maximum %.0f %%", k + 1, m);
           maximum[k]->make_call().set_value(std::min(std::max(m, 0.0f), 100.0f)).perform();
 

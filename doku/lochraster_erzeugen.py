@@ -35,8 +35,8 @@ a(f'<rect width="{W}" height="{H}" fill="white"/>')
 text(20, 32, "Lichtsteuerung: Lochraster-Layout (Europlatine 160 × 100 mm, 63 × 39 Löcher)", 20, weight="bold")
 text(20, 54, "Ansicht von OBEN (Bauteilseite). Verbindungen auf der Unterseite sind durchscheinend gezeichnet: "
      "beim Löten von unten ist alles SPIEGELVERKEHRT.", 13, c=ROT)
-text(20, 76, "7 Kanäle à 30 W (2,5 A). ESP32 nicht auf der Platine, sondern über Stecker J1. "
-     "Sicherungen F2–F8 im Kfz-Sicherungsverteiler, nicht auf der Platine.", 13)
+text(20, 76, "9 Kanäle à 30 W (2,5 A), koppelbar. ESP32 nicht auf der Platine, sondern über Stecker J1. "
+     "Sicherungen F2–F10 im Kfz-Sicherungsverteiler, nicht auf der Platine.", 13)
 
 # Platine und Lochraster
 a(f'<rect x="{X(0)-P}" y="{Y(0)-P}" width="{(SP+1)*P}" height="{(RE+1)*P}" rx="6" fill="#f4ecd8" stroke="#b49a6a" stroke-width="2"/>')
@@ -49,9 +49,8 @@ for c in range(0, SP, 5):
 for r in range(0, RE, 5):
     text(X(0) - P - 6, Y(r) + 4, str(r), 10, "end", GRAU)
 # Befestigungslöcher M3
-for c, r in ((1, 37), (61, 37), (61, 1)):
+for c, r in ((0, 38), (62, 38), (62, 10)):
     a(f'<circle cx="{X(c)}" cy="{Y(r)}" r="7" fill="white" stroke="{GRAU}" stroke-width="1.5"/>')
-text(X(1) + 12, Y(37) + 4, "M3", 10, c=GRAU)
 
 def klemme2(c, r, labels, farbe="#2a7de1"):
     """Schraubklemme 2-polig, Raster 5,08 mm (2 Löcher), Pins (c, r) und (c+2, r)."""
@@ -123,18 +122,18 @@ text(X(2) - 4, Y(17), "5 V: isolierte", 9, c=ORANGE)
 text(X(2) - 4, Y(17) + 11, "Brücke oben", 9, c=ORANGE)
 
 # J1: Stiftleiste 1 × 9 zum ESP32
-a(f'<rect x="{X(J1)-7}" y="{Y(25)-7}" width="14" height="{8*P+14}" fill="#222"/>')
-j1 = ["GND", "5V"] + [f"G{k}" for k in range(1, 8)]
+a(f'<rect x="{X(J1)-7}" y="{Y(25)-7}" width="14" height="{10*P+14}" fill="#222"/>')
+j1 = ["GND", "5V"] + [f"G{k}" for k in range(1, 10)]
 for i, l in enumerate(j1):
     a(f'<rect x="{X(J1)-3}" y="{Y(25+i)-3}" width="6" height="6" fill="#e0c050"/>')
     text(X(J1) - 12, Y(25 + i) + 4, l, 10, "end", "#111")
-text(X(J1) + 12, Y(35) + 6, "J1 → ESP32 (Stiftleiste 1 × 9)", 11, weight="bold")
+text(X(J1) + 12, Y(36) + 8, "J1 → ESP32 (Stiftleiste 1 × 11)", 11, weight="bold")
 bruecke([(J1, 25), (3, 25)], BLAU, 4)                           # J1-GND
 # Pins: GPIO-Zuordnung siehe Tabelle in verkabelung-lichtsteuerung.md
 
 # ------------------------------------------------------------ Kanäle
-for k in range(7):
-    x0 = 8 + 8 * k
+for k in range(9):
+    x0 = 8 + 6 * k
     g, d, s = x0 + 1, x0 + 2, x0 + 3
     sig = SIG0 + k
     # Klemme LED− (beide Pole verbunden)
@@ -177,10 +176,11 @@ text(hx, ly, "Hinweise", 14, weight="bold")
 hinw = [
     "• Die 100-Ω-Widerstände liegen oben und überspannen die GND-Schiene (Reihe 24) ohne Kontakt.",
     "• MOSFET-Fahne (= Drain) zeigt zu den Klemmen. Keine Fahne darf eine andere berühren.",
-    "• +12 V der Streifen geht NICHT über die Platine: Netzteil → F1 25 A → Sicherungsverteiler (7 × 4 A) → LED+.",
+    "• +12 V der Streifen geht NICHT über die Platine: Netzteil → F1 30 A → Sicherungsverteiler (9 × 4 A) → LED+.",
     "• Vor dem ersten Einschalten: Durchgang GND ↔ jede Drain-Leitung prüfen (darf keiner sein).",
-    "• J1 → ESP32: GND, 5V (an 5V/VIN), G1–G7 an die GPIOs laut Tabelle (Board noch offen).",
-    "• Raster frei wählbar verschiebbar; die Zählung oben/links hilft beim Übertragen.",
+    "• J1 → ESP32: GND, 5V (an 5V/VIN), G1–G9 an die GPIOs laut Tabelle (Board noch offen).",
+    "• Zwei Kanäle für einen Streifen über 30 W: beide LED−-Klemmen an den Streifen, in der Firmware koppeln.",
+    "• Drei Befestigungslöcher M3 (Kreise am Rand). Die Zählung oben/links hilft beim Übertragen.",
 ]
 for i, t in enumerate(hinw):
     text(hx, ly + 22 + i * 20, t, 12)

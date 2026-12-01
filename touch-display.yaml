@@ -255,6 +255,26 @@ text:
     restore_value: true
     initial_value: ""
     entity_category: config
+  - platform: template
+    id: licht_name_k8
+    name: "Licht Kanal 8 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k9
+    name: "Licht Kanal 9 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
 
 number:
   - platform: template
@@ -555,6 +575,58 @@ sensor:
     id: lp_max_k7
     provider: aquarium-licht
     remote_id: max_s_k7
+  - platform: packet_transport
+    id: lp_stufe_k8
+    provider: aquarium-licht
+    remote_id: stufe_k8
+  - platform: packet_transport
+    id: lp_max_k8
+    provider: aquarium-licht
+    remote_id: max_s_k8
+  - platform: packet_transport
+    id: lp_stufe_k9
+    provider: aquarium-licht
+    remote_id: stufe_k9
+  - platform: packet_transport
+    id: lp_max_k9
+    provider: aquarium-licht
+    remote_id: max_s_k9
+  - platform: packet_transport
+    id: lp_koppel_k1
+    provider: aquarium-licht
+    remote_id: koppel_s_k1
+  - platform: packet_transport
+    id: lp_koppel_k2
+    provider: aquarium-licht
+    remote_id: koppel_s_k2
+  - platform: packet_transport
+    id: lp_koppel_k3
+    provider: aquarium-licht
+    remote_id: koppel_s_k3
+  - platform: packet_transport
+    id: lp_koppel_k4
+    provider: aquarium-licht
+    remote_id: koppel_s_k4
+  - platform: packet_transport
+    id: lp_koppel_k5
+    provider: aquarium-licht
+    remote_id: koppel_s_k5
+  - platform: packet_transport
+    id: lp_koppel_k6
+    provider: aquarium-licht
+    remote_id: koppel_s_k6
+  - platform: packet_transport
+    id: lp_koppel_k7
+    provider: aquarium-licht
+    remote_id: koppel_s_k7
+  - platform: packet_transport
+    id: lp_koppel_k8
+    provider: aquarium-licht
+    remote_id: koppel_s_k8
+  - platform: packet_transport
+    id: lp_koppel_k9
+    provider: aquarium-licht
+    remote_id: koppel_s_k9
   - platform: packet_transport
     id: lp_gesamt
     provider: aquarium-licht
@@ -1159,15 +1231,20 @@ display:
 
           const std::string name[LICHT_KANAELE] = {
             id(licht_name_k1).state, id(licht_name_k2).state, id(licht_name_k3).state, id(licht_name_k4).state,
-            id(licht_name_k5).state, id(licht_name_k6).state, id(licht_name_k7).state};
+            id(licht_name_k5).state, id(licht_name_k6).state, id(licht_name_k7).state, id(licht_name_k8).state, id(licht_name_k9).state};
           const float stufe[LICHT_KANAELE] = {
             id(lp_stufe_k1).state, id(lp_stufe_k2).state, id(lp_stufe_k3).state, id(lp_stufe_k4).state,
-            id(lp_stufe_k5).state, id(lp_stufe_k6).state, id(lp_stufe_k7).state};
+            id(lp_stufe_k5).state, id(lp_stufe_k6).state, id(lp_stufe_k7).state, id(lp_stufe_k8).state, id(lp_stufe_k9).state};
           const float maximum[LICHT_KANAELE] = {
             id(lp_max_k1).state, id(lp_max_k2).state, id(lp_max_k3).state, id(lp_max_k4).state,
-            id(lp_max_k5).state, id(lp_max_k6).state, id(lp_max_k7).state};
+            id(lp_max_k5).state, id(lp_max_k6).state, id(lp_max_k7).state, id(lp_max_k8).state, id(lp_max_k9).state};
+          const float koppel[LICHT_KANAELE] = {
+            id(lp_koppel_k1).state, id(lp_koppel_k2).state, id(lp_koppel_k3).state, id(lp_koppel_k4).state,
+            id(lp_koppel_k5).state, id(lp_koppel_k6).state, id(lp_koppel_k7).state, id(lp_koppel_k8).state,
+            id(lp_koppel_k9).state};
           for (int k = 0; k < LICHT_KANAELE; k++)
-            licht_zeile(it, id(schrift_klein), k, name[k], stufe[k], maximum[k], verbunden);
+            licht_zeile(it, id(schrift_klein), k, name[k], stufe[k], maximum[k], verbunden,
+                        std::isnan(koppel[k]) ? 0 : (int) koppel[k]);
 
           navigation(it, id(schrift_klein), 2);
 
@@ -1177,12 +1254,17 @@ display:
           using namespace aquarium_ui;
           const std::string name[LICHT_KANAELE] = {
             id(licht_name_k1).state, id(licht_name_k2).state, id(licht_name_k3).state, id(licht_name_k4).state,
-            id(licht_name_k5).state, id(licht_name_k6).state, id(licht_name_k7).state};
+            id(licht_name_k5).state, id(licht_name_k6).state, id(licht_name_k7).state, id(licht_name_k8).state, id(licht_name_k9).state};
           const float stufe[LICHT_KANAELE] = {
             id(lp_stufe_k1).state, id(lp_stufe_k2).state, id(lp_stufe_k3).state, id(lp_stufe_k4).state,
-            id(lp_stufe_k5).state, id(lp_stufe_k6).state, id(lp_stufe_k7).state};
+            id(lp_stufe_k5).state, id(lp_stufe_k6).state, id(lp_stufe_k7).state, id(lp_stufe_k8).state, id(lp_stufe_k9).state};
+          const float koppel[LICHT_KANAELE] = {
+            id(lp_koppel_k1).state, id(lp_koppel_k2).state, id(lp_koppel_k3).state, id(lp_koppel_k4).state,
+            id(lp_koppel_k5).state, id(lp_koppel_k6).state, id(lp_koppel_k7).state, id(lp_koppel_k8).state,
+            id(lp_koppel_k9).state};
           const int k = (lk_kanal - 1) % LICHT_KANAELE;
-          licht_kanal_zeichnen(it, id(schrift_klein), name[k], stufe[k], id(licht_verbunden).state);
+          licht_kanal_zeichnen(it, id(schrift_klein), name[k], stufe[k], id(licht_verbunden).state,
+                               std::isnan(koppel[k]) ? 0 : (int) koppel[k]);
 
       # ------------------------------------------------------- Optionen
       # Wetterort (antippen öffnet die Tastatur) und Display-Helligkeit.
@@ -1357,7 +1439,8 @@ touchscreen:
                 } else if (t_ziel > ZIEL_LICHT && t_ziel <= ZIEL_LICHT + LICHT_KANAELE) {
                   esphome::text::Text *lname[LICHT_KANAELE] = {
                     id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4),
-                    id(licht_name_k5), id(licht_name_k6), id(licht_name_k7)};
+                    id(licht_name_k5), id(licht_name_k6), id(licht_name_k7),
+                    id(licht_name_k8), id(licht_name_k9)};
                   lname[t_ziel - ZIEL_LICHT - 1]->make_call().set_value(text).perform();
                   ESP_LOGI("eingabe", "Licht Kanal %d Name gesetzt: '%s'", t_ziel - ZIEL_LICHT, text.c_str());
                 } else if (t_ziel >= 1 && t_ziel <= DOS_KANAELE) {
@@ -1389,7 +1472,8 @@ touchscreen:
             } else if (unten == 2) {
               esphome::text::Text *lname[LICHT_KANAELE] = {
                 id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4),
-                id(licht_name_k5), id(licht_name_k6), id(licht_name_k7)};
+                id(licht_name_k5), id(licht_name_k6), id(licht_name_k7),
+                    id(licht_name_k8), id(licht_name_k9)};
               tastatur_oeffnen(ZIEL_LICHT + lk_kanal, lname[(lk_kanal - 1) % LICHT_KANAELE]->state, 10);
               id(anzeige).show_page(id(seite_tastatur));
             } else if (unten == 3) {
@@ -1466,7 +1550,7 @@ touchscreen:
               if (k >= 0) {
                 const float maximum[LICHT_KANAELE] = {
                   id(lp_max_k1).state, id(lp_max_k2).state, id(lp_max_k3).state, id(lp_max_k4).state,
-                  id(lp_max_k5).state, id(lp_max_k6).state, id(lp_max_k7).state};
+                  id(lp_max_k5).state, id(lp_max_k6).state, id(lp_max_k7).state, id(lp_max_k8).state, id(lp_max_k9).state};
                 licht_kanal_start(k + 1, id(licht_verbunden).state ? maximum[k] : NAN);
                 id(anzeige).show_page(id(seite_licht_kanal));
                 neu_zeichnen = true;

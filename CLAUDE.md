@@ -25,10 +25,10 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
      | WS2812 Daten (4 LEDs, eine pro Kanal) | 23 |
      | Not-Aus-Taster (Öffner gegen GND, 10 kΩ Pull-up, High = Not-Aus) | 34 |
      | Reserviert für RS485 TX / RX | 14 / 35 |
-2. **Lichtsteuerung** (ESP32): ca. 7 PWM-Kanäle, Tagesverlauf mit Dimmung nach aktuellen Wetterdaten.
+2. **Lichtsteuerung** (ESP32): **9 PWM-Kanäle** (festgelegt 2026-12-01, davon 2 Reserve; jeder Kanal kann an einen anderen gekoppelt werden), Tagesverlauf mit Dimmung nach aktuellen Wetterdaten.
    - Firmware `lichtsteuerung.yaml` (Stand 2026-12-01).
-   - **Festgelegt (2026-12-01):** 12-V-LED-Streifen, **gerechnet mit 30 W pro Kanal** (2,5 A, zusammen 210 W). Pro Kanal ein MOSFET **IRLB8721**, selbst auf einer Europlatine 160 × 100 mm gelötet (100 Ω GPIO→Gate, 10 kΩ Gate→GND). Der ESP32 hängt über Stecker J1 daran. +12 V zu den Streifen über Kfz-Sicherungsverteiler (7 × 4 A), Hauptsicherung 25 A. Schaltplan und Lochraster-Layout: `doku/verkabelung-lichtsteuerung.md`.
-   - **Offen:** ESP32-Board und Pins (Vorschlag GPIO 16, 17, 18, 19, 21, 22, 23, PWM 1 kHz). Vor dem ersten Flashen nachfragen.
+   - **Festgelegt (2026-12-01):** 12-V-LED-Streifen, **gerechnet mit 30 W pro Kanal** (2,5 A, zusammen 270 W). Pro Kanal ein MOSFET **IRLB8721**, selbst auf einer Europlatine 160 × 100 mm gelötet (100 Ω GPIO→Gate, 10 kΩ Gate→GND). Der ESP32 hängt über Stecker J1 daran. +12 V zu den Streifen über Kfz-Sicherungsverteiler (9 × 4 A), Hauptsicherung 30 A. Schaltplan und Lochraster-Layout: `doku/verkabelung-lichtsteuerung.md`.
+   - **Offen:** ESP32-Board und Pins (Vorschlag GPIO 16, 17, 18, 19, 21, 22, 23, 25, 26, PWM 1 kHz). Vor dem ersten Flashen nachfragen.
    - Wetterort: Das Display sucht den Ort per Namen (Open-Meteo-Ortssuche) und sendet die Koordinaten per ESP-NOW. In Home Assistant können die Koordinaten auch direkt gesetzt werden.
 3. **Touch-Display** (fertiges ESP32-Touch-Display-Board mit eigenem Controller): zeigt Werte der beiden anderen Geräte an und nimmt Eingaben entgegen. Der Ort für die Wetterdaten wird über Display bzw. Tastatur eingegeben. **Modell: LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (siehe unten).
 
@@ -86,7 +86,7 @@ Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Disp
 
 ## Lichtlogik
 
-- 7 Kanäle, Helligkeit pro Kanal über den Tag.
+- 9 Kanäle, Helligkeit pro Kanal über den Tag. Ein Kanal kann an einen anderen gekoppelt werden und läuft dann genau wie dieser.
 - Wetter (z. B. Bewölkung) dimmt das Licht, ohne die Kanalverhältnisse zu zerstören.
 - Bei Ausfall der Wetterdaten wird auf einen festen Standard-Tagesverlauf zurückgefallen.
 

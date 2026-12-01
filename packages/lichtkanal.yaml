@@ -1,6 +1,6 @@
 # Ein Kanal der Lichtsteuerung (Package).
 # Eingebunden aus lichtsteuerung.yaml mit den Variablen:
-#   k    Kanalnummer 1 bis 7
+#   k    Kanalnummer 1 bis 9
 #   pin  PWM-Ausgang (GPIO)
 #
 # Die Helligkeit eines Kanals ist:
@@ -33,6 +33,32 @@ number:
       - lambda: |-
           ESP_LOGI("licht", "Kanal ${k}: Maximum %.0f %%", x);
 
+select:
+  # Kopplung: Der Kanal läuft genau wie der gewählte Kanal (gleiches Maximum,
+  # gleicher Verlauf). Zum Beispiel zwei Kanäle für einen großen Streifen.
+  - platform: template
+    id: koppel_k${k}
+    name: "Kanal ${k} gekoppelt an"
+    icon: mdi:link-variant
+    options:
+      - "eigenständig"
+      - "Kanal 1"
+      - "Kanal 2"
+      - "Kanal 3"
+      - "Kanal 4"
+      - "Kanal 5"
+      - "Kanal 6"
+      - "Kanal 7"
+      - "Kanal 8"
+      - "Kanal 9"
+    initial_option: "eigenständig"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    on_value:
+      - lambda: |-
+          ESP_LOGI("licht", "Kanal ${k} gekoppelt an: %s", x.c_str());
+
 sensor:
   # Aktuelle Helligkeit (Prozent der vollen Leistung, vor der Gamma-Korrektur).
   - platform: template
@@ -51,3 +77,11 @@ sensor:
     internal: true
     update_interval: 5s
     lambda: return id(max_k${k}).state;
+  # Kopplung für das Display: 0 = eigenständig, sonst Nummer des Kanals.
+  - platform: template
+    id: koppel_s_k${k}
+    internal: true
+    update_interval: 5s
+    lambda: |-
+      auto idx = id(koppel_k${k}).active_index();
+      return idx.has_value() ? (float) *idx : 0.0f;

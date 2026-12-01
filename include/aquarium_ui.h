@@ -633,13 +633,13 @@ inline void utf8_loeschen(std::string &s) {
 
 // ------------------------------------------------------------ Lichtseite
 //
-// Sieben Kanalzeilen. Eine Zeile antippen öffnet die Kanal-Seite: Maximum
+// Neun Kanalzeilen. Eine Zeile antippen öffnet die Kanal-Seite: Maximum
 // mit Plus/Minus einstellen, Kanal umbenennen. Gesendet wird erst mit
 // "Übernehmen" (Zähler an die Lichtsteuerung, wie bei der Pumpe).
 
-static const int LICHT_KANAELE = 7;
+static const int LICHT_KANAELE = 9;
 static const int LICHT_Y0 = 44;   // Oberkante der ersten Zeile
-static const int LICHT_H = 32;    // 7 Zeilen bis y = 268
+static const int LICHT_H = 25;    // 9 Zeilen bis y = 269
 static const int LICHT_BALKEN_X = 132;
 static const int LICHT_BALKEN_B = 228;
 
@@ -658,9 +658,9 @@ inline std::string licht_name(int kanal, const std::string &name) {
 }
 
 // Eine Zeile: Name, Balken mit aktueller Helligkeit und Strich beim Maximum,
-// rechts "aktuell / Maximum".
+// rechts "aktuell / Maximum". Ein gekoppelter Kanal zeigt "= K7" statt des Maximums.
 inline void licht_zeile(Display &it, BaseFont *schrift, int k, const std::string &name, float aktuell, float maximum,
-                        bool verbunden) {
+                        bool verbunden, int gekoppelt = 0) {
   const int y = LICHT_Y0 + k * LICHT_H;
   const int my = y + LICHT_H / 2;
   // Name höchstens 10 Zeichen, damit er nicht in den Balken läuft.
@@ -668,20 +668,21 @@ inline void licht_zeile(Display &it, BaseFont *schrift, int k, const std::string
   while (utf8_laenge(n) > 10) utf8_loeschen(n);
   it.print(RAND, my, schrift, Color::WHITE, TextAlign::CENTER_LEFT, n.c_str());
   const bool werte = verbunden && !std::isnan(aktuell) && !std::isnan(maximum);
-  balken(it, LICHT_BALKEN_X, y + 6, LICHT_BALKEN_B, LICHT_H - 12, werte ? aktuell / 100.0f : NAN,
+  balken(it, LICHT_BALKEN_X, y + 5, LICHT_BALKEN_B, LICHT_H - 10, werte ? aktuell / 100.0f : NAN,
          Color(230, 200, 60));
   if (werte && maximum > 0.0f) {
     const int mx = LICHT_BALKEN_X + 2 + (int) ((LICHT_BALKEN_B - 4) * std::min(maximum, 100.0f) / 100.0f);
     it.vertical_line(mx, y + 3, LICHT_H - 6, Color::WHITE);
   }
   char t[20];
-  if (werte) snprintf(t, sizeof(t), "%.0f/%.0f %%", aktuell, maximum);
+  if (werte && gekoppelt > 0) snprintf(t, sizeof(t), "%.0f %% =K%d", aktuell, gekoppelt);
+  else if (werte) snprintf(t, sizeof(t), "%.0f/%.0f %%", aktuell, maximum);
   else snprintf(t, sizeof(t), "-- %%");
   it.print(BREITE - RAND, my, schrift, werte ? Color::WHITE : FARBE_GRAU, TextAlign::CENTER_RIGHT, t);
 }
 
 // Kanal-Seite: Zustand der Bearbeitung
-inline int lk_kanal = 1;        // 1..7
+inline int lk_kanal = 1;        // 1..9
 inline int lk_wert = 50;        // neues Maximum (%)
 inline float lk_alt = NAN;      // Maximum laut Lichtsteuerung
 
@@ -704,7 +705,7 @@ static const int LK_PM_H = 56;
 inline bool licht_kanal_pm_treffer(int y) { return y >= LK_PM_Y && y < LK_PM_Y + LK_PM_H; }
 
 inline void licht_kanal_zeichnen(Display &it, BaseFont *schrift, const std::string &name, float aktuell,
-                                 bool verbunden) {
+                                 bool verbunden, int gekoppelt = 0) {
   it.fill(Color::BLACK);
   it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
   char t[64];
@@ -718,7 +719,12 @@ inline void licht_kanal_zeichnen(Display &it, BaseFont *schrift, const std::stri
 
   snprintf(t, sizeof(t), "%d %%", lk_wert);
   plusminus_bei(it, schrift, LK_PM_Y, LK_PM_H, "Maximum", t);
-  it.print(RAND, 170, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Helligkeit bei vollem Tag ohne Wolken.");
+  if (gekoppelt > 0) {
+    snprintf(t, sizeof(t), "Gekoppelt an Kanal %d: läuft wie dieser.", gekoppelt);
+    it.print(RAND, 170, schrift, FARBE_WARNUNG, TextAlign::TOP_LEFT, t);
+  } else {
+    it.print(RAND, 170, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Helligkeit bei vollem Tag ohne Wolken.");
+  }
   if (std::isnan(lk_alt)) snprintf(t, sizeof(t), "bisher: unbekannt");
   else snprintf(t, sizeof(t), "bisher: %.0f %%", lk_alt);
   it.print(RAND, 200, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, t);
@@ -735,7 +741,7 @@ inline void licht_kanal_zeichnen(Display &it, BaseFont *schrift, const std::stri
 // ------------------------------------------------------------ Tastatur
 
 // Ziel der Eingabe: 0 = Wetterort, 1 bis 4 = Lösung von Kanal 1 bis 4,
-// 11 bis 17 = Name von Lichtkanal 1 bis 7.
+// 11 bis 19 = Name von Lichtkanal 1 bis 9.
 static const int ZIEL_ORT = 0;
 static const int ZIEL_LICHT = 10;
 
