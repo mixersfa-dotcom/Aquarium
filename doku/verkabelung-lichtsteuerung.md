@@ -177,6 +177,6 @@ einlöten, die Fahnen dürfen sich nie berühren (jede Fahne ist ein anderer Dra
 
 ## Offene Punkte
 
-- Streifentyp: einfarbig oder RGB/RGBW mit gemeinsamem Plus?
-- Leitungslängen zu den Streifen (ab 2 m dickerer Querschnitt).
-- Hängt die Steckdose am Aquarium an einem FI 30 mA?
+- Streifentyp: **einfarbig** (Nutzer, 2026-12-01). Pro Kanal ein eigener Plus-Draht, 4-A-Sicherung und 0,75 mm² bleiben richtig.
+- Leitungen zu den Streifen: **ca. 1,5 m mit 1,5 mm²** (Nutzer, 2026-12-01). Spannungsabfall 2 · 2,5 A · 1,5 m · 0,0225 / 1,5 mm² = 0,11 V (ca. 0,9 %), unkritisch. Die 4-A-Sicherung schützt die Leitung.
+- Steckdose am Aquarium: **hängt an einem FI 30 mA** (Nutzer, 2026-12-01).
