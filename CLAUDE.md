@@ -34,6 +34,8 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
 3. **Touch-Display** (fertiges ESP32-Touch-Display-Board mit eigenem Controller): zeigt Werte der beiden anderen Geräte an und nimmt Eingaben entgegen. Der Ort für die Wetterdaten wird über Display bzw. Tastatur eingegeben.
    - **Neu (Entscheidung 2026-12-01): Waveshare ESP32-S3-Touch-LCD-4.3B** (IPS, Typ B), Oberfläche mit **LVGL** (siehe unten). Bestellt am 2026-12-01, noch nicht getestet.
    - Firmware `touch-display-43b.yaml` (kompiliert, nicht am Gerät getestet). Aufbau: `packages/display43b/` mit `hardware.yaml`, `einstellungen.yaml`, `funk.yaml`, `oberflaeche.yaml`, Logik in `include/bedienung.h`. Stil laut Vorschau: dunkel, Karten, Türkis als Akzent. Gleicher Gerätename `aquarium-display` wie das alte Display: es darf nur eines laufen.
+   - Hilfeseite (Fragezeichen oben rechts): QR-Code auf `doku/anleitung.md` (Adresse in der Substitution `hilfe_url`) und Kurzanleitung. Die Anleitung bei Änderungen an der Bedienung mitpflegen.
+   - SD-Karte wird nicht gebraucht (Einstellungen im Flash).
    - Bildschirm geht nach einstellbarer Zeit aus (Hintergrundbeleuchtung nur an/aus). Die erste Berührung weckt nur, außer auf der Stelle des Not-Aus-Knopfs: dort löst sie den Not-Aus sofort aus.
    - Symbolschrift `fonts/materialdesignicons-webfont.ttf` liegt im Projekt (Lizenz daneben), weil GitHub-Downloads beim Bauen in der Cloud gesperrt sind.
    - Bisher: **LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (`touch-display.yaml`). Bleibt lauffähig, bis das neue Display läuft.
@@ -112,6 +114,7 @@ Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Disp
 
 - 11 Kanäle, Helligkeit pro Kanal über den Tag. Ein Kanal kann an einen anderen gekoppelt werden und läuft dann genau wie dieser.
 - Pro Kanal sind Name und Farbe am Display einstellbar (nur Anzeige, gespeichert auf dem Display). Name und Balken erscheinen in der Kanalfarbe. Bei „automatisch“ wird die Farbe am Namen erkannt (z. B. „Blau“ → blau).
+- **Mondlicht (2026-12-01):** Ein Kanal kann als Mondkanal gewählt werden. Nachts leuchtet er nach der Mondphase (aus dem Datum berechnet, weltweit gleich; Wolken dimmen mit) oder mit fester Stärke. Optional läuft er tagsüber im normalen Tagesverlauf mit. Übergang weich mit der Tageskurve. Einstellungen in Home Assistant, Anzeige auf dem Display.
 - Wetter (z. B. Bewölkung) dimmt das Licht, ohne die Kanalverhältnisse zu zerstören.
 - Bei Ausfall der Wetterdaten wird auf einen festen Standard-Tagesverlauf zurückgefallen.
 

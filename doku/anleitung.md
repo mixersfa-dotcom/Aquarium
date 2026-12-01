@@ -1,0 +1,108 @@
+# Anleitung Aquarium-Steuerung
+
+Diese Anleitung öffnet sich über den QR-Code auf der Hilfeseite des Displays
+(Fragezeichen oben rechts). Sie beschreibt die Bedienung des Touch-Displays
+Waveshare 4.3B und was die drei Geräte tun.
+
+## Die Geräte
+
+| Gerät | Aufgabe |
+|---|---|
+| Touch-Display | Anzeige und Bedienung, Not-Aus-Knopf, Wetterort |
+| Dosierpumpe | 4 Kanäle Dünger, Tagesmenge auf mehrere Gaben verteilt |
+| Lichtsteuerung | 11 Kanäle LED-Streifen, Tagesverlauf, Wetter, Mondlicht |
+
+Die Geräte funken direkt miteinander (ESP-NOW), ohne Router. Jedes Gerät
+arbeitet auch allein weiter, wenn WLAN, Home Assistant oder ein anderes Gerät
+ausfällt.
+
+## Startseite
+
+- **Uhr und Datum**, darunter der eingestellte Wetterort.
+- **Not-Aus** (großer roter Knopf).
+- **Dosierung heute**: ein Ring pro Kanal. Grün = Tagesmenge erreicht,
+  gelb = berechnete Menge liegt über der Obergrenze.
+- **Licht**: aktuelle Helligkeit, Wetter, Mondphase und die Tageskurve mit
+  der aktuellen Uhrzeit.
+- **Kopfzeile**: Punkte für Pumpe, Licht und WLAN. Grün = verbunden,
+  grau = keine Verbindung, rot = Not-Aus aktiv.
+
+## Not-Aus
+
+- **Auslösen**: Knopf antippen. Er wird **orange** („gesendet“), bis die
+  Pumpe bestätigt, dann **gelb** („Not-Aus aktiv“). Alle Pumpen stehen.
+- **Aufheben**: gelben Knopf antippen und „Freigeben“ bestätigen. Der
+  Freigeben-Knopf liegt absichtlich woanders als der Not-Aus-Knopf.
+- Der Not-Aus-Taster an der Pumpe selbst bleibt immer wirksam. Solange er
+  gedrückt ist, kann der Not-Aus nicht aufgehoben werden.
+- Gaben, die während des Not-Aus fällig waren, werden zur letzten Gabe des
+  Tages addiert, sofern der Not-Aus bis dahin aufgehoben ist.
+
+## Dosierung
+
+Eine Kanal-Karte antippen öffnet das Menü:
+
+1. **Dosierung einrichten**: Netto-Wassermenge, Empfehlung von der
+   Düngerflasche (ml pro 1, 10 oder 100 l), Anzahl der Gaben pro Tag. Zum
+   Schluss zeigt das Display die Tagesmenge. Liegt sie über der Obergrenze,
+   fragt es ausdrücklich nach.
+2. **Obergrenze ändern**: höchste Tagesmenge des Kanals. Jede Änderung muss
+   bestätigt werden.
+3. **Lösung umbenennen**: Name des Düngers (z. B. „Eisen“).
+
+Die Pumpe dosiert nur mit gültiger Uhrzeit (NTP oder Uhrenmodul). Die
+Tagesmenge wird nie überschritten.
+
+## Licht
+
+- Die Liste zeigt alle 11 Kanäle: Name und Balken in der Kanalfarbe,
+  rechts „jetzt / Maximum“. „= K7“ heißt: gekoppelt an Kanal 7.
+  „· Mond“ markiert den Mondkanal.
+- **Kanal antippen**: Maximum (Helligkeit bei vollem Tag ohne Wolken),
+  Farbe und Name einstellen. „Übernehmen“ sendet das Maximum an die
+  Lichtsteuerung.
+- **Farbe „automatisch“**: Die Farbe wird am Namen erkannt, z. B. „Blau“.
+- **Wetter**: Wolken am Wetterort dimmen alle Kanäle gleich stark, das
+  Farbverhältnis bleibt. Ohne Wetterdaten läuft der feste Tagesverlauf.
+
+### Mondlicht
+
+In Home Assistant (Lichtsteuerung):
+
+| Einstellung | Bedeutung |
+|---|---|
+| Mondkanal | welcher Kanal nachts als Mond leuchtet |
+| Mondlicht | aus, nach Mondphase oder feste Stärke |
+| Mondlicht bei Vollmond | Helligkeit bei Vollmond (Modus „nach Mondphase“), bei Neumond dunkel |
+| Mondlicht feste Stärke | jede Nacht gleich hell (Modus „feste Stärke“) |
+| Mondkanal auch im Tagesverlauf | an: der Kanal läuft tagsüber normal mit; aus: nur nachts als Mond |
+
+Die Mondphase wird aus dem Datum berechnet und ist überall auf der Erde
+gleich. Im Modus „nach Mondphase“ dimmen Wolken am Wetterort auch das
+Mondlicht.
+
+## Optionen
+
+- **Wetterort**: „Ändern“ tippen, Ort eingeben (z. B. „Recife“). Das
+  Display sucht den Ort und zeigt „gefunden“ mit Land. Danach holt die
+  Lichtsteuerung das Wetter dort.
+- **Bildschirm aus nach**: Zeit ohne Berührung, bis der Bildschirm ausgeht
+  („nie“ möglich). „Jetzt aus“ schaltet sofort ab.
+- **Geräte und Funk**: MAC-Adressen und Verbindung von Pumpe und
+  Lichtsteuerung, für Nachbau und Fehlersuche.
+
+## Bildschirm aus
+
+Die erste Berührung weckt den Bildschirm nur und löst nichts aus.
+**Ausnahme Not-Aus**: Ein Tipp auf die Stelle des Not-Aus-Knopfs löst ihn
+sofort aus, auch im Dunkeln.
+
+## Probleme
+
+| Anzeige | Bedeutung, was tun |
+|---|---|
+| Pumpe „nicht verbunden“ | Pumpe aus oder außer Funkreichweite |
+| Pumpe „keine Uhrzeit“ | kein WLAN und keine gültige Zeit im Uhrenmodul, es wird nicht dosiert |
+| Pumpe „Treiberfehler“ | Motortreiber antwortet nicht, Verkabelung prüfen |
+| Licht „Standardverlauf“ | keine Wetterdaten oder kein Wetterort |
+| Wetterort „nicht gefunden“ | anders schreiben, z. B. ohne Zusatz oder auf Englisch |

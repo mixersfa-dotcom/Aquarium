@@ -61,6 +61,8 @@ font:
       - "\U000F05A8"   # white-balance-sunny
       - "\U000F0493"   # cog
       - "\U000F0028"   # alert-octagon
+      - "\U000F02D7"   # help-circle
+      - "\U000F0594"   # weather-night
 
 # ---------------------------------------------------------------- LVGL
 
@@ -219,6 +221,16 @@ lvgl:
                       text: "--:--"
                       text_font: f22
                       pad_left: 8
+                  # Hilfe: Anleitung und QR-Code
+                  - button:
+                      id: btn_hilfe
+                      width: 44
+                      height: 40
+                      bg_opa: transp
+                      on_click:
+                        - script.execute: hilfe_oeffnen
+                      widgets:
+                        - label: { text: "\U000F02D7", text_font: f_icon, text_color: 0x22C3B0, align: center }
 
       # Navigation unten
       - obj:
@@ -402,9 +414,18 @@ lvgl:
                   text_font: f14
                   text_color: 0x8BA1B0
                   x: 4
-                  y: 76
-                  width: 200
-                  long_mode: wrap
+                  y: 72
+                  width: 210
+                  long_mode: dot
+              - label:
+                  id: lbl_mond
+                  text: ""
+                  text_font: f14
+                  text_color: 0x8BA1B0
+                  x: 4
+                  y: 94
+                  width: 210
+                  long_mode: dot
               - obj:
                   id: kurve_flaeche
                   x: 220
@@ -1016,6 +1037,79 @@ lvgl:
             widgets:
               - label: { text: "Zurück", align: center }
 
+    # ---------------------------------------------------------- Hilfe
+    # QR-Code zur ausführlichen Anleitung (doku/anleitung.md) und eine
+    # Kurzanleitung zum Scrollen.
+    - id: seite_hilfe
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - obj:
+            x: 16
+            y: 60
+            width: 250
+            height: 300
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - qrcode:
+                  id: qr_hilfe
+                  align: top_mid
+                  y: 4
+                  size: 210
+                  text: "${hilfe_url}"
+                  light_color: 0xFFFFFF
+                  dark_color: 0x000000
+              - label:
+                  align: bottom_mid
+                  text: "Anleitung auf dem\nHandy öffnen"
+                  text_font: f14
+                  text_color: 0x8BA1B0
+                  text_align: center
+        - obj:
+            x: 278
+            y: 60
+            width: 506
+            height: 300
+            styles: st_karte
+            scrollable: true
+            scroll_dir: VER
+            widgets:
+              - label:
+                  width: 470
+                  long_mode: wrap
+                  text_font: f14
+                  text_line_space: 4
+                  text: |-
+                    START
+                    Uhrzeit, Not-Aus, Dosierung von heute, Licht mit Wetter und Mond.
+
+                    NOT-AUS
+                    Antippen stoppt sofort alle Pumpen (orange = gesendet, gelb = aktiv). Aufheben: gelben Knopf antippen und "Freigeben" bestätigen. Der Taster an der Pumpe bleibt immer wirksam.
+
+                    DOSIERUNG
+                    Karte antippen: Dosierung einrichten (Wassermenge, Empfehlung von der Flasche, Gaben pro Tag), Obergrenze ändern oder Lösung umbenennen. Eine höhere Obergrenze muss ausdrücklich bestätigt werden.
+
+                    LICHT
+                    Zeile antippen: Maximum, Farbe und Name des Kanals. Wolken dimmen alle Kanäle gleich. Ohne Wetterdaten läuft der feste Tagesverlauf. Der Mondkanal leuchtet nachts nach der Mondphase oder fest (einstellbar in Home Assistant).
+
+                    OPTIONEN
+                    Wetterort per Namen suchen, Bildschirm-Abschaltung, Geräte und Funk (MAC-Adressen, Verbindung).
+
+                    BILDSCHIRM AUS
+                    Die erste Berührung weckt nur. Ausnahme: ein Tipp auf die Stelle des Not-Aus löst ihn sofort aus.
+        - button:
+            x: 16
+            y: 368
+            width: 240
+            height: 44
+            on_click:
+              - script.execute: hilfe_zurueck
+            widgets:
+              - label: { text: "Zurück", align: center }
+
     # ---------------------------------------------------------- Tastatur
     # Für Wetterort, Lösungsnamen und Lichtnamen. Deutsche Belegung mit
     # Umlauten (include/bedienung.h).
@@ -1111,6 +1205,8 @@ script:
           else if (s == id(seite_optionen)->obj) { aktiv = 3; titel = "Optionen"; }
           else if (s == id(seite_geraete)->obj) { aktiv = 3; titel = "Geräte und Funk"; }
           else if (s == id(seite_tastatur)->obj) { titel = "Eingabe"; nav_an = false; }
+          else if (s == id(seite_hilfe)->obj) { titel = "Hilfe"; nav_an = false; }
+          sichtbar(id(btn_hilfe), s != id(seite_hilfe)->obj);
           setze_text(id(lbl_titel), titel);
           sichtbar(id(nav), nav_an);
           lv_obj_t *icons[4] = {id(nav_i0), id(nav_i1), id(nav_i2), id(nav_i3)};
@@ -1119,6 +1215,36 @@ script:
             setze_textfarbe(icons[i], i == aktiv ? AKZENT : GRAU);
             setze_textfarbe(texte[i], i == aktiv ? AKZENT : GRAU);
           }
+
+  # Hilfe öffnen und merken, woher sie kam
+  - id: hilfe_oeffnen
+    then:
+      - lambda: |-
+          lv_obj_t *s = lv_screen_active();
+          id(hilfe_von) = s == id(seite_dosierung)->obj ? 1 : s == id(seite_licht)->obj ? 2
+                        : (s == id(seite_optionen)->obj || s == id(seite_geraete)->obj) ? 3 : 0;
+      - lvgl.page.show: seite_hilfe
+  - id: hilfe_zurueck
+    then:
+      - lambda: |-
+          switch (id(hilfe_von)) {
+            case 1: id(zeige_dosierung).execute(); break;
+            case 2: id(zeige_licht).execute(); break;
+            case 3: id(zeige_optionen).execute(); break;
+            default: id(zeige_start).execute(); break;
+          }
+  - id: zeige_start
+    then:
+      - lvgl.page.show: seite_start
+  - id: zeige_dosierung
+    then:
+      - lvgl.page.show: seite_dosierung
+  - id: zeige_licht
+    then:
+      - lvgl.page.show: seite_licht
+  - id: zeige_optionen
+    then:
+      - lvgl.page.show: seite_optionen
 
   # Bildschirm aus: zurück zur Startseite, Weck-Schicht davor, Licht aus.
   - id: bildschirm_aus
@@ -1439,7 +1565,14 @@ interval:
                         licht::wetter_text(std::isnan(id(lp_code).state) ? -1 : (int) id(lp_code).state),
                         id(lp_wolken).state);
           setze_text(id(lbl_licht_wetter), t);
-          setze_text(id(lbl_licht_kopf), t);
+          char m[64];
+          const float mb = id(lp_mond).state, ma = id(lp_mond_alter).state;
+          if (lv && !std::isnan(mb) && !std::isnan(ma)) snprintf(m, sizeof(m), "Mond: %s, %.0f %%", licht::mond_name(ma), mb);
+          else snprintf(m, sizeof(m), "Mond: --");
+          setze_text(id(lbl_mond), m);
+          char kopf[200];
+          snprintf(kopf, sizeof(kopf), "%s   ·   %s", t, m);
+          setze_text(id(lbl_licht_kopf), kopf);
 
           // ------------------------------------------ Licht: Tageskurve
           static int an_alt = -2, aus_alt = -2;
@@ -1488,10 +1621,11 @@ interval:
             id(licht_farbe_k1), id(licht_farbe_k2), id(licht_farbe_k3), id(licht_farbe_k4), id(licht_farbe_k5),
             id(licht_farbe_k6), id(licht_farbe_k7), id(licht_farbe_k8), id(licht_farbe_k9), id(licht_farbe_k10),
             id(licht_farbe_k11)};
+          const int mond_kanal = std::isnan(id(lp_mond_kanal).state) ? 0 : (int) id(lp_mond_kanal).state;
           for (int k = 0; k < 11; k++) {
             auto idx = fs[k]->active_index();
             licht_zeile_setzen(k, namen[k], stufe[k], maximum[k], std::isnan(koppel[k]) ? 0 : (int) koppel[k],
-                               idx.has_value() ? (int) *idx : 0, lv);
+                               idx.has_value() ? (int) *idx : 0, lv, mond_kanal == k + 1);
           }
 
           // ------------------------------------------ Optionen

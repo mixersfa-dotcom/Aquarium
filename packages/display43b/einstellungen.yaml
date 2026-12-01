@@ -71,6 +71,10 @@ globals:
   - id: tastatur_ziel
     type: int
     initial_value: "0"
+  # Von welcher Seite die Hilfe geöffnet wurde (0 Start, 1 Dosierung, 2 Licht, 3 Optionen).
+  - id: hilfe_von
+    type: int
+    initial_value: "0"
   # Bildschirm aus (Hintergrundbeleuchtung aus, Berührung weckt).
   - id: dunkel
     type: bool

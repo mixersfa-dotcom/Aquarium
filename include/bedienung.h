@@ -649,7 +649,7 @@ inline std::string licht_name(int kanal, const std::string &name) {
 
 // Eine Zeile mit neuen Werten versorgen. gekoppelt: 0 = eigenständig, sonst Kanal.
 inline void licht_zeile_setzen(int k, const std::string &name, float stufe, float maximum, int gekoppelt,
-                               int farbwahl, bool verbunden) {
+                               int farbwahl, bool verbunden, bool mond = false) {
   if (k < 0 || k >= LICHT_KANAELE || licht_zeilen[k].zeile == nullptr) return;
   LichtZeile &z = licht_zeilen[k];
   const int f = licht_farbe(farbwahl, name);
@@ -657,9 +657,10 @@ inline void licht_zeile_setzen(int k, const std::string &name, float stufe, floa
   setze_textfarbe(z.name, f > 0 ? LICHT_FARBE_HEX[f] : TEXT);
   lv_obj_set_style_bg_color(z.balken, farbe(f > 0 ? LICHT_FARBE_HEX[f] : AKZENT), LV_PART_INDICATOR);
 
-  char t[24];
+  char t[32];
   const bool werte = verbunden && !std::isnan(stufe) && !std::isnan(maximum);
-  if (werte && gekoppelt > 0) snprintf(t, sizeof(t), "%.0f %%  = K%d", stufe, gekoppelt);
+  if (werte && mond) snprintf(t, sizeof(t), "%.0f %%  · Mond", stufe);
+  else if (werte && gekoppelt > 0) snprintf(t, sizeof(t), "%.0f %%  = K%d", stufe, gekoppelt);
   else if (werte) snprintf(t, sizeof(t), "%.0f / %.0f %%", stufe, maximum);
   else snprintf(t, sizeof(t), "-- %%");
   setze_text(z.wert, t);

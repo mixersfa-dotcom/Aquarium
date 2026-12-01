@@ -343,6 +343,19 @@ sensor:
     id: lp_rampe
     provider: aquarium-licht
     remote_id: rampe_min
+  # Mond: beleuchteter Anteil (%), Alter (Tage seit Neumond), Mondkanal (0 = keiner)
+  - platform: packet_transport
+    id: lp_mond
+    provider: aquarium-licht
+    remote_id: mond_beleuchtung
+  - platform: packet_transport
+    id: lp_mond_alter
+    provider: aquarium-licht
+    remote_id: mond_alter
+  - platform: packet_transport
+    id: lp_mond_kanal
+    provider: aquarium-licht
+    remote_id: mond_kanal_s
 
 binary_sensor:
   # Verbindungen (über verschlüsseltes Ping-Pong)

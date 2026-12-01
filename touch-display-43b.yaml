@@ -20,6 +20,9 @@ substitutions:
   geraetename: aquarium-display
   freundlicher_name: "Aquarium Display"
   zeitzone: Europe/Berlin
+  # Ziel des QR-Codes auf der Hilfeseite: die Anleitung im Repository.
+  # Liegt sie woanders (z. B. eigene Webseite), hier ändern.
+  hilfe_url: "https://github.com/mixersfa-dotcom/Aquarium/blob/main/doku/anleitung.md"
 
 esphome:
   name: ${geraetename}

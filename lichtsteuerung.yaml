@@ -18,6 +18,9 @@
 #    feste Standard-Tagesverlauf (Wetterfaktor 1).
 #  - ESP-NOW zum Display: sendet Helligkeiten und Wetter, empfängt Wetterort
 #    (als Koordinaten) und das Maximum einzelner Kanäle.
+#  - Mondlicht: Ein Kanal kann als Mondkanal festgelegt werden. Nachts
+#    leuchtet er nach der Mondphase (aus dem Datum berechnet) oder mit fester
+#    Stärke. Tagsüber kann er im normalen Tagesverlauf mitlaufen.
 #  - Kanäle koppeln ("brücken"): Jeder Kanal kann einem anderen folgen und
 #    läuft dann genau wie dieser. So können zwei MOSFET-Kanäle einen großen
 #    Streifen gemeinsam schalten, oder ein Reservekanal läuft mit.
@@ -84,6 +87,12 @@ globals:
     initial_value: "-1"
   - id: aus_wirksam_g
     type: int
+    initial_value: "-1"
+  - id: mond_g               # beleuchteter Anteil des Mondes (0..1), NAN = unbekannt
+    type: float
+    initial_value: "NAN"
+  - id: mond_alter_g         # Tage seit Neumond, -1 = unbekannt
+    type: float
     initial_value: "-1"
   - id: kurve_g              # Tagesverlauf (0..1)
     type: float
@@ -179,6 +188,34 @@ number:
     restore_value: true
     mode: box
     entity_category: config
+  # Mondlicht bei Vollmond (Modus "nach Mondphase"). Bei Neumond 0.
+  - platform: template
+    id: mond_max
+    name: "Mondlicht bei Vollmond"
+    icon: mdi:moon-full
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 30
+    step: 0.5
+    initial_value: 5
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  # Mondlicht im Modus "feste Stärke", jede Nacht gleich.
+  - platform: template
+    id: mond_fest
+    name: "Mondlicht feste Stärke"
+    icon: mdi:moon-first-quarter
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 30
+    step: 0.5
+    initial_value: 3
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
   # Helligkeit (Anteil vom Maximum), solange keine gültige Uhrzeit da ist.
   - platform: template
     id: ohne_zeit
@@ -233,6 +270,26 @@ number:
       - script.execute: wetter_holen
 
 select:
+  # Welcher Kanal ist der Mondkanal?
+  - platform: template
+    id: mond_kanal
+    name: "Mondkanal"
+    icon: mdi:weather-night
+    options: ["keiner", "Kanal 1", "Kanal 2", "Kanal 3", "Kanal 4", "Kanal 5", "Kanal 6", "Kanal 7", "Kanal 8", "Kanal 9", "Kanal 10", "Kanal 11"]
+    initial_option: "keiner"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  # Wie stark leuchtet der Mondkanal nachts?
+  - platform: template
+    id: mond_modus
+    name: "Mondlicht"
+    icon: mdi:moon-waning-crescent
+    options: ["aus", "nach Mondphase", "feste Stärke"]
+    initial_option: "nach Mondphase"
+    optimistic: true
+    restore_value: true
+    entity_category: config
   - platform: template
     id: verlauf
     name: "Tagesverlauf"
@@ -246,6 +303,15 @@ select:
     entity_category: config
 
 switch:
+  # Mondkanal tagsüber im normalen Tagesverlauf mitlaufen lassen (mit seinem
+  # Maximum). Aus: Der Kanal leuchtet nur nachts als Mond.
+  - platform: template
+    id: mond_tagsueber
+    name: "Mondkanal auch im Tagesverlauf"
+    icon: mdi:theme-light-dark
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
   - platform: template
     id: wetter_an
     name: "Wetter berücksichtigen"
@@ -384,6 +450,25 @@ interval:
           }
           id(kurve_g) = kurve;
 
+          // Mond: Phase aus dem Datum, Mondlicht nur nachts (weicher Übergang
+          // mit dem Tagesverlauf). Im Modus "nach Mondphase" dimmen Wolken mit.
+          float mond = 0.0f;
+          int mk = -1;
+          if (zeit_gueltig(t)) {
+            const double alter = licht::mond_alter((double) t.timestamp);
+            id(mond_alter_g) = (float) alter;
+            id(mond_g) = licht::mond_beleuchtung(alter);
+            auto mi = id(mond_kanal).active_index();
+            auto mm = id(mond_modus).active_index();
+            mk = mi.has_value() ? (int) *mi - 1 : -1;
+            const int modus = mm.has_value() ? (int) *mm : 0;
+            if (mk >= 0 && !id(hand_an).state) {
+              if (modus == 1) mond = (std::isnan(id(mond_max).state) ? 0.0f : id(mond_max).state / 100.0f) * id(mond_g) * id(faktor_g);
+              else if (modus == 2) mond = std::isnan(id(mond_fest).state) ? 0.0f : id(mond_fest).state / 100.0f;
+              mond *= (1.0f - kurve);
+            }
+          }
+
           esphome::select::Select *kopplung[KANAELE] = {
             id(koppel_k1), id(koppel_k2), id(koppel_k3), id(koppel_k4), id(koppel_k5), id(koppel_k6),
             id(koppel_k7), id(koppel_k8), id(koppel_k9), id(koppel_k10), id(koppel_k11)};
@@ -395,7 +480,13 @@ interval:
             });
             float m = maximum[q]->state;
             if (std::isnan(m)) m = 0.0f;
-            const float anteil = std::min(std::max(m / 100.0f * kurve * faktor, 0.0f), 1.0f);
+            float anteil = m / 100.0f * kurve * faktor;
+            // Mondkanal (und Kanäle, die ihm folgen): nachts Mondlicht.
+            if (mk >= 0 && q == mk) {
+              if (!id(mond_tagsueber).state && !id(hand_an).state) anteil = 0.0f;
+              anteil = std::max(anteil, mond);
+            }
+            anteil = std::min(std::max(anteil, 0.0f), 1.0f);
             id(stufe)[k] = anteil;
             // Gamma-Korrektur: Das Auge sieht Helligkeit nicht linear.
             aus[k]->set_level(powf(anteil, 2.2f));
@@ -463,6 +554,9 @@ packet_transport:
       - an_min
       - aus_min
       - rampe_min
+      - mond_beleuchtung
+      - mond_alter
+      - mond_kanal_s
     binary_sensors:
       - wetter_aktuell
       - zeit_ok
@@ -491,6 +585,31 @@ sensor:
     accuracy_decimals: 0
     update_interval: 60s
     lambda: return id(wolken_g);
+  # Mond
+  - platform: template
+    id: mond_beleuchtung
+    name: "Mond beleuchtet"
+    icon: mdi:moon-waxing-gibbous
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: return id(mond_g) * 100.0f;
+  - platform: template
+    id: mond_alter
+    name: "Mondalter"
+    icon: mdi:calendar-clock
+    unit_of_measurement: d
+    accuracy_decimals: 1
+    update_interval: 60s
+    entity_category: diagnostic
+    lambda: "return id(mond_alter_g) < 0 ? NAN : id(mond_alter_g);"
+  - platform: template
+    id: mond_kanal_s
+    internal: true
+    update_interval: 10s
+    lambda: |-
+      auto i = id(mond_kanal).active_index();
+      return i.has_value() ? (float) *i : 0.0f;
   # Wirksame Zeiten des Tagesverlaufs, für die Kurve auf dem Display.
   - platform: template
     id: an_min
@@ -640,6 +759,13 @@ text_sensor:
       char t[48];
       snprintf(t, sizeof(t), "%s, %.0f %% Wolken", licht::wetter_text(id(code_g)), id(wolken_g));
       return {t};
+  - platform: template
+    name: "Mondphase"
+    icon: mdi:moon-waning-gibbous
+    update_interval: 300s
+    lambda: |-
+      if (id(mond_alter_g) < 0) return {"unbekannt"};
+      return {licht::mond_name(id(mond_alter_g))};
   - platform: template
     name: "Status"
     icon: mdi:information-outline

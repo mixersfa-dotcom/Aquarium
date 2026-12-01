@@ -35,6 +35,35 @@ template<typename F> inline int quelle(int k, F folgt) {
   return k;  // Ring, z. B. K1 → K2 → K1
 }
 
+// ------------------------------------------------------------ Mond
+//
+// Die Mondphase ist auf der ganzen Erde gleich. Sie wird hier aus dem Datum
+// berechnet (ohne Internet). Bezug: Neumond am 2000-01-06 18:14 UTC.
+// Genauigkeit etwa ein halber Tag, für Mondlicht im Aquarium mehr als genug.
+
+static const double MOND_ZYKLUS = 29.530588853;     // Tage von Neumond zu Neumond
+static const double MOND_BEZUG_UNIX = 947182440.0;  // 2000-01-06 18:14 UTC
+
+// Alter des Mondes in Tagen seit dem letzten Neumond (0 .. 29,5).
+inline double mond_alter(double unix_zeit) {
+  double a = fmod((unix_zeit - MOND_BEZUG_UNIX) / 86400.0, MOND_ZYKLUS);
+  if (a < 0) a += MOND_ZYKLUS;
+  return a;
+}
+
+// Beleuchteter Anteil der Mondscheibe (0 = Neumond, 1 = Vollmond).
+inline float mond_beleuchtung(double alter) {
+  return (float) ((1.0 - cos(2.0 * M_PI * alter / MOND_ZYKLUS)) / 2.0);
+}
+
+inline const char *mond_name(double alter) {
+  if (alter < 0 || std::isnan(alter)) return "unbekannt";
+  const double teil = alter / MOND_ZYKLUS * 8.0;
+  static const char *const NAMEN[8] = {"Neumond", "zunehmende Sichel", "erstes Viertel", "zunehmender Mond",
+                                       "Vollmond", "abnehmender Mond", "letztes Viertel", "abnehmende Sichel"};
+  return NAMEN[((int) (teil + 0.5)) % 8];
+}
+
 // Weicher Übergang 0..1 (Kosinus), damit Auf- und Untergang nicht ruckeln.
 inline float weich(float x) {
   if (x <= 0.0f) return 0.0f;
