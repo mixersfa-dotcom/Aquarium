@@ -1,6 +1,6 @@
 # Verkabelung Lichtsteuerung
 
-Stand: 2026-12-01. **Teilweise festgelegt:**
+Stand: 2026-12-01 (elektrische Prüfung eingearbeitet). **Teilweise festgelegt:**
 
 - Festgelegt (Nutzer, 2026-12-01): 12-V-LED-Streifen. Pro Kanal schaltet ein MOSFET IRLB8721, selbst auf Lochraster gelötet. **11 Kanäle** (Festlegung 2026-12-01, Kanal 8–11 als Reserve), **gerechnet mit 30 W pro Kanal** (2,5 A, zusammen 330 W, 27,5 A). Kanäle lassen sich koppeln (siehe unten).
 - Board festgelegt (2026-12-01): **ESP32-WROOM-32U DevKitC V4** (USB-C, externe Antenne, in ESPHome `esp32dev`). Es hängt über Stecker J1 an der Platine. ESP32 und Step-down sitzen neben der Platine. Die Antenne muss angesteckt sein, bevor das Board eingeschaltet wird.
@@ -15,6 +15,13 @@ Lochraster-Layout: [`lochraster-lichtsteuerung.svg`](lochraster-lichtsteuerung.s
 
 Beide Bilder werden von `schaltplan_erzeugen.py` und `lochraster_erzeugen.py`
 erzeugt. Für Änderungen das Skript anpassen und neu ausführen.
+
+> **Geroutete Platine:** Für die Lichtsteuerung gibt es jetzt eine fertige
+> Leiterplatte (KiCad, THT und SMD, 2 oz Kupfer) in [`pcb/`](../pcb/README.md).
+> Der ESP32 steckt direkt auf der Platine, Step-down und Dioden sitzen ebenfalls
+> darauf. J1 mit Dupont-Kabel und X2a/X2b entfallen: Die Masse wird mit
+> Ringkabelschuhen M4 (X12, X13) an beiden Enden der Schiene eingespeist.
+> Gate-Widerstände sind jetzt 220 Ω. Das Lochraster-Layout unten bleibt als Alternative.
 
 ## Prinzip
 
@@ -39,15 +46,17 @@ GND ────────────┴────────────�
 
 | Bauteil | Menge | Wert / Typ | Zweck |
 |---|---|---|---|
-| MOSFET | 11 | IRLB8721 (TO-220) | schaltet die Minus-Leitung eines Streifens. Bei 3,3 V am Gate voll leitend. Bei 2,5 A etwa 0,15 W Verlust, kein Kühlkörper nötig |
+| MOSFET | 11 | IRLB8721 (TO-220) | schaltet die Minus-Leitung eines Streifens. Bei 3,3 V am Gate leitet er gut, garantiert ist das laut Datenblatt aber erst ab 4,5 V. Ungünstig gerechnet ca. 0,3 W bei 2,5 A (+17 K), kein Kühlkörper nötig. Beim ersten Test prüfen (siehe unten) |
 | Widerstand | 11 | 100 Ω | zwischen GPIO und Gate, begrenzt den Umladestrom |
 | Widerstand | 11 | 10 kΩ | Gate nach GND: Kanal bleibt aus beim Einschalten, Flashen und Neustart |
-| Sicherungsverteiler | 1 | Kfz-Sicherungsdose mit gemeinsamem Plus, mind. 12 Plätze, für Flachsicherungen | verteilt +12 V auf die Streifen, nicht auf der Platine |
+| Sicherungsverteiler | 1 | Kfz-Sicherungsdose mit gemeinsamem Plus, mind. 12 Plätze, **Summenstrom mind. 40 A, Einspeisung über Gewindebolzen M5/M6** | verteilt +12 V auf die Streifen, nicht auf der Platine. Durch die Schiene fließen bis 28 A |
 | Sicherung | 11 | 4 A Flachsicherung (Standard oder Mini, passend zum Verteiler) | schützt die Leitung zu jedem Streifen (2,5 A Dauerstrom) |
 | Sicherung | 1 | 1 A Flachsicherung | F13, Zuleitung zum Step-down |
 | Sicherung | 1 | 40 A träge, mit Halter (z. B. Maxi-Flachsicherung 40 A mit Einzelhalter) | Hauptsicherung in der 12-V-Zuleitung |
 | Netzteil | 1 | 12 V, mind. 400 W (z. B. Mean Well LRS-450-12, 37,5 A) | 11 × 30 W = 330 W, mit 20 % Reserve |
-| Step-down | 1 | 12 V → 5 V, mind. 1 A (z. B. MP1584 oder LM2596) | versorgt den ESP32, sitzt neben der Platine |
+| Step-down | 1 | 12 V → 5 V, mind. 1 A (z. B. MP1584 oder LM2596) | versorgt den ESP32, sitzt neben der Platine. Auf **5,3 V** stellen, Poti mit Lack sichern |
+| Diode | 1 | 1N5819 | D3, Verpolschutz vor Step-down IN+ |
+| Diode | 1 | 1N5822 | D4, zwischen Step-down OUT+ und ESP32 5V: keine Rückspeisung, wenn beim Flashen USB steckt |
 | Schraubklemmen | 13 | 2-polig, Raster 5,08 mm, mind. 16 A | X2a und X2b (GND-Einspeisung links und rechts), 11 × LED− |
 | Stiftleiste | 1 | 1 × 12, Raster 2,54 mm, plus Dupont-Kabel zum ESP32 | J1: GND, G1–G11 |
 | Lochrasterplatine | 1 | Europlatine 160 × 100 mm, Raster 2,54 mm | Aufbau (63 × 39 Löcher) |
@@ -100,15 +109,30 @@ Am Display steht bei einem gekoppelten Kanal „= K7“ statt des Maximums.
   - GND-Einspeisung X2a und X2b: alle vier Pole mit je 2,5 mm² zum Netzteil (−V). Das LRS-450-12 hat mehrere −V-Klemmen.
   - Zu jedem Streifen (LED+ und LED−): mindestens 0,75 mm² (2,5 A).
   - Source-Beine zur GND-Schiene: kurze Drahtstücke 1,5 mm².
-- **Step-down und ESP32** sitzen neben der Platine. Der Step-down bekommt +12 V über F13 (1 A) aus dem Sicherungsverteiler und versorgt den ESP32 (5V/VIN).
-- **Gemeinsame Masse:** GND von Netzteil, Step-down und ESP32 verbinden.
-  Sonst sieht der MOSFET die 3,3 V am Gate nicht.
+- **Step-down und ESP32** sitzen neben der Platine. Der Step-down bekommt +12 V über F13 (1 A) und D3 aus dem Sicherungsverteiler und versorgt den ESP32 über D4 (5V-Pin).
+- **Gemeinsame Masse als Stern:** Step-down IN− **nur** an den Punkt SD− auf der
+  Platine (neben J1-GND), ESP32-GND über J1. **Keine** eigene GND-Leitung vom
+  Step-down zum Netzteil. Sonst fließt ein Teil der 27,5 A Rückstrom über das
+  Dupont-Kabel und den ESP32 (Resets, WLAN-Störungen).
+- **Flashen:** Mit D4 darf USB stecken, während der Step-down läuft. Ohne D4
+  vorher den ESP32 vom Step-down trennen.
+- **Leitungslänge zu den Streifen:** 0,75 mm² verliert 0,15 V pro Meter
+  Leitungslänge (bei 2,5 A). Ab ca. 2 m **1,5 mm²** nehmen.
+- **Streifen mit gemeinsamem Plus (RGB/RGBW):** Teilen sich mehrere Kanäle
+  einen Plus-Draht, müssen Sicherung und Draht für die Summe ausgelegt sein
+  (z. B. 3 × 2,5 A = 7,5 A: Sicherung 7,5 A, 1,5 mm²). Bei einfarbigen
+  Streifen gilt 4 A / 0,75 mm² wie oben.
+- **Brücken an X2a und X2b** (Klemme → Schiene) als Kupferdraht 2,5 mm², sie tragen bis ca. 14 A.
+- **Signalleitungen** auf der Platine als isolierter Draht, weil die Reihen dicht nebeneinander liegen.
+- **Litzen** in Schraubklemmen immer mit **Aderendhülsen**, am Sicherungsverteiler mit Flachsteckhülsen 6,3 mm.
+- **Zuleitung 6 mm²** kurz und frei verlegen (nicht im Bündel), weil F1 40 A nahe an der Grenze des Querschnitts liegt.
 - **Pinbelegung IRLB8721:** Von vorn gesehen (Schrift lesbar, Beine unten):
   links G, Mitte D, rechts S. Die Metallfahne ist mit D verbunden. Sie darf
   nichts berühren, das an GND liegt.
-- **Am Aquarium:** Netzteil mit geschlossenem Gehäuse und Schutzleiter.
-  Platine in ein Gehäuse, Leitungen mit Zugentlastung. Die 230-V-Seite nur
-  fest verdrahten.
+- **Am Aquarium:** Netzteil mit Schutzleiter, Netzklemmen abdecken, Zugentlastung.
+  Das LRS-450-12 hat einen Lüfter: nicht in ein geschlossenes Gehäuse einbauen.
+  Steckdose über einen **FI-Schutzschalter 30 mA**. Die 230-V-Seite nur fest
+  verdrahten und vor dem ersten Einschalten von einer Elektrofachkraft prüfen lassen.
 
 ## Lochraster-Layout
 
@@ -120,7 +144,8 @@ oben nach unten, Ansicht von oben. Beim Löten von unten ist alles gespiegelt.
 | J1 zum ESP32 | Spalte 1, Reihe 25–36: GND, G1 … G11 |
 | GND-Schiene | Reihe 24, Spalte 1–62 |
 | X2a (GND-Einspeisung links) | Spalte 1, Reihe 18 und 20 |
-| X2b (GND-Einspeisung rechts) | Spalte 62, Reihe 22 und 26 |
+| X2b (GND-Einspeisung rechts) | Spalte 62, Reihe 24 und 26 (Raster 5,08 mm) |
+| SD− (Step-down IN−) | Spalte 2, Reihe 22, Brücke zur Schiene |
 | Kanal k (k = 1 … 11), x = 3 + 5 · (k − 1) | Klemme LED− in Spalte x+2 und x+4, Reihe 2; MOSFET G/D/S in Spalte x+1/x+2/x+3, Reihe 16; 10 kΩ Spalte x, Reihe 19–24; 100 Ω Spalte x+1, Reihe 19–26; Signal Reihe 25 + k |
 
 Reihenfolge beim Löten:
@@ -129,8 +154,9 @@ Reihenfolge beim Löten:
 2. Klemmen, MOSFETs und Widerstände einsetzen und verlöten.
 3. Gate-Knoten, Source-Brücken und Signalleitungen ziehen.
 4. X2a, X2b und J1 bestücken.
-5. Step-down (neben der Platine) vor dem Anschluss des ESP32 auf 5,0 V
-   einstellen (Poti, Multimeter).
+5. Step-down (neben der Platine) vor dem Anschluss des ESP32 auf 5,3 V
+   einstellen (Poti, Multimeter), hinter D4 liegen dann ca. 4,9 V. Poti mit
+   Lack sichern.
 
 Zwischen zwei MOSFET-Fahnen bleiben nur etwa 2,5 mm. Die MOSFETs gerade
 einlöten, die Fahnen dürfen sich nie berühren (jede Fahne ist ein anderer Drain).
@@ -142,3 +168,15 @@ einlöten, die Fahnen dürfen sich nie berühren (jede Fahne ist ein anderer Dra
    geht es mit einer 12-V-Glühlampe oder einem kurzen Streifenstück als Last.
 2. Kanal für Kanal einen Streifen anschließen. Nach einigen Minuten bei 100 %
    prüfen, ob der MOSFET handwarm bleibt.
+3. Bei 100 % und voller Last die Spannung zwischen Drain und Source messen:
+   **höchstens 0,10 V**. Liegt sie darüber, leitet der MOSFET bei 3,3 V nicht
+   gut genug. Dann den MOSFET tauschen oder einen Gate-Treiber einsetzen.
+4. Gekoppelte Kanäle (Streifen über 30 W): Fällt einer der beiden MOSFETs aus,
+   trägt der andere den ganzen Strom (5 A, ca. 1 W). Für solche Streifen einen
+   kleinen isolierten Kühlkörper vorsehen (Fahne = Drain).
+
+## Offene Punkte
+
+- Streifentyp: einfarbig oder RGB/RGBW mit gemeinsamem Plus?
+- Leitungslängen zu den Streifen (ab 2 m dickerer Querschnitt).
+- Hängt die Steckdose am Aquarium an einem FI 30 mA?

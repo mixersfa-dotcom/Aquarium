@@ -1,0 +1,28 @@
+﻿Referenzen;Menge;Wert;Footprint;LCSC-Nr. (vom Nutzer zu bestätigen)
+C10,C11;2;10uF 50V;C_1206_3216Metric;
+C9,C12,C13;3;22uF 16V;C_1206_3216Metric;
+C8,C14;2;100nF;C_0603_1608Metric;
+D3;1;SS14;D_SMA;
+D4;1;SS34;D_SMA;
+L1;1;10uH 2,5A;L_Bourns-SRN6028;
+NT1;1;NT1;NetTie-2_SMD_Pad2.0mm;
+Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9,Q10,Q11;11;IRLR8721;TO-252-2;
+R10;1;78k7 1%;R_0603_1608Metric;
+R11;1;10k 1%;R_0603_1608Metric;
+R21,R22,R23,R24,R25,R26,R27,R28,R29,R30,R31;11;220R;R_0603_1608Metric;
+R41,R42,R43,R44,R45,R46,R47,R48,R49,R50,R51;11;10k;R_0603_1608Metric;
+U1;1;ESP32-DevKitC V4;aquarium:ESP32_DevKitC_V4;
+U6;1;TPS54202;SOT-23-6;
+X1;1;LED- Kanal 1;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;
+X2;1;LED- Kanal 2;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;
+X3;1;LED- Kanal 3;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;
+X4;1;LED- Kanal 4;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;
+X5;1;LED- Kanal 5;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;
+X6;1;LED- Kanal 6;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;
+X7;1;LED- Kanal 7;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;
+X8;1;LED- Kanal 8;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;
+X9;1;LED- Kanal 9;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;
+X10;1;LED- Kanal 10;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;
+X11;1;LED- Kanal 11;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;
+X12,X13;2;PGND M4;MountingHole_4.3mm_M4_Pad_Via;
+X14;1;12V Step-down;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;

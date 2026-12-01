@@ -8,3 +8,15 @@ secrets.yaml
 # Hersteller-Downloads (groß, jederzeit neu ladbar, siehe cad/README.md)
 cad/hersteller/
 *.sc.bak
+
+# Platinen: Zwischendateien
+pcb/**/*.dsn
+pcb/**/*.ses
+pcb/**/*_drc.json
+pcb/*/vorschau.svg
+pcb/*/oben.svg
+pcb/*/oben_farbe.svg
+pcb/**/*.kicad_prl
+pcb/**/*-backups/
+pcb/**/*.lck
+pcb/__pycache__/

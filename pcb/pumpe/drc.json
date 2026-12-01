@@ -1,0 +1,1132 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-01T22:16:31",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "pumpe_geroutet.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Footprint F1",
+                    "pos": {
+                        "x": 9.0,
+                        "y": 34.0
+                    },
+                    "uuid": "09088c0b-82b7-4763-818a-8a59e58c4763"
+                },
+                {
+                    "description": "Footprint D1",
+                    "pos": {
+                        "x": 30.0,
+                        "y": 12.0
+                    },
+                    "uuid": "8c52e0bd-fe9b-4f4d-9ef7-3af87bb4af36"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Durchsteckpad 2 [+12V_F] von D1",
+                    "pos": {
+                        "x": 14.76,
+                        "y": 12.0
+                    },
+                    "uuid": "4a3f5507-37f9-4d05-b0e7-f2469e322453"
+                },
+                {
+                    "description": "Footprint F1",
+                    "pos": {
+                        "x": 9.0,
+                        "y": 34.0
+                    },
+                    "uuid": "09088c0b-82b7-4763-818a-8a59e58c4763"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Footprint C6",
+                    "pos": {
+                        "x": 109.0,
+                        "y": 88.0
+                    },
+                    "uuid": "28255848-40ed-4225-a9b6-b972bed41052"
+                },
+                {
+                    "description": "Footprint J4",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 92.0
+                    },
+                    "uuid": "7cedaa06-7426-4420-8fc6-a5feea078be1"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Footprint J7",
+                    "pos": {
+                        "x": 138.0,
+                        "y": 92.0
+                    },
+                    "uuid": "42a750a7-8868-4f05-bdf1-3d7d7ac7f9ff"
+                },
+                {
+                    "description": "Footprint H4",
+                    "pos": {
+                        "x": 146.0,
+                        "y": 96.0
+                    },
+                    "uuid": "fcdda64f-aa36-448c-8588-66f3bd42b572"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Footprint J5",
+                    "pos": {
+                        "x": 120.0,
+                        "y": 92.0
+                    },
+                    "uuid": "6179055f-95ff-4a48-bb27-d4fb6466ff64"
+                },
+                {
+                    "description": "Footprint J6",
+                    "pos": {
+                        "x": 128.0,
+                        "y": 92.0
+                    },
+                    "uuid": "bb5adf55-9015-4904-8181-43292c31160d"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Durchsteckpad 2 [RS485_RX] von J6",
+                    "pos": {
+                        "x": 125.46,
+                        "y": 92.0
+                    },
+                    "uuid": "5016f477-8ab2-4bee-98d3-406ad96455b6"
+                },
+                {
+                    "description": "Footprint J5",
+                    "pos": {
+                        "x": 120.0,
+                        "y": 92.0
+                    },
+                    "uuid": "6179055f-95ff-4a48-bb27-d4fb6466ff64"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Durchsteckpad 3 [GND] von J6",
+                    "pos": {
+                        "x": 122.92,
+                        "y": 92.0
+                    },
+                    "uuid": "927e46c5-1070-4ac3-a2fc-30c2b2354531"
+                },
+                {
+                    "description": "Footprint J5",
+                    "pos": {
+                        "x": 120.0,
+                        "y": 92.0
+                    },
+                    "uuid": "6179055f-95ff-4a48-bb27-d4fb6466ff64"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Durchsteckpad 2 [GND] von J5",
+                    "pos": {
+                        "x": 122.5,
+                        "y": 92.0
+                    },
+                    "uuid": "e363fea4-a4e3-4670-bce4-c2074474dcc8"
+                },
+                {
+                    "description": "Footprint J6",
+                    "pos": {
+                        "x": 128.0,
+                        "y": 92.0
+                    },
+                    "uuid": "bb5adf55-9015-4904-8181-43292c31160d"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Footprint C7",
+                    "pos": {
+                        "x": 130.0,
+                        "y": 53.0
+                    },
+                    "uuid": "872499b8-e714-4026-9d23-35982b01921e"
+                },
+                {
+                    "description": "Footprint R5",
+                    "pos": {
+                        "x": 118.0,
+                        "y": 53.0
+                    },
+                    "uuid": "b6c72ff9-a3b8-45f2-a4f5-87122b327ce6"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Durchsteckpad 2 [NOTAUS] von R5",
+                    "pos": {
+                        "x": 128.16,
+                        "y": 53.0
+                    },
+                    "uuid": "f3ab46ef-5b7d-4e78-90ac-ce010a36e19b"
+                },
+                {
+                    "description": "Footprint C7",
+                    "pos": {
+                        "x": 130.0,
+                        "y": 53.0
+                    },
+                    "uuid": "872499b8-e714-4026-9d23-35982b01921e"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Footprint C7",
+                    "pos": {
+                        "x": 130.0,
+                        "y": 53.0
+                    },
+                    "uuid": "872499b8-e714-4026-9d23-35982b01921e"
+                },
+                {
+                    "description": "Footprint R3",
+                    "pos": {
+                        "x": 118.0,
+                        "y": 47.0
+                    },
+                    "uuid": "e3787214-f633-4c0b-bfdc-119e3f3d8db7"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Durchsteckpad 2 [LED_DIN] von R3",
+                    "pos": {
+                        "x": 128.16,
+                        "y": 47.0
+                    },
+                    "uuid": "8f4beb28-405f-4f1e-94c8-95fea08c4af3"
+                },
+                {
+                    "description": "Footprint C7",
+                    "pos": {
+                        "x": 130.0,
+                        "y": 53.0
+                    },
+                    "uuid": "872499b8-e714-4026-9d23-35982b01921e"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "Leiterbahnbreite (Einschränkungen aus Platinenkonfiguration min Breite 0,2000 mm; tatsächlich 0,1874 mm)",
+            "items": [
+                {
+                    "description": "Leiterbahn [SCL] auf F.Cu, Länge 5,5772 mm",
+                    "pos": {
+                        "x": 65.3728,
+                        "y": 90.8241
+                    },
+                    "uuid": "b345edcf-fe42-4975-b815-ec11230cf903"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Verbindung der Wärmefalle zur Zone unvollständig (Lage B.Cu; 1 Stege zu isolierter Insel verbunden)",
+            "items": [
+                {
+                    "description": "Zone \"GND_unten\" [GND] auf B.Cu, Priorität 0",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2731b542-0c71-4e53-b21b-77ddbb8b4807"
+                },
+                {
+                    "description": "Durchsteckpad 16 [GND] von U2",
+                    "pos": {
+                        "x": 56.7,
+                        "y": 31.78
+                    },
+                    "uuid": "156d6dd4-4cae-4b85-b913-940757d4432c"
+                }
+            ],
+            "severity": "error",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "Verbindung der Wärmefalle zur Zone unvollständig (Lage F.Cu; Zone min. Steganzahl 2; tatsächlich 1)",
+            "items": [
+                {
+                    "description": "Zone \"GND_oben\" [GND] auf F.Cu, Priorität 0",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "7b4812fa-8f3d-4f8f-8d69-032a96df3ca1"
+                },
+                {
+                    "description": "Durchsteckpad 1 [GND] von J2",
+                    "pos": {
+                        "x": 70.0,
+                        "y": 92.0
+                    },
+                    "uuid": "985e5c2c-8ea8-4d60-b373-a203c8284281"
+                }
+            ],
+            "severity": "error",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "Verbindung der Wärmefalle zur Zone unvollständig (Lage B.Cu; Zone min. Steganzahl 2; tatsächlich 1)",
+            "items": [
+                {
+                    "description": "Zone \"GND_unten\" [GND] auf B.Cu, Priorität 0",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2731b542-0c71-4e53-b21b-77ddbb8b4807"
+                },
+                {
+                    "description": "Durchsteckpad 3 [GND] von U3",
+                    "pos": {
+                        "x": 70.0,
+                        "y": 19.08
+                    },
+                    "uuid": "b8036e57-2ed4-47b6-8c00-998d4819604d"
+                }
+            ],
+            "severity": "error",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "Verbindung der Wärmefalle zur Zone unvollständig (Lage F.Cu; Zone min. Steganzahl 2; tatsächlich 1)",
+            "items": [
+                {
+                    "description": "Zone \"GND_oben\" [GND] auf F.Cu, Priorität 0",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "7b4812fa-8f3d-4f8f-8d69-032a96df3ca1"
+                },
+                {
+                    "description": "Durchsteckpad 16 [GND] von U3",
+                    "pos": {
+                        "x": 82.7,
+                        "y": 31.78
+                    },
+                    "uuid": "04f249b6-1253-47d0-9b99-e161fa1bd913"
+                }
+            ],
+            "severity": "error",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Abschnitt auf Edge.Cuts",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "uuid": "5c31c72e-58b3-4acc-8d3a-1a8781067cb2"
+                },
+                {
+                    "description": "Referenzfeld von H2",
+                    "pos": {
+                        "x": 146.0,
+                        "y": -0.15
+                    },
+                    "uuid": "a437331a-f259-4204-9836-30261e94cd4d"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Abschnitt auf Edge.Cuts",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "uuid": "5c31c72e-58b3-4acc-8d3a-1a8781067cb2"
+                },
+                {
+                    "description": "Referenzfeld von H1",
+                    "pos": {
+                        "x": 4.0,
+                        "y": -0.15
+                    },
+                    "uuid": "d96de1e2-38d6-4055-87b1-3365bd18ffff"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Bohrloch zu dicht an anderem Loch (Einschränkungen aus Platinenkonfiguration min 0,5000 mm; tatsächlich 0,0000 mm)",
+            "items": [
+                {
+                    "description": "Durchsteckpad 3 [GND] von J6",
+                    "pos": {
+                        "x": 122.92,
+                        "y": 92.0
+                    },
+                    "uuid": "927e46c5-1070-4ac3-a2fc-30c2b2354531"
+                },
+                {
+                    "description": "Durchsteckpad 2 [GND] von J5",
+                    "pos": {
+                        "x": 122.5,
+                        "y": 92.0
+                    },
+                    "uuid": "e363fea4-a4e3-4670-bce4-c2074474dcc8"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Die aktuelle Konfiguration enthält die Footprint-Bibliothek \"aquarium\" nicht",
+            "items": [
+                {
+                    "description": "Footprint U2",
+                    "pos": {
+                        "x": 44.0,
+                        "y": 14.0
+                    },
+                    "uuid": "3bfb791e-badd-40df-b1e8-db8c9bd85cf3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Die aktuelle Konfiguration enthält die Footprint-Bibliothek \"aquarium\" nicht",
+            "items": [
+                {
+                    "description": "Footprint U1",
+                    "pos": {
+                        "x": 10.0,
+                        "y": 66.0
+                    },
+                    "uuid": "637e2642-4d87-4db9-a8cb-3dd45582ccd3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Die aktuelle Konfiguration enthält die Footprint-Bibliothek \"aquarium\" nicht",
+            "items": [
+                {
+                    "description": "Footprint U3",
+                    "pos": {
+                        "x": 70.0,
+                        "y": 14.0
+                    },
+                    "uuid": "994974c2-af40-4afa-a8aa-7fc07e015797"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Die aktuelle Konfiguration enthält die Footprint-Bibliothek \"aquarium\" nicht",
+            "items": [
+                {
+                    "description": "Footprint U5",
+                    "pos": {
+                        "x": 122.0,
+                        "y": 14.0
+                    },
+                    "uuid": "afea3ba0-4628-4484-960d-2e6cce777170"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Die aktuelle Konfiguration enthält die Footprint-Bibliothek \"aquarium\" nicht",
+            "items": [
+                {
+                    "description": "Footprint U4",
+                    "pos": {
+                        "x": 96.0,
+                        "y": 14.0
+                    },
+                    "uuid": "b9d42891-89fc-4997-b335-dbcd683d3b2d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Die aktuelle Konfiguration enthält die Footprint-Bibliothek \"aquarium\" nicht",
+            "items": [
+                {
+                    "description": "Footprint U6",
+                    "pos": {
+                        "x": 20.0,
+                        "y": 45.0
+                    },
+                    "uuid": "e4e8ecde-ac70-4f25-9bcb-282efae78f13"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Rechteck von J4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 97.44,
+                        "y": 89.54
+                    },
+                    "uuid": "e0e67892-e338-4d9e-9fbf-1c9720f25de1"
+                },
+                {
+                    "description": "Abschnitt von C6 auf F.Silkscreen",
+                    "pos": {
+                        "x": 106.846,
+                        "y": 89.935241
+                    },
+                    "uuid": "e7b12ce4-1d12-41e3-aca1-093cf7a13343"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Abschnitt von C6 auf F.Silkscreen",
+                    "pos": {
+                        "x": 106.846,
+                        "y": 89.935241
+                    },
+                    "uuid": "e7b12ce4-1d12-41e3-aca1-093cf7a13343"
+                },
+                {
+                    "description": "Rechteck von J4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 105.75,
+                        "y": 89.55
+                    },
+                    "uuid": "f31cc170-42ee-4529-8144-6c16edc0d480"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Rechteck von J4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 97.44,
+                        "y": 89.54
+                    },
+                    "uuid": "e0e67892-e338-4d9e-9fbf-1c9720f25de1"
+                },
+                {
+                    "description": "Abschnitt von C6 auf F.Silkscreen",
+                    "pos": {
+                        "x": 107.161,
+                        "y": 90.250241
+                    },
+                    "uuid": "f28802db-250c-463d-ae03-83cc64ee1845"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Abschnitt von C6 auf F.Silkscreen",
+                    "pos": {
+                        "x": 107.161,
+                        "y": 90.250241
+                    },
+                    "uuid": "f28802db-250c-463d-ae03-83cc64ee1845"
+                },
+                {
+                    "description": "Rechteck von J4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 105.75,
+                        "y": 89.55
+                    },
+                    "uuid": "f31cc170-42ee-4529-8144-6c16edc0d480"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Kreis von C6 auf F.Silkscreen",
+                    "pos": {
+                        "x": 109.0,
+                        "y": 86.75
+                    },
+                    "uuid": "c60511c7-367d-4d1a-9b8c-e26887f158af"
+                },
+                {
+                    "description": "Rechteck von J4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 97.44,
+                        "y": 89.54
+                    },
+                    "uuid": "e0e67892-e338-4d9e-9fbf-1c9720f25de1"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Kreis von C6 auf F.Silkscreen",
+                    "pos": {
+                        "x": 109.0,
+                        "y": 86.75
+                    },
+                    "uuid": "c60511c7-367d-4d1a-9b8c-e26887f158af"
+                },
+                {
+                    "description": "Rechteck von J4 auf F.Silkscreen",
+                    "pos": {
+                        "x": 105.75,
+                        "y": 89.55
+                    },
+                    "uuid": "f31cc170-42ee-4529-8144-6c16edc0d480"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Abschnitt von J6 auf F.Silkscreen",
+                    "pos": {
+                        "x": 126.73,
+                        "y": 93.38
+                    },
+                    "uuid": "2cd36e9b-24b9-482d-ac38-cf6c5be477b8"
+                },
+                {
+                    "description": "Abschnitt von J5 auf F.Silkscreen",
+                    "pos": {
+                        "x": 124.3,
+                        "y": 91.8
+                    },
+                    "uuid": "fb3eae13-8728-454c-9201-bb46707f8ee5"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Rechteck von J5 auf F.Silkscreen",
+                    "pos": {
+                        "x": 117.44,
+                        "y": 89.54
+                    },
+                    "uuid": "b583338f-7536-4bc4-b7aa-8dc58ab85b40"
+                },
+                {
+                    "description": "Abschnitt von J6 auf F.Silkscreen",
+                    "pos": {
+                        "x": 126.73,
+                        "y": 90.62
+                    },
+                    "uuid": "db6a5e52-6e5c-4959-a307-ca6c5772eddf"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Abschnitt von J6 auf F.Silkscreen",
+                    "pos": {
+                        "x": 126.73,
+                        "y": 93.38
+                    },
+                    "uuid": "2cd36e9b-24b9-482d-ac38-cf6c5be477b8"
+                },
+                {
+                    "description": "Rechteck von J5 auf F.Silkscreen",
+                    "pos": {
+                        "x": 117.44,
+                        "y": 89.54
+                    },
+                    "uuid": "b583338f-7536-4bc4-b7aa-8dc58ab85b40"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Abschnitt von C9 auf F.Silkscreen",
+                    "pos": {
+                        "x": 20.275,
+                        "y": 62.554775
+                    },
+                    "uuid": "1fd21e2c-9064-48df-b9af-900967d17157"
+                },
+                {
+                    "description": "Rechteck von U1 auf F.Silkscreen",
+                    "pos": {
+                        "x": 6.0,
+                        "y": 62.5
+                    },
+                    "uuid": "6adc147c-773a-4d2e-a22e-b4b45197de1b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Abschnitt von C9 auf F.Silkscreen",
+                    "pos": {
+                        "x": 20.525,
+                        "y": 62.804775
+                    },
+                    "uuid": "0967a113-cd72-411a-9228-fc91b390f7e5"
+                },
+                {
+                    "description": "Rechteck von U1 auf F.Silkscreen",
+                    "pos": {
+                        "x": 6.0,
+                        "y": 62.5
+                    },
+                    "uuid": "6adc147c-773a-4d2e-a22e-b4b45197de1b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Kreis von C9 auf F.Silkscreen",
+                    "pos": {
+                        "x": 22.0,
+                        "y": 60.0
+                    },
+                    "uuid": "581900ef-7c3b-4f99-af3c-a23b98dce13e"
+                },
+                {
+                    "description": "Rechteck von U1 auf F.Silkscreen",
+                    "pos": {
+                        "x": 6.0,
+                        "y": 62.5
+                    },
+                    "uuid": "6adc147c-773a-4d2e-a22e-b4b45197de1b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Abschnitt von J5 auf F.Silkscreen",
+                    "pos": {
+                        "x": 125.05,
+                        "y": 91.8
+                    },
+                    "uuid": "60727c25-91c4-4dbc-8558-dc732ba9c175"
+                },
+                {
+                    "description": "Durchsteckpad 2 [RS485_RX] von J6",
+                    "pos": {
+                        "x": 125.46,
+                        "y": 92.0
+                    },
+                    "uuid": "5016f477-8ab2-4bee-98d3-406ad96455b6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Rechteck von J5 auf F.Silkscreen",
+                    "pos": {
+                        "x": 117.44,
+                        "y": 89.54
+                    },
+                    "uuid": "b583338f-7536-4bc4-b7aa-8dc58ab85b40"
+                },
+                {
+                    "description": "Durchsteckpad 2 [RS485_RX] von J6",
+                    "pos": {
+                        "x": 125.46,
+                        "y": 92.0
+                    },
+                    "uuid": "5016f477-8ab2-4bee-98d3-406ad96455b6"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Abschnitt von F1 auf F.Silkscreen",
+                    "pos": {
+                        "x": 13.91,
+                        "y": 11.39
+                    },
+                    "uuid": "e1efe771-eb2c-4479-87a5-472974a5fb09"
+                },
+                {
+                    "description": "Durchsteckpad 2 [+12V_F] von D1",
+                    "pos": {
+                        "x": 14.76,
+                        "y": 12.0
+                    },
+                    "uuid": "4a3f5507-37f9-4d05-b0e7-f2469e322453"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Abschnitt von F1 auf F.Silkscreen",
+                    "pos": {
+                        "x": 13.91,
+                        "y": 34.11
+                    },
+                    "uuid": "14cec199-dcec-4172-97bb-967e65c59c97"
+                },
+                {
+                    "description": "Durchsteckpad 2 [+12V_F] von D1",
+                    "pos": {
+                        "x": 14.76,
+                        "y": 12.0
+                    },
+                    "uuid": "4a3f5507-37f9-4d05-b0e7-f2469e322453"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Referenzfeld von U6",
+                    "pos": {
+                        "x": 20.0,
+                        "y": 45.0
+                    },
+                    "uuid": "fece8d14-aac1-4582-8abb-b3748100dd6c"
+                },
+                {
+                    "description": "Durchsteckpad 1 [+12V] von U6",
+                    "pos": {
+                        "x": 20.0,
+                        "y": 45.0
+                    },
+                    "uuid": "63a39c12-cdef-4b84-a3e8-16ade15ba2ad"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Referenzfeld von U2",
+                    "pos": {
+                        "x": 44.0,
+                        "y": 14.0
+                    },
+                    "uuid": "a6f3d052-0cc6-4083-a44c-cd5c6dbde90d"
+                },
+                {
+                    "description": "Durchsteckpad 1 [EN_BUS] von U2",
+                    "pos": {
+                        "x": 44.0,
+                        "y": 14.0
+                    },
+                    "uuid": "93d5fe39-3c9c-42ea-b53c-f8cac6363159"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Referenzfeld von U4",
+                    "pos": {
+                        "x": 96.0,
+                        "y": 14.0
+                    },
+                    "uuid": "d0e513c5-8ab5-439b-b4a4-2890a321f8fe"
+                },
+                {
+                    "description": "Durchsteckpad 1 [EN_BUS] von U4",
+                    "pos": {
+                        "x": 96.0,
+                        "y": 14.0
+                    },
+                    "uuid": "31e4ae43-26c6-4934-9869-9f832c7f1ac4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Referenzfeld von U5",
+                    "pos": {
+                        "x": 122.0,
+                        "y": 14.0
+                    },
+                    "uuid": "4f393c41-6bc3-40ef-9b50-b705a82cb28a"
+                },
+                {
+                    "description": "Durchsteckpad 1 [EN_BUS] von U5",
+                    "pos": {
+                        "x": 122.0,
+                        "y": 14.0
+                    },
+                    "uuid": "2ce37988-0b41-4f6d-9d5d-836ae090926b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Abschnitt von C7 auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.63,
+                        "y": 53.12
+                    },
+                    "uuid": "5ea2b640-2a92-4851-88b3-3c6c19825a07"
+                },
+                {
+                    "description": "Durchsteckpad 2 [NOTAUS] von R5",
+                    "pos": {
+                        "x": 128.16,
+                        "y": 53.0
+                    },
+                    "uuid": "f3ab46ef-5b7d-4e78-90ac-ce010a36e19b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Abschnitt von C7 auf F.Silkscreen",
+                    "pos": {
+                        "x": 128.967,
+                        "y": 53.12
+                    },
+                    "uuid": "e9227afe-c3f9-46c1-a5d9-c84da543317d"
+                },
+                {
+                    "description": "Durchsteckpad 2 [NOTAUS] von R5",
+                    "pos": {
+                        "x": 128.16,
+                        "y": 53.0
+                    },
+                    "uuid": "f3ab46ef-5b7d-4e78-90ac-ce010a36e19b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Referenzfeld von U1",
+                    "pos": {
+                        "x": 10.0,
+                        "y": 66.0
+                    },
+                    "uuid": "5b97fd8d-8d10-4c89-b803-2c8d2936fdf8"
+                },
+                {
+                    "description": "Durchsteckpad 19 [+5V] von U1",
+                    "pos": {
+                        "x": 10.0,
+                        "y": 66.0
+                    },
+                    "uuid": "8d118c25-3527-4460-a177-53f4b5cae651"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Referenzfeld von U3",
+                    "pos": {
+                        "x": 70.0,
+                        "y": 14.0
+                    },
+                    "uuid": "bff69986-7f91-4096-aafd-ffe12694d25a"
+                },
+                {
+                    "description": "Durchsteckpad 1 [EN_BUS] von U3",
+                    "pos": {
+                        "x": 70.0,
+                        "y": 14.0
+                    },
+                    "uuid": "9f831559-8c0f-4e4a-9900-1d5e3a2b04b7"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}

@@ -43,6 +43,14 @@ def elko(x, y1, y2):
     a(f'<path d="M {x-10} {m+6} Q {x} {m+1} {x+10} {m+6}" fill="none" stroke="{SCHWARZ}" stroke-width="2.5"/>')
     line(x, m + 4, x, y2, BLAU); text(x - 14, m - 6, "+", 11, "middle")
 
+def diode(x1, x2, y, name, c=ROT, unten=False):
+    """Diode waagerecht, Anode links (x1), Kathode rechts (x2)."""
+    m = (x1 + x2) / 2
+    line(x1, y, m - 8, y, c); line(m + 8, y, x2, y, c)
+    a(f'<path d="M {m-8} {y-8} L {m-8} {y+8} L {m+6} {y} Z" fill="{SCHWARZ}"/>')
+    line(m + 7, y - 8, m + 7, y + 8, SCHWARZ, 2.5)
+    text(m, y + 22 if unten else y - 12, name, 10, "middle", c)
+
 a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Arial, Helvetica, sans-serif">')
 a(f'<rect width="{W}" height="{H}" fill="white"/>')
 text(20, 32, "Dosierpumpe: Schaltplan (4 × Schlauchpumpe, TMC2209 per UART, ESP32 DevKitC V4)", 20, weight="bold")
@@ -54,14 +62,21 @@ rect(20, 80, 180, 96, fill="#fafafa"); text(110, 104, "Netzteil 12 V", 14, "midd
 text(110, 122, "mind. 2 A (3 A Reserve)", 11, "middle", GRAU); text(110, 138, "nur ein Motor läuft", 11, "middle", GRAU)
 line(200, 110, 230, 110, ROT, 3); rect(230, 103, 40, 14, ROT); line(230, 110, 270, 110, ROT, 1.5)
 text(250, 96, "F1 3 A träge", 11, "middle", ROT)
-line(270, 110, 330, 110, ROT, 3); netz(330, 110, "+12V", ROT)
-line(200, 160, 330, 160, BLAU, 3); netz(330, 160, "GND", BLAU)
-text(30, 196, "X1: Schraubklemme auf der Platine", 11, c=GRAU)
+diode(270, 330, 110, "D1 SB560", unten=True)
+line(330, 110, 400, 110, ROT, 3); netz(400, 110, "+12V", ROT)
+line(200, 160, 400, 160, BLAU, 3); netz(400, 160, "GND", BLAU)
+dot(350, 110, ROT); dot(350, 160, BLAU); elko(350, 110, 160); text(306, 140, "C5 470 µF", 9, "end")
+dot(380, 110, ROT); dot(380, 160, BLAU)
+line(380, 110, 380, 126, ROT); line(380, 144, 380, 160, BLAU)
+a(f'<path d="M 372 144 L 388 144 L 380 130 Z" fill="{SCHWARZ}"/>'); line(372, 128, 388, 128, SCHWARZ, 2.5)
+text(392, 140, "TVS", 9)
+text(30, 196, "X1: Schraubklemme auf der Platine. F1 und D1 in der Zuleitung, C5 25 V und TVS P6KE15A an X1.", 11, c=GRAU)
 
 rect(100, 230, 180, 80, fill="#fafafa"); text(190, 256, "Step-down", 14, "middle", weight="bold")
-text(190, 274, "12 V → 5 V, mind. 1 A", 11, "middle", GRAU); text(190, 290, "vor Anschluss auf 5,0 V stellen", 11, "middle", GRAU)
+text(190, 274, "12 V → 5 V, mind. 1 A", 11, "middle", GRAU); text(190, 290, "auf 5,3 V stellen, Poti lackieren", 11, "middle", GRAU)
 netz(100, 250, "+12V", ROT, rechts=False); netz(100, 290, "GND", BLAU, rechts=False)
-line(280, 260, 320, 260, ROT); netz(320, 260, "+5V", ROT)
+diode(280, 340, 260, "D2 1N5822"); netz(340, 260, "+5V", ROT)
+text(190, 326, "D2 verhindert Rückspeisung, wenn USB steckt.", 10, "middle", GRAU)
 
 # ------------------------------------------------------------ ESP32
 EX, EY, EB, EH = 430, 300, 230, 470
@@ -153,13 +168,19 @@ for k in range(4):
     line(bx - (10 if k == 0 else 14), LY + 20, bx, LY + 20, "#0097a7")
 text(LX - 40, LY + 62, "DIN → DOUT → …, eine LED pro Kanal", 10, c=GRAU)
 netz(LX + 70, LY + 86, "+5V", ROT); netz(LX + 170, LY + 86, "GND", BLAU)
+elko(LX + 250, LY + 70, LY + 110); text(LX + 264, LY + 94, "C6 220 µF / 10 V an J4", 10)
+netz(LX + 250, LY + 70, "+5V", ROT); masse(LX + 250, LY + 110)
 
 # ------------------------------------------------------------ Not-Aus
 NX, NY = 1380, 930
 netz(NX - 60, NY - 30, "+3V3", ORANGE, rechts=False)
 r_v(NX - 60, NY - 30, NY + 20, "R4 10 kΩ", PINK)
 line(NX - 60, NY + 20, NX + 40, NY + 20, PINK); dot(NX - 60, NY + 20, PINK)
-netz(NX - 60, NY + 46, "NOTAUS", PINK, rechts=False); line(NX - 60, NY + 20, NX - 60, NY + 46, PINK)
+line(NX - 60, NY + 20, NX - 60, NY + 46, PINK)
+r_h(NX - 160, NX - 60, NY + 46, "R5 1 kΩ", PINK); netz(NX - 160, NY + 46, "NOTAUS", PINK, rechts=False)
+line(NX - 130, NY + 46, NX - 130, NY + 56, PINK); dot(NX - 130, NY + 46, PINK)
+line(NX - 140, NY + 56, NX - 120, NY + 56, SCHWARZ, 2.5); line(NX - 140, NY + 62, NX - 120, NY + 62, SCHWARZ, 2.5)
+masse(NX - 130, NY + 62); text(NX - 116, NY + 64, "100 nF", 9)
 line(NX + 40, NY + 20, NX + 60, NY + 20, PINK)
 a(f'<circle cx="{NX+62}" cy="{NY+20}" r="3" fill="white" stroke="{SCHWARZ}" stroke-width="2"/>')
 a(f'<circle cx="{NX+112}" cy="{NY+20}" r="3" fill="white" stroke="{SCHWARZ}" stroke-width="2"/>')

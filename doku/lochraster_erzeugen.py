@@ -105,8 +105,8 @@ def x2(c, r1, r2, seite):
         text(X(c) + 16, Y(r2) + 4, "GND", 11, c=BLAU, weight="bold")
 
 # GND-Einspeisung an beiden Enden der Schiene (je 2 × 2,5 mm² zum Netzteil −V)
-x2(62, 22, 26, "rechts")
-bruecke([(62, 22), (62, 26)], BLAU, 9)
+x2(62, 24, 26, "rechts")              # Raster 5,08 mm = 2 Löcher; Pin 24 sitzt auf der Schiene
+bruecke([(62, 24), (62, 26)], BLAU, 9)
 text(X(62) + 16, Y(24) - 2, "X2b", 10, c=BLAU, weight="bold")
 text(X(62) + 16, Y(24) + 10, "2 × 2,5 mm² → −V", 10, c=BLAU)
 x2(J1, 18, 20, "links")
@@ -121,6 +121,12 @@ for i, l in enumerate(j1):
     text(X(J1) - 12, Y(25 + i) + 4, l, 10, "end", "#111")
 text(X(J1) + 12, Y(37) + 8, "J1 → ESP32 (Stiftleiste 1 × 12)", 11, weight="bold")
 bruecke([(J1, RAIL), (J1, 25)], BLAU, 4)                        # J1-GND an die Schiene
+# SD−: Anschluss für Step-down IN− (Litze 0,5 mm²), Sternpunkt neben J1-GND.
+# Keine eigene GND-Leitung vom Step-down zum Netzteil (sonst Masseschleife).
+bruecke([(2, 22), (2, RAIL)], BLAU, 4)
+loet(2, 22, BLAU)
+text(X(0) - P - 4, Y(22) + 4, "SD− →", 10, "end", BLAU, "bold")
+a(f'<line x1="{X(0)-P}" y1="{Y(22)}" x2="{X(2)}" y2="{Y(22)}" stroke="{BLAU}" stroke-width="1" stroke-dasharray="3,2"/>')
 
 # ------------------------------------------------------------ Kanäle
 for k in range(KANAELE):
@@ -150,9 +156,9 @@ for k in range(KANAELE):
 ly = Y(RE - 1) + 40
 text(20, ly, "Legende", 14, weight="bold")
 leg = [
-    (BLAU, 9, None, "GND (Schiene Kupferdraht 2,5 mm², Source-Anschlüsse 1,5 mm²)"),
+    (BLAU, 9, None, "GND (Schiene und Brücken an X2a/X2b Kupferdraht 2,5 mm², Source-Anschlüsse 1,5 mm²)"),
     (DUNKEL, 6, None, "Drain-Leitung LED− (Draht mind. 0,75 mm², 2,5 A)"),
-    (GRUEN, 3, None, "Signal vom ESP32 (dünner Draht, z. B. Silberdraht 0,5 mm)"),
+    (GRUEN, 3, None, "Signal vom ESP32 (isolierter Draht, z. B. Wire-Wrap: die Reihen liegen dicht nebeneinander)"),
     ("#7b1fa2", 3, None, "Gate-Knoten (Gate, 10 kΩ, 100 Ω)"),
 ]
 for i, (c, w, dash, t) in enumerate(leg):
@@ -170,6 +176,8 @@ hinw = [
     "• J1 → ESP32: GND und G1–G11 an die GPIOs laut Tabelle. 5 V kommt direkt vom Step-down (neben der Platine).",
     "• Zwei Kanäle für einen Streifen über 30 W: beide LED−-Klemmen an den Streifen, in der Firmware koppeln.",
     "• GND an beiden Enden einspeisen (X2a und X2b, je 2 × 2,5 mm²). Drei Befestigungslöcher M3 am Rand.",
+    "• Step-down IN− nur an SD− (Sternpunkt bei J1), keine eigene Leitung zum Netzteil. Litzen mit Aderendhülsen.",
+    "• Erster Test: Kanal auf 100 % bei 2,5 A, Spannung Drain–Source messen: höchstens 0,10 V.",
 ]
 for i, t in enumerate(hinw):
     text(hx, ly + 22 + i * 20, t, 12)

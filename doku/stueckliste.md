@@ -52,7 +52,11 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ☐ | 1 | Netzteil | 12 V, mind. 2 A (3 A mit Reserve) | Motoren | kaufen |
 | ☐ | 1 | DC-Einbaubuchse | passend zum Netzteilstecker (meist 5,5/2,1 mm) | Anschluss | kaufen |
 | ☐ | 1 | Sicherung mit Halter | Feinsicherung 3 A träge, 5×20 mm | Schutz der 12-V-Leitung | kaufen |
-| ☐ | 1 | Step-down-Wandler | 12 V → 5 V, mind. 1 A (z. B. MP1584 oder LM2596) | Versorgung ESP32 und LEDs | kaufen |
+| ☐ | 1 | Step-down-Wandler | **THT-Platine:** Modul 12 V → 5 V, mind. 1 A (MP1584 oder LM2596), auf 5,3 V stellen, Poti mit Lack sichern, Anschluss über 4 Drähte (U6: IN+, IN−, OUT+, OUT−). **SMD-Platine:** diskret mit TPS54202 (kein Modul nötig) | Versorgung ESP32 und LEDs | kaufen |
+| ☐ | 1 | Schottky-Diode | SB560 (5 A, 60 V), SMD: SS54 | D1, Verpolschutz in der 12-V-Zuleitung | kaufen |
+| ☐ | 1 | Schottky-Diode | 1N5822 (3 A, 40 V), SMD: SS34 | D2, Step-down → ESP32 5V (kein Rückspeisen beim Flashen) | kaufen |
+| ☐ | 1 | Suppressordiode | P6KE15A, SMD: SMBJ15A | D3, Überspannungsschutz an X1 | kaufen |
+| ☐ | 1 | Elko | 470 µF, **35 V** (TVS klemmt bis ca. 22–24 V) | Sammel-Elko C5 an X1 | kaufen |
 
 ## Dosierpumpe: Kleinteile
 
@@ -60,21 +64,24 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 |---|---|---|---|---|---|
 | ☐ | 4 | Elko | 100 µF, mind. 35 V | je einer an VM/GND jedes Treibers | kaufen |
 | ☐ | 2 | Widerstand | 10 kΩ | Pull-up EN (GPIO 13) und Not-Aus (GPIO 34) | kaufen |
-| ☐ | 1 | Widerstand | 1 kΩ | UART-TX zu den Treibern | kaufen |
+| ☐ | 1 | Widerstand | 4,7 kΩ | Ersatz für den EN-Pull-up, falls EN unter 3,0 V liegt | kaufen |
+| ☐ | 2 | Widerstand | 1 kΩ | UART-TX zu den Treibern, Not-Aus-Eingang | kaufen |
+| ☐ | 3 | Kondensator | 100 nF (Keramik) | C7 Not-Aus-Eingang, C8 am ESP32-5V, C15 am Pegelwandler | kaufen |
+| ☐ | 1 | Elko | 22 µF, 16 V | C9 am 5-V-Pin des ESP32 | kaufen |
+| ☐ | 1 | Widerstand | 100 kΩ | R14, Pull-down am Pegelwandler-Eingang (WS2812 ruhig beim Reset) | kaufen |
+| ☐ | 1 | Widerstand | 0 Ω | R13 (JP10): GPIO 13 mit EN-Leitung. Für Hardware-Not-Aus entfernen | kaufen |
+| ☐ | 1 | Elko | 220 µF, mind. 10 V | an J4, Versorgung der WS2812 | kaufen |
+| ☐ | 1 | Pegelwandler | 74AHCT125 (DIP-14, THT) bzw. 74AHCT1G125 (SOT-23-5, SMD) | WS2812-Daten auf 5 V (U7). Ohne U7 Lötbrücke JP1 schließen | kaufen |
 | ☐ | 1 | Widerstand | 330 Ω | Datenleitung WS2812 | kaufen |
-| ☐ | 1 | Lochrasterplatine | Europlatine 160 × 100 mm, Raster 2,54 mm (Layout: `doku/lochraster-dosierpumpe.svg`) | Aufbau | kaufen |
-| ☐ | 4 × 2 | Buchsenleiste | 1×8, Raster 2,54 mm | Steckplätze für die TMC2209 | kaufen |
+| ☐ | 1 | **Platine Dosierpumpe** | geroutet, 150 × 100 mm, 2 Lagen, 1 oz: `pcb/pumpe/fertigung/pumpe_gerber.zip` (THT) oder `pcb/pumpe_smd/fertigung/pumpe_smd_gerber.zip` (SMD, bestückt). Ersetzt das Lochraster-Layout. Siehe `pcb/README.md` | Aufbau | bestellen |
+| ☐ | 4 × 2 | Buchsenleiste | 1×8, Raster 2,54 mm (Reihenabstand 12,7 mm) | Steckplätze für die TMC2209 | kaufen |
 | ☐ | 2 | Buchsenleiste | 1×19, Raster 2,54 mm (DevKitC V4, Abstand 25,4 mm) | Steckplatz ESP32 | kaufen |
 | ☐ | 1 | Schraubklemme | 2-polig, Raster 5,08 mm | X1, 12 V Eingang | kaufen |
-| ☐ | 1 | Stiftleisten-Set | 2 × 4-polig (OLED, RTC), 2 × 3-polig (LEDs, RS485), 1 × 2-polig (Not-Aus), dazu Dupont-Kabel | J2–J6 | kaufen |
-| ☐ | 1 | Kupferdraht verzinnt | 0,6–0,8 mm, blank | Schienen auf der Unterseite | prüfen |
-| ☐ | 1 | Isolierter Draht | Kupferlack- oder Wire-Wrap-Draht | Signale auf der Platine | prüfen |
+| ☐ | 1 | Stiftleisten und JST-XH | 2 × Stiftleiste 4-polig (J2 OLED, J3 RTC), 1 × Stiftleiste 3-polig (J6 RS485), 3 × JST-XH 2-polig (J5, J7), 1 × JST-XH 3-polig (J4 LEDs), dazu Kabel. **J3: ZS-042 hat umgekehrte Pinfolge (SCL, SDA, VCC, GND), mit Multimeter prüfen** | J2–J7 | kaufen |
 | ☐ | 4 | Steckverbinder 4-polig | JST-XH (Platinenseite stehend) mit passenden Kabeln | Motoranschluss M1–M4 | kaufen |
-| ☐ | 1 | Schaltlitze | 0,25 mm² (Signale) und 0,5 mm² (12 V) | Verdrahtung | prüfen |
+| ☐ | 1 | Schaltlitze | 0,25 mm² (Signale) und 0,5 mm² (12 V zu den Treibern, 5 V und GND des ESP32) | Verdrahtung | prüfen |
 | ☐ | 1 | Gehäuse | spritzwassergeschützt (IP54), mit Kabelverschraubungen | Schutz vor Feuchtigkeit | kaufen |
 
-Optional: 1 × Pegelwandler 74AHCT125, falls die WS2812 mit 3,3-V-Daten
-unzuverlässig laufen.
 
 ## Dosierpumpe: Mechanik und Dosierung
 
@@ -118,22 +125,36 @@ Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
 | ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4, USB-C, mit Antennen-Kit (3er-Pack: 1 Licht, 1 Pumpe, 1 Reserve) | Steuerung | bestellt (2026-12-01) |
-| ☐ | 11 | MOSFET | IRLB8721 (TO-220), Logic-Level | schaltet je einen Streifen | kaufen |
-| ☐ | 11 | Widerstand | 100 Ω | GPIO → Gate | kaufen |
+| ☐ | 11 | MOSFET | IRLB8721 (TO-220, THT-Platine) bzw. IRLR8721 (DPAK, SMD-Platine), Logic-Level, 30 V | schaltet je einen Streifen | kaufen |
+| ☐ | 11 | Widerstand | **220 Ω** (statt 100 Ω: langsameres Abschalten, weniger Spannungsspitze durch die Leitungsinduktivität) | GPIO → Gate | kaufen |
 | ☐ | 11 | Widerstand | 10 kΩ | Gate → GND, Licht beim Start aus | kaufen |
-| ☐ | 1 | Sicherungsverteiler | Kfz-Sicherungsdose, gemeinsames Plus, mind. 12 Plätze | +12 V zu den Streifen | kaufen |
+| ☐ | 1 | Sicherungsverteiler | Kfz-Sicherungsdose, gemeinsames Plus, mind. 12 Plätze, **Summenstrom mind. 40 A, Einspeisung über Gewindebolzen M5/M6** | +12 V zu den Streifen | kaufen |
+| ☐ | 1 | Ringkabelschuh | 6 mm², passend zum Bolzen des Verteilers | Einspeisung Verteiler | kaufen |
+| ☐ | 12 | Flachsteckhülse | 6,3 mm, für 0,5–1,5 mm² | Ausgänge des Verteilers | kaufen |
 | ☐ | 11 | Flachsicherung | 4 A, passend zum Verteiler | je Streifen | kaufen |
 | ☐ | 1 | Flachsicherung | 1 A, passend zum Verteiler | Step-down (F13) | kaufen |
 | ☐ | 1 | Sicherung mit Halter | 40 A träge (z. B. Maxi-Flachsicherung) | Hauptsicherung 12 V | kaufen |
-| ☐ | 13 | Schraubklemme | 2-polig, Raster 5,08 mm, mind. 16 A | X2a, X2b, 11 × LED− | kaufen |
-| ☐ | 1 | Stiftleiste + Dupont-Kabel | 1 × 12, Raster 2,54 mm | J1 zum ESP32 | kaufen |
-| ☐ | 1 | Lochrasterplatine | Europlatine 160 × 100 mm, Raster 2,54 mm | Aufbau | kaufen |
-| ☐ | 1 | Kupferdraht massiv | 2,5 mm², ca. 20 cm | GND-Schiene | prüfen |
-| ☐ | – | Litze | 6 mm² (Zuleitung), 2,5 mm² (GND-Einspeisung, 4 Leitungen), 0,75 mm² (Streifen) | Verdrahtung | prüfen |
+| ☐ | 12 | Schraubklemme | 2-polig, Raster 5,08 mm, mind. 10 A (Datenblatt der gekauften Klemme prüfen) | X1–X11 (LED−), X14 (12 V für Step-down) | kaufen |
+| ☐ | 2 | Buchsenleiste | 1×19, Raster 2,54 mm (DevKitC V4, Abstand 25,4 mm) | ESP32 steckt auf der Platine | kaufen |
+| ☐ | 2 | Ringkabelschuh | M4, für 6 mm² (je Seite 2 × 2,5 mm² vom Netzteil zusammen crimpen) | PGND-Einspeisung X12 und X13 | kaufen |
+| ☐ | 1 | Schrauben-Set | 2 × M4 Schraube, Mutter, Zahnscheibe und Unterlegscheiben, Messing | PGND-Einspeisung | kaufen |
+| ☐ | 1 | Elko | 1000 µF, 25 V | am Sicherungsverteiler, fängt Spannungsspitzen der Streifenleitungen ab | kaufen |
+| ☐ | 1 | **Platine Lichtsteuerung** | geroutet, 160 × 100 mm, 2 Lagen, **2 oz Kupfer** (bei der Bestellung wählen): `pcb/licht/fertigung/licht_gerber.zip` (THT) oder `pcb/licht_smd/fertigung/licht_smd_gerber.zip` (SMD). Ersetzt das Lochraster-Layout. Siehe `pcb/README.md` | Aufbau | bestellen |
+| ☐ | 2 | Kondensator + Elko | 100 nF Keramik (C8), 22 µF / 16 V (C9) | am ESP32-5V-Pin | kaufen |
+| ☐ | – | Litze | 6 mm² (Zuleitung), 2,5 mm² (GND-Einspeisung, 4 Leitungen), 0,75 mm² (Streifen; ab 2 m Länge 1,5 mm²) | Verdrahtung | prüfen |
 | ☐ | – | LED-Streifen | 12 V, bis 30 W pro Kanal | Licht | vorhanden |
 | ☐ | 1 | Netzteil | 12 V, mind. 400 W, geschlossen (z. B. Mean Well LRS-450-12) | Versorgung | kaufen |
-| ☐ | 1 | Step-down-Wandler | 12 V → 5 V, mind. 1 A (MP1584 oder LM2596) | Versorgung ESP32, neben der Platine | kaufen |
+| ☐ | 1 | Step-down-Wandler | 12 V → 5 V, mind. 1 A (MP1584 oder LM2596), auf 5,3 V stellen, Poti mit Lack sichern | Versorgung ESP32, neben der Platine | kaufen |
+| ☐ | 1 | Schottky-Diode | 1N5819 | D3, Verpolschutz vor dem Step-down | kaufen |
+| ☐ | 1 | Schottky-Diode | 1N5822 | D4, Step-down → ESP32 5V (kein Rückspeisen beim Flashen) | kaufen |
 | ☐ | 1 | Gehäuse | mit Kabelverschraubungen | Schutz vor Feuchtigkeit | kaufen |
+
+## Für beide Geräte
+
+| ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
+|---|---|---|---|---|---|
+| ☐ | 1 | Aderendhülsen-Sortiment | 0,5 / 0,75 / 1,5 / 2,5 / 6 mm², mit Crimpzange | Litzen in Schraubklemmen | prüfen |
+| ☐ | 1 | Sicherungslack | oder Nagellack | Poti der Step-downs festlegen | prüfen |
 
 ## Werkzeug (falls nicht vorhanden)
 

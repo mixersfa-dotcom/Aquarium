@@ -1,6 +1,6 @@
 # Verkabelung Dosierpumpe
 
-Stand: 2026-11-29. **Vom Nutzer bestätigt.** Die Pinbelegung steht auch in der CLAUDE.md.
+Stand: 2026-12-01 (elektrische Prüfung eingearbeitet). Pinbelegung **vom Nutzer bestätigt** am 2026-11-29. Die Pinbelegung steht auch in der CLAUDE.md.
 
 ## Bauteile (Vorschlag)
 
@@ -15,9 +15,11 @@ Stand: 2026-11-29. **Vom Nutzer bestätigt.** Die Pinbelegung steht auch in der 
 | Not-Aus-Taster | Pilztaster mit **Öffner** (NC) | Kabelbruch löst ebenfalls Not-Aus aus |
 | Uhrenmodul | RTC DS3231 mit Knopfzelle (I2C) | festgelegt; Uhrzeit ohne WLAN |
 | Netzteil | 12 V, mind. 3 A | Motorversorgung |
-| Spannungswandler | Step-down 12 V → 5 V, mind. 1 A (z. B. LM2596/MP1584) | versorgt den ESP32 |
+| Spannungswandler | Step-down 12 V → 5 V, mind. 1 A (z. B. LM2596/MP1584) | versorgt den ESP32; auf **5,3 V** stellen, Poti danach mit Lack sichern |
 | Kondensatoren | 4 × 100 µF / 35 V Elko | je einer direkt an VM/GND jedes Treibers |
-| Widerstände | 1 × 1 kΩ, 2 × 10 kΩ, 1 × 330 Ω | siehe unten |
+| Kondensatoren | 1 × 470 µF / 25 V, 1 × 220 µF / 10 V, 1 × 100 nF | Sammel-Elko an X1, Elko an J4 (LEDs), Filter am Not-Aus-Eingang |
+| Dioden | SB560 (Verpolschutz), 1N5822 (5 V zum ESP32), P6KE15A (Überspannung an X1) | siehe „Stromversorgung“ |
+| Widerstände | 2 × 1 kΩ, 2 × 10 kΩ, 1 × 330 Ω | siehe unten |
 
 ## Pinbelegung ESP32
 
@@ -35,7 +37,7 @@ serielle Konsole (GPIO 1, 3). GPIO 34–39 sind nur Eingänge.
 | TMC-UART RX | 16 | direkt auf die gemeinsame PDN_UART-Leitung |
 | I2C SDA / SCL | 21 / 22 | OLED SSD1306 (Adresse 0x3C) und RTC DS3231 (0x68) am selben Bus |
 | WS2812 Daten | 23 | über 330 Ω an DIN der ersten LED |
-| Not-Aus-Taster | 34 | Öffner gegen GND, + 10 kΩ Pull-up nach 3,3 V |
+| Not-Aus-Taster | 34 | Öffner gegen GND, + 10 kΩ Pull-up nach 3,3 V, 1 kΩ in Reihe und 100 nF nach GND (Störschutz) |
 | Reserviert für RS485 TX / RX | 14 / 35 | nur falls ESP-NOW nicht zuverlässig ist |
 | Reserve | 36, 39 | frei (nur Eingang) |
 
@@ -76,18 +78,39 @@ StealthChop-Modus ein und kann Fehler (Übertemperatur, Kurzschluss) lesen.
 Das Poti (Vref) auf dem Modul ist dann nicht maßgeblich.
 
 **Prüfen:** Manche TMC2209-Module haben am EN bereits einen eigenen Pull-down.
-Dann würde der 10-kΩ-Pull-up nur eine halbe Spannung ergeben. Vor dem Einbau
-Schaltplan bzw. Datenblatt des konkreten Moduls ansehen.
+Dann würde der 10-kΩ-Pull-up nur eine halbe Spannung ergeben. Mit allen vier
+gesteckten Modulen EN gegen GND messen: mindestens 3,0 V. Liegt der Wert
+darunter, den Pull-up gegen **4,7 kΩ** tauschen.
+
+**Rückfallebene Vref:** Das Poti auf jedem Modul auf ca. 0,6 A stellen. Setzt
+sich ein Treiber während eines Laufs zurück (z. B. Spannungseinbruch), gilt bis
+zur nächsten UART-Einstellung wieder das Poti.
 
 ## Stromversorgung
 
 ```
-12 V Netzteil ──┬──► VM aller 4 TMC2209 (je 100 µF Elko)
-                └──► Step-down 12 V → 5 V ──► ESP32 „VIN“/„5V“
+12 V Netzteil ──[F1 3 A träge]──[D1 SB560]──► X1 (470 µF + TVS P6KE15A)
+   X1 ──┬──► VM aller 4 TMC2209 (je 100 µF Elko)          Litze 0,5 mm²
+        └──► Step-down 12 V → 5,3 V ──[D2 1N5822]──► ESP32 „5V“ und J4 (LEDs, 220 µF)
 ESP32 3,3 V ──────► VIO aller TMC2209, OLED VCC, Pull-ups
 GND: Netzteil, Step-down, ESP32, alle Treiber, OLED, LEDs gemeinsam
-WS2812: 5 V vom Step-down, GND gemeinsam
 ```
+
+- **D1 (Verpolschutz):** Steckt ein Netzteil mit falscher Polung, sperrt die
+  Diode. Sonst wären alle vier Treiber und der Step-down sofort kaputt.
+  Verlust ca. 0,35 W bei 0,7 A, an VM bleiben ca. 11,5 V.
+- **D2 (Rückspeiseschutz):** Beim Flashen steckt USB, während der Step-down
+  läuft. Ohne D2 arbeiten beide Quellen gegeneinander. Hinter D2 liegen ca.
+  4,9 V an, das reicht für ESP32 und LEDs.
+- **12 V nur als isolierte Litze:** Keine blanke 12-V-Schiene neben den
+  Logik-Pins. Eine Lötbrücke von 12 V auf EN oder 3,3 V würde ESP32 und alle
+  Treiber zerstören.
+- **5 V und GND des ESP32** als Litze 0,5 mm², nicht als dünner Draht
+  (bis 0,75 A).
+- **WS2812-Datenpegel:** Der ESP32 liefert 3,3 V, die LEDs erwarten bei 4,9 V
+  etwa 3,4 V. Das klappt meist. Flackern die LEDs oder ist das Kabel zur ersten
+  LED länger als ca. 30 cm, den Pegelwandler 74AHCT125 einsetzen (5 V versorgt,
+  zwischen GPIO 23 und dem 330-Ω-Widerstand).
 
 ## Sicherheitsgedanken in der Verdrahtung
 
@@ -96,6 +119,9 @@ WS2812: 5 V vom Step-down, GND gemeinsam
 - **Not-Aus als Öffner:** Gedrückter Taster *oder* Kabelbruch → Eingang
   geht auf High → Firmware stoppt sofort alle Kanäle und zieht EN auf High.
   Zusätzlich gibt es den Not-Aus-Schalter als Entität in Home Assistant.
+  **Offen:** Der Taster wirkt bisher nur über die Firmware. Ein Not-Aus, der
+  die Treiber auch bei hängender Firmware abschaltet, braucht eine kleine
+  Änderung (Öffner in Reihe zur EN-Leitung). Entscheidung des Nutzers steht aus.
 - **Nur ein Kanal gleichzeitig:** Die Firmware soll die Kanäle nacheinander
   dosieren. Das hält den Strombedarf klein und vermeidet Verwechslungen.
 - **Motoren nie unter Spannung an- oder abstecken.** Das zerstört den
@@ -123,6 +149,12 @@ deutlich unter 1 A. Ein 12-V-Netzteil mit 2 A reicht, 3 A sind Reserve.
 Der TMC2209 braucht bei 0,6 A keinen großen Kühlkörper, ein kleiner aufgeklebter
 schadet nicht.
 
+> **Geroutete Platine:** Für die Pumpe gibt es jetzt eine fertige Leiterplatte
+> (KiCad, THT und SMD) in [`pcb/`](../pcb/README.md). Das Lochraster-Layout
+> unten bleibt als Alternative zum Selbstbau. Auf der Platine steckt der ESP32
+> direkt, der Step-down ist ein Modul (THT) bzw. ein TPS54202 (SMD).
+> Abweichung: Motorstecker Pin 1–4 = OB2, OB1, OA1, OA2 (Spulenpaare 1–2 und 3–4).
+
 ## Schaltplan
 
 Erzeugt von `schaltplan_pumpe_erzeugen.py`. Gleiche Netznamen (Fähnchen) sind
@@ -138,8 +170,9 @@ Europlatine 160 × 100 mm (63 × 39 Löcher), Ansicht von oben. Erzeugt von
 ![Lochraster-Layout Dosierpumpe](lochraster-dosierpumpe.svg)
 
 **Aufbau-Prinzip:**
-- Blanke Brücken auf der Unterseite nur für Leistung: +12-V-Schiene (Reihe 1),
-  GND-Schiene (Reihe 11), Motorspulen, Elkos.
+- Blanke Brücken auf der Unterseite nur für: +12 V am Eingang (Spalte 0–4),
+  GND-Schiene (Reihe 11), Motorspulen, Elkos. **+12 V läuft ab dem Eingang als
+  isolierte Litze 0,5 mm²** zu VM jedes Treibers und zum Step-down.
 - Drei blanke Sammelschienen für die Logik: **EN** (Reihe 12), **UART**
   (Reihe 13), **3,3 V** (Reihe 14), jeweils Spalte 22–60.
 - Alle Signale als **isolierte Drähte** (z. B. Kupferlack- oder
@@ -152,7 +185,11 @@ Europlatine 160 × 100 mm (63 × 39 Löcher), Ansicht von oben. Erzeugt von
 | Teil | Lage (Spalte, Reihe) |
 |---|---|
 | X1 Versorgung 12 V | linker Rand, (0,1) +12 V, (0,3) GND |
-| Step-down 12 → 5 V | Spalte 2–6, Reihe 5–9 (IN+ 2/5, IN− 2/9, OUT+ 6/5, OUT− 6/9) |
+| Eingang | Sammel-Elko 470 µF (2/1 Plus, 2/3 Minus), TVS P6KE15A (4/1 Kathode, 4/3 Anode) |
+| Step-down 12 → 5 V | Spalte 2–6, Reihe 5–9 (IN+ 2/5, IN− 2/9, OUT+ 6/5, OUT− 6/9), Modul über Drahtbeine, Lage schematisch |
+| D2 1N5822 | Reihe 5, Spalte 6 (Anode, OUT+) bis 10 (Kathode, Ring) |
+| Elko 220 µF an J4 | Plus 41/26, Minus 43/26 |
+| 1 kΩ + 100 nF Not-Aus | 1 kΩ Reihe 24, Spalte 55–59; 100 nF Spalte 55, Reihe 24–26 |
 | TMC 1–4 | linke Leiste Spalte 24/34/44/54, rechte Leiste +5, Reihe 2–9 |
 | Elko je Treiber | Spalte +6, Reihe 2 (Plus) und 3 (Minus) |
 | Motorstecker M1–M4 | JST-XH 4-polig, Spalte +7, Reihe 4–7 |
@@ -178,15 +215,17 @@ Europlatine 160 × 100 mm (63 × 39 Löcher), Ansicht von oben. Erzeugt von
 | ESP32 GPIO 17 (TX) | 1 kΩ → UART-Schiene | UART senden |
 | ESP32 GPIO 16 (RX) | UART-Seite des 1 kΩ | UART lesen |
 | ESP32 3V3 | 3,3-V-Schiene | Logik-Versorgung |
-| ESP32 5V | Step-down OUT+ und J4 5 V | 5-V-Versorgung |
-| ESP32 GND | Stecker-GND (Reihe 28) | Masse |
-| Stecker-GND | Haupt-GND (Reihe 11) | Masse |
+| X1 +12 V (3/1) | VM von TMC 1–4 (Litze 0,5 mm², Kette am oberen Rand) | Motorversorgung |
+| X1 +12 V (1/1) | Step-down IN+ (Litze 0,5 mm²) | 5-V-Versorgung |
+| ESP32 5V | Kathode D2 und J4 5 V (Litze 0,5 mm²) | 5-V-Versorgung |
+| ESP32 GND | Stecker-GND (Reihe 28), Litze 0,5 mm² | Masse |
+| Stecker-GND | Haupt-GND (Reihe 11), Litze 0,5 mm² | Masse |
 | je Treiber EN / UART / VIO | EN- / UART- / 3,3-V-Schiene | Treiber-Logik |
 | je Treiber MS1 / MS2 | GND oder 3,3 V laut Adresstabelle | UART-Adresse |
 | ESP32 GPIO 21 / 22 | J2 und J3 SDA / SCL | I2C |
 | J2 / J3 VCC | 3,3-V-Schiene | OLED, RTC |
 | ESP32 GPIO 23 | 330 Ω → J4 DIN | WS2812 |
-| ESP32 GPIO 34 | J5 SIG (mit 10 kΩ nach 3,3 V) | Not-Aus |
+| ESP32 GPIO 34 | 1 kΩ → J5 SIG (mit 10 kΩ nach 3,3 V, 100 nF nach GND) | Not-Aus |
 | ESP32 GPIO 14 / 35 | J6 TX / RX | RS485-Reserve, nur bei Bedarf |
 
 **Reihenfolge beim Löten:**
@@ -194,11 +233,19 @@ Europlatine 160 × 100 mm (63 × 39 Löcher), Ansicht von oben. Erzeugt von
 2. Buchsenleisten (Treiber 2 × 1×8, ESP32 2 × 1×19), Elkos, Stecker,
    Widerstände einlöten. **Elko-Polung beachten.**
 3. Isolierte Drähte nach der Drahtliste ziehen.
-4. Ohne gesteckte Module: Durchgang prüfen (+12 V gegen GND darf **keinen**
-   Durchgang haben), dann 12 V anlegen und den Step-down auf 5,0 V stellen.
-5. Erst dann ESP32 und Treiber stecken. Motoren nie unter Spannung stecken.
+4. Ohne gesteckte Module: Durchgang prüfen. **Kein** Durchgang zwischen je
+   zwei von +12 V, GND, EN, UART und 3,3 V (alle Paare messen). Dann 12 V
+   anlegen, den Step-down auf 5,3 V stellen (hinter D2 ca. 4,9 V) und das Poti
+   mit Lack sichern.
+5. Erst dann ESP32 und Treiber stecken. EN messen (mindestens 3,0 V, sonst
+   4,7 kΩ als Pull-up). Motoren nie unter Spannung stecken.
 
 ## Offene Punkte
+
+- Not-Aus auch ohne Firmware wirksam machen? (Öffner in Reihe zur EN-Leitung,
+  dafür Firmware anpassen.) Entscheidung des Nutzers.
+- Ob das DevKitC aus dem 3er-Pack schon eine Diode zwischen USB und 5V hat,
+  ist unbekannt. D2 wird deshalb immer eingebaut.
 
 - Beim BTT TMC2209 V1.3 vor dem Löten prüfen, ob der EN-Pin einen eigenen
   Pull-down hat (siehe Hinweis oben) und ob der UART-Pin (PDN_UART) direkt

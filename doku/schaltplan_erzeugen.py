@@ -54,11 +54,17 @@ line(210,YGND,1680,YGND,BLAU,4); text(1680,YGND+18,"GND: an beiden Enden der Pla
 # Step-down
 rect(40,250,150,70,fill="#fafafa"); text(115,275,"Step-down",14,"middle",weight="bold"); text(115,293,"12 V → 5 V, mind. 1 A",11,"middle",GRAU)
 text(115,309,"z. B. MP1584 / LM2596",11,"middle",GRAU)
-dot(280,Y12,ROT); sich_v(280,Y12,265,"F13 1 A"); line(280,265,190,265,ROT); text(196,260,"IN+",11,c=ROT)
-line(190,305,210,305,BLAU); dot(210,305,BLAU); text(150,330,"IN− / OUT− an GND",11,c=BLAU)
+dot(280,Y12,ROT); sich_v(280,Y12,265,"F13 1 A"); line(280,265,252,265,ROT); line(228,265,190,265,ROT); text(196,260,"IN+",11,c=ROT)
+# D3 1N5819 Verpolschutz: Anode rechts (F13), Kathode links (Step-down)
+a(f'<path d="M 250 257 L 250 273 L 236 265 Z" fill="{SCHWARZ}"/>'); line(234,257,234,273,SCHWARZ,2.5); line(234,265,228,265,ROT)
+text(242,250,"D3 1N5819",10,"middle",ROT)
+line(190,305,210,305,BLAU); dot(210,305,BLAU); text(118,334,"IN−: nur an die Platinen-GND (SD−)",10,"middle",BLAU)
 # ESP32
 rect(40,380,170,330,fill="#f3f7fb"); text(125,404,"ESP32",15,"middle",weight="bold"); text(125,420,"ESP32-WROOM-32U",11,"middle",GRAU); text(125,434,"DevKitC V4 (Antenne!)",11,"middle",GRAU)
-line(60,320,60,380,ROT); text(66,355,"OUT+ → 5V/VIN",11,c=ROT)
+line(60,320,60,340,ROT); line(60,362,60,380,ROT)
+# D4 1N5822 Rückspeiseschutz: Anode oben (Step-down OUT+), Kathode unten (ESP32 5V)
+a(f'<path d="M 52 342 L 68 342 L 60 356 Z" fill="{SCHWARZ}"/>'); line(52,358,68,358,SCHWARZ,2.5); line(60,358,60,362,ROT)
+text(72,348,"D4 1N5822",10,c=ROT); text(72,362,"OUT+ (5,3 V) → 5V",10,c=ROT)
 line(125,710,125,YGND,BLAU); dot(125,YGND,BLAU); text(131,738,"GND",11,c=BLAU)
 gpios = [16,17,18,19,21,22,23,25,26,27,32]
 for i,g in enumerate(gpios):

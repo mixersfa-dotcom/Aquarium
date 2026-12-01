@@ -77,6 +77,10 @@ Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Disp
 - Akkuspannung: IO34 (ADC, Teiler 1:2).
 - Freie Pins: IO35 und IO39, beide nur als Eingang nutzbar.
 
+### Leiterplatten (2026-12-01, KiCad 10)
+
+Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbstlöten) und SMD (Hersteller bestückt). Der ESP32-DevKitC V4 steckt auf der Platine. Dosierpumpe 150 × 100 mm, 1 oz; Lichtsteuerung 160 × 100 mm, **2 oz**. Sie entstehen aus Skripten (`pumpe_pcb.py`, `licht_pcb.py`, Freerouting, `pruefen.py`, `fertigung.py`). DRC: 0 echte Verstöße. Änderungen an Pins oder Bauteilen immer in den Skripten machen und die Platinen neu erzeugen, Stückliste mitpflegen. Das Lochraster-Layout in `doku/` bleibt als Alternative.
+
 ## Architektur
 
 - Firmware: ESPHome, ein YAML pro Gerät, gemeinsame Teile als Packages.

@@ -2486,14 +2486,14 @@
 <circle cx="990" cy="720" r="7" fill="white" stroke="#888" stroke-width="1.5"/>
 <circle cx="990" cy="300" r="7" fill="white" stroke="#888" stroke-width="1.5"/>
 <polyline points="75,510 990,510" fill="none" stroke="#1565c0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-<rect x="977" y="471" width="22" height="78" rx="2" fill="#2a7de1" opacity="0.85"/>
-<circle cx="986" cy="480" r="4" fill="#ddd" stroke="#555"/>
-<circle cx="990" cy="480" r="4.2" fill="#111"/>
+<rect x="977" y="501" width="22" height="48" rx="2" fill="#2a7de1" opacity="0.85"/>
+<circle cx="986" cy="510" r="4" fill="#ddd" stroke="#555"/>
+<circle cx="990" cy="510" r="4.2" fill="#111"/>
 <circle cx="986" cy="540" r="4" fill="#ddd" stroke="#555"/>
 <circle cx="990" cy="540" r="4.2" fill="#111"/>
-<text x="1006" y="484" font-size="11" text-anchor="start" fill="#1565c0" font-weight="bold">GND</text>
+<text x="1006" y="514" font-size="11" text-anchor="start" fill="#1565c0" font-weight="bold">GND</text>
 <text x="1006" y="544" font-size="11" text-anchor="start" fill="#1565c0" font-weight="bold">GND</text>
-<polyline points="990,480 990,540" fill="none" stroke="#1565c0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+<polyline points="990,510 990,540" fill="none" stroke="#1565c0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
 <text x="1006" y="508" font-size="10" text-anchor="start" fill="#1565c0" font-weight="bold">X2b</text>
 <text x="1006" y="520" font-size="10" text-anchor="start" fill="#1565c0" font-weight="normal">2 × 2,5 mm² → −V</text>
 <rect x="62" y="411" width="22" height="48" rx="2" fill="#2a7de1" opacity="0.85"/>
@@ -2530,6 +2530,10 @@
 <text x="63" y="694" font-size="10" text-anchor="end" fill="#111" font-weight="normal">G11</text>
 <text x="87" y="713" font-size="11" text-anchor="start" fill="#111" font-weight="bold">J1 → ESP32 (Stiftleiste 1 × 12)</text>
 <polyline points="75,510 75,525" fill="none" stroke="#1565c0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+<polyline points="90,480 90,510" fill="none" stroke="#1565c0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+<circle cx="90" cy="480" r="4.2" fill="#1565c0"/>
+<text x="41" y="484" font-size="10" text-anchor="end" fill="#1565c0" font-weight="bold">SD− →</text>
+<line x1="45" y1="480" x2="90" y2="480" stroke="#1565c0" stroke-width="1" stroke-dasharray="3,2"/>
 <rect x="126" y="167" width="48" height="20" rx="2" fill="#2a7de1" opacity="0.85"/>
 <circle cx="135" cy="174" r="4" fill="#ddd" stroke="#555"/>
 <circle cx="135" cy="180" r="4.2" fill="#111"/>
@@ -2917,11 +2921,11 @@
 <polyline points="75,690 870,690 870,540" fill="none" stroke="#2e7d32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
 <text x="20" y="760" font-size="14" text-anchor="start" fill="#111" font-weight="bold">Legende</text>
 <line x1="20" y1="778" x2="60" y2="778" stroke="#1565c0" stroke-width="9"/>
-<text x="70" y="782" font-size="12" text-anchor="start" fill="#111" font-weight="normal">GND (Schiene Kupferdraht 2,5 mm², Source-Anschlüsse 1,5 mm²)</text>
+<text x="70" y="782" font-size="12" text-anchor="start" fill="#111" font-weight="normal">GND (Schiene und Brücken an X2a/X2b Kupferdraht 2,5 mm², Source-Anschlüsse 1,5 mm²)</text>
 <line x1="20" y1="798" x2="60" y2="798" stroke="#333" stroke-width="6"/>
 <text x="70" y="802" font-size="12" text-anchor="start" fill="#111" font-weight="normal">Drain-Leitung LED− (Draht mind. 0,75 mm², 2,5 A)</text>
 <line x1="20" y1="818" x2="60" y2="818" stroke="#2e7d32" stroke-width="3"/>
-<text x="70" y="822" font-size="12" text-anchor="start" fill="#111" font-weight="normal">Signal vom ESP32 (dünner Draht, z. B. Silberdraht 0,5 mm)</text>
+<text x="70" y="822" font-size="12" text-anchor="start" fill="#111" font-weight="normal">Signal vom ESP32 (isolierter Draht, z. B. Wire-Wrap: die Reihen liegen dicht nebeneinander)</text>
 <line x1="20" y1="838" x2="60" y2="838" stroke="#7b1fa2" stroke-width="3"/>
 <text x="70" y="842" font-size="12" text-anchor="start" fill="#111" font-weight="normal">Gate-Knoten (Gate, 10 kΩ, 100 Ω)</text>
 <text x="640" y="760" font-size="14" text-anchor="start" fill="#111" font-weight="bold">Hinweise</text>
@@ -2932,4 +2936,6 @@
 <text x="640" y="862" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• J1 → ESP32: GND und G1–G11 an die GPIOs laut Tabelle. 5 V kommt direkt vom Step-down (neben der Platine).</text>
 <text x="640" y="882" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• Zwei Kanäle für einen Streifen über 30 W: beide LED−-Klemmen an den Streifen, in der Firmware koppeln.</text>
 <text x="640" y="902" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• GND an beiden Enden einspeisen (X2a und X2b, je 2 × 2,5 mm²). Drei Befestigungslöcher M3 am Rand.</text>
+<text x="640" y="922" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• Step-down IN− nur an SD− (Sternpunkt bei J1), keine eigene Leitung zum Netzteil. Litzen mit Aderendhülsen.</text>
+<text x="640" y="942" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• Erster Test: Kanal auf 100 % bei 2,5 A, Spannung Drain–Source messen: höchstens 0,10 V.</text>
 </svg>

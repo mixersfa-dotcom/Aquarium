@@ -28,12 +28,14 @@ def bruecke(pkte, c, w=5):
     pts = " ".join(f"{X(cc)},{Y(rr)}" for cc, rr in pkte)
     a(f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" '
       f'stroke-linejoin="round" opacity="0.85"/>')
-def draht(p1, p2, c, knick=None):
-    """Isolierter Draht von Loch p1 nach p2 (optional über einen Knickpunkt)."""
+def draht(p1, p2, c, knick=None, w=2):
+    """Isolierter Draht von Loch p1 nach p2 (optional über Knickpunkte).
+    w=2: dünner Draht (Signale), w=4: Litze 0,5 mm² (12 V, 5 V, GND)."""
     kn = knick if isinstance(knick, list) else ([knick] if knick else [])
     pk = [p1] + kn + [p2]
     pts = " ".join(f"{X(cc)},{Y(rr)}" for cc, rr in pk)
-    a(f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="2" stroke-dasharray="6,3" '
+    dash = "6,3" if w <= 2 else "10,4"
+    a(f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="{w}" stroke-dasharray="{dash}" '
       f'stroke-linejoin="round" opacity="0.9"/>')
     loet(*p1, c); loet(*p2, c)
 def loet(c, r, col="#111"):
@@ -93,11 +95,27 @@ text(X(0) + 12, Y(1) + 4, "+12V", 10, c=ROT, weight="bold")
 text(X(0) + 12, Y(3) + 4, "GND", 10, c=BLAU, weight="bold")
 text(X(0) - 4, Y(0) - 28, "X1", 11, weight="bold")
 
-# +12-V-Schiene Reihe 1, GND-Schiene Reihe 11
-bruecke([(0, 1), (59, 1)], ROT, 6)
+# +12 V nur am Eingang blank (Spalte 0–4, weit weg von der Logik). Ab dort als
+# isolierte Litze 0,5 mm² zu Step-down und VM der Treiber (keine blanke Schiene
+# neben den Logik-Pins, Prüfbericht K2). GND-Schiene Reihe 11.
+bruecke([(0, 1), (4, 1)], ROT, 6)
+bruecke([(0, 3), (4, 3)], BLAU, 6)
 bruecke([(0, 3), (0, 11), (60, 11)], BLAU, 7)
-text(X(61), Y(1) + 4, "+12 V", 10, c=ROT, weight="bold")
 text(X(61), Y(11) + 4, "GND", 10, c=BLAU, weight="bold")
+# Sammel-Elko 470 µF / 25 V (Plus 2/1, Minus 2/3) und Suppressordiode P6KE15A (Kathode 4/1)
+a(f'<circle cx="{X(2)}" cy="{Y(2)}" r="12" fill="#263238" opacity="0.9"/>')
+text(X(2), Y(2) + 3, "470µ", 7, "middle", "white", "bold")
+loet(2, 1, ROT); loet(2, 3, BLAU)
+a(f'<rect x="{X(4)-5}" y="{Y(1)+4}" width="10" height="{2*P-8}" rx="2" fill="#555"/>')
+a(f'<rect x="{X(4)-5}" y="{Y(1)+4}" width="10" height="4" fill="#ddd"/>')
+text(X(4) + 9, Y(2) + 3, "TVS", 8, "start", "#333", "bold")
+loet(4, 1, ROT); loet(4, 3, BLAU)
+# 12-V-Litze zu VM aller Treiber (oberer Rand, Reihe 0)
+_vm = [3] + [c + 5 for c in (24, 34, 44, 54)]
+for i in range(4):
+    start = (3, 1) if i == 0 else (_vm[i], 2)
+    draht(start, (_vm[i + 1], 2), ROT, knick=[(start[0], 0), (_vm[i + 1], 0)], w=4)
+text(X(61), Y(0) + 4, "+12 V (Litze)", 10, c=ROT, weight="bold")
 
 # Step-down 12 V -> 5 V
 a(f'<rect x="{X(2)-8}" y="{Y(5)-8}" width="{4*P+16}" height="{4*P+16}" rx="3" fill="#2e5d8a" opacity="0.35" stroke="#2e5d8a"/>')
@@ -105,7 +123,7 @@ text(X(4), Y(7) - 2, "Step-down", 9, "middle", "#123", "bold")
 text(X(4), Y(7) + 10, "12→5 V", 9, "middle", "#123")
 for (c, r, l) in ((2, 5, "IN+"), (2, 9, "IN−"), (6, 5, "OUT+"), (6, 9, "OUT−")):
     loet(c, r)
-bruecke([(1, 1), (1, 5), (2, 5)], ROT, 4)       # +12 V -> IN+
+draht((1, 1), (2, 5), ROT, knick=[(1, 5)], w=4)  # +12 V -> IN+ (Litze)
 bruecke([(2, 9), (2, 11)], BLAU, 4)             # IN- -> GND
 bruecke([(6, 9), (6, 11)], BLAU, 4)             # OUT- -> GND
 text(X(1) - 2, Y(5) - 7, "IN+", 8, "end", "#123")
@@ -125,7 +143,7 @@ for i, c in enumerate(BASIS):
     for k, l in enumerate(RECHTS):
         text(X(c + 5) - 9, Y(2 + k) + 4, l, 8, "end", "#1b5e20")
     # Leistung: VM an +12 V, Elko 100 µF, GND über Spalte c+4 zur Schiene
-    bruecke([(c + 5, 1), (c + 5, 2), (c + 6, 2)], ROT, 5)
+    bruecke([(c + 5, 2), (c + 6, 2)], ROT, 5)
     bruecke([(c + 6, 3), (c + 5, 3), (c + 4, 3), (c + 4, 11)], BLAU, 5)
     bruecke([(c + 5, 9), (c + 4, 9)], BLAU, 5)
     a(f'<circle cx="{X(c+6)+7}" cy="{(Y(2)+Y(3))/2}" r="11" fill="#263238" opacity="0.9"/>')
@@ -184,11 +202,18 @@ def esp(name, leiste=None):
     return (E0 + UNTEN.index(name), EB)
 
 # Versorgung
-draht(esp("5V"), (6, 5), ROT, knick=[(2, 13), (7, 13), (7, 5)])        # 5 V vom Step-down
+# Schottky-Diode 1N5822 von Step-down OUT+ (Anode 6/5) nach 10/5 (Kathode):
+# verhindert Rückspeisung, wenn beim Flashen USB steckt (Prüfbericht K3).
+loet(6, 5); loet(10, 5)
+a(f'<line x1="{X(6)}" y1="{Y(5)}" x2="{X(10)}" y2="{Y(5)}" stroke="#777" stroke-width="2"/>')
+a(f'<rect x="{X(7)}" y="{Y(5)-6}" width="{2*P}" height="12" rx="2" fill="#222"/>')
+a(f'<rect x="{X(9)-4}" y="{Y(5)-6}" width="4" height="12" fill="#ddd"/>')
+text(X(8), Y(5) - 9, "1N5822", 8, "middle", "#333")
+draht(esp("5V"), (10, 5), ROT, knick=[(2, 13), (10, 13)], w=4)         # 5 V hinter der Diode
 draht(esp("3V3"), (23, 14), ORANGE, knick=[(23, 23)])                    # 3,3 V auf die Schiene
 draht(esp("13"), (22, 12), LILA, knick=[(6, 12)])                        # EN aller Treiber
-draht((20, EB), (28, 28), BLAU, knick=[(21, EB), (21, 28)])              # ESP-GND an die Stecker-GND
-draht((28, 11), (28, 28), BLAU)                                          # Stecker-GND an die Haupt-GND
+draht((20, EB), (28, 28), BLAU, knick=[(21, EB), (21, 28)], w=4)        # ESP-GND an die Stecker-GND
+draht((28, 11), (28, 28), BLAU, w=4)                                     # Stecker-GND an die Haupt-GND
 
 # STEP / DIR (obere Leiste: über Gassen Reihe 15..19 zu den Treibern)
 oben_wege = [("26", 15, 20, 9, 24), ("25", 16, 21, 8, 24), ("33", 17, 30, 9, 34),
@@ -234,7 +259,13 @@ draht((36, 27), (34, 14), ORANGE, knick=[(36, 24), (34, 24)])
 widerstand(22, 31, 26, "330 Ω")
 x, y = esp("23"); draht((x, y), (22, 31), "#0097a7", knick=[(x, 31)])
 draht((26, 31), (42, 27), "#0097a7", knick=[(42, 31)])
-draht(esp("5V"), (41, 27), ROT, knick=[(2, 32), (41, 32)])
+draht(esp("5V"), (41, 27), ROT, knick=[(2, 32), (41, 32)], w=4)
+# Elko 220 µF / 10 V direkt an J4 (Plus 41/26 an 5 V, Minus 43/26 an GND)
+bruecke([(41, 26), (41, 27)], ROT, 4)
+bruecke([(43, 26), (43, 27)], BLAU, 4)
+a(f'<circle cx="{X(42)}" cy="{Y(26)-2}" r="10" fill="#263238" opacity="0.9"/>')
+text(X(42), Y(26) + 1, "220µ", 7, "middle", "white", "bold")
+loet(41, 26, ROT); loet(43, 26, BLAU)
 
 # Not-Aus (J5) und RS485-Reserve (J6) am rechten Rand
 leiste(62, 24, 2, True, None)
@@ -249,8 +280,14 @@ loet(60, 16); loet(60, 20)
 a(f'<rect x="{X(60)-5}" y="{Y(16)+8}" width="10" height="{4*P-16}" rx="3" fill="#d9c08c" stroke="#7a6a45"/>')
 text(X(60) - 9, Y(18) + 3, "10k", 8, "end", "#444")
 bruecke([(60, 20), (60, 24), (62, 24)], PINK, 4)
-x, y = esp("34"); draht((x, y), (59, 24), PINK, knick=[(x, 22), (57, 22), (57, 24)])
+# Schutz des Eingangs: 1 kΩ in Reihe, 100 nF nach GND (Störungen, ESD)
+x, y = esp("34"); draht((x, y), (55, 24), PINK, knick=[(x, 22), (55, 22)])
+widerstand(55, 24, 59, "1 kΩ")
 draht((59, 24), (60, 24), PINK)
+loet(55, 26)
+a(f'<rect x="{X(55)-6}" y="{Y(24)+5}" width="12" height="{2*P-10}" rx="2" fill="#e0a030" stroke="#7a5a10"/>')
+text(X(55) - 9, Y(25) + 3, "100n", 8, "end", "#444")
+draht((55, 26), (61, 25), BLAU, knick=[(61, 26)])
 x, y = esp("14"); draht((x, y), (62, 27), GRAU, knick=[(x, 21), (58, 21), (58, 27)])
 x, y = esp("35"); draht((x, y), (62, 28), GRAU, knick=[(x, 20), (59, 20), (59, 28)])
 draht((62, 25), (61, 11), BLAU, knick=[(61, 25)])
@@ -261,7 +298,8 @@ bruecke([(60, 11), (61, 11)], BLAU, 7)
 ly = Y(RE - 1) + 44
 text(20, ly, "Legende", 14, weight="bold")
 leg = [
-    (ROT, 6, None, "+12 V (blank, Schiene Reihe 1, Draht 0,75 mm²)"),
+    (ROT, 6, None, "+12 V blank nur am Eingang X1 (Spalte 0–4)"),
+    (ROT, 4, "10,4", "Litze 0,5 mm² isoliert: +12 V zu VM und Step-down, 5 V, GND des ESP32"),
     (BLAU, 7, None, "GND (blank, Schiene Reihe 11 und 37)"),
     (DUNKEL, 4, None, "Motorspulen Treiber → Stecker M1–M4"),
     (LILA, 4, None, "EN-Sammelschiene Reihe 12 (alle Treiber, GPIO 13, 10 kΩ nach 3,3 V)"),
@@ -270,9 +308,9 @@ leg = [
     ("#e65100", 2, "6,3", "STEP (isolierter Draht)"),
     ("#ad1457", 2, "6,3", "DIR (isolierter Draht)"),
     (GRUEN, 2, "6,3", "I2C: SDA 21, SCL 22 (OLED 0x3C, RTC 0x68)"),
-    (ROT, 2, "6,3", "5 V vom Step-down (ESP32 und LEDs)"),
+    (ROT, 4, "10,4", "5 V hinter der Diode 1N5822 (ESP32 und LEDs), Litze 0,5 mm²"),
     ("#0097a7", 2, "6,3", "WS2812-Daten (GPIO 23 über 330 Ω)"),
-    (PINK, 2, "6,3", "Not-Aus (GPIO 34, 10 kΩ nach 3,3 V)"),
+    (PINK, 2, "6,3", "Not-Aus (GPIO 34 über 1 kΩ, 100 nF nach GND, 10 kΩ nach 3,3 V)"),
     (GRAU, 2, "6,3", "RS485-Reserve (GPIO 14/35), nur bei Bedarf"),
 ]
 for i, (c, w, dash, t) in enumerate(leg):
@@ -290,7 +328,11 @@ hinw = [
     "• ESP32 liegt mit USB zum Rand (Flashen). Abstand der Leisten vor dem Löten nachmessen (10 Raster = 25,4 mm).",
     "• STEP/DIR laufen in eigenen Gassen (Reihe 15–19 und 36–38) – isolierte Drähte dürfen sich kreuzen.",
     "• Elko C (100 µF / 35 V): Plus an VM (rot), Minus an GND (blau). Polung beachten!",
-    "• 12 V über Feinsicherung 3 A träge in der Zuleitung zu X1. Step-down vor dem ESP32 auf 5,0 V stellen.",
+    "• Zuleitung: Sicherung 3 A träge, dann Verpolschutz SB560 (Kathode Richtung X1), dann X1.",
+    "• Step-down auf 5,3 V stellen (hinter der Diode ca. 4,9 V), Poti danach mit Lack sichern.",
+    "• Step-down-Modul über Drahtbeine anschließen, Lage im Bild nur schematisch (Module sind größer).",
+    "• Vor dem Stecken der Module: kein Durchgang zwischen +12 V, GND, EN, UART und 3,3 V (alle Paare messen).",
+    "• USB zum Flashen nur stecken, wenn die Diode 1N5822 eingebaut ist (sonst vorher 12 V trennen).",
     "• Motoren nie unter Spannung an- oder abstecken. Das zerstört den TMC2209.",
     "• DS3231 mit CR2032: Ladediode/Widerstand am Modul entfernen (siehe Verkabelung).",
 ]
