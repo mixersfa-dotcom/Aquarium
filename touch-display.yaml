@@ -1087,6 +1087,230 @@ font:
     size: 36
     glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ- "
 
+# Farbe der Lichtkanäle (nur Anzeige auf dem Display). Reihenfolge der
+# Optionen wie LICHT_FARBE_NAME in include/aquarium_ui.h.
+select:
+  - platform: template
+    id: licht_farbe_k1
+    name: "Licht Kanal 1 Farbe"
+    icon: mdi:palette
+    options:
+      - "automatisch (aus Name)"
+      - "Weiß"
+      - "Warmweiß"
+      - "Blau"
+      - "Royalblau"
+      - "Cyan"
+      - "Grün"
+      - "Rot"
+      - "Amber"
+      - "Violett/UV"
+      - "Pink"
+    initial_option: "automatisch (aus Name)"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k2
+    name: "Licht Kanal 2 Farbe"
+    icon: mdi:palette
+    options:
+      - "automatisch (aus Name)"
+      - "Weiß"
+      - "Warmweiß"
+      - "Blau"
+      - "Royalblau"
+      - "Cyan"
+      - "Grün"
+      - "Rot"
+      - "Amber"
+      - "Violett/UV"
+      - "Pink"
+    initial_option: "automatisch (aus Name)"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k3
+    name: "Licht Kanal 3 Farbe"
+    icon: mdi:palette
+    options:
+      - "automatisch (aus Name)"
+      - "Weiß"
+      - "Warmweiß"
+      - "Blau"
+      - "Royalblau"
+      - "Cyan"
+      - "Grün"
+      - "Rot"
+      - "Amber"
+      - "Violett/UV"
+      - "Pink"
+    initial_option: "automatisch (aus Name)"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k4
+    name: "Licht Kanal 4 Farbe"
+    icon: mdi:palette
+    options:
+      - "automatisch (aus Name)"
+      - "Weiß"
+      - "Warmweiß"
+      - "Blau"
+      - "Royalblau"
+      - "Cyan"
+      - "Grün"
+      - "Rot"
+      - "Amber"
+      - "Violett/UV"
+      - "Pink"
+    initial_option: "automatisch (aus Name)"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k5
+    name: "Licht Kanal 5 Farbe"
+    icon: mdi:palette
+    options:
+      - "automatisch (aus Name)"
+      - "Weiß"
+      - "Warmweiß"
+      - "Blau"
+      - "Royalblau"
+      - "Cyan"
+      - "Grün"
+      - "Rot"
+      - "Amber"
+      - "Violett/UV"
+      - "Pink"
+    initial_option: "automatisch (aus Name)"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k6
+    name: "Licht Kanal 6 Farbe"
+    icon: mdi:palette
+    options:
+      - "automatisch (aus Name)"
+      - "Weiß"
+      - "Warmweiß"
+      - "Blau"
+      - "Royalblau"
+      - "Cyan"
+      - "Grün"
+      - "Rot"
+      - "Amber"
+      - "Violett/UV"
+      - "Pink"
+    initial_option: "automatisch (aus Name)"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k7
+    name: "Licht Kanal 7 Farbe"
+    icon: mdi:palette
+    options:
+      - "automatisch (aus Name)"
+      - "Weiß"
+      - "Warmweiß"
+      - "Blau"
+      - "Royalblau"
+      - "Cyan"
+      - "Grün"
+      - "Rot"
+      - "Amber"
+      - "Violett/UV"
+      - "Pink"
+    initial_option: "automatisch (aus Name)"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k8
+    name: "Licht Kanal 8 Farbe"
+    icon: mdi:palette
+    options:
+      - "automatisch (aus Name)"
+      - "Weiß"
+      - "Warmweiß"
+      - "Blau"
+      - "Royalblau"
+      - "Cyan"
+      - "Grün"
+      - "Rot"
+      - "Amber"
+      - "Violett/UV"
+      - "Pink"
+    initial_option: "automatisch (aus Name)"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k9
+    name: "Licht Kanal 9 Farbe"
+    icon: mdi:palette
+    options:
+      - "automatisch (aus Name)"
+      - "Weiß"
+      - "Warmweiß"
+      - "Blau"
+      - "Royalblau"
+      - "Cyan"
+      - "Grün"
+      - "Rot"
+      - "Amber"
+      - "Violett/UV"
+      - "Pink"
+    initial_option: "automatisch (aus Name)"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k10
+    name: "Licht Kanal 10 Farbe"
+    icon: mdi:palette
+    options:
+      - "automatisch (aus Name)"
+      - "Weiß"
+      - "Warmweiß"
+      - "Blau"
+      - "Royalblau"
+      - "Cyan"
+      - "Grün"
+      - "Rot"
+      - "Amber"
+      - "Violett/UV"
+      - "Pink"
+    initial_option: "automatisch (aus Name)"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: licht_farbe_k11
+    name: "Licht Kanal 11 Farbe"
+    icon: mdi:palette
+    options:
+      - "automatisch (aus Name)"
+      - "Weiß"
+      - "Warmweiß"
+      - "Blau"
+      - "Royalblau"
+      - "Cyan"
+      - "Grün"
+      - "Rot"
+      - "Amber"
+      - "Violett/UV"
+      - "Pink"
+    initial_option: "automatisch (aus Name)"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
 # Reset des Displays hängt am Reset des ESP32, daher kein reset_pin.
 display:
   - platform: mipi_spi
@@ -1289,10 +1513,21 @@ display:
             id(lp_koppel_k1).state, id(lp_koppel_k2).state, id(lp_koppel_k3).state, id(lp_koppel_k4).state,
             id(lp_koppel_k5).state, id(lp_koppel_k6).state, id(lp_koppel_k7).state, id(lp_koppel_k8).state,
             id(lp_koppel_k9).state, id(lp_koppel_k10).state, id(lp_koppel_k11).state};
+          int farbe[LICHT_KANAELE];
+          {
+            esphome::select::Select *fs[LICHT_KANAELE] = {
+              id(licht_farbe_k1), id(licht_farbe_k2), id(licht_farbe_k3), id(licht_farbe_k4), id(licht_farbe_k5),
+              id(licht_farbe_k6), id(licht_farbe_k7), id(licht_farbe_k8), id(licht_farbe_k9), id(licht_farbe_k10),
+              id(licht_farbe_k11)};
+            for (int i = 0; i < LICHT_KANAELE; i++) {
+              auto idx = fs[i]->active_index();
+              farbe[i] = idx.has_value() ? (int) *idx : 0;
+            }
+          }
           licht_reiter(it, id(schrift_klein));
           for (int k = licht_erster(); k < licht_letzter(); k++)
             licht_zeile(it, id(schrift_klein), k, name[k], stufe[k], maximum[k], verbunden,
-                        std::isnan(koppel[k]) ? 0 : (int) koppel[k]);
+                        std::isnan(koppel[k]) ? 0 : (int) koppel[k], farbe[k]);
 
           navigation(it, id(schrift_klein), 2);
 
@@ -1527,10 +1762,18 @@ touchscreen:
               tastatur_oeffnen(ZIEL_LICHT + lk_kanal, lname[(lk_kanal - 1) % LICHT_KANAELE]->state, 10);
               id(anzeige).show_page(id(seite_tastatur));
             } else if (unten == 3) {
+              // Farbe wird auf dem Display gespeichert, das Maximum an die Lichtsteuerung gesendet.
+              esphome::select::Select *fs[LICHT_KANAELE] = {
+                id(licht_farbe_k1), id(licht_farbe_k2), id(licht_farbe_k3), id(licht_farbe_k4), id(licht_farbe_k5),
+                id(licht_farbe_k6), id(licht_farbe_k7), id(licht_farbe_k8), id(licht_farbe_k9), id(licht_farbe_k10),
+                id(licht_farbe_k11)};
+              fs[(lk_kanal - 1) % LICHT_KANAELE]->make_call().set_index(lk_farbe).perform();
               id(licht_kanal_senden).execute();
               id(anzeige).show_page(id(seite_licht));
             } else if (licht_kanal_pm_treffer(y) && plusminus_richtung(x) != 0) {
               licht_kanal_schritt(plusminus_richtung(x));
+            } else if (licht_kanal_fb_treffer(y) && plusminus_richtung(x) != 0) {
+              licht_farbe_schritt(plusminus_richtung(x));
             }
             neu_zeichnen = true;
           } else if (seite == id(seite_kanal_menue)) {
@@ -1604,7 +1847,12 @@ touchscreen:
                   id(lp_max_k1).state, id(lp_max_k2).state, id(lp_max_k3).state, id(lp_max_k4).state,
                   id(lp_max_k5).state, id(lp_max_k6).state, id(lp_max_k7).state, id(lp_max_k8).state, id(lp_max_k9).state,
             id(lp_max_k10).state, id(lp_max_k11).state};
-                licht_kanal_start(k + 1, id(licht_verbunden).state ? maximum[k] : NAN);
+                esphome::select::Select *fs[LICHT_KANAELE] = {
+                  id(licht_farbe_k1), id(licht_farbe_k2), id(licht_farbe_k3), id(licht_farbe_k4), id(licht_farbe_k5),
+                  id(licht_farbe_k6), id(licht_farbe_k7), id(licht_farbe_k8), id(licht_farbe_k9), id(licht_farbe_k10),
+                  id(licht_farbe_k11)};
+                auto idx = fs[k]->active_index();
+                licht_kanal_start(k + 1, id(licht_verbunden).state ? maximum[k] : NAN, idx.has_value() ? (int) *idx : 0);
                 id(anzeige).show_page(id(seite_licht_kanal));
                 neu_zeichnen = true;
               }

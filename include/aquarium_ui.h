@@ -677,6 +677,62 @@ inline int licht_treffer(int y) {
   return k < licht_letzter() ? k : -1;
 }
 
+// ------------------------------------------------------------ Lichtfarben
+//
+// Jeder Lichtkanal hat eine Farbe (Auswahl auf dem Display). Name und Balken
+// werden in dieser Farbe gezeichnet. "auto" erkennt die Farbe am Namen:
+// Heißt der Kanal "Blau" oder "Blau links", wird er blau.
+// Die Reihenfolge muss zu den Optionen der Auswahl in touch-display.yaml passen.
+
+static const int LICHT_FARBEN = 11;
+static const char *const LICHT_FARBE_NAME[LICHT_FARBEN] = {
+    "auto", "Weiß", "Warmweiß", "Blau", "Royalblau", "Cyan", "Grün", "Rot", "Amber", "Violett", "Pink"};
+static const Color LICHT_FARBE_RGB[LICHT_FARBEN] = {
+    Color(255, 255, 255), Color(255, 255, 255), Color(255, 200, 120), Color(70, 130, 255), Color(90, 90, 255),
+    Color(0, 220, 230),   Color(60, 220, 80),   Color(255, 70, 60),   Color(255, 180, 0),  Color(180, 100, 255),
+    Color(255, 110, 190)};
+
+// Kleinbuchstaben, auch für Ä, Ö, Ü (UTF-8).
+inline std::string licht_klein(const std::string &s) {
+  std::string t;
+  for (size_t i = 0; i < s.size(); i++) {
+    unsigned char c = s[i];
+    if (c == 0xC3 && i + 1 < s.size()) {
+      unsigned char d = s[i + 1];
+      if (d == 0x84 || d == 0x96 || d == 0x9C) d += 0x20;  // Ä Ö Ü -> ä ö ü
+      t += (char) c;
+      t += (char) d;
+      i++;
+    } else {
+      t += (char) tolower(c);
+    }
+  }
+  return t;
+}
+
+// Farbe aus dem Namen erkennen. 0 = keine erkannt.
+inline int licht_farbe_aus_name(const std::string &name) {
+  const std::string n = licht_klein(name);
+  auto hat = [&](const char *w) { return n.find(w) != std::string::npos; };
+  if (hat("uv") || hat("violett") || hat("lila")) return 9;
+  if (hat("royal")) return 4;
+  if (hat("cyan") || hat("türkis") || hat("tuerkis")) return 5;
+  if (hat("blau") || hat("blue")) return 3;
+  if (hat("grün") || hat("gruen") || hat("green")) return 6;
+  if (hat("pink") || hat("rosa") || hat("magenta")) return 10;
+  if (hat("amber") || hat("gelb") || hat("orange")) return 8;
+  if (hat("warm")) return 2;
+  if (hat("rot") || hat("red")) return 7;
+  if (hat("weiß") || hat("weiss") || hat("white") || hat("kalt")) return 1;
+  return 0;
+}
+
+// Wirksame Farbe: gewählte Farbe, bei "auto" die aus dem Namen. 0 = keine.
+inline int licht_farbe(int wahl, const std::string &name) {
+  if (wahl >= 1 && wahl < LICHT_FARBEN) return wahl;
+  return licht_farbe_aus_name(name);
+}
+
 // Name eines Lichtkanals, sonst "Kanal k".
 inline std::string licht_name(int kanal, const std::string &name) {
   if (!name.empty()) return name;
@@ -688,16 +744,19 @@ inline std::string licht_name(int kanal, const std::string &name) {
 // Eine Zeile: Name, Balken mit aktueller Helligkeit und Strich beim Maximum,
 // rechts "aktuell / Maximum". Ein gekoppelter Kanal zeigt "= K7" statt des Maximums.
 inline void licht_zeile(Display &it, BaseFont *schrift, int k, const std::string &name, float aktuell, float maximum,
-                        bool verbunden, int gekoppelt = 0) {
+                        bool verbunden, int gekoppelt = 0, int farbwahl = 0) {
+  const int f = licht_farbe(farbwahl, name);
+  const Color name_farbe = f > 0 ? LICHT_FARBE_RGB[f] : Color::WHITE;
+  const Color balken_farbe = f > 0 ? LICHT_FARBE_RGB[f] : Color(230, 200, 60);
   const int y = LICHT_Y0 + (k - licht_erster()) * LICHT_H;
   const int my = y + LICHT_H / 2;
   // Name höchstens 10 Zeichen, damit er nicht in den Balken läuft.
   std::string n = licht_name(k + 1, name);
   while (utf8_laenge(n) > 10) utf8_loeschen(n);
-  it.print(RAND, my, schrift, Color::WHITE, TextAlign::CENTER_LEFT, n.c_str());
+  it.print(RAND, my, schrift, name_farbe, TextAlign::CENTER_LEFT, n.c_str());
   const bool werte = verbunden && !std::isnan(aktuell) && !std::isnan(maximum);
   balken(it, LICHT_BALKEN_X, y + 6, LICHT_BALKEN_B, LICHT_H - 12, werte ? aktuell / 100.0f : NAN,
-         Color(230, 200, 60));
+         balken_farbe);
   if (werte && maximum > 0.0f) {
     const int mx = LICHT_BALKEN_X + 2 + (int) ((LICHT_BALKEN_B - 4) * std::min(maximum, 100.0f) / 100.0f);
     it.vertical_line(mx, y + 3, LICHT_H - 6, Color::WHITE);
@@ -713,9 +772,11 @@ inline void licht_zeile(Display &it, BaseFont *schrift, int k, const std::string
 inline int lk_kanal = 1;        // 1..11
 inline int lk_wert = 50;        // neues Maximum (%)
 inline float lk_alt = NAN;      // Maximum laut Lichtsteuerung
+inline int lk_farbe = 0;        // Farbwahl (Index in LICHT_FARBE_NAME)
 
-inline void licht_kanal_start(int kanal, float maximum) {
+inline void licht_kanal_start(int kanal, float maximum, int farbe = 0) {
   lk_kanal = kanal;
+  lk_farbe = (farbe >= 0 && farbe < LICHT_FARBEN) ? farbe : 0;
   lk_alt = maximum;
   lk_wert = std::isnan(maximum) ? 50 : (int) lroundf(maximum);
 }
@@ -728,9 +789,17 @@ inline void licht_kanal_schritt(int richtung) {
   lk_wert = std::max(0, std::min(100, v));
 }
 
-static const int LK_PM_Y = 100;
-static const int LK_PM_H = 56;
+static const int LK_PM_Y = 86;    // Zeile "Maximum"
+static const int LK_PM_H = 50;
+static const int LK_FB_Y = 140;   // Zeile "Farbe"
+static const int LK_FB_H = 50;
 inline bool licht_kanal_pm_treffer(int y) { return y >= LK_PM_Y && y < LK_PM_Y + LK_PM_H; }
+inline bool licht_kanal_fb_treffer(int y) { return y >= LK_FB_Y && y < LK_FB_Y + LK_FB_H; }
+
+// Farbe weiterschalten (rundum).
+inline void licht_farbe_schritt(int richtung) {
+  lk_farbe = (lk_farbe + richtung + LICHT_FARBEN) % LICHT_FARBEN;
+}
 
 inline void licht_kanal_zeichnen(Display &it, BaseFont *schrift, const std::string &name, float aktuell,
                                  bool verbunden, int gekoppelt = 0) {
@@ -738,24 +807,41 @@ inline void licht_kanal_zeichnen(Display &it, BaseFont *schrift, const std::stri
   it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
   char t[64];
   snprintf(t, sizeof(t), "Licht Kanal %d%s%s", lk_kanal, name.empty() ? "" : ": ", name.c_str());
-  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, t);
+  const int f = licht_farbe(lk_farbe, name);
+  it.print(RAND, KOPF_H / 2, schrift, f > 0 ? LICHT_FARBE_RGB[f] : Color::WHITE, TextAlign::CENTER_LEFT, t);
 
+  // Zustand: jetzt und bisheriges Maximum in einer Zeile
+  char jetzt[16], bisher[16];
+  if (std::isnan(aktuell)) snprintf(jetzt, sizeof(jetzt), "--");
+  else snprintf(jetzt, sizeof(jetzt), "%.0f %%", aktuell);
+  if (std::isnan(lk_alt)) snprintf(bisher, sizeof(bisher), "?");
+  else snprintf(bisher, sizeof(bisher), "%.0f %%", lk_alt);
   if (!verbunden) snprintf(t, sizeof(t), "Lichtsteuerung nicht verbunden");
-  else if (std::isnan(aktuell)) snprintf(t, sizeof(t), "Jetzt: --");
-  else snprintf(t, sizeof(t), "Jetzt: %.0f %%", aktuell);
-  it.print(RAND, 62, schrift, verbunden ? FARBE_GRAU : FARBE_WARNUNG, TextAlign::TOP_LEFT, t);
+  else snprintf(t, sizeof(t), "Jetzt: %s   Maximum bisher: %s", jetzt, bisher);
+  it.print(RAND, 52, schrift, verbunden ? FARBE_GRAU : FARBE_WARNUNG, TextAlign::TOP_LEFT, t);
 
   snprintf(t, sizeof(t), "%d %%", lk_wert);
   plusminus_bei(it, schrift, LK_PM_Y, LK_PM_H, "Maximum", t);
+
+  // Farbe: Feld mit der wirksamen Farbe, daneben der Name der Auswahl
+  plusminus_bei(it, schrift, LK_FB_Y, LK_FB_H, "Farbe", "");
+  const Color c = f > 0 ? LICHT_FARBE_RGB[f] : FARBE_GRAU;
+  it.filled_rectangle(110, LK_FB_Y + 12, 50, LK_FB_H - 24, c);
+  it.rectangle(110, LK_FB_Y + 12, 50, LK_FB_H - 24, FARBE_RAHMEN);
+  if (lk_farbe == 0 && f > 0) snprintf(t, sizeof(t), "auto");
+  else snprintf(t, sizeof(t), "%s", LICHT_FARBE_NAME[lk_farbe]);
+  it.print((PM_MINUS_X + PM_B + PM_PLUS_X) / 2, LK_FB_Y + LK_FB_H / 2, schrift, lk_farbe == 0 ? Color::WHITE : c,
+           TextAlign::CENTER, t);
+
   if (gekoppelt > 0) {
     snprintf(t, sizeof(t), "Gekoppelt an Kanal %d: läuft wie dieser.", gekoppelt);
-    it.print(RAND, 170, schrift, FARBE_WARNUNG, TextAlign::TOP_LEFT, t);
+    it.print(RAND, 204, schrift, FARBE_WARNUNG, TextAlign::TOP_LEFT, t);
+  } else if (lk_farbe == 0) {
+    it.print(RAND, 204, schrift, FARBE_GRAU, TextAlign::TOP_LEFT,
+             f > 0 ? "Farbe aus dem Namen erkannt." : "auto: Farbe kommt aus dem Namen.");
   } else {
-    it.print(RAND, 170, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Helligkeit bei vollem Tag ohne Wolken.");
+    it.print(RAND, 204, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Maximum: bei vollem Tag ohne Wolken.");
   }
-  if (std::isnan(lk_alt)) snprintf(t, sizeof(t), "bisher: unbekannt");
-  else snprintf(t, sizeof(t), "bisher: %.0f %%", lk_alt);
-  it.print(RAND, 200, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, t);
 
   static const char *const UNTEN[3] = {"Abbrechen", "Umbenennen", "Übernehmen"};
   static const Color FARBEN[3] = {FARBE_TASTE_ABBRUCH, FARBE_TASTE, FARBE_TASTE_OK};
