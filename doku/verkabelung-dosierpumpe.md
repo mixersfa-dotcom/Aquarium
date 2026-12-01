@@ -123,6 +123,13 @@ deutlich unter 1 A. Ein 12-V-Netzteil mit 2 A reicht, 3 A sind Reserve.
 Der TMC2209 braucht bei 0,6 A keinen großen Kühlkörper, ein kleiner aufgeklebter
 schadet nicht.
 
+## Schaltplan
+
+Erzeugt von `schaltplan_pumpe_erzeugen.py`. Gleiche Netznamen (Fähnchen) sind
+miteinander verbunden.
+
+![Schaltplan Dosierpumpe](schaltplan-dosierpumpe.svg)
+
 ## Lochraster-Layout
 
 Europlatine 160 × 100 mm (63 × 39 Löcher), Ansicht von oben. Erzeugt von
