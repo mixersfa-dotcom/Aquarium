@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Aquarium – Alarm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 480px; height: 320px; box-sizing: border-box; padding: 12px 14px; background: #0E1418; color: #E6EDF0; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px">
+  <div style="height: 28px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <span style="width: 8px; height: 8px; border-radius: 50%; background: {{warn}}"></span>
+      <span style="font-size: 13px; font-weight: 500; color: {{warn}}">2 Hinweise aktiv</span>
+    </div>
+    <span style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">14:32</span>
+  </div>
+
+  <div style="flex-grow: 1; background: #1C1914; border: 1px solid #4A3B24; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 16px">
+    <div style="width: 56px; height: 56px; border-radius: 50%; background: #2C2417; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{warn}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M19 4v5M19 12.5v.01"/></svg>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+      <span style="font-size: 15px; font-weight: 600; color: {{warn}}">Temperatur zu hoch</span>
+      <div style="display: flex; align-items: baseline; gap: 4px"><span style="font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1">27,8</span><span style="font-size: 17px; color: #9AABB3">°C</span></div>
+      <span style="font-size: 12px; color: #9AABB3">Soll 24 – 26 °C · seit 14:05 Uhr</span>
+    </div>
+  </div>
+
+  <div style="height: 44px; box-sizing: border-box; background: #161E23; border-radius: 12px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between">
+    <span style="display: flex; align-items: center; gap: 8px; font-size: 13px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{warn}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
+      Dünger-Vorrat fast leer
+    </span>
+    <span style="font-size: 12px; color: #9AABB3">9 % · ca. 3 Tage</span>
+  </div>
+
+  <div style="height: 48px; display: flex; gap: 8px">
+    <button type="button" style="flex-grow: 1; height: 48px; border: 1px solid #2A3741; background: transparent; color: #E6EDF0; border-radius: 12px; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>
+      Ton aus
+    </button>
+    <button type="button" style="flex-grow: 1; height: 48px; border: none; background: {{warn}}; color: #1A140B; border-radius: 12px; font-size: 14px; font-weight: 600">Quittieren</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"warn":{"editor":"color","default":"#E0A458","options":["#E0A458","#E58A6B","#E6C35C"]},"$preview":{"width":480,"height":320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { warn: this.props.warn ?? '#E0A458' };
+  }
+}
+</script>
+</body>
+</html>

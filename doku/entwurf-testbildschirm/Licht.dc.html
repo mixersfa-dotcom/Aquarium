@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Aquarium – Licht</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,a{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 480px; height: 320px; box-sizing: border-box; padding: 12px 14px; background: #0E1418; color: #E6EDF0; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px">
+  <div style="height: 36px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 6px">
+      <a href="Main.dc.html" aria-label="Zurück zur Übersicht" style="width: 44px; height: 36px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: #E6EDF0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <span style="font-size: 17px; font-weight: 600">Licht</span>
+    </div>
+    <div style="display: flex; align-items: baseline; gap: 6px">
+      <span style="font-size: 12px; color: #9AABB3">jetzt</span>
+      <span style="font-size: 20px; font-weight: 600">80 %</span>
+    </div>
+  </div>
+
+  <div style="background: #161E23; border-radius: 14px; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 6px">
+    <svg width="428" height="84" viewBox="0 0 428 92" preserveAspectRatio="none" role="img" aria-label="Tagesverlauf: Sonnenaufgang 9–10 Uhr, Tag bis 20 Uhr, Sonnenuntergang bis 21 Uhr, danach Mondlicht bis 23 Uhr">
+      <line x1="0" y1="84" x2="428" y2="84" stroke="#25313A" stroke-width="1"/>
+      <path d="M0 84 L134 84 L152 14 L298 14 L316 70 L351 70 L353 84 L428 84" fill="none" stroke="#3A4A55" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M134 84 L152 14 L262 14 L262 84 Z" fill="{{accent}}" fill-opacity="0.12"/>
+      <path d="M0 84 L134 84 L152 14 L262 14" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M316 70 L351 70" fill="none" stroke="#6FA8DC" stroke-width="2"/>
+      <line x1="262" y1="6" x2="262" y2="84" stroke="#E6EDF0" stroke-width="1" stroke-dasharray="2 3"/>
+      <circle cx="262" cy="14" r="4" fill="#E6EDF0"/>
+    </svg>
+    <div style="display: flex; justify-content: space-between; font-size: 11px; color: #8FA0A8">
+      <span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <button type="button" aria-pressed="true" style="height: 64px; border: 1px solid #2A3741; background: #161E23; color: #E6EDF0; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: left">
+      <span style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 500">Weiß
+        <span style="width: 28px; height: 16px; border-radius: 8px; background: {{accent}}; position: relative"><span style="position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #0E1418"></span></span>
+      </span>
+      <span style="font-size: 11px; color: #8FA0A8">80 %</span>
+    </button>
+    <button type="button" aria-pressed="true" style="height: 64px; border: 1px solid #2A3741; background: #161E23; color: #E6EDF0; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: left">
+      <span style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 500">Blau
+        <span style="width: 28px; height: 16px; border-radius: 8px; background: {{accent}}; position: relative"><span style="position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #0E1418"></span></span>
+      </span>
+      <span style="font-size: 11px; color: #8FA0A8">65 %</span>
+    </button>
+    <button type="button" aria-pressed="false" style="height: 64px; border: 1px solid #2A3741; background: transparent; color: #E6EDF0; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: left">
+      <span style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 500">Mondlicht
+        <span style="width: 28px; height: 16px; border-radius: 8px; background: #2A3741; position: relative"><span style="position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #8FA0A8"></span></span>
+      </span>
+      <span style="font-size: 11px; color: #8FA0A8">21:00 – 23:00</span>
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 8px; flex-grow: 1; align-items: flex-end">
+    <button type="button" style="flex-grow: 1; height: 44px; border: 1px solid {{accent}}; background: transparent; color: #E6EDF0; border-radius: 12px; font-size: 13px; font-weight: 500">Automatik</button>
+    <button type="button" style="flex-grow: 1; height: 44px; border: 1px solid #2A3741; background: transparent; color: #9AABB3; border-radius: 12px; font-size: 13px; font-weight: 500">Manuell</button>
+    <button type="button" style="flex-grow: 1; height: 44px; border: 1px solid #2A3741; background: transparent; color: #9AABB3; border-radius: 12px; font-size: 13px; font-weight: 500">Aus</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FC4B8","options":["#5FC4B8","#6FA8DC","#8BC48A","#E0A458"]},"$preview":{"width":480,"height":320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#5FC4B8' };
+  }
+}
+</script>
+</body>
+</html>

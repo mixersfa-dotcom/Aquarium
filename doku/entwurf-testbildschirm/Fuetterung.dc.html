@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Aquarium – Fütterungspause</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,a{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 480px; height: 320px; box-sizing: border-box; padding: 12px 14px; background: #0E1418; color: #E6EDF0; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px">
+  <div style="height: 36px; display: flex; align-items: center; gap: 6px">
+    <a href="Main.dc.html" aria-label="Zurück zur Übersicht" style="width: 44px; height: 36px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: #E6EDF0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <span style="font-size: 17px; font-weight: 600">Fütterungspause</span>
+  </div>
+
+  <div style="flex-grow: 1; display: flex; align-items: center; gap: 24px; padding: 0 8px">
+    <div style="width: 156px; height: 156px; position: relative; flex-shrink: 0">
+      <svg width="156" height="156" viewBox="0 0 156 156" role="img" aria-label="Noch 8 Minuten 42 Sekunden von 15 Minuten">
+        <circle cx="78" cy="78" r="70" fill="none" stroke="#1E2930" stroke-width="8"/>
+        <circle cx="78" cy="78" r="70" fill="none" stroke="{{accent}}" stroke-width="8" stroke-linecap="round" stroke-dasharray="255 440" transform="rotate(-90 78 78)"/>
+      </svg>
+      <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+        <span style="font-size: 34px; font-weight: 600; letter-spacing: -0.02em">08:42</span>
+        <span style="font-size: 12px; color: #9AABB3">verbleibend</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 14px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AABB3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="5" width="3" height="14" rx="1"/><rect x="14" y="5" width="3" height="14" rx="1"/></svg>
+        Dosierung pausiert
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 14px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AABB3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+        Licht läuft normal
+      </div>
+      <div style="font-size: 12px; color: #8FA0A8; line-height: 1.4">Automatik geht um<br>14:41 Uhr weiter</div>
+    </div>
+  </div>
+
+  <div style="height: 48px; display: flex; gap: 8px">
+    <button type="button" style="flex-grow: 1; height: 48px; border: 1px solid #2A3741; background: transparent; color: #E6EDF0; border-radius: 12px; font-size: 14px; font-weight: 500">+ 5 Minuten</button>
+    <button type="button" style="flex-grow: 1; height: 48px; border: none; background: {{accent}}; color: #0E1418; border-radius: 12px; font-size: 14px; font-weight: 600">Pause beenden</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FC4B8","options":["#5FC4B8","#6FA8DC","#8BC48A","#E0A458"]},"$preview":{"width":480,"height":320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#5FC4B8' };
+  }
+}
+</script>
+</body>
+</html>
