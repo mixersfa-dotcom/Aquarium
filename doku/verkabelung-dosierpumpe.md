@@ -242,8 +242,9 @@ Europlatine 160 × 100 mm (63 × 39 Löcher), Ansicht von oben. Erzeugt von
 
 ## Offene Punkte
 
-- Not-Aus auch ohne Firmware wirksam machen? (Öffner in Reihe zur EN-Leitung,
-  dafür Firmware anpassen.) Entscheidung des Nutzers.
+- Hardware-Not-Aus (Öffner in Reihe zur EN-Leitung): **vorerst nicht gebaut** (Nutzer, 2026-12-01).
+  Der Not-Aus wirkt über die Firmware. Die Platine ist vorbereitet (J7, R13). Nachrüsten mit einem
+  Taster mit 2 Öffnern, dann ohne Firmware-Änderung.
 - Ob das DevKitC aus dem 3er-Pack schon eine Diode zwischen USB und 5V hat,
   ist unbekannt. D2 wird deshalb immer eingebaut.
 
