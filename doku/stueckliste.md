@@ -1,13 +1,11 @@
 # Stückliste
 
-Stand: 2026-11-29. Grundlage sind `doku/verkabelung-dosierpumpe.md` und die
+Stand: 2026-12-01. Grundlage sind `doku/verkabelung-dosierpumpe.md` und die
 Festlegungen in der CLAUDE.md.
 
 Status: **vorhanden** = laut Nutzer schon da · **bestellt** = unterwegs ·
-**kaufen** = fehlt noch · **prüfen** = unklar, ob schon da.
-
-Die **Lichtsteuerung** fehlt hier noch. Ihre Teile kommen dazu, sobald Board,
-PWM-Kanäle und LED-Treiber feststehen.
+**kaufen** = fehlt noch · **prüfen** = unklar, ob schon da ·
+**offen** = Bauteil noch nicht festgelegt, Nutzer fragen.
 
 ## Touch-Display
 
@@ -86,6 +84,20 @@ unzuverlässig laufen.
 | ☐ | 4 | Vorratsbehälter | mit Deckel und Schlauchdurchführung | Düngerlösungen | prüfen |
 | ☐ | 1 | Halter für die Schlauchenden | am Beckenrand, über dem Wasser | kein Zurücklaufen | kaufen |
 | ☐ | 1 | Messzylinder | 10 ml oder 25 ml, mit 0,1-ml-Teilung | Kalibrierung | kaufen |
+
+## Lichtsteuerung
+
+Die Firmware (`lichtsteuerung.yaml`) steht, die Hardware ist noch **nicht
+festgelegt**. Die Pins in der Firmware sind ein Vorschlag (GPIO 16, 17, 18,
+19, 21, 22, 23, PWM 1 kHz). Erst nach Klärung kaufen.
+
+| ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
+|---|---|---|---|---|---|
+| ☐ | 1 | ESP32-Board | Vorschlag: ESP32-WROOM-32 (ohne PSRAM, sonst sind GPIO 16/17 belegt) | Steuerung | offen |
+| ☐ | 7 | LED-Treiber oder MOSFET-Stufe | mit PWM-Eingang 3,3 V, passend zu den LEDs | ein Treiber pro Kanal | offen |
+| ☐ | – | LEDs / Leuchte | 7 Kanäle, Farben je Kanal | Licht | offen |
+| ☐ | 1 | Netzteil | passend zu LEDs und Treibern | Versorgung | offen |
+| ☐ | 1 | Step-down-Wandler | auf 5 V, mind. 1 A | Versorgung ESP32 | offen |
 
 ## Werkzeug (falls nicht vorhanden)
 

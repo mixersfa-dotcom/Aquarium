@@ -731,7 +731,7 @@ light:
     pin: GPIO23
     num_leds: 4
     chipset: WS2812
-    rgb_order: GRB
+    channel_colors: GRB
     restore_mode: ALWAYS_ON
     default_transition_length: 0s
     entity_category: config

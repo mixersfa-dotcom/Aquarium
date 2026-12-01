@@ -4,10 +4,12 @@
 # http://www.lcdwiki.com/4.0inch_ESP32-32E_Display (Abschnitt 4.2), siehe CLAUDE.md.
 #
 # Stand: Bedienoberfläche mit vier Seiten (Start, Dosierung, Licht, Optionen)
-# und Bildschirmtastatur für den Wetterort und die Namen der Dosierlösungen.
-# Das Display dimmt nach einer einstellbaren Zeit ohne Berührung.
-# Dosierpumpe und Lichtsteuerung sind noch nicht angebunden. Ihre Werte
-# erscheinen vorerst als "--".
+# und Bildschirmtastatur für den Wetterort und die Namen der Dosierlösungen
+# und Lichtkanäle. Das Display dimmt nach einer einstellbaren Zeit ohne Berührung.
+# Dosierpumpe und Lichtsteuerung sind per ESP-NOW angebunden.
+# Der Wetterort wird hier per Namen gesucht (Open-Meteo-Ortssuche) und als
+# Koordinaten an die Lichtsteuerung gesendet, weil packet_transport keine
+# Texte übertragen kann.
 #
 # Hinweis: GPIO 2, 12 und 15 sind Strapping-Pins. ESPHome gibt dafür beim
 # Prüfen Warnungen aus. Die Belegung ist durch das Board so vorgegeben.
@@ -23,6 +25,7 @@ esphome:
   includes:
     - include/aquarium_ui.h
     - include/funk.h
+    - include/licht.h
   on_boot:
     priority: -100
     then:
@@ -88,6 +91,28 @@ globals:
     type: float
     restore_value: true
     initial_value: "0"
+  # Wetterort: gefundene Koordinaten und Zähler an die Lichtsteuerung.
+  - id: ort_breite_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: ort_laenge_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: ort_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  # Ortssuche: 0 = nichts, 1 = sucht, 2 = gefunden, 3 = nicht gefunden, 4 = Fehler
+  - id: ort_status
+    type: int
+    initial_value: "0"
+  # Kanal-Einstellung an die Lichtsteuerung (Zähler wie bei der Pumpe).
+  - id: licht_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
 
 # ---------------------------------------------------------------- Einstellungen
 # Diese Werte werden im Flash gespeichert und erscheinen in Home Assistant.
@@ -141,6 +166,89 @@ text:
     id: loesung_k4
     name: "Kanal 4 Lösung"
     icon: mdi:flask
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+
+  # Gefundener Ort laut Ortssuche, z. B. "Recife, Brasilien".
+  - platform: template
+    id: ort_gefunden
+    name: "Wetterort gefunden"
+    icon: mdi:map-marker-check
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: diagnostic
+  # Namen der Lichtkanäle (z. B. "Weiß", "Blau"), nur auf dem Display gespeichert.
+  - platform: template
+    id: licht_name_k1
+    name: "Licht Kanal 1 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k2
+    name: "Licht Kanal 2 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k3
+    name: "Licht Kanal 3 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k4
+    name: "Licht Kanal 4 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k5
+    name: "Licht Kanal 5 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k6
+    name: "Licht Kanal 6 Name"
+    icon: mdi:lightbulb-outline
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - platform: template
+    id: licht_name_k7
+    name: "Licht Kanal 7 Name"
+    icon: mdi:lightbulb-outline
     mode: text
     max_length: 64
     optimistic: true
@@ -223,6 +331,7 @@ espnow:
     then:
       - lambda: |-
           kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-dosierpumpe");
+          kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-licht", kopplung::licht_mac);
 
 packet_transport:
   - platform: espnow
@@ -236,6 +345,9 @@ packet_transport:
       - name: aquarium-dosierpumpe
         encryption:
           key: !secret espnow_schluessel
+      - name: aquarium-licht
+        encryption:
+          key: !secret espnow_schluessel
     sensors:
       - notaus_zaehler
       - freigabe_zaehler
@@ -247,6 +359,12 @@ packet_transport:
       - es_art
       - es_max
       - es_uebernahme
+      - l_breite
+      - l_laenge
+      - l_ort_zaehler
+      - l_kanal
+      - l_max
+      - l_kanal_zaehler
 
 sensor:
   - platform: template
@@ -350,7 +468,129 @@ sensor:
     provider: aquarium-dosierpumpe
     remote_id: max_sensor_k4
 
+  # An die Lichtsteuerung: Wetterort und Kanal-Einstellung.
+  - platform: template
+    id: l_breite
+    internal: true
+    update_interval: 10s
+    lambda: return id(ort_breite_g);
+  - platform: template
+    id: l_laenge
+    internal: true
+    update_interval: 10s
+    lambda: return id(ort_laenge_g);
+  - platform: template
+    id: l_ort_zaehler
+    internal: true
+    update_interval: 10s
+    lambda: return id(ort_zaehler_g);
+  - platform: template
+    id: l_kanal
+    internal: true
+    update_interval: never
+  - platform: template
+    id: l_max
+    internal: true
+    update_interval: never
+  - platform: template
+    id: l_kanal_zaehler
+    internal: true
+    update_interval: 10s
+    lambda: return id(licht_zaehler_g);
+
+  # Werte von der Lichtsteuerung
+  - platform: packet_transport
+    id: lp_stufe_k1
+    provider: aquarium-licht
+    remote_id: stufe_k1
+  - platform: packet_transport
+    id: lp_max_k1
+    provider: aquarium-licht
+    remote_id: max_s_k1
+  - platform: packet_transport
+    id: lp_stufe_k2
+    provider: aquarium-licht
+    remote_id: stufe_k2
+  - platform: packet_transport
+    id: lp_max_k2
+    provider: aquarium-licht
+    remote_id: max_s_k2
+  - platform: packet_transport
+    id: lp_stufe_k3
+    provider: aquarium-licht
+    remote_id: stufe_k3
+  - platform: packet_transport
+    id: lp_max_k3
+    provider: aquarium-licht
+    remote_id: max_s_k3
+  - platform: packet_transport
+    id: lp_stufe_k4
+    provider: aquarium-licht
+    remote_id: stufe_k4
+  - platform: packet_transport
+    id: lp_max_k4
+    provider: aquarium-licht
+    remote_id: max_s_k4
+  - platform: packet_transport
+    id: lp_stufe_k5
+    provider: aquarium-licht
+    remote_id: stufe_k5
+  - platform: packet_transport
+    id: lp_max_k5
+    provider: aquarium-licht
+    remote_id: max_s_k5
+  - platform: packet_transport
+    id: lp_stufe_k6
+    provider: aquarium-licht
+    remote_id: stufe_k6
+  - platform: packet_transport
+    id: lp_max_k6
+    provider: aquarium-licht
+    remote_id: max_s_k6
+  - platform: packet_transport
+    id: lp_stufe_k7
+    provider: aquarium-licht
+    remote_id: stufe_k7
+  - platform: packet_transport
+    id: lp_max_k7
+    provider: aquarium-licht
+    remote_id: max_s_k7
+  - platform: packet_transport
+    id: lp_gesamt
+    provider: aquarium-licht
+    remote_id: gesamt
+  - platform: packet_transport
+    id: lp_wolken
+    provider: aquarium-licht
+    remote_id: wolken
+  - platform: packet_transport
+    id: lp_code
+    provider: aquarium-licht
+    remote_id: wetter_code
+
 binary_sensor:
+  # Verbindung zur Lichtsteuerung
+  - platform: packet_transport
+    type: status
+    id: licht_verbunden
+    name: "Lichtsteuerung verbunden"
+    provider: aquarium-licht
+  - platform: packet_transport
+    id: lp_wetter
+    provider: aquarium-licht
+    remote_id: wetter_aktuell
+  - platform: packet_transport
+    id: lp_zeit
+    provider: aquarium-licht
+    remote_id: zeit_ok
+  - platform: packet_transport
+    id: lp_test
+    provider: aquarium-licht
+    remote_id: testlicht
+  - platform: packet_transport
+    id: lp_ort
+    provider: aquarium-licht
+    remote_id: ort_ok
   # Verbindung zur Pumpe (über verschlüsseltes Ping-Pong).
   - platform: packet_transport
     type: status
@@ -410,6 +650,102 @@ binary_sensor:
     remote_id: ueber_max_bs_k4
 
 script:
+  # Wetterort per Namen suchen (Open-Meteo-Ortssuche, ohne API-Schlüssel).
+  # Gefunden: Koordinaten merken, an die Lichtsteuerung senden (erst die
+  # Werte, 1 s später den Zähler, damit die Werte sicher vorher ankommen).
+  - id: ort_suchen
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: return id(wetter_ort).state.empty();
+          then:
+            - lambda: id(ort_status) = 0;
+          else:
+            - lambda: id(ort_status) = 1;
+            - component.update: anzeige
+            - if:
+                condition:
+                  not:
+                    wifi.connected:
+                then:
+                  - lambda: id(ort_status) = 4;
+                  - logger.log:
+                      level: WARN
+                      format: "Ortssuche: kein WLAN"
+                else:
+                  - http_request.get:
+                      url: !lambda |-
+                        return std::string("https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&format=json&name=")
+                               + licht::url_kodieren(id(wetter_ort).state);
+                      capture_response: true
+                      max_response_buffer_size: 4kB
+                      on_response:
+                        then:
+                          - lambda: |-
+                              if (response->status_code != 200) {
+                                ESP_LOGW("eingabe", "Ortssuche: Antwort %d", response->status_code);
+                                id(ort_status) = 4;
+                                return;
+                              }
+                              float b = NAN, l = NAN;
+                              std::string name, land;
+                              json::parse_json(body, [&](JsonObject root) -> bool {
+                                JsonObject r = root["results"][0];
+                                if (r.isNull()) return false;
+                                b = r["latitude"] | NAN;
+                                l = r["longitude"] | NAN;
+                                name = r["name"] | "";
+                                land = r["country"] | "";
+                                return true;
+                              });
+                              if (std::isnan(b) || std::isnan(l)) {
+                                ESP_LOGW("eingabe", "Ortssuche: '%s' nicht gefunden", id(wetter_ort).state.c_str());
+                                id(ort_status) = 3;
+                                return;
+                              }
+                              // Anzeige: "Ort, Land", wenn es in die Zeile passt.
+                              std::string text = name;
+                              if (!land.empty() && aquarium_ui::utf8_laenge(name) + 2 + aquarium_ui::utf8_laenge(land) <= 26)
+                                text += ", " + land;
+                              while (text.size() > 60) aquarium_ui::utf8_loeschen(text);
+                              id(ort_gefunden).make_call().set_value(text).perform();
+                              id(ort_breite_g) = b;
+                              id(ort_laenge_g) = l;
+                              id(l_breite).publish_state(b);
+                              id(l_laenge).publish_state(l);
+                              id(ort_status) = 2;
+                              ESP_LOGI("eingabe", "Wetterort gefunden: %s (%.4f, %.4f)", text.c_str(), b, l);
+                          - if:
+                              condition:
+                                lambda: return id(ort_status) == 2;
+                              then:
+                                - delay: 1s
+                                - lambda: |-
+                                    id(ort_zaehler_g) += 1.0f;
+                                    id(l_ort_zaehler).publish_state(id(ort_zaehler_g));
+                      on_error:
+                        then:
+                          - lambda: id(ort_status) = 4;
+                          - logger.log:
+                              level: WARN
+                              format: "Ortssuche fehlgeschlagen"
+      - component.update: anzeige
+
+  # Maximum eines Lichtkanals an die Lichtsteuerung senden.
+  - id: licht_kanal_senden
+    mode: single
+    then:
+      - lambda: |-
+          id(l_kanal).publish_state((float) aquarium_ui::lk_kanal);
+          id(l_max).publish_state((float) aquarium_ui::lk_wert);
+      - delay: 1s
+      - lambda: |-
+          id(licht_zaehler_g) += 1.0f;
+          id(l_kanal_zaehler).publish_state(id(licht_zaehler_g));
+          ESP_LOGI("licht", "Kanal %d Maximum %d %% an die Lichtsteuerung gesendet",
+                   aquarium_ui::lk_kanal, aquarium_ui::lk_wert);
+
   # Setzt die Hintergrundbeleuchtung auf "aktiv" oder "gedimmt".
   - id: helligkeit_setzen
     mode: restart
@@ -494,6 +830,12 @@ script:
           id(freigabe_zaehler_g) += 1.0f;
           id(freigabe_zaehler).publish_state(id(freigabe_zaehler_g));
           ESP_LOGW("sicherheit", "Freigabe an die Pumpe gesendet (Zähler %.0f)", id(freigabe_zaehler_g));
+
+# Für die Ortssuche (HTTPS). Puffer klein halten: das Board hat kein PSRAM.
+http_request:
+  id: web
+  timeout: 10s
+  verify_ssl: true
 
 # ---------------------------------------------------------------- Hintergrundbeleuchtung
 
@@ -702,7 +1044,26 @@ display:
             pumpe_farbe = FARBE_OK;
           }
           statuskachel(it, id(schrift_klein), 8, ky, kb, kh, "Dosierpumpe", pumpe, pumpe_farbe);
-          statuskachel(it, id(schrift_klein), 16 + kb, ky, kb, kh, "Licht", "nicht verbunden", FARBE_GRAU);
+          // Zustand der Lichtsteuerung
+          char licht[24];
+          Color licht_farbe = FARBE_GRAU;
+          if (!id(licht_verbunden).state) {
+            snprintf(licht, sizeof(licht), "nicht verbunden");
+          } else if (id(lp_test).state) {
+            snprintf(licht, sizeof(licht), "Testlicht");
+            licht_farbe = FARBE_WARNUNG;
+          } else if (!id(lp_zeit).state) {
+            snprintf(licht, sizeof(licht), "keine Uhrzeit");
+            licht_farbe = FARBE_WARNUNG;
+          } else if (std::isnan(id(lp_gesamt).state)) {
+            snprintf(licht, sizeof(licht), "--");
+          } else if (id(lp_gesamt).state < 0.5f) {
+            snprintf(licht, sizeof(licht), "Nacht");
+          } else {
+            snprintf(licht, sizeof(licht), "an, %.0f %%", id(lp_gesamt).state);
+            licht_farbe = FARBE_OK;
+          }
+          statuskachel(it, id(schrift_klein), 16 + kb, ky, kb, kh, "Licht", licht, licht_farbe);
 
           char wlan[24];
           Color wlan_farbe = FARBE_GRAU;
@@ -777,25 +1138,51 @@ display:
           navigation(it, id(schrift_klein), 1);
 
       # ---------------------------------------------------------- Licht
-      # Platzhalter: sieben Kanäle mit Helligkeit in Prozent.
+      # Sieben Kanäle: aktuelle Helligkeit, Strich beim Maximum. Eine Zeile
+      # antippen öffnet die Kanal-Seite. Oben das Wetter am Wetterort.
       - id: seite_licht
         lambda: |-
           using namespace aquarium_ui;
           auto zeit = id(ntp_zeit).now();
           it.fill(Color::BLACK);
-          kopfzeile(it, id(schrift_klein), "Licht (nicht verbunden)", zeit,
-                    id(pumpe_verbunden).state && id(p_notaus).state);
+          const bool verbunden = id(licht_verbunden).state;
+          char titel[48];
+          if (!verbunden) snprintf(titel, sizeof(titel), "Licht (nicht verbunden)");
+          else if (id(lp_test).state) snprintf(titel, sizeof(titel), "Licht: Testlicht");
+          else if (!id(lp_zeit).state) snprintf(titel, sizeof(titel), "Licht: keine Uhrzeit");
+          else if (!id(lp_ort).state) snprintf(titel, sizeof(titel), "Licht: kein Wetterort");
+          else if (!id(lp_wetter).state) snprintf(titel, sizeof(titel), "Licht: Standardverlauf");
+          else snprintf(titel, sizeof(titel), "Licht: %s, %.0f %% Wolken",
+                        licht::wetter_text(std::isnan(id(lp_code).state) ? -1 : (int) id(lp_code).state),
+                        id(lp_wolken).state);
+          kopfzeile(it, id(schrift_klein), titel, zeit, id(pumpe_verbunden).state && id(p_notaus).state);
 
-          for (int k = 0; k < 7; k++) {
-            const int y = 46 + k * 32;
-            char name[8];
-            snprintf(name, sizeof(name), "K%d", k + 1);
-            it.print(RAND, y + 12, id(schrift_klein), Color::WHITE, TextAlign::CENTER_LEFT, name);
-            balken(it, 56, y + 3, 330, 18, NAN, FARBE_WARNUNG);
-            it.print(BREITE - RAND, y + 12, id(schrift_klein), FARBE_GRAU, TextAlign::CENTER_RIGHT, "-- %");
-          }
+          const std::string name[LICHT_KANAELE] = {
+            id(licht_name_k1).state, id(licht_name_k2).state, id(licht_name_k3).state, id(licht_name_k4).state,
+            id(licht_name_k5).state, id(licht_name_k6).state, id(licht_name_k7).state};
+          const float stufe[LICHT_KANAELE] = {
+            id(lp_stufe_k1).state, id(lp_stufe_k2).state, id(lp_stufe_k3).state, id(lp_stufe_k4).state,
+            id(lp_stufe_k5).state, id(lp_stufe_k6).state, id(lp_stufe_k7).state};
+          const float maximum[LICHT_KANAELE] = {
+            id(lp_max_k1).state, id(lp_max_k2).state, id(lp_max_k3).state, id(lp_max_k4).state,
+            id(lp_max_k5).state, id(lp_max_k6).state, id(lp_max_k7).state};
+          for (int k = 0; k < LICHT_KANAELE; k++)
+            licht_zeile(it, id(schrift_klein), k, name[k], stufe[k], maximum[k], verbunden);
 
           navigation(it, id(schrift_klein), 2);
+
+      # ------------------------------------------------- Licht: ein Kanal
+      - id: seite_licht_kanal
+        lambda: |-
+          using namespace aquarium_ui;
+          const std::string name[LICHT_KANAELE] = {
+            id(licht_name_k1).state, id(licht_name_k2).state, id(licht_name_k3).state, id(licht_name_k4).state,
+            id(licht_name_k5).state, id(licht_name_k6).state, id(licht_name_k7).state};
+          const float stufe[LICHT_KANAELE] = {
+            id(lp_stufe_k1).state, id(lp_stufe_k2).state, id(lp_stufe_k3).state, id(lp_stufe_k4).state,
+            id(lp_stufe_k5).state, id(lp_stufe_k6).state, id(lp_stufe_k7).state};
+          const int k = (lk_kanal - 1) % LICHT_KANAELE;
+          licht_kanal_zeichnen(it, id(schrift_klein), name[k], stufe[k], id(licht_verbunden).state);
 
       # ------------------------------------------------------- Optionen
       # Wetterort (antippen öffnet die Tastatur) und Display-Helligkeit.
@@ -806,13 +1193,20 @@ display:
           it.fill(Color::BLACK);
           kopfzeile(it, id(schrift_klein), "Optionen", zeit, id(pumpe_verbunden).state && id(p_notaus).state);
 
-          // Wetterort
+          // Wetterort: gefundener Ort (oder die Eingabe) und Stand der Suche
           it.print(RAND, OPT_ORT_Y + 4, id(schrift_klein), FARBE_GRAU, TextAlign::TOP_LEFT, "Wetterort");
+          static const char *const SUCHE[5] = {"", "sucht ...", "gefunden", "nicht gefunden", "Fehler, kein WLAN?"};
+          const int st = std::max(0, std::min(4, id(ort_status)));
+          it.print(PM_PLUS_X - 72, OPT_ORT_Y + 4, id(schrift_klein), st >= 3 ? FARBE_WARNUNG : (st == 2 ? FARBE_OK : FARBE_GRAU),
+                   TextAlign::TOP_RIGHT, SUCHE[st]);
           const std::string &ort = id(wetter_ort).state;
+          const std::string &gefunden = id(ort_gefunden).state;
           if (ort.empty()) {
             it.print(RAND, OPT_ORT_Y + 28, id(schrift_klein), FARBE_WARNUNG, TextAlign::TOP_LEFT, "nicht gesetzt");
           } else {
-            it.print(RAND, OPT_ORT_Y + 28, id(schrift_klein), Color::WHITE, TextAlign::TOP_LEFT, ort.c_str());
+            const bool zeige_gefunden = !gefunden.empty() && st != 3;
+            it.print(RAND, OPT_ORT_Y + 28, id(schrift_klein), Color::WHITE, TextAlign::TOP_LEFT,
+                     zeige_gefunden ? gefunden.c_str() : ort.c_str());
           }
           it.filled_rectangle(PM_PLUS_X - 60, OPT_ORT_Y + 6, PM_B + 60, OPT_ORT_H - 12, FARBE_TASTE);
           it.print(PM_PLUS_X - 60 + (PM_B + 60) / 2, OPT_ORT_Y + OPT_ORT_H / 2, id(schrift_klein),
@@ -847,7 +1241,8 @@ display:
           if (id(led_hell).state <= 0.0f) snprintf(led, sizeof(led), "aus");
           else snprintf(led, sizeof(led), "%.0f %%", id(led_hell).state);
           geraete_seite(it, id(schrift_klein), esphome::get_mac_address_pretty(),
-                        kopplung::mac_text(kopplung::partner_mac), id(pumpe_verbunden).state, led);
+                        kopplung::mac_text(kopplung::partner_mac), id(pumpe_verbunden).state,
+                        kopplung::mac_text(kopplung::licht_mac), id(licht_verbunden).state, led);
           navigation(it, id(schrift_klein), 3);
 
       # ------------------------------------------------------- Tastatur
@@ -958,12 +1353,21 @@ touchscreen:
                 if (t_ziel == ZIEL_ORT) {
                   id(wetter_ort).make_call().set_value(text).perform();
                   ESP_LOGI("eingabe", "Wetterort gesetzt: '%s'", text.c_str());
+                  id(ort_suchen).execute();
+                } else if (t_ziel > ZIEL_LICHT && t_ziel <= ZIEL_LICHT + LICHT_KANAELE) {
+                  esphome::text::Text *lname[LICHT_KANAELE] = {
+                    id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4),
+                    id(licht_name_k5), id(licht_name_k6), id(licht_name_k7)};
+                  lname[t_ziel - ZIEL_LICHT - 1]->make_call().set_value(text).perform();
+                  ESP_LOGI("eingabe", "Licht Kanal %d Name gesetzt: '%s'", t_ziel - ZIEL_LICHT, text.c_str());
                 } else if (t_ziel >= 1 && t_ziel <= DOS_KANAELE) {
                   loesung[t_ziel - 1]->make_call().set_value(text).perform();
                   ESP_LOGI("eingabe", "Kanal %d Lösung gesetzt: '%s'", t_ziel, text.c_str());
                 }
               }
-              id(anzeige).show_page(t_ziel == ZIEL_ORT ? id(seite_optionen) : id(seite_dosierung));
+              if (t_ziel == ZIEL_ORT) id(anzeige).show_page(id(seite_optionen));
+              else if (t_ziel > ZIEL_LICHT) id(anzeige).show_page(id(seite_licht_kanal));
+              else id(anzeige).show_page(id(seite_dosierung));
             }
             neu_zeichnen = ergebnis != E_NICHTS;
           } else if (seite == id(seite_rueckfrage)) {
@@ -977,6 +1381,24 @@ touchscreen:
               id(anzeige).show_page(id(seite_dosierung));
             }
             neu_zeichnen = antwort != 0;
+          } else if (seite == id(seite_licht_kanal)) {
+            // [Abbrechen] [Umbenennen] [Übernehmen], darüber Plus/Minus
+            const int unten = einrichten_unten(x, y);
+            if (unten == 1) {
+              id(anzeige).show_page(id(seite_licht));
+            } else if (unten == 2) {
+              esphome::text::Text *lname[LICHT_KANAELE] = {
+                id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4),
+                id(licht_name_k5), id(licht_name_k6), id(licht_name_k7)};
+              tastatur_oeffnen(ZIEL_LICHT + lk_kanal, lname[(lk_kanal - 1) % LICHT_KANAELE]->state, 10);
+              id(anzeige).show_page(id(seite_tastatur));
+            } else if (unten == 3) {
+              id(licht_kanal_senden).execute();
+              id(anzeige).show_page(id(seite_licht));
+            } else if (licht_kanal_pm_treffer(y) && plusminus_richtung(x) != 0) {
+              licht_kanal_schritt(plusminus_richtung(x));
+            }
+            neu_zeichnen = true;
           } else if (seite == id(seite_kanal_menue)) {
             const int wahl = kanal_menue_treffer(y);
             const int k = id(menue_kanal) - 1;
@@ -1037,6 +1459,16 @@ touchscreen:
                 if (plusminus_richtung(x) > 0) aufruf.number_increment(false);
                 else aufruf.number_decrement(false);
                 aufruf.perform();
+                neu_zeichnen = true;
+              }
+            } else if (seite == id(seite_licht)) {
+              const int k = licht_treffer(y);
+              if (k >= 0) {
+                const float maximum[LICHT_KANAELE] = {
+                  id(lp_max_k1).state, id(lp_max_k2).state, id(lp_max_k3).state, id(lp_max_k4).state,
+                  id(lp_max_k5).state, id(lp_max_k6).state, id(lp_max_k7).state};
+                licht_kanal_start(k + 1, id(licht_verbunden).state ? maximum[k] : NAN);
+                id(anzeige).show_page(id(seite_licht_kanal));
                 neu_zeichnen = true;
               }
             } else if (seite == id(seite_dosierung)) {

@@ -26,6 +26,8 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
      | Not-Aus-Taster (Öffner gegen GND, 10 kΩ Pull-up, High = Not-Aus) | 34 |
      | Reserviert für RS485 TX / RX | 14 / 35 |
 2. **Lichtsteuerung** (ESP32): ca. 7 PWM-Kanäle, Tagesverlauf mit Dimmung nach aktuellen Wetterdaten.
+   - Firmware `lichtsteuerung.yaml` (Stand 2026-12-01). **Hardware offen:** Board, LED-Treiber, PWM-Frequenz und Pins sind nur ein Vorschlag (GPIO 16, 17, 18, 19, 21, 22, 23, 1 kHz) und vom Nutzer nicht bestätigt. Vor dem ersten Flashen nachfragen.
+   - Wetterort: Das Display sucht den Ort per Namen (Open-Meteo-Ortssuche) und sendet die Koordinaten per ESP-NOW. In Home Assistant können die Koordinaten auch direkt gesetzt werden.
 3. **Touch-Display** (fertiges ESP32-Touch-Display-Board mit eigenem Controller): zeigt Werte der beiden anderen Geräte an und nimmt Eingaben entgegen. Der Ort für die Wetterdaten wird über Display bzw. Tastatur eingegeben. **Modell: LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (siehe unten).
 
 ### Touch-Display E32R40T (bestätigt)

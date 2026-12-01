@@ -1,0 +1,53 @@
+# Ein Kanal der Lichtsteuerung (Package).
+# Eingebunden aus lichtsteuerung.yaml mit den Variablen:
+#   k    Kanalnummer 1 bis 7
+#   pin  PWM-Ausgang (GPIO)
+#
+# Die Helligkeit eines Kanals ist:
+#   Maximum (pro Kanal) × Tagesverlauf (für alle gleich) × Wetterfaktor (für alle gleich)
+# Weil Tagesverlauf und Wetter für alle Kanäle gleich sind, bleibt das
+# Verhältnis der Kanäle zueinander immer erhalten.
+
+output:
+  - platform: ledc
+    id: pwm_k${k}
+    pin: ${pin}
+    frequency: ${pwm_frequenz}
+
+number:
+  # Helligkeit des Kanals bei vollem Tag ohne Wolken.
+  - platform: template
+    id: max_k${k}
+    name: "Kanal ${k} Maximum"
+    icon: mdi:brightness-percent
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 50
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+    on_value:
+      - lambda: |-
+          ESP_LOGI("licht", "Kanal ${k}: Maximum %.0f %%", x);
+
+sensor:
+  # Aktuelle Helligkeit (Prozent der vollen Leistung, vor der Gamma-Korrektur).
+  - platform: template
+    id: stufe_k${k}
+    name: "Kanal ${k} Helligkeit"
+    icon: mdi:lightbulb-on-outline
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: return id(stufe)[${k} - 1] * 100.0f;
+    filters:
+      - delta: 0.5
+  # Maximum für das Display (Zahlen-Entitäten kann packet_transport nicht senden).
+  - platform: template
+    id: max_s_k${k}
+    internal: true
+    update_interval: 5s
+    lambda: return id(max_k${k}).state;

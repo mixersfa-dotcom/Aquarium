@@ -51,15 +51,25 @@ inline std::string mac_text(uint64_t v) {
   return t;
 }
 
+// Zweiter Partner des Displays: die Lichtsteuerung. Nur zur Anzeige.
+inline uint64_t licht_mac = 0;
+
 // Unbekanntes Gerät: eintragen, wenn es der erwartete Partner ist.
+// "ziel" nimmt die MAC zur Anzeige auf. Hat ein Gerät mehrere Partner
+// (das Display), wird die Funktion einmal pro Partner aufgerufen.
 inline void unbekannt(esphome::espnow::ESPNowComponent *funk, const uint8_t *mac, const uint8_t *daten,
-                      uint16_t laenge, const char *erwartet) {
+                      uint16_t laenge, const char *erwartet, uint64_t &ziel) {
   std::string name;
   if (!absender(daten, laenge, name) || name != erwartet) return;
   if (funk->add_peer(mac) == ESP_OK) {
-    partner_mac = mac_zahl(mac);
-    ESP_LOGI("funk", "Partner '%s' gefunden und gekoppelt: %s", erwartet, mac_text(partner_mac).c_str());
+    ziel = mac_zahl(mac);
+    ESP_LOGI("funk", "Partner '%s' gefunden und gekoppelt: %s", erwartet, mac_text(ziel).c_str());
   }
+}
+
+inline void unbekannt(esphome::espnow::ESPNowComponent *funk, const uint8_t *mac, const uint8_t *daten,
+                      uint16_t laenge, const char *erwartet) {
+  unbekannt(funk, mac, daten, laenge, erwartet, partner_mac);
 }
 
 }  // namespace kopplung

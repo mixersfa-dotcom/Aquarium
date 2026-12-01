@@ -261,7 +261,8 @@ inline bool ledtest_treffer(int y) { return y >= LEDTEST_Y && y < LEDTEST_Y + LE
 // Seite "Geräte und Funk": eigene MAC und gekoppelte Partner. Für den Nachbau
 // und die Fehlersuche; koppeln geschieht automatisch.
 inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eigene_mac,
-                          const std::string &pumpe_mac, bool pumpe_verbunden, const char *led_wert) {
+                          const std::string &pumpe_mac, bool pumpe_verbunden, const std::string &licht_mac,
+                          bool licht_verbunden, const char *led_wert) {
   int y = GER_Y0;
   auto zeile = [&](const char *titel, const char *wert, Color farbe, const char *status, Color status_farbe) {
     it.print(RAND, y, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, titel);
@@ -276,7 +277,12 @@ inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eig
     zeile("Dosierpumpe", pumpe_mac.c_str(), Color::WHITE, pumpe_verbunden ? "verbunden" : "getrennt",
           pumpe_verbunden ? FARBE_OK : FARBE_WARNUNG);
   }
-  zeile("Lichtsteuerung", "noch nicht vorhanden", FARBE_GRAU, nullptr, Color::WHITE);
+  if (licht_mac.empty()) {
+    zeile("Lichtsteuerung", "noch nicht gefunden", FARBE_WARNUNG, nullptr, Color::WHITE);
+  } else {
+    zeile("Lichtsteuerung", licht_mac.c_str(), Color::WHITE, licht_verbunden ? "verbunden" : "getrennt",
+          licht_verbunden ? FARBE_OK : FARBE_WARNUNG);
+  }
   plusminus_bei(it, schrift, LEDHELL_Y, LEDHELL_H, "LED-Helligkeit", led_wert);
   // Taste für den Test der eingebauten RGB-LED
   it.filled_rectangle(RAND, LEDTEST_Y, BREITE - 2 * RAND, LEDTEST_H, FARBE_TASTE);
@@ -625,10 +631,113 @@ inline void utf8_loeschen(std::string &s) {
   s.erase(i);
 }
 
+// ------------------------------------------------------------ Lichtseite
+//
+// Sieben Kanalzeilen. Eine Zeile antippen öffnet die Kanal-Seite: Maximum
+// mit Plus/Minus einstellen, Kanal umbenennen. Gesendet wird erst mit
+// "Übernehmen" (Zähler an die Lichtsteuerung, wie bei der Pumpe).
+
+static const int LICHT_KANAELE = 7;
+static const int LICHT_Y0 = 44;   // Oberkante der ersten Zeile
+static const int LICHT_H = 32;    // 7 Zeilen bis y = 268
+static const int LICHT_BALKEN_X = 132;
+static const int LICHT_BALKEN_B = 228;
+
+// Welche Kanalzeile wurde getroffen? -1 = keine. 0 = Kanal 1 ...
+inline int licht_treffer(int y) {
+  if (y < LICHT_Y0 || y >= LICHT_Y0 + LICHT_KANAELE * LICHT_H) return -1;
+  return (y - LICHT_Y0) / LICHT_H;
+}
+
+// Name eines Lichtkanals, sonst "Kanal k".
+inline std::string licht_name(int kanal, const std::string &name) {
+  if (!name.empty()) return name;
+  char t[12];
+  snprintf(t, sizeof(t), "Kanal %d", kanal);
+  return t;
+}
+
+// Eine Zeile: Name, Balken mit aktueller Helligkeit und Strich beim Maximum,
+// rechts "aktuell / Maximum".
+inline void licht_zeile(Display &it, BaseFont *schrift, int k, const std::string &name, float aktuell, float maximum,
+                        bool verbunden) {
+  const int y = LICHT_Y0 + k * LICHT_H;
+  const int my = y + LICHT_H / 2;
+  // Name höchstens 10 Zeichen, damit er nicht in den Balken läuft.
+  std::string n = licht_name(k + 1, name);
+  while (utf8_laenge(n) > 10) utf8_loeschen(n);
+  it.print(RAND, my, schrift, Color::WHITE, TextAlign::CENTER_LEFT, n.c_str());
+  const bool werte = verbunden && !std::isnan(aktuell) && !std::isnan(maximum);
+  balken(it, LICHT_BALKEN_X, y + 6, LICHT_BALKEN_B, LICHT_H - 12, werte ? aktuell / 100.0f : NAN,
+         Color(230, 200, 60));
+  if (werte && maximum > 0.0f) {
+    const int mx = LICHT_BALKEN_X + 2 + (int) ((LICHT_BALKEN_B - 4) * std::min(maximum, 100.0f) / 100.0f);
+    it.vertical_line(mx, y + 3, LICHT_H - 6, Color::WHITE);
+  }
+  char t[20];
+  if (werte) snprintf(t, sizeof(t), "%.0f/%.0f %%", aktuell, maximum);
+  else snprintf(t, sizeof(t), "-- %%");
+  it.print(BREITE - RAND, my, schrift, werte ? Color::WHITE : FARBE_GRAU, TextAlign::CENTER_RIGHT, t);
+}
+
+// Kanal-Seite: Zustand der Bearbeitung
+inline int lk_kanal = 1;        // 1..7
+inline int lk_wert = 50;        // neues Maximum (%)
+inline float lk_alt = NAN;      // Maximum laut Lichtsteuerung
+
+inline void licht_kanal_start(int kanal, float maximum) {
+  lk_kanal = kanal;
+  lk_alt = maximum;
+  lk_wert = std::isnan(maximum) ? 50 : (int) lroundf(maximum);
+}
+
+// Plus/Minus in 5-%-Schritten, 0 bis 100.
+inline void licht_kanal_schritt(int richtung) {
+  int v = lk_wert + richtung * 5;
+  if (richtung > 0) v = (v / 5) * 5;
+  else if (lk_wert % 5 != 0) v = (lk_wert / 5) * 5;
+  lk_wert = std::max(0, std::min(100, v));
+}
+
+static const int LK_PM_Y = 100;
+static const int LK_PM_H = 56;
+inline bool licht_kanal_pm_treffer(int y) { return y >= LK_PM_Y && y < LK_PM_Y + LK_PM_H; }
+
+inline void licht_kanal_zeichnen(Display &it, BaseFont *schrift, const std::string &name, float aktuell,
+                                 bool verbunden) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  char t[64];
+  snprintf(t, sizeof(t), "Licht Kanal %d%s%s", lk_kanal, name.empty() ? "" : ": ", name.c_str());
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, t);
+
+  if (!verbunden) snprintf(t, sizeof(t), "Lichtsteuerung nicht verbunden");
+  else if (std::isnan(aktuell)) snprintf(t, sizeof(t), "Jetzt: --");
+  else snprintf(t, sizeof(t), "Jetzt: %.0f %%", aktuell);
+  it.print(RAND, 62, schrift, verbunden ? FARBE_GRAU : FARBE_WARNUNG, TextAlign::TOP_LEFT, t);
+
+  snprintf(t, sizeof(t), "%d %%", lk_wert);
+  plusminus_bei(it, schrift, LK_PM_Y, LK_PM_H, "Maximum", t);
+  it.print(RAND, 170, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Helligkeit bei vollem Tag ohne Wolken.");
+  if (std::isnan(lk_alt)) snprintf(t, sizeof(t), "bisher: unbekannt");
+  else snprintf(t, sizeof(t), "bisher: %.0f %%", lk_alt);
+  it.print(RAND, 200, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, t);
+
+  static const char *const UNTEN[3] = {"Abbrechen", "Umbenennen", "Übernehmen"};
+  static const Color FARBEN[3] = {FARBE_TASTE_ABBRUCH, FARBE_TASTE, FARBE_TASTE_OK};
+  for (int i = 0; i < 3; i++) {
+    const int bx = 8 + i * (EU_B + 8);
+    it.filled_rectangle(bx, EU_Y, EU_B, EU_H, FARBEN[i]);
+    it.print(bx + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, UNTEN[i]);
+  }
+}
+
 // ------------------------------------------------------------ Tastatur
 
-// Ziel der Eingabe: 0 = Wetterort, 1 bis 4 = Lösung von Kanal 1 bis 4.
+// Ziel der Eingabe: 0 = Wetterort, 1 bis 4 = Lösung von Kanal 1 bis 4,
+// 11 bis 17 = Name von Lichtkanal 1 bis 7.
 static const int ZIEL_ORT = 0;
+static const int ZIEL_LICHT = 10;
 
 enum TastenArt : uint8_t { T_ZEICHEN, T_UMSCHALT, T_LOESCHEN, T_LEER, T_OK, T_ABBRUCH };
 enum TastaturErgebnis : uint8_t { E_NICHTS, E_GEAENDERT, E_OK, E_ABBRUCH };
@@ -746,6 +855,8 @@ inline void tastatur_zeichnen(Display &it, BaseFont *schrift) {
   char titel[48];
   if (t_ziel == ZIEL_ORT) {
     snprintf(titel, sizeof(titel), "Wetterort eingeben");
+  } else if (t_ziel > ZIEL_LICHT) {
+    snprintf(titel, sizeof(titel), "Licht Kanal %d: Name eingeben", t_ziel - ZIEL_LICHT);
   } else {
     snprintf(titel, sizeof(titel), "Kanal %d: Lösung eingeben", t_ziel);
   }
