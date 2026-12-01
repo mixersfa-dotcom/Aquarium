@@ -125,6 +125,7 @@ Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Disp
 - Arbeite im Modus „Ask permissions“. Vor dem Flashen immer kurz sagen, welches Gerät und welcher Port gemeint sind.
 - Zugangsdaten (WLAN, API-Schlüssel, OTA-Passwort, Home-Assistant-Token) stehen nur in `secrets.yaml`. Niemals in andere Dateien schreiben, in Logs ausgeben oder committen. `secrets.yaml` gehört in `.gitignore`.
 - Erst `esphome config`, dann `esphome compile`, dann erst flashen.
+- **Display-Änderungen immer in BEIDEN Varianten umsetzen (Vorgabe des Nutzers, 2026-12-01):** neues Display 4.3B (`touch-display-43b.yaml`, `packages/display43b/`, `include/bedienung.h`) **und** bisheriges E32R40T (`touch-display.yaml`, `include/aquarium_ui.h`). Funktionen gleich, Aussehen an die jeweilige Größe angepasst. Beide prüfen und kompilieren.
 - Bei jeder Änderung an Dosiermengen oder Sicherheitswerten die Wirkung im Klartext erklären.
 - Keine Annahmen über Hardware, die hier als „offen“ steht. Nachfragen.
 - **Stückliste `doku/stueckliste.md` immer aktuell halten:** Ändert sich etwas an Hardware, Verkabelung oder Bauteilen, oder meldet der Nutzer ein Teil als gekauft oder vorhanden, die Stückliste im selben Zug anpassen (Status vorhanden/bestellt/kaufen/prüfen, neue Teile ergänzen, wegfallende streichen) und es kurz erwähnen.

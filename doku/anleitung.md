@@ -4,6 +4,10 @@ Diese Anleitung öffnet sich über den QR-Code auf der Hilfeseite des Displays
 (Fragezeichen oben rechts). Sie beschreibt die Bedienung des Touch-Displays
 Waveshare 4.3B und was die drei Geräte tun.
 
+> **Bisheriges Display (E32R40T, 4"):** Gleiche Funktionen, andere Lage:
+> Hilfe unter **Optionen → Hilfe**, Mondlicht als Reiter **„Mondlicht“** auf
+> der Licht-Seite, Einstellungen mit Plus/Minus statt Schiebereglern.
+
 ## Die Geräte
 
 | Gerät | Aufgabe |
