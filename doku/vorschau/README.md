@@ -17,22 +17,25 @@ Am echten Gerät kann das Bild leicht abweichen (z. B. Schriftbreite).
 | `display43b_hilfe.png` | Hilfe mit QR-Code |
 | `e32r40t_start.png` | gleicher Stil auf dem bisherigen Display (480 × 320) |
 
-## OLED der Dosierpumpe (128 × 64, 1 Bit)
+## OLED der Dosierpumpe (128 × 64, zweifarbig gelb/blau)
 
-Pixelgenau mit der Schrift der Firmware (Roboto 11 px) gezeichnet, 6-fach vergrößert.
+Pixelgenau mit der Schrift der Firmware (Roboto 11 px) gezeichnet, 6-fach
+vergrößert. Beim zweifarbigen 0,96"-Modul leuchten die oberen 16 Reihen fest
+gelb (Zustand, Uhrzeit), die unteren 48 blau (Kanäle).
 
 | Datei | Zustand |
 |---|---|
 | `oled_uebersicht.png` | alle Zustände auf einen Blick |
 | `oled_normal.png` | bereit |
-| `oled_dosiert.png` | Kanal 3 dosiert, Kanal 4 aus |
+| `oled_dosiert.png` | Kanal 3 dosiert (hell hinterlegt), Kanal 4 aus |
 | `oled_notaus.png` | Not-Aus |
 | `oled_keinezeit.png` | keine gültige Uhrzeit |
-| `oled_grosse_mengen.png` | Grenzfall große Mengen (passt noch: 109 von 128 Pixeln) |
+| `oled_schlauch.png` | Schlauchwechsel an Kanal 2 fällig |
+| `oled_grosse_mengen.png` | Grenzfall große Mengen (100,00 / 150,00 ml passt) |
 
 ## Neu erzeugen
 
 - Display: `quellen/start.html` und `quellen/seiten.html` im Browser öffnen
   (800 × 480, Bildschirmfoto).
-- OLED: in `quellen/oled.py` den Pfad zur Roboto-Schrift eintragen (liegt nach
-  dem Kompilieren unter `.esphome/font/`), dann `python quellen/oled.py`.
+- OLED: aus dem Projektordner `python doku/vorschau/quellen/oled.py`
+  (braucht die Roboto-Schrift, die nach dem Kompilieren unter `.esphome/font/` liegt).
