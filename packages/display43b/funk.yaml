@@ -50,6 +50,12 @@ packet_transport:
       - l_kanal
       - l_max
       - l_kanal_zaehler
+      - m_kanal
+      - m_modus
+      - m_max
+      - m_fest
+      - m_tags
+      - m_zaehler
 
 http_request:
   id: web
@@ -131,6 +137,33 @@ sensor:
     internal: true
     update_interval: 10s
     lambda: return id(licht_zaehler_g);
+
+  # Mond-Einstellungen an die Lichtsteuerung (Werte vom Skript gesetzt)
+  - platform: template
+    id: m_kanal
+    internal: true
+    update_interval: never
+  - platform: template
+    id: m_modus
+    internal: true
+    update_interval: never
+  - platform: template
+    id: m_max
+    internal: true
+    update_interval: never
+  - platform: template
+    id: m_fest
+    internal: true
+    update_interval: never
+  - platform: template
+    id: m_tags
+    internal: true
+    update_interval: never
+  - platform: template
+    id: m_zaehler
+    internal: true
+    update_interval: 10s
+    lambda: return id(mond_zaehler_g);
 
   # ------------------------------------------------ von der Pumpe
   - platform: packet_transport
@@ -356,6 +389,22 @@ sensor:
     id: lp_mond_kanal
     provider: aquarium-licht
     remote_id: mond_kanal_s
+  - platform: packet_transport
+    id: lp_mond_modus
+    provider: aquarium-licht
+    remote_id: mond_modus_s
+  - platform: packet_transport
+    id: lp_mond_max
+    provider: aquarium-licht
+    remote_id: mond_max_s
+  - platform: packet_transport
+    id: lp_mond_fest
+    provider: aquarium-licht
+    remote_id: mond_fest_s
+  - platform: packet_transport
+    id: lp_mond_tags
+    provider: aquarium-licht
+    remote_id: mond_tags_s
 
 binary_sensor:
   # Verbindungen (über verschlüsseltes Ping-Pong)
@@ -491,6 +540,17 @@ script:
           id(l_kanal_zaehler).publish_state(id(licht_zaehler_g));
           ESP_LOGI("licht", "Kanal %d Maximum %.0f %% an die Lichtsteuerung gesendet",
                    id(licht_kanal), id(l_max).state);
+
+  # Mond-Einstellungen an die Lichtsteuerung: Werte sind gesetzt, 1 s später
+  # steigt der Zähler (dann übernimmt die Lichtsteuerung).
+  - id: mond_senden
+    mode: single
+    then:
+      - delay: 1s
+      - lambda: |-
+          id(mond_zaehler_g) += 1.0f;
+          id(m_zaehler).publish_state(id(mond_zaehler_g));
+          ESP_LOGI("licht", "Mond-Einstellungen an die Lichtsteuerung gesendet");
 
   # Wetterort per Namen suchen (Open-Meteo-Ortssuche, ohne API-Schlüssel).
   # Gefunden: Koordinaten merken und an die Lichtsteuerung senden.

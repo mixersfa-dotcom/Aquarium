@@ -114,7 +114,7 @@ Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Disp
 
 - 11 Kanäle, Helligkeit pro Kanal über den Tag. Ein Kanal kann an einen anderen gekoppelt werden und läuft dann genau wie dieser.
 - Pro Kanal sind Name und Farbe am Display einstellbar (nur Anzeige, gespeichert auf dem Display). Name und Balken erscheinen in der Kanalfarbe. Bei „automatisch“ wird die Farbe am Namen erkannt (z. B. „Blau“ → blau).
-- **Mondlicht (2026-12-01):** Ein Kanal kann als Mondkanal gewählt werden. Nachts leuchtet er nach der Mondphase (aus dem Datum berechnet, weltweit gleich; Wolken dimmen mit) oder mit fester Stärke. Optional läuft er tagsüber im normalen Tagesverlauf mit. Übergang weich mit der Tageskurve. Einstellungen in Home Assistant, Anzeige auf dem Display.
+- **Mondlicht (2026-12-01):** Ein Kanal kann als Mondkanal gewählt werden. Nachts leuchtet er nach der Mondphase (aus dem Datum berechnet, weltweit gleich; Wolken dimmen mit) oder mit fester Stärke. Optional läuft er tagsüber im normalen Tagesverlauf mit. Übergang weich mit der Tageskurve. Einstellbar am Display (Seite „Mondlicht“, Übernahme per Zähler wie bei den Kanälen) und in Home Assistant.
 - Wetter (z. B. Bewölkung) dimmt das Licht, ohne die Kanalverhältnisse zu zerstören.
 - Bei Ausfall der Wetterdaten wird auf einen festen Standard-Tagesverlauf zurückgefallen.
 

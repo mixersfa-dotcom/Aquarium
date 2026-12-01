@@ -67,7 +67,9 @@ Tagesmenge wird nie überschritten.
 
 ### Mondlicht
 
-In Home Assistant (Lichtsteuerung):
+Am Display: auf der Licht-Seite oben rechts **„Mondlicht“** tippen, Werte
+einstellen und mit „Übernehmen“ an die Lichtsteuerung senden. Die gleichen
+Einstellungen gibt es in Home Assistant (Lichtsteuerung):
 
 | Einstellung | Bedeutung |
 |---|---|

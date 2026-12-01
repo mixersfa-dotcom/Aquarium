@@ -67,6 +67,11 @@ globals:
     type: float
     restore_value: true
     initial_value: "0"
+  # Mond-Einstellungen an die Lichtsteuerung (Zähler).
+  - id: mond_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
   # Wohin die Tastatur schreibt: 0 = Wetterort, 1..4 = Lösung, 11..21 = Lichtname.
   - id: tastatur_ziel
     type: int

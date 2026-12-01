@@ -139,6 +139,10 @@ globals:
     type: float
     restore_value: true
     initial_value: "-1"
+  - id: mond_gesehen         # zuletzt gesehener Mond-Zähler vom Display
+    type: float
+    restore_value: true
+    initial_value: "-1"
 
 # ---------------------------------------------------------------- Einstellungen
 
@@ -557,6 +561,10 @@ packet_transport:
       - mond_beleuchtung
       - mond_alter
       - mond_kanal_s
+      - mond_modus_s
+      - mond_max_s
+      - mond_fest_s
+      - mond_tags_s
     binary_sensors:
       - wetter_aktuell
       - zeit_ok
@@ -610,6 +618,83 @@ sensor:
     lambda: |-
       auto i = id(mond_kanal).active_index();
       return i.has_value() ? (float) *i : 0.0f;
+  # Aktuelle Mond-Einstellungen für das Display
+  - platform: template
+    id: mond_modus_s
+    internal: true
+    update_interval: 10s
+    lambda: |-
+      auto i = id(mond_modus).active_index();
+      return i.has_value() ? (float) *i : 0.0f;
+  - platform: template
+    id: mond_max_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(mond_max).state;
+  - platform: template
+    id: mond_fest_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(mond_fest).state;
+  - platform: template
+    id: mond_tags_s
+    internal: true
+    update_interval: 10s
+    lambda: "return id(mond_tagsueber).state ? 1.0f : 0.0f;"
+
+  # Vom Display: Mond-Einstellungen. Übernommen erst, wenn der Zähler steigt
+  # (gleiches Verfahren wie bei den Kanälen). Jeder Wert wird begrenzt.
+  - platform: packet_transport
+    id: d_m_kanal
+    provider: aquarium-display
+    remote_id: m_kanal
+    internal: true
+  - platform: packet_transport
+    id: d_m_modus
+    provider: aquarium-display
+    remote_id: m_modus
+    internal: true
+  - platform: packet_transport
+    id: d_m_max
+    provider: aquarium-display
+    remote_id: m_max
+    internal: true
+  - platform: packet_transport
+    id: d_m_fest
+    provider: aquarium-display
+    remote_id: m_fest
+    internal: true
+  - platform: packet_transport
+    id: d_m_tags
+    provider: aquarium-display
+    remote_id: m_tags
+    internal: true
+  - platform: packet_transport
+    id: d_m_zaehler
+    provider: aquarium-display
+    remote_id: m_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(mond_gesehen) < 0.0f || x < id(mond_gesehen)) { id(mond_gesehen) = x; return; }
+          if (x <= id(mond_gesehen)) return;
+          id(mond_gesehen) = x;
+          const float k = id(d_m_kanal).state, mo = id(d_m_modus).state, mx = id(d_m_max).state,
+                      fe = id(d_m_fest).state, ta = id(d_m_tags).state;
+          if (std::isnan(k) || std::isnan(mo) || std::isnan(mx) || std::isnan(fe) || std::isnan(ta)) {
+            ESP_LOGW("licht", "Mond-Einstellung vom Display unvollständig, nicht übernommen");
+            return;
+          }
+          const int ki = std::max(0, std::min(11, (int) lroundf(k)));
+          const int mi = std::max(0, std::min(2, (int) lroundf(mo)));
+          id(mond_kanal).make_call().set_index(ki).perform();
+          id(mond_modus).make_call().set_index(mi).perform();
+          id(mond_max).make_call().set_value(std::min(std::max(mx, 0.0f), 30.0f)).perform();
+          id(mond_fest).make_call().set_value(std::min(std::max(fe, 0.0f), 30.0f)).perform();
+          if (ta > 0.5f) id(mond_tagsueber).turn_on(); else id(mond_tagsueber).turn_off();
+          ESP_LOGI("licht", "Vom Display: Mondkanal %d, Modus %d, Vollmond %.1f %%, fest %.1f %%, tagsüber %s",
+                   ki, mi, mx, fe, ta > 0.5f ? "ja" : "nein");
   # Wirksame Zeiten des Tagesverlaufs, für die Kurve auf dem Display.
   - platform: template
     id: an_min

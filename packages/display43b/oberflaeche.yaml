@@ -49,6 +49,15 @@ font:
     size: 80
     bpp: 4
     glyphs: "0123456789:-"
+  # Text mit Mondsymbol für den Knopf "Mondlicht".
+  - file: { type: gfonts, family: Roboto, weight: 400 }
+    id: f_icon_text
+    size: 16
+    bpp: 4
+    glyphs: "Mondlicht "
+    extras:
+      - file: fonts/materialdesignicons-webfont.ttf
+        glyphs: ["\U000F0594"]
   # Symbole (Material Design Icons) für Navigation und Not-Aus.
   # Schriftdatei liegt im Projekt (fonts/, Lizenz daneben), damit ohne Internet gebaut werden kann.
   - file: fonts/materialdesignicons-webfont.ttf
@@ -804,9 +813,18 @@ lvgl:
             text: ""
             text_color: 0x8BA1B0
             x: 24
-            y: 60
-            width: 752
+            y: 62
+            width: 590
             long_mode: dot
+        - button:
+            x: 624
+            y: 54
+            width: 160
+            height: 32
+            on_click:
+              - script.execute: mond_oeffnen
+            widgets:
+              - label: { text: "\U000F0594  Mondlicht", text_font: f_icon_text, align: center }
         - obj:
             id: licht_liste
             x: 16
@@ -917,6 +935,118 @@ lvgl:
                   id(l_kanal).publish_state((float) id(licht_kanal));
                   id(l_max).publish_state((float) lv_slider_get_value(id(sl_max)));
               - script.execute: licht_kanal_senden
+              - lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Übernehmen", align: center }
+
+    # ---------------------------------------------------------- Mondlicht
+    - id: seite_mond
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_m_phase, text: "", text_color: 0x8BA1B0, x: 24, y: 60 }
+        - label: { text: "Mondkanal", x: 24, y: 108 }
+        - dropdown:
+            id: dd_m_kanal
+            x: 260
+            y: 94
+            width: 340
+            height: 48
+            options: ["keiner"]
+            dropdown_list:
+              text_font: f18
+              bg_color: 0x17293A
+              text_color: 0xE8F0F4
+              max_height: 260
+        - label: { text: "Mondlicht", x: 24, y: 160 }
+        - dropdown:
+            id: dd_m_modus
+            x: 260
+            y: 146
+            width: 340
+            height: 48
+            options: ["aus", "nach Mondphase", "feste Stärke"]
+            dropdown_list:
+              text_font: f18
+              bg_color: 0x17293A
+              text_color: 0xE8F0F4
+        - label: { text: "Bei Vollmond", x: 24, y: 212 }
+        - slider:
+            id: sl_m_max
+            x: 260
+            y: 218
+            width: 380
+            height: 14
+            min_value: 0
+            max_value: 60
+            value: 10
+            on_value:
+              - lambda: |-
+                  char t[12];
+                  snprintf(t, sizeof(t), "%.1f %%", x / 2.0f);
+                  for (char *p = t; *p; p++) if (*p == '.') *p = ',';
+                  bedienung::setze_text(id(lbl_m_max), t);
+        - label: { id: lbl_m_max, text: "", text_font: f22, x: 660, y: 206 }
+        - label: { text: "Feste Stärke", x: 24, y: 260 }
+        - slider:
+            id: sl_m_fest
+            x: 260
+            y: 266
+            width: 380
+            height: 14
+            min_value: 0
+            max_value: 60
+            value: 6
+            on_value:
+              - lambda: |-
+                  char t[12];
+                  snprintf(t, sizeof(t), "%.1f %%", x / 2.0f);
+                  for (char *p = t; *p; p++) if (*p == '.') *p = ',';
+                  bedienung::setze_text(id(lbl_m_fest), t);
+        - label: { id: lbl_m_fest, text: "", text_font: f22, x: 660, y: 254 }
+        - label: { text: "Auch im Tagesverlauf", x: 24, y: 310 }
+        - switch:
+            id: sw_m_tags
+            x: 260
+            y: 302
+            width: 76
+            height: 38
+            bg_color: 0x223A4F
+            indicator:
+              checked:
+                bg_color: 0x22C3B0
+        - label:
+            text: "an: läuft tagsüber normal mit"
+            text_font: f14
+            text_color: 0x8BA1B0
+            x: 352
+            y: 312
+        - button:
+            x: 24
+            y: 360
+            width: 360
+            height: 52
+            styles: st_taste_abbruch
+            on_click:
+              lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            x: 416
+            y: 360
+            width: 360
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - lambda: |-
+                  id(m_kanal).publish_state((float) id(dd_m_kanal)->get_selected_index());
+                  id(m_modus).publish_state((float) id(dd_m_modus)->get_selected_index());
+                  id(m_max).publish_state(lv_slider_get_value(id(sl_m_max)) / 2.0f);
+                  id(m_fest).publish_state(lv_slider_get_value(id(sl_m_fest)) / 2.0f);
+                  id(m_tags).publish_state(lv_obj_has_state(id(sw_m_tags), LV_STATE_CHECKED) ? 1.0f : 0.0f);
+              - script.execute: mond_senden
               - lvgl.page.show: seite_licht
             widgets:
               - label: { text: "Übernehmen", align: center }
@@ -1093,7 +1223,7 @@ lvgl:
                     Karte antippen: Dosierung einrichten (Wassermenge, Empfehlung von der Flasche, Gaben pro Tag), Obergrenze ändern oder Lösung umbenennen. Eine höhere Obergrenze muss ausdrücklich bestätigt werden.
 
                     LICHT
-                    Zeile antippen: Maximum, Farbe und Name des Kanals. Wolken dimmen alle Kanäle gleich. Ohne Wetterdaten läuft der feste Tagesverlauf. Der Mondkanal leuchtet nachts nach der Mondphase oder fest (einstellbar in Home Assistant).
+                    Zeile antippen: Maximum, Farbe und Name des Kanals. Wolken dimmen alle Kanäle gleich. Ohne Wetterdaten läuft der feste Tagesverlauf. Der Mondkanal leuchtet nachts nach der Mondphase oder fest: Knopf "Mondlicht" auf der Licht-Seite.
 
                     OPTIONEN
                     Wetterort per Namen suchen, Bildschirm-Abschaltung, Geräte und Funk (MAC-Adressen, Verbindung).
@@ -1202,6 +1332,7 @@ script:
           else if (s == id(seite_notaus_frage)->obj) { titel = "Not-Aus"; nav_an = false; }
           else if (s == id(seite_licht)->obj) { aktiv = 2; titel = "Licht"; }
           else if (s == id(seite_licht_kanal)->obj) { titel = "Licht"; nav_an = false; }
+          else if (s == id(seite_mond)->obj) { titel = "Mondlicht"; nav_an = false; }
           else if (s == id(seite_optionen)->obj) { aktiv = 3; titel = "Optionen"; }
           else if (s == id(seite_geraete)->obj) { aktiv = 3; titel = "Geräte und Funk"; }
           else if (s == id(seite_tastatur)->obj) { titel = "Eingabe"; nav_an = false; }
@@ -1358,6 +1489,40 @@ script:
           id(dd_farbe)->set_selected_index(idx.has_value() ? *idx : 0, LV_ANIM_OFF);
       - script.execute: licht_kanal_vorschau
       - lvgl.page.show: seite_licht_kanal
+
+  # Mondlicht-Seite mit den aktuellen Werten der Lichtsteuerung öffnen
+  - id: mond_oeffnen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          // Kanalliste mit Namen: "keiner", "Kanal 1 · Weiß", ...
+          const std::string namen[11] = {
+            id(licht_name_k1).state, id(licht_name_k2).state, id(licht_name_k3).state, id(licht_name_k4).state,
+            id(licht_name_k5).state, id(licht_name_k6).state, id(licht_name_k7).state, id(licht_name_k8).state,
+            id(licht_name_k9).state, id(licht_name_k10).state, id(licht_name_k11).state};
+          std::string opt = "keiner";
+          for (int k = 0; k < 11; k++) {
+            opt += "\nKanal " + std::to_string(k + 1);
+            if (!namen[k].empty()) opt += " · " + namen[k];
+          }
+          lv_dropdown_set_options(id(dd_m_kanal)->obj, opt.c_str());
+          const bool lv = id(licht_verbunden).state;
+          auto wert = [&](float v, float ersatz) { return (lv && !std::isnan(v)) ? v : ersatz; };
+          id(dd_m_kanal)->set_selected_index((size_t) wert(id(lp_mond_kanal).state, 0), LV_ANIM_OFF);
+          id(dd_m_modus)->set_selected_index((size_t) wert(id(lp_mond_modus).state, 1), LV_ANIM_OFF);
+          lv_slider_set_value(id(sl_m_max), (int32_t) lroundf(wert(id(lp_mond_max).state, 5.0f) * 2.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_m_max), LV_EVENT_VALUE_CHANGED, nullptr);
+          lv_slider_set_value(id(sl_m_fest), (int32_t) lroundf(wert(id(lp_mond_fest).state, 3.0f) * 2.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_m_fest), LV_EVENT_VALUE_CHANGED, nullptr);
+          if (wert(id(lp_mond_tags).state, 1.0f) > 0.5f) lv_obj_add_state(id(sw_m_tags), LV_STATE_CHECKED);
+          else lv_obj_remove_state(id(sw_m_tags), LV_STATE_CHECKED);
+          char t[96];
+          const float mb = id(lp_mond).state, ma = id(lp_mond_alter).state;
+          if (!lv) snprintf(t, sizeof(t), "Lichtsteuerung nicht verbunden: Werte unbekannt");
+          else if (std::isnan(mb) || std::isnan(ma)) snprintf(t, sizeof(t), "Mondphase unbekannt (keine Uhrzeit)");
+          else snprintf(t, sizeof(t), "Heute: %s, %.0f %% beleuchtet", licht::mond_name(ma), mb);
+          setze_text(id(lbl_m_phase), t);
+      - lvgl.page.show: seite_mond
 
   # Titel, Farbfeld und Hinweis der Licht-Kanal-Seite
   - id: licht_kanal_vorschau
