@@ -1,6 +1,6 @@
 # Ein Kanal der Lichtsteuerung (Package).
 # Eingebunden aus lichtsteuerung.yaml mit den Variablen:
-#   k    Kanalnummer 1 bis 9
+#   k    Kanalnummer 1 bis 11
 #   pin  PWM-Ausgang (GPIO)
 #
 # Die Helligkeit eines Kanals ist:
@@ -51,6 +51,8 @@ select:
       - "Kanal 7"
       - "Kanal 8"
       - "Kanal 9"
+      - "Kanal 10"
+      - "Kanal 11"
     initial_option: "eigenständig"
     optimistic: true
     restore_value: true

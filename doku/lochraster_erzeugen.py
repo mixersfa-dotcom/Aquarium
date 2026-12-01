@@ -35,8 +35,8 @@ a(f'<rect width="{W}" height="{H}" fill="white"/>')
 text(20, 32, "Lichtsteuerung: Lochraster-Layout (Europlatine 160 × 100 mm, 63 × 39 Löcher)", 20, weight="bold")
 text(20, 54, "Ansicht von OBEN (Bauteilseite). Verbindungen auf der Unterseite sind durchscheinend gezeichnet: "
      "beim Löten von unten ist alles SPIEGELVERKEHRT.", 13, c=ROT)
-text(20, 76, "9 Kanäle à 30 W (2,5 A), koppelbar. ESP32 nicht auf der Platine, sondern über Stecker J1. "
-     "Sicherungen F2–F10 im Kfz-Sicherungsverteiler, nicht auf der Platine.", 13)
+text(20, 76, "11 Kanäle à 30 W (2,5 A), koppelbar. ESP32 und Step-down nicht auf der Platine, ESP32 über Stecker J1. "
+     "Sicherungen F2–F13 im Kfz-Sicherungsverteiler, nicht auf der Platine.", 13)
 
 # Platine und Lochraster
 a(f'<rect x="{X(0)-P}" y="{Y(0)-P}" width="{(SP+1)*P}" height="{(RE+1)*P}" rx="6" fill="#f4ecd8" stroke="#b49a6a" stroke-width="2"/>')
@@ -86,56 +86,47 @@ def widerstand(c1, r1, c2, r2, wert, farbe="#d9c08c"):
 # ------------------------------------------------------------ Belegung
 RAIL = 24            # GND-Schiene (Reihe)
 MOS = 16             # Reihe der MOSFET-Beine
-SIG0 = 27            # Signalreihe von Kanal 1 (Kanal k: SIG0 + k - 1)
+SIG0 = 26            # untere Enden der 100-Ω-Widerstände; Kanal k: Signal in Reihe 25 + k
 J1 = 1               # Spalte des Steckers J1
+KANAELE = 11
+RASTER = 5           # Löcher pro Kanal
 
 # GND-Schiene: Kupferdraht 2,5 mm² über die ganze Breite
-bruecke([(3, RAIL), (62, RAIL)], BLAU, 9)
+bruecke([(J1, RAIL), (62, RAIL)], BLAU, 9)
 
-# GND-Einspeisung rechts: 2-polige Klemme senkrecht (Reihe 22 und 26 sind nicht nötig, Pins 23/25)
-a(f'<rect x="{X(62)-13}" y="{Y(22)-9}" width="22" height="{4*P+18}" rx="2" fill="#2a7de1" opacity="0.85"/>')
-for r in (22, 26):
-    a(f'<circle cx="{X(62)-4}" cy="{Y(r)}" r="4" fill="#ddd" stroke="#555"/>')
-    loet(62, r)
+def x2(c, r1, r2, seite):
+    """GND-Einspeisung: 2-polige Klemme senkrecht, Pins (c, r1) und (c, r2)."""
+    a(f'<rect x="{X(c)-13}" y="{Y(r1)-9}" width="22" height="{(r2-r1)*P+18}" rx="2" fill="#2a7de1" opacity="0.85"/>')
+    for r in (r1, r2):
+        a(f'<circle cx="{X(c)-4}" cy="{Y(r)}" r="4" fill="#ddd" stroke="#555"/>')
+        loet(c, r)
+    if seite == "rechts":
+        text(X(c) + 16, Y(r1) + 4, "GND", 11, c=BLAU, weight="bold")
+        text(X(c) + 16, Y(r2) + 4, "GND", 11, c=BLAU, weight="bold")
+
+# GND-Einspeisung an beiden Enden der Schiene (je 2 × 2,5 mm² zum Netzteil −V)
+x2(62, 22, 26, "rechts")
 bruecke([(62, 22), (62, 26)], BLAU, 9)
-text(X(62) + 16, Y(22) + 4, "GND", 11, c=BLAU, weight="bold")
-text(X(62) + 16, Y(26) + 4, "GND", 11, c=BLAU, weight="bold")
-text(X(62) + 16, Y(24) + 4, "X2: beide Pole mit je", 10, c=BLAU)
-text(X(62) + 16, Y(24) + 16, "2,5 mm² zum Netzteil −V", 10, c=BLAU)
+text(X(62) + 16, Y(24) - 2, "X2b", 10, c=BLAU, weight="bold")
+text(X(62) + 16, Y(24) + 10, "2 × 2,5 mm² → −V", 10, c=BLAU)
+x2(J1, 18, 20, "links")
+bruecke([(J1, 18), (J1, RAIL)], BLAU, 9)
+text(X(J1) - 8, Y(16) + 4, "X2a GND", 10, "middle", BLAU, "bold")
 
-# Versorgung oben links: X1 (+12 V, GND), Step-down
-klemme2(1, 2, ["+12V", "GND"])
-text(X(0), Y(0) - 26, "X1", 11, weight="bold")
-a(f'<rect x="{X(1)-8}" y="{Y(5)-8}" width="{4*P+16}" height="{6*P+16}" rx="3" fill="#2e5d8a" opacity="0.35" stroke="#2e5d8a"/>')
-text(X(3), Y(8) + 4, "Step-down", 10, "middle", "#123", "bold")
-text(X(3), Y(9) + 6, "12→5 V", 9, "middle", "#123")
-for (c, r, l) in ((1, 5, "IN+"), (1, 11, "IN−"), (5, 5, "OUT+"), (5, 11, "OUT−")):
-    loet(c, r)
-    text(X(c) + (-6 if c == 1 else 6), Y(r) + (-7 if r == 5 else 15), l, 9, "end" if c == 1 else "start", "#123")
-bruecke([(1, 2), (1, 5)], ROT, 4)                               # +12 V → IN+
-bruecke([(3, 2), (3, 25)], BLAU, 4)                             # GND von X1 bis J1-GND und Schiene
-bruecke([(1, 11), (5, 11)], BLAU, 4)                            # IN− / OUT− an GND
-# 5 V zum ESP32: isolierte Drahtbrücke auf der OBERSEITE (kreuzt GND)
-a(f'<path d="M {X(5)} {Y(5)} C {X(7)} {Y(5)}, {X(7)} {Y(26)}, {X(1)} {Y(26)}" fill="none" stroke="{ORANGE}" '
-  f'stroke-width="3" stroke-dasharray="7,4"/>')
-text(X(2) - 4, Y(17), "5 V: isolierte", 9, c=ORANGE)
-text(X(2) - 4, Y(17) + 11, "Brücke oben", 9, c=ORANGE)
-
-# J1: Stiftleiste 1 × 9 zum ESP32
-a(f'<rect x="{X(J1)-7}" y="{Y(25)-7}" width="14" height="{10*P+14}" fill="#222"/>')
-j1 = ["GND", "5V"] + [f"G{k}" for k in range(1, 10)]
+# J1: Stiftleiste 1 × 12 zum ESP32 (GND, G1 … G11)
+a(f'<rect x="{X(J1)-7}" y="{Y(25)-7}" width="14" height="{11*P+14}" fill="#222"/>')
+j1 = ["GND"] + [f"G{k}" for k in range(1, KANAELE + 1)]
 for i, l in enumerate(j1):
     a(f'<rect x="{X(J1)-3}" y="{Y(25+i)-3}" width="6" height="6" fill="#e0c050"/>')
     text(X(J1) - 12, Y(25 + i) + 4, l, 10, "end", "#111")
-text(X(J1) + 12, Y(36) + 8, "J1 → ESP32 (Stiftleiste 1 × 11)", 11, weight="bold")
-bruecke([(J1, 25), (3, 25)], BLAU, 4)                           # J1-GND
-# Pins: GPIO-Zuordnung siehe Tabelle in verkabelung-lichtsteuerung.md
+text(X(J1) + 12, Y(37) + 8, "J1 → ESP32 (Stiftleiste 1 × 12)", 11, weight="bold")
+bruecke([(J1, RAIL), (J1, 25)], BLAU, 4)                        # J1-GND an die Schiene
 
 # ------------------------------------------------------------ Kanäle
-for k in range(9):
-    x0 = 8 + 6 * k
+for k in range(KANAELE):
+    x0 = 3 + RASTER * k
     g, d, s = x0 + 1, x0 + 2, x0 + 3
-    sig = SIG0 + k
+    sig = 26 + k
     # Klemme LED− (beide Pole verbunden)
     klemme2(d, 2, ["LED−", "LED−"])
     text(X(d + 1), Y(0) - 26, f"K{k+1}", 12, "middle", weight="bold")
@@ -161,10 +152,8 @@ text(20, ly, "Legende", 14, weight="bold")
 leg = [
     (BLAU, 9, None, "GND (Schiene Kupferdraht 2,5 mm², Source-Anschlüsse 1,5 mm²)"),
     (DUNKEL, 6, None, "Drain-Leitung LED− (Draht mind. 0,75 mm², 2,5 A)"),
-    (ROT, 4, None, "+12 V für den Step-down"),
     (GRUEN, 3, None, "Signal vom ESP32 (dünner Draht, z. B. Silberdraht 0,5 mm)"),
     ("#7b1fa2", 3, None, "Gate-Knoten (Gate, 10 kΩ, 100 Ω)"),
-    (ORANGE, 3, "7,4", "5 V zum ESP32: isolierte Drahtbrücke auf der Bauteilseite"),
 ]
 for i, (c, w, dash, t) in enumerate(leg):
     yy = ly + 22 + i * 20
@@ -175,12 +164,12 @@ hx = 640
 text(hx, ly, "Hinweise", 14, weight="bold")
 hinw = [
     "• Die 100-Ω-Widerstände liegen oben und überspannen die GND-Schiene (Reihe 24) ohne Kontakt.",
-    "• MOSFET-Fahne (= Drain) zeigt zu den Klemmen. Keine Fahne darf eine andere berühren.",
-    "• +12 V der Streifen geht NICHT über die Platine: Netzteil → F1 30 A → Sicherungsverteiler (9 × 4 A) → LED+.",
+    "• MOSFET-Fahnen (= Drain) zeigen zu den Klemmen. Nur 2,5 mm Abstand: gerade einlöten, nie berühren lassen.",
+    "• +12 V geht NICHT über die Platine: Netzteil → F1 40 A → Sicherungsverteiler (11 × 4 A) → LED+.",
     "• Vor dem ersten Einschalten: Durchgang GND ↔ jede Drain-Leitung prüfen (darf keiner sein).",
-    "• J1 → ESP32: GND, 5V (an 5V/VIN), G1–G9 an die GPIOs laut Tabelle (Board noch offen).",
+    "• J1 → ESP32: GND und G1–G11 an die GPIOs laut Tabelle. 5 V kommt direkt vom Step-down (neben der Platine).",
     "• Zwei Kanäle für einen Streifen über 30 W: beide LED−-Klemmen an den Streifen, in der Firmware koppeln.",
-    "• Drei Befestigungslöcher M3 (Kreise am Rand). Die Zählung oben/links hilft beim Übertragen.",
+    "• GND an beiden Enden einspeisen (X2a und X2b, je 2 × 2,5 mm²). Drei Befestigungslöcher M3 am Rand.",
 ]
 for i, t in enumerate(hinw):
     text(hx, ly + 22 + i * 20, t, 12)

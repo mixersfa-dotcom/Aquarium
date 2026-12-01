@@ -1,5 +1,5 @@
 # Lichtsteuerung für die Aquarium-Steuerung
-# 9 PWM-Kanäle, Tagesverlauf mit Sonnenauf- und -untergang, Dimmung nach den
+# 11 PWM-Kanäle, Tagesverlauf mit Sonnenauf- und -untergang, Dimmung nach den
 # aktuellen Wetterdaten eines frei wählbaren Ortes (Open-Meteo, ohne API-Schlüssel).
 #
 # !!! HARDWARE NOCH NICHT FESTGELEGT !!!
@@ -28,7 +28,7 @@ substitutions:
   freundlicher_name: "Aquarium Licht"
   zeitzone: Europe/Berlin
   # VORSCHLAG, nicht bestätigt: reine Ausgänge, keine Strapping-Pins.
-  # Kanal 8 und 9 sind Reserve (Festlegung 2026-12-01: 9 Kanäle).
+  # Kanal 8 bis 11 sind Reserve (Festlegung 2026-12-01: 11 Kanäle).
   # GPIO 16/17 sind bei Boards mit PSRAM (WROVER) belegt.
   pin_k1: GPIO16
   pin_k2: GPIO17
@@ -39,6 +39,8 @@ substitutions:
   pin_k7: GPIO23
   pin_k8: GPIO25
   pin_k9: GPIO26
+  pin_k10: GPIO27
+  pin_k11: GPIO32
   # VORSCHLAG: 1 kHz verträgt die Mehrzahl der LED-Treiber mit PWM-Eingang.
   # Beim ESP32 ergibt das 16 Bit Auflösung, also feines Dimmen im Dunkeln.
   pwm_frequenz: 1000Hz
@@ -66,6 +68,8 @@ packages:
   kanal7: !include { file: packages/lichtkanal.yaml, vars: { k: "7", pin: "${pin_k7}" } }
   kanal8: !include { file: packages/lichtkanal.yaml, vars: { k: "8", pin: "${pin_k8}" } }
   kanal9: !include { file: packages/lichtkanal.yaml, vars: { k: "9", pin: "${pin_k9}" } }
+  kanal10: !include { file: packages/lichtkanal.yaml, vars: { k: "10", pin: "${pin_k10}" } }
+  kanal11: !include { file: packages/lichtkanal.yaml, vars: { k: "11", pin: "${pin_k11}" } }
 
 wifi:
   on_connect:
@@ -76,7 +80,7 @@ wifi:
 
 globals:
   - id: stufe                # aktuelle Helligkeit pro Kanal (0..1)
-    type: std::array<float, 9>
+    type: std::array<float, 11>
   - id: kurve_g              # Tagesverlauf (0..1)
     type: float
     initial_value: "0"
@@ -342,10 +346,11 @@ interval:
       - lambda: |-
           using namespace licht;
           esphome::output::FloatOutput *aus[KANAELE] = {
-            id(pwm_k1), id(pwm_k2), id(pwm_k3), id(pwm_k4), id(pwm_k5), id(pwm_k6), id(pwm_k7), id(pwm_k8), id(pwm_k9)};
+            id(pwm_k1), id(pwm_k2), id(pwm_k3), id(pwm_k4), id(pwm_k5), id(pwm_k6), id(pwm_k7), id(pwm_k8), id(pwm_k9),
+            id(pwm_k10), id(pwm_k11)};
           esphome::number::Number *maximum[KANAELE] = {
             id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5), id(max_k6), id(max_k7),
-            id(max_k8), id(max_k9)};
+            id(max_k8), id(max_k9), id(max_k10), id(max_k11)};
 
           // Wetterfaktor sanft nachführen (etwa 5 Minuten bis zum neuen Wert).
           const bool wetter_ok = id(wetter_ms) != 0 && millis() - id(wetter_ms) < WETTER_GUELTIG_MS;
@@ -375,7 +380,7 @@ interval:
 
           esphome::select::Select *kopplung[KANAELE] = {
             id(koppel_k1), id(koppel_k2), id(koppel_k3), id(koppel_k4), id(koppel_k5), id(koppel_k6),
-            id(koppel_k7), id(koppel_k8), id(koppel_k9)};
+            id(koppel_k7), id(koppel_k8), id(koppel_k9), id(koppel_k10), id(koppel_k11)};
           for (int k = 0; k < KANAELE; k++) {
             // Gekoppelter Kanal: Maximum des Kanals nehmen, dem er folgt.
             const int q = quelle(k, [&](int i) -> int {
@@ -422,6 +427,8 @@ packet_transport:
       - stufe_k7
       - stufe_k8
       - stufe_k9
+      - stufe_k10
+      - stufe_k11
       - max_s_k1
       - max_s_k2
       - max_s_k3
@@ -431,6 +438,8 @@ packet_transport:
       - max_s_k7
       - max_s_k8
       - max_s_k9
+      - max_s_k10
+      - max_s_k11
       - koppel_s_k1
       - koppel_s_k2
       - koppel_s_k3
@@ -440,6 +449,8 @@ packet_transport:
       - koppel_s_k7
       - koppel_s_k8
       - koppel_s_k9
+      - koppel_s_k10
+      - koppel_s_k11
       - gesamt
       - wolken
       - wetter_code
@@ -550,7 +561,7 @@ sensor:
           }
           esphome::number::Number *maximum[licht::KANAELE] = {
             id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5), id(max_k6), id(max_k7),
-            id(max_k8), id(max_k9)};
+            id(max_k8), id(max_k9), id(max_k10), id(max_k11)};
           ESP_LOGI("licht", "Vom Display: Kanal %d Maximum %.0f %%", k + 1, m);
           maximum[k]->make_call().set_value(std::min(std::max(m, 0.0f), 100.0f)).perform();
 

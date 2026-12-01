@@ -14,7 +14,7 @@
 
 namespace licht {
 
-static const int KANAELE = 9;
+static const int KANAELE = 11;
 static const int MIN_JAHR = 2026;  // Uhrzeit davor gilt als ungültig (wie bei der Pumpe)
 
 // Wetterdaten gelten so lange als aktuell. Danach Standard-Tagesverlauf.

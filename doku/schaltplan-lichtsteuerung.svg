@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="920" viewBox="0 0 1460 920" font-family="Arial, Helvetica, sans-serif">
-<rect width="1460" height="920" fill="white"/>
-<text x="20" y="32" font-size="20" text-anchor="start" fill="#111" font-weight="bold">Lichtsteuerung: 9 Kanäle für 12-V-LED-Streifen (MOSFET IRLB8721, selbst gelötet, koppelbar)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="920" viewBox="0 0 1700 920" font-family="Arial, Helvetica, sans-serif">
+<rect width="1700" height="920" fill="white"/>
+<text x="20" y="32" font-size="20" text-anchor="start" fill="#111" font-weight="bold">Lichtsteuerung: 11 Kanäle für 12-V-LED-Streifen (MOSFET IRLB8721, selbst gelötet, koppelbar)</text>
 <text x="20" y="54" font-size="13" text-anchor="start" fill="#c62828" font-weight="normal">Stand 2026-12-01 · Board und GPIOs sind ein VORSCHLAG (noch nicht bestätigt) · Leistung je Kanal gerechnet mit 30 W (2,5 A)</text>
 <rect x="20" y="85" width="170" height="120" rx="0" stroke="#111" stroke-width="2" fill="#fafafa"/>
 <text x="105" y="108" font-size="14" text-anchor="middle" fill="#111" font-weight="bold">Netzteil 12 V</text>
-<text x="105" y="126" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">z. B. Mean Well LRS-350-12</text>
-<text x="105" y="141" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">(mind. 330 W bei 9 × 30 W)</text>
+<text x="105" y="126" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">z. B. Mean Well LRS-450-12</text>
+<text x="105" y="141" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">(mind. 400 W bei 11 × 30 W)</text>
 <text x="30" y="170" font-size="11" text-anchor="start" fill="#666" font-weight="normal">230 V: L / N / PE</text>
 <text x="30" y="186" font-size="11" text-anchor="start" fill="#666" font-weight="normal">(Schutzleiter anschließen)</text>
 <circle cx="190" cy="130" r="5" fill="white" stroke="#111" stroke-width="2"/>
@@ -15,19 +15,23 @@
 <line x1="195" y1="130" x2="225" y2="130" stroke="#c62828" stroke-width="3"/>
 <rect x="225" y="123" width="40" height="14" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
 <line x1="225" y1="130" x2="265" y2="130" stroke="#c62828" stroke-width="1.5"/>
-<text x="245" y="154" font-size="12" text-anchor="middle" fill="#c62828" font-weight="normal">F1  30 A träge</text>
-<line x1="265" y1="130" x2="1440" y2="130" stroke="#c62828" stroke-width="4"/>
-<text x="1440" y="122" font-size="12" text-anchor="end" fill="#c62828" font-weight="normal">+12 V (Leitung 4 mm²) → Sicherungsverteiler</text>
+<text x="245" y="154" font-size="12" text-anchor="middle" fill="#c62828" font-weight="normal">F1  40 A träge</text>
+<line x1="265" y1="130" x2="1680" y2="130" stroke="#c62828" stroke-width="4"/>
+<text x="1680" y="122" font-size="12" text-anchor="end" fill="#c62828" font-weight="normal">+12 V (Leitung 6 mm²) → Sicherungsverteiler, 12 Plätze</text>
 <line x1="195" y1="185" x2="210" y2="185" stroke="#1565c0" stroke-width="3"/>
 <line x1="210" y1="185" x2="210" y2="760" stroke="#1565c0" stroke-width="4"/>
-<line x1="210" y1="760" x2="1440" y2="760" stroke="#1565c0" stroke-width="4"/>
-<text x="1440" y="778" font-size="12" text-anchor="end" fill="#1565c0" font-weight="normal">GND (4 mm² zum Netzteil, auf der Platine Kupferdraht 2,5 mm²)</text>
+<line x1="210" y1="760" x2="1680" y2="760" stroke="#1565c0" stroke-width="4"/>
+<text x="1680" y="778" font-size="12" text-anchor="end" fill="#1565c0" font-weight="normal">GND: an beiden Enden der Platinen-Schiene je 2 × 2,5 mm² zum Netzteil (X2a, X2b)</text>
 <rect x="40" y="250" width="150" height="70" rx="0" stroke="#111" stroke-width="2" fill="#fafafa"/>
 <text x="115" y="275" font-size="14" text-anchor="middle" fill="#111" font-weight="bold">Step-down</text>
 <text x="115" y="293" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">12 V → 5 V, mind. 1 A</text>
 <text x="115" y="309" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">z. B. MP1584 / LM2596</text>
 <circle cx="280" cy="130" r="4" fill="#c62828"/>
-<line x1="280" y1="130" x2="280" y2="265" stroke="#c62828" stroke-width="2"/>
+<line x1="280" y1="130" x2="280" y2="183.5" stroke="#c62828" stroke-width="2"/>
+<rect x="273" y="183.5" width="14" height="28" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
+<line x1="280" y1="183.5" x2="280" y2="211.5" stroke="#c62828" stroke-width="1.5"/>
+<line x1="280" y1="211.5" x2="280" y2="265" stroke="#c62828" stroke-width="2"/>
+<text x="291" y="201.5" font-size="12" text-anchor="start" fill="#111" font-weight="normal">F13 1 A</text>
 <line x1="280" y1="265" x2="190" y2="265" stroke="#c62828" stroke-width="2"/>
 <text x="196" y="260" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">IN+</text>
 <line x1="190" y1="305" x2="210" y2="305" stroke="#1565c0" stroke-width="2"/>
@@ -42,33 +46,39 @@
 <line x1="125" y1="710" x2="125" y2="760" stroke="#1565c0" stroke-width="2"/>
 <circle cx="125" cy="760" r="4" fill="#1565c0"/>
 <text x="131" y="738" font-size="11" text-anchor="start" fill="#1565c0" font-weight="normal">GND</text>
-<line x1="210" y1="460" x2="232" y2="460" stroke="#111" stroke-width="2"/>
-<text x="204" y="464" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO16</text>
-<text x="238" y="464" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G1</text>
-<line x1="210" y1="486" x2="232" y2="486" stroke="#111" stroke-width="2"/>
-<text x="204" y="490" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO17</text>
-<text x="238" y="490" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G2</text>
-<line x1="210" y1="512" x2="232" y2="512" stroke="#111" stroke-width="2"/>
-<text x="204" y="516" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO18</text>
-<text x="238" y="516" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G3</text>
-<line x1="210" y1="538" x2="232" y2="538" stroke="#111" stroke-width="2"/>
-<text x="204" y="542" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO19</text>
-<text x="238" y="542" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G4</text>
-<line x1="210" y1="564" x2="232" y2="564" stroke="#111" stroke-width="2"/>
-<text x="204" y="568" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO21</text>
-<text x="238" y="568" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G5</text>
-<line x1="210" y1="590" x2="232" y2="590" stroke="#111" stroke-width="2"/>
-<text x="204" y="594" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO22</text>
-<text x="238" y="594" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G6</text>
-<line x1="210" y1="616" x2="232" y2="616" stroke="#111" stroke-width="2"/>
-<text x="204" y="620" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO23</text>
-<text x="238" y="620" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G7</text>
-<line x1="210" y1="642" x2="232" y2="642" stroke="#111" stroke-width="2"/>
-<text x="204" y="646" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO25</text>
-<text x="238" y="646" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G8</text>
-<line x1="210" y1="668" x2="232" y2="668" stroke="#111" stroke-width="2"/>
-<text x="204" y="672" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO26</text>
-<text x="238" y="672" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G9</text>
+<line x1="210" y1="455" x2="232" y2="455" stroke="#111" stroke-width="2"/>
+<text x="204" y="459" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO16</text>
+<text x="238" y="459" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G1</text>
+<line x1="210" y1="477" x2="232" y2="477" stroke="#111" stroke-width="2"/>
+<text x="204" y="481" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO17</text>
+<text x="238" y="481" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G2</text>
+<line x1="210" y1="499" x2="232" y2="499" stroke="#111" stroke-width="2"/>
+<text x="204" y="503" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO18</text>
+<text x="238" y="503" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G3</text>
+<line x1="210" y1="521" x2="232" y2="521" stroke="#111" stroke-width="2"/>
+<text x="204" y="525" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO19</text>
+<text x="238" y="525" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G4</text>
+<line x1="210" y1="543" x2="232" y2="543" stroke="#111" stroke-width="2"/>
+<text x="204" y="547" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO21</text>
+<text x="238" y="547" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G5</text>
+<line x1="210" y1="565" x2="232" y2="565" stroke="#111" stroke-width="2"/>
+<text x="204" y="569" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO22</text>
+<text x="238" y="569" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G6</text>
+<line x1="210" y1="587" x2="232" y2="587" stroke="#111" stroke-width="2"/>
+<text x="204" y="591" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO23</text>
+<text x="238" y="591" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G7</text>
+<line x1="210" y1="609" x2="232" y2="609" stroke="#111" stroke-width="2"/>
+<text x="204" y="613" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO25</text>
+<text x="238" y="613" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G8</text>
+<line x1="210" y1="631" x2="232" y2="631" stroke="#111" stroke-width="2"/>
+<text x="204" y="635" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO26</text>
+<text x="238" y="635" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G9</text>
+<line x1="210" y1="653" x2="232" y2="653" stroke="#111" stroke-width="2"/>
+<text x="204" y="657" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO27</text>
+<text x="238" y="657" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G10</text>
+<line x1="210" y1="675" x2="232" y2="675" stroke="#111" stroke-width="2"/>
+<text x="204" y="679" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO32</text>
+<text x="238" y="679" font-size="12" text-anchor="start" fill="#666" font-weight="normal">J1 → G11</text>
 <circle cx="380" cy="130" r="4" fill="#c62828"/>
 <line x1="380" y1="130" x2="380" y2="158.5" stroke="#c62828" stroke-width="2"/>
 <rect x="373" y="158.5" width="14" height="28" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
@@ -528,12 +538,114 @@
 <text x="1282" y="571.0" font-size="12" text-anchor="start" fill="#111" font-weight="normal">10 kΩ</text>
 <line x1="1272" y1="640" x2="1272" y2="760" stroke="#1565c0" stroke-width="1.5"/>
 <circle cx="1272" cy="760" r="4" fill="#1565c0"/>
-<rect x="300" y="365" width="1120" height="365" rx="0" stroke="#666" stroke-width="2" fill="none" stroke-dasharray="8,6"/>
-<text x="1415" y="382" font-size="12" text-anchor="end" fill="#666" font-weight="normal">Lochrasterplatine (Layout: lochraster-lichtsteuerung.svg)</text>
+<circle cx="1433" cy="130" r="4" fill="#c62828"/>
+<line x1="1433" y1="130" x2="1433" y2="158.5" stroke="#c62828" stroke-width="2"/>
+<rect x="1426" y="158.5" width="14" height="28" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
+<line x1="1433" y1="158.5" x2="1433" y2="186.5" stroke="#c62828" stroke-width="1.5"/>
+<line x1="1433" y1="186.5" x2="1433" y2="215" stroke="#c62828" stroke-width="2"/>
+<text x="1444" y="176.5" font-size="12" text-anchor="start" fill="#111" font-weight="normal">F11 4 A</text>
+<circle cx="1433" cy="228" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="1442" y="232" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">LED+ K10</text>
+<line x1="1433" y1="215" x2="1433" y2="223" stroke="#c62828" stroke-width="2"/>
+<rect x="1393" y="250" width="80" height="80" rx="0" stroke="#666" stroke-width="2" fill="#fffde7" stroke-dasharray="5,4"/>
+<text x="1433" y="280" font-size="11" text-anchor="middle" fill="#111" font-weight="normal">LED-Streifen</text>
+<text x="1433" y="296" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">Kanal 10</text>
+<text x="1433" y="312" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">12 V, ≤ 30 W</text>
+<line x1="1433" y1="233" x2="1433" y2="250" stroke="#c62828" stroke-width="2" stroke-dasharray="4,3"/>
+<line x1="1433" y1="330" x2="1433" y2="347" stroke="#111" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="1433" cy="352" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="1442" y="356" font-size="11" text-anchor="start" fill="#111" font-weight="normal">LED− K10</text>
+<line x1="1433" y1="357" x2="1433" y2="440" stroke="#111" stroke-width="2"/>
+<line x1="1433" y1="440" x2="1433" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="1433" y1="498" x2="1433" y2="520" stroke="#111" stroke-width="2"/>
+<line x1="1421" y1="462" x2="1433" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="1421" y1="498" x2="1433" y2="498" stroke="#111" stroke-width="2"/>
+<line x1="1421" y1="480" x2="1433" y2="480" stroke="#111" stroke-width="2"/>
+<line x1="1421" y1="456" x2="1421" y2="468" stroke="#111" stroke-width="3"/>
+<line x1="1421" y1="476" x2="1421" y2="488" stroke="#111" stroke-width="3"/>
+<line x1="1421" y1="492" x2="1421" y2="504" stroke="#111" stroke-width="3"/>
+<line x1="1413" y1="460" x2="1413" y2="500" stroke="#111" stroke-width="2"/>
+<line x1="1397" y1="494" x2="1413" y2="494" stroke="#111" stroke-width="2"/>
+<polygon points="1422,480 1430,475 1430,485" fill="#111"/>
+<line x1="1433" y1="480" x2="1433" y2="498" stroke="#111" stroke-width="2"/>
+<text x="1441" y="454" font-size="11" text-anchor="start" fill="#666" font-weight="normal">D</text>
+<text x="1441" y="516" font-size="11" text-anchor="start" fill="#666" font-weight="normal">S</text>
+<text x="1395" y="510" font-size="11" text-anchor="start" fill="#666" font-weight="normal">G</text>
+<text x="1441" y="418" font-size="13" text-anchor="start" fill="#111" font-weight="bold">Q10</text>
+<text x="1441" y="432" font-size="11" text-anchor="start" fill="#666" font-weight="normal">IRLB8721</text>
+<line x1="1433" y1="520" x2="1433" y2="760" stroke="#1565c0" stroke-width="2.5"/>
+<circle cx="1433" cy="760" r="4" fill="#1565c0"/>
+<line x1="1397" y1="494" x2="1389" y2="494" stroke="#111" stroke-width="2"/>
+<circle cx="1389" cy="494" r="4" fill="#111"/>
+<line x1="1335" y1="494" x2="1346.0" y2="494" stroke="#111" stroke-width="2"/>
+<rect x="1346.0" y="488" width="32" height="12" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="1378.0" y1="494" x2="1389" y2="494" stroke="#111" stroke-width="2"/>
+<text x="1362.0" y="484" font-size="12" text-anchor="middle" fill="#111" font-weight="normal">100 Ω</text>
+<line x1="1335" y1="494" x2="1335" y2="534" stroke="#111" stroke-width="2"/>
+<text x="1337" y="550" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">G10 ← GPIO27</text>
+<line x1="1389" y1="494" x2="1389" y2="551.0" stroke="#111" stroke-width="2"/>
+<rect x="1383" y="551.0" width="12" height="32" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="1389" y1="583.0" x2="1389" y2="640" stroke="#111" stroke-width="2"/>
+<text x="1399" y="571.0" font-size="12" text-anchor="start" fill="#111" font-weight="normal">10 kΩ</text>
+<line x1="1389" y1="640" x2="1389" y2="760" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="1389" cy="760" r="4" fill="#1565c0"/>
+<circle cx="1550" cy="130" r="4" fill="#c62828"/>
+<line x1="1550" y1="130" x2="1550" y2="158.5" stroke="#c62828" stroke-width="2"/>
+<rect x="1543" y="158.5" width="14" height="28" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
+<line x1="1550" y1="158.5" x2="1550" y2="186.5" stroke="#c62828" stroke-width="1.5"/>
+<line x1="1550" y1="186.5" x2="1550" y2="215" stroke="#c62828" stroke-width="2"/>
+<text x="1561" y="176.5" font-size="12" text-anchor="start" fill="#111" font-weight="normal">F12 4 A</text>
+<circle cx="1550" cy="228" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="1559" y="232" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">LED+ K11</text>
+<line x1="1550" y1="215" x2="1550" y2="223" stroke="#c62828" stroke-width="2"/>
+<rect x="1510" y="250" width="80" height="80" rx="0" stroke="#666" stroke-width="2" fill="#fffde7" stroke-dasharray="5,4"/>
+<text x="1550" y="280" font-size="11" text-anchor="middle" fill="#111" font-weight="normal">LED-Streifen</text>
+<text x="1550" y="296" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">Kanal 11</text>
+<text x="1550" y="312" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">12 V, ≤ 30 W</text>
+<line x1="1550" y1="233" x2="1550" y2="250" stroke="#c62828" stroke-width="2" stroke-dasharray="4,3"/>
+<line x1="1550" y1="330" x2="1550" y2="347" stroke="#111" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="1550" cy="352" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="1559" y="356" font-size="11" text-anchor="start" fill="#111" font-weight="normal">LED− K11</text>
+<line x1="1550" y1="357" x2="1550" y2="440" stroke="#111" stroke-width="2"/>
+<line x1="1550" y1="440" x2="1550" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="1550" y1="498" x2="1550" y2="520" stroke="#111" stroke-width="2"/>
+<line x1="1538" y1="462" x2="1550" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="1538" y1="498" x2="1550" y2="498" stroke="#111" stroke-width="2"/>
+<line x1="1538" y1="480" x2="1550" y2="480" stroke="#111" stroke-width="2"/>
+<line x1="1538" y1="456" x2="1538" y2="468" stroke="#111" stroke-width="3"/>
+<line x1="1538" y1="476" x2="1538" y2="488" stroke="#111" stroke-width="3"/>
+<line x1="1538" y1="492" x2="1538" y2="504" stroke="#111" stroke-width="3"/>
+<line x1="1530" y1="460" x2="1530" y2="500" stroke="#111" stroke-width="2"/>
+<line x1="1514" y1="494" x2="1530" y2="494" stroke="#111" stroke-width="2"/>
+<polygon points="1539,480 1547,475 1547,485" fill="#111"/>
+<line x1="1550" y1="480" x2="1550" y2="498" stroke="#111" stroke-width="2"/>
+<text x="1558" y="454" font-size="11" text-anchor="start" fill="#666" font-weight="normal">D</text>
+<text x="1558" y="516" font-size="11" text-anchor="start" fill="#666" font-weight="normal">S</text>
+<text x="1512" y="510" font-size="11" text-anchor="start" fill="#666" font-weight="normal">G</text>
+<text x="1558" y="418" font-size="13" text-anchor="start" fill="#111" font-weight="bold">Q11</text>
+<text x="1558" y="432" font-size="11" text-anchor="start" fill="#666" font-weight="normal">IRLB8721</text>
+<line x1="1550" y1="520" x2="1550" y2="760" stroke="#1565c0" stroke-width="2.5"/>
+<circle cx="1550" cy="760" r="4" fill="#1565c0"/>
+<line x1="1514" y1="494" x2="1506" y2="494" stroke="#111" stroke-width="2"/>
+<circle cx="1506" cy="494" r="4" fill="#111"/>
+<line x1="1452" y1="494" x2="1463.0" y2="494" stroke="#111" stroke-width="2"/>
+<rect x="1463.0" y="488" width="32" height="12" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="1495.0" y1="494" x2="1506" y2="494" stroke="#111" stroke-width="2"/>
+<text x="1479.0" y="484" font-size="12" text-anchor="middle" fill="#111" font-weight="normal">100 Ω</text>
+<line x1="1452" y1="494" x2="1452" y2="534" stroke="#111" stroke-width="2"/>
+<text x="1454" y="550" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">G11 ← GPIO32</text>
+<line x1="1506" y1="494" x2="1506" y2="551.0" stroke="#111" stroke-width="2"/>
+<rect x="1500" y="551.0" width="12" height="32" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="1506" y1="583.0" x2="1506" y2="640" stroke="#111" stroke-width="2"/>
+<text x="1516" y="571.0" font-size="12" text-anchor="start" fill="#111" font-weight="normal">10 kΩ</text>
+<line x1="1506" y1="640" x2="1506" y2="760" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="1506" cy="760" r="4" fill="#1565c0"/>
+<rect x="300" y="365" width="1360" height="365" rx="0" stroke="#666" stroke-width="2" fill="none" stroke-dasharray="8,6"/>
+<text x="1655" y="382" font-size="12" text-anchor="end" fill="#666" font-weight="normal">Lochrasterplatine (Layout: lochraster-lichtsteuerung.svg)</text>
 <text x="20" y="800" font-size="14" text-anchor="start" fill="#111" font-weight="bold">Hinweise</text>
-<text x="20" y="822" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• Strom der Streifen nicht über die Lochraster-Leiterbahnen: +12 V geht von F2–F10 direkt zum Streifen, die GND-Rückleitung über eine Kupferdraht-Schiene (2,5 mm²) zur GND-Klemme. F2–F10 sitzen in einem Kfz-Sicherungsverteiler.</text>
+<text x="20" y="822" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• Strom der Streifen nicht über die Lochraster-Leiterbahnen: +12 V geht von F2–F12 direkt zum Streifen, die GND-Rückleitung über eine Kupferdraht-Schiene (2,5 mm²) zur GND-Klemme. F2–F13 sitzen in einem Kfz-Sicherungsverteiler.</text>
 <text x="20" y="840" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• 10 kΩ Gate–GND hält jeden Kanal beim Einschalten, Flashen und Neustart sicher aus. 100 Ω begrenzt den Umladestrom des Gates.</text>
-<text x="20" y="858" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• GND von Netzteil, Step-down und ESP32 sind verbunden (gemeinsame Masse). Step-down sitzt auf der Platine, der ESP32 hängt über Stecker J1 (5 V, GND, G1–G9) daran.</text>
+<text x="20" y="858" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• GND von Netzteil, Step-down und ESP32 sind verbunden (gemeinsame Masse). Step-down (mit eigener Sicherung F13) sitzt neben der Platine und versorgt den ESP32. Der ESP32 hängt über Stecker J1 (GND, G1–G11) an der Platine.</text>
 <text x="20" y="876" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• IRLB8721 von vorn (Schrift lesbar, Beine unten): links G, Mitte D, rechts S. Die Metallfahne ist D (nicht mit GND verbinden).</text>
 <text x="20" y="894" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• Koppeln: Ein Kanal kann in der Firmware einem anderen folgen. Für einen Streifen über 30 W beide LED−-Klemmen anschließen und koppeln (Sicherung und Leitung für den Gesamtstrom auslegen).</text>
 </svg>

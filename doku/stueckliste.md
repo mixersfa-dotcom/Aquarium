@@ -87,7 +87,7 @@ unzuverlässig laufen.
 
 ## Lichtsteuerung
 
-Festgelegt (2026-12-01): 9 Kanäle (davon 2 Reserve, koppelbar), 12-V-LED-Streifen, gerechnet mit 30 W pro Kanal.
+Festgelegt (2026-12-01): 11 Kanäle (Kanal 8–11 Reserve, koppelbar), 12-V-LED-Streifen, gerechnet mit 30 W pro Kanal.
 Pro Kanal ein MOSFET IRLB8721, selbst gelötet auf einer Europlatine. Schaltplan,
 Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Das Board
 ist noch offen, es hängt über Stecker J1 an der Platine.
@@ -95,20 +95,21 @@ ist noch offen, es hängt über Stecker J1 an der Platine.
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
 | ☐ | 1 | ESP32-Board | Vorschlag: ESP32-WROOM-32 (ohne PSRAM, sonst sind GPIO 16/17 belegt) | Steuerung | offen |
-| ☐ | 9 | MOSFET | IRLB8721 (TO-220), Logic-Level | schaltet je einen Streifen | kaufen |
-| ☐ | 9 | Widerstand | 100 Ω | GPIO → Gate | kaufen |
-| ☐ | 9 | Widerstand | 10 kΩ | Gate → GND, Licht beim Start aus | kaufen |
-| ☐ | 1 | Sicherungsverteiler | Kfz-Sicherungsdose, gemeinsames Plus, mind. 9 Plätze | +12 V zu den Streifen | kaufen |
-| ☐ | 9 | Flachsicherung | 4 A, passend zum Verteiler | je Streifen | kaufen |
-| ☐ | 1 | Sicherung mit Halter | 30 A träge | Hauptsicherung 12 V | kaufen |
-| ☐ | 11 | Schraubklemme | 2-polig, Raster 5,08 mm, mind. 16 A | X1, X2, 9 × LED− | kaufen |
-| ☐ | 1 | Stiftleiste + Dupont-Kabel | 1 × 11, Raster 2,54 mm | J1 zum ESP32 | kaufen |
+| ☐ | 11 | MOSFET | IRLB8721 (TO-220), Logic-Level | schaltet je einen Streifen | kaufen |
+| ☐ | 11 | Widerstand | 100 Ω | GPIO → Gate | kaufen |
+| ☐ | 11 | Widerstand | 10 kΩ | Gate → GND, Licht beim Start aus | kaufen |
+| ☐ | 1 | Sicherungsverteiler | Kfz-Sicherungsdose, gemeinsames Plus, mind. 12 Plätze | +12 V zu den Streifen | kaufen |
+| ☐ | 11 | Flachsicherung | 4 A, passend zum Verteiler | je Streifen | kaufen |
+| ☐ | 1 | Flachsicherung | 1 A, passend zum Verteiler | Step-down (F13) | kaufen |
+| ☐ | 1 | Sicherung mit Halter | 40 A träge (z. B. Maxi-Flachsicherung) | Hauptsicherung 12 V | kaufen |
+| ☐ | 13 | Schraubklemme | 2-polig, Raster 5,08 mm, mind. 16 A | X2a, X2b, 11 × LED− | kaufen |
+| ☐ | 1 | Stiftleiste + Dupont-Kabel | 1 × 12, Raster 2,54 mm | J1 zum ESP32 | kaufen |
 | ☐ | 1 | Lochrasterplatine | Europlatine 160 × 100 mm, Raster 2,54 mm | Aufbau | kaufen |
 | ☐ | 1 | Kupferdraht massiv | 2,5 mm², ca. 20 cm | GND-Schiene | prüfen |
-| ☐ | – | Litze | 4 mm² (Zuleitung), 2,5 mm² (GND-Einspeisung), 0,75 mm² (Streifen) | Verdrahtung | prüfen |
+| ☐ | – | Litze | 6 mm² (Zuleitung), 2,5 mm² (GND-Einspeisung, 4 Leitungen), 0,75 mm² (Streifen) | Verdrahtung | prüfen |
 | ☐ | – | LED-Streifen | 12 V, bis 30 W pro Kanal | Licht | vorhanden |
-| ☐ | 1 | Netzteil | 12 V, mind. 330 W, geschlossen (z. B. Mean Well LRS-350-12) | Versorgung | kaufen |
-| ☐ | 1 | Step-down-Wandler | 12 V → 5 V, mind. 1 A (MP1584 oder LM2596) | Versorgung ESP32, auf der Platine | kaufen |
+| ☐ | 1 | Netzteil | 12 V, mind. 400 W, geschlossen (z. B. Mean Well LRS-450-12) | Versorgung | kaufen |
+| ☐ | 1 | Step-down-Wandler | 12 V → 5 V, mind. 1 A (MP1584 oder LM2596) | Versorgung ESP32, neben der Platine | kaufen |
 | ☐ | 1 | Gehäuse | mit Kabelverschraubungen | Schutz vor Feuchtigkeit | kaufen |
 
 ## Werkzeug (falls nicht vorhanden)

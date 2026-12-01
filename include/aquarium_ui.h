@@ -633,20 +633,48 @@ inline void utf8_loeschen(std::string &s) {
 
 // ------------------------------------------------------------ Lichtseite
 //
-// Neun Kanalzeilen. Eine Zeile antippen öffnet die Kanal-Seite: Maximum
+// Elf Kanäle auf zwei Blättern (Reiter "K1–6" und "K7–11"), damit die Zeilen
+// groß genug zum Antippen bleiben. Eine Zeile antippen öffnet die Kanal-Seite: Maximum
 // mit Plus/Minus einstellen, Kanal umbenennen. Gesendet wird erst mit
 // "Übernehmen" (Zähler an die Lichtsteuerung, wie bei der Pumpe).
 
-static const int LICHT_KANAELE = 9;
-static const int LICHT_Y0 = 44;   // Oberkante der ersten Zeile
-static const int LICHT_H = 25;    // 9 Zeilen bis y = 269
+static const int LICHT_KANAELE = 11;
+static const int LICHT_PRO_BLATT = 6;
+static const int LICHT_REITER_Y = 44;  // Reiter y 44 – 75
+static const int LICHT_REITER_H = 32;
+static const int LICHT_Y0 = 78;   // Oberkante der ersten Zeile
+static const int LICHT_H = 32;    // 6 Zeilen bis y = 270
+
+inline int licht_blatt = 0;       // 0 = Kanal 1–6, 1 = Kanal 7–11
+
+inline int licht_erster() { return licht_blatt * LICHT_PRO_BLATT; }
+inline int licht_letzter() { return std::min(LICHT_KANAELE, licht_erster() + LICHT_PRO_BLATT); }
+
+// Reiter oben auf der Lichtseite
+inline void licht_reiter(Display &it, BaseFont *schrift) {
+  static const char *const TEXT[2] = {"Kanal 1 – 6", "Kanal 7 – 11"};
+  const int b = (BREITE - 3 * 8) / 2;
+  for (int i = 0; i < 2; i++) {
+    const int x = 8 + i * (b + 8);
+    it.filled_rectangle(x, LICHT_REITER_Y, b, LICHT_REITER_H - 4, i == licht_blatt ? FARBE_AKTIV : FARBE_TASTE);
+    it.print(x + b / 2, LICHT_REITER_Y + (LICHT_REITER_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXT[i]);
+  }
+}
+
+// Reiter getroffen? Dann Blatt wechseln und true.
+inline bool licht_reiter_treffer(int x, int y) {
+  if (y < LICHT_REITER_Y || y >= LICHT_REITER_Y + LICHT_REITER_H) return false;
+  licht_blatt = x < BREITE / 2 ? 0 : 1;
+  return true;
+}
 static const int LICHT_BALKEN_X = 132;
 static const int LICHT_BALKEN_B = 228;
 
 // Welche Kanalzeile wurde getroffen? -1 = keine. 0 = Kanal 1 ...
 inline int licht_treffer(int y) {
-  if (y < LICHT_Y0 || y >= LICHT_Y0 + LICHT_KANAELE * LICHT_H) return -1;
-  return (y - LICHT_Y0) / LICHT_H;
+  if (y < LICHT_Y0) return -1;
+  const int k = licht_erster() + (y - LICHT_Y0) / LICHT_H;
+  return k < licht_letzter() ? k : -1;
 }
 
 // Name eines Lichtkanals, sonst "Kanal k".
@@ -661,14 +689,14 @@ inline std::string licht_name(int kanal, const std::string &name) {
 // rechts "aktuell / Maximum". Ein gekoppelter Kanal zeigt "= K7" statt des Maximums.
 inline void licht_zeile(Display &it, BaseFont *schrift, int k, const std::string &name, float aktuell, float maximum,
                         bool verbunden, int gekoppelt = 0) {
-  const int y = LICHT_Y0 + k * LICHT_H;
+  const int y = LICHT_Y0 + (k - licht_erster()) * LICHT_H;
   const int my = y + LICHT_H / 2;
   // Name höchstens 10 Zeichen, damit er nicht in den Balken läuft.
   std::string n = licht_name(k + 1, name);
   while (utf8_laenge(n) > 10) utf8_loeschen(n);
   it.print(RAND, my, schrift, Color::WHITE, TextAlign::CENTER_LEFT, n.c_str());
   const bool werte = verbunden && !std::isnan(aktuell) && !std::isnan(maximum);
-  balken(it, LICHT_BALKEN_X, y + 5, LICHT_BALKEN_B, LICHT_H - 10, werte ? aktuell / 100.0f : NAN,
+  balken(it, LICHT_BALKEN_X, y + 6, LICHT_BALKEN_B, LICHT_H - 12, werte ? aktuell / 100.0f : NAN,
          Color(230, 200, 60));
   if (werte && maximum > 0.0f) {
     const int mx = LICHT_BALKEN_X + 2 + (int) ((LICHT_BALKEN_B - 4) * std::min(maximum, 100.0f) / 100.0f);
@@ -682,7 +710,7 @@ inline void licht_zeile(Display &it, BaseFont *schrift, int k, const std::string
 }
 
 // Kanal-Seite: Zustand der Bearbeitung
-inline int lk_kanal = 1;        // 1..9
+inline int lk_kanal = 1;        // 1..11
 inline int lk_wert = 50;        // neues Maximum (%)
 inline float lk_alt = NAN;      // Maximum laut Lichtsteuerung
 
@@ -741,7 +769,7 @@ inline void licht_kanal_zeichnen(Display &it, BaseFont *schrift, const std::stri
 // ------------------------------------------------------------ Tastatur
 
 // Ziel der Eingabe: 0 = Wetterort, 1 bis 4 = Lösung von Kanal 1 bis 4,
-// 11 bis 19 = Name von Lichtkanal 1 bis 9.
+// 11 bis 21 = Name von Lichtkanal 1 bis 11.
 static const int ZIEL_ORT = 0;
 static const int ZIEL_LICHT = 10;
 
