@@ -32,7 +32,7 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
    - **Pins (festgelegt 2026-12-01):** Kanal 1–11 = GPIO 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32. PWM 1 kHz. Frei: GPIO 4, 13, 14, 33 sowie die Eingänge 34, 35, 36, 39.
    - Wetterort: Das Display sucht den Ort per Namen (Open-Meteo-Ortssuche) und sendet die Koordinaten per ESP-NOW. In Home Assistant können die Koordinaten auch direkt gesetzt werden.
 3. **Touch-Display** (fertiges ESP32-Touch-Display-Board mit eigenem Controller): zeigt Werte der beiden anderen Geräte an und nimmt Eingaben entgegen. Der Ort für die Wetterdaten wird über Display bzw. Tastatur eingegeben.
-   - **Neu (Entscheidung 2026-12-01): Waveshare ESP32-S3-Touch-LCD-4.3B**, Oberfläche mit **LVGL** (siehe unten). Noch nicht gekauft, noch nicht getestet.
+   - **Neu (Entscheidung 2026-12-01): Waveshare ESP32-S3-Touch-LCD-4.3B** (IPS, Typ B), Oberfläche mit **LVGL** (siehe unten). Bestellt am 2026-12-01, noch nicht getestet.
    - Bisher: **LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (`touch-display.yaml`). Bleibt lauffähig, bis das neue Display läuft.
 
 ### Touch-Display Waveshare ESP32-S3-Touch-LCD-4.3B (neu)
