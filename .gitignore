@@ -7,3 +7,4 @@ secrets.yaml
 
 # Hersteller-Downloads (groß, jederzeit neu ladbar, siehe cad/README.md)
 cad/hersteller/
+*.sc.bak

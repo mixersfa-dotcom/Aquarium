@@ -38,9 +38,9 @@ Status: **vorhanden** = laut Nutzer schon da · **bestellt** = unterwegs ·
 | ☐ | 4 | Kühlkörper für TMC2209 | klein, selbstklebend (liegen oft bei) | Wärme | prüfen |
 | ☐ | 1 | RTC-Modul | DS3231 (I2C), mit Halter für CR2032 | Uhrzeit ohne WLAN | bestellt (2026-11-30) |
 | ☐ | 1 | Knopfzelle | CR2032 | Pufferbatterie RTC | bestellt (2026-11-30) |
-| ☐ | 1 | OLED-Display | 0,96", SSD1306, 128×64, I2C, 3,3 V, **zweifarbig gelb/blau** (obere 16 Reihen gelb) | Statusanzeige | bestellt (2026-11-30) |
-| ☐ | 4 | RGB-LEDs | WS2812B, 5 V (Streifenstück oder Einzelplatinen) | Status pro Kanal | bestellt (2026-11-30) |
-| ☐ | 1 | Not-Aus-Taster | Pilztaster mit **Öffner (NC)**, 22 mm Einbau | Not-Aus an der Pumpe | bestellt (2026-11-30) |
+| ☐ | 1 | OLED-Display | **QIQIAZI 0,96"** (Amazon B0F13SD2ZF, 3er-Pack), SSD1306, 128×64, I2C, 3,3–5 V, **zweifarbig: oben 16 Zeilen gelb, Rest blau**, Modul 28,7 × 27,8 × 4,1 mm, Adresse 0x3C | Statusanzeige | bestellt (2026-11-30) |
+| ☐ | 4 | RGB-LEDs | **WS2812B auf runder Einzelplatine Ø 10 mm** (GERUI, Amazon B0DRJMGT9C, 100 Stück), 5 V, Lötpads 5V/GND/Din/Dout auf der Rückseite | Status pro Kanal | bestellt (2026-11-30) |
+| ☐ | 1 | Not-Aus-Taster | **Gebildet 16 mm**, Variante NC (Amazon B0FFMTCFLK, 2 Stück): Öffner, verriegelnd (Drehen zum Entriegeln), Pilzkopf Ø 24,5 mm, Einbauloch 16 mm, Plattenstärke 1–5 mm, Kabel angeschlossen | Not-Aus an der Pumpe | bestellt (2026-11-30) |
 
 **Hinweis DS3231:** Viele Module haben eine Ladeschaltung für Akkus. Mit einer
 CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
@@ -81,15 +81,32 @@ unzuverlässig laufen.
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
 | ☐ | 4 | Schrittmotor | NEMA 17 flach, 42 × 23 mm, 1,0 A | Antrieb | vorhanden |
-| ☐ | 4 | Schlauchpumpenkopf | passend zur Motorwelle | Fördern | bestellt (2026-11-29) |
-| ☐ | 4 | Distanzplatte (Druckteil) | `cad/stl/pumpe-distanzplatte.stl`, 6,5 mm (6 mm Abstand + 0,5 mm Spiel), NEMA-17-Lochbild 31 mm | zwischen Motor und Pumpenkopf | drucken |
-| ☐ | 16 | Schraube | M3, um 6,5 mm länger als ohne Distanzplatte (Länge je nach Pumpenkopf) | Pumpenkopf am Motor | prüfen |
+| ☐ | 4 | Schlauchpumpenkopf | **C90A** (Mini-Peristaltikkopf für NEMA 17, AliExpress 1005009088289897): 57 × 57 × 23 mm, Befestigung 4 × Ø 3 mm im Lochbild 31 mm (Motor), Schlauchtüllen ragen 10 mm unten heraus, Deckel mit Klappbügel, 0–160 ml/min | Fördern | bestellt (2026-11-29) |
+| ☐ | – | ~~Distanzplatte (Druckteil)~~ | entfällt im Pumpengehäuse: die 6,5 mm dicke Frontplatte übernimmt den Abstand. `cad/stl/pumpe-distanzplatte.stl` nur für den Aufbau ohne Gehäuse | – | optional |
+| ☐ | 16 | Schraube | M3, Pumpenkopf durch Frontplatte (6,5 mm) in den Motor; Länge je nach Kopfflansch, am Teil messen | Pumpenkopf und Motor an der Front | prüfen |
 | ☐ | 1 | Pumpenschlauch | Silikon oder chemikalienbeständig (z. B. PharMed), passend zum Pumpenkopf | Förderschlauch | prüfen |
 | ☐ | 1 | Ersatzschlauch | wie oben | Schlauchwechsel (Erinnerung nach 90 Tagen) | kaufen |
 | ☐ | 1 | Zuleitungsschlauch | z. B. 4/6 mm, säurebeständig | Vorratsbehälter → Pumpe → Aquarium | prüfen |
 | ☐ | 4 | Vorratsbehälter | mit Deckel und Schlauchdurchführung | Düngerlösungen | prüfen |
 | ☐ | 1 | Halter für die Schlauchenden | am Beckenrand, über dem Wasser | kein Zurücklaufen | kaufen |
 | ☐ | 1 | Messzylinder | 10 ml oder 25 ml, mit 0,1-ml-Teilung | Kalibrierung | kaufen |
+
+## Dosierpumpe: Gehäuse (Druckteile und Schrauben)
+
+Variante 1: vier Pumpenköpfe in einer Reihe vorn, Elektronik dahinter.
+Außenmaß 293 × 85 × 143 mm (B × T × H), in zwei Hälften geteilt (je 146,5 mm
+breit, passt auf jedes Druckbett ab 150 mm). Dateien in `cad/stl/`.
+
+| ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
+|---|---|---|---|---|---|
+| ☐ | 1 | Gehäuse links (Druckteil) | `pumpe-gehaeuse-links.stl`: Kanal 1 und 2, Not-Aus (16 mm, Front dort 4 mm), DC-Buchse hinten | Gehäuse | drucken |
+| ☐ | 1 | Gehäuse rechts (Druckteil) | `pumpe-gehaeuse-rechts.stl`: Kanal 3 und 4, OLED-Fenster, Antennenbohrung hinten | Gehäuse | drucken |
+| ☐ | 2 | Deckel (Druckteil) | `pumpe-deckel-links.stl`, `pumpe-deckel-rechts.stl` | Deckel mit Lüftung | drucken |
+| ☐ | 6 | Schraube + Mutter | M3 × 12 mit Mutter | Gehäusehälften am Mittelflansch verbinden | kaufen |
+| ☐ | 6 | Schraube | M3 × 10, Linsenkopf, für Kunststoff (selbstschneidend) | Deckel | kaufen |
+| ☐ | 4 | Schraube | M3 × 6, für Kunststoff (selbstschneidend) | Lochrasterplatine an der Rückwand | kaufen |
+| ☐ | 1 | Antennen-Pigtail | U.FL (IPEX) auf SMA-Buchse, Einbau Ø 6,5 mm | Antenne außen an der Rückwand | prüfen |
+| ☐ | 4 | Gummifüße | selbstklebend, ca. 10 mm | rutschfest | kaufen |
 
 ## Lichtsteuerung
 

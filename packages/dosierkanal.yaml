@@ -37,6 +37,10 @@ globals:
     type: float
     restore_value: true
     initial_value: "0"
+  - id: bezug_l_g_k${k}      # worauf sich die Empfehlung bezieht (l), z. B. 1, 10, 33 oder 100
+    type: float
+    restore_value: true
+    initial_value: "100"
   - id: ueber_max_g_k${k}    # berechnete Tagesmenge liegt über der Obergrenze
     type: bool
     restore_value: false
@@ -57,21 +61,6 @@ select:
     entity_category: config
     on_value:
       - script.execute: berechnen_k${k}
-  # Worauf sich die Empfehlung bezieht (steht auf der Düngerflasche).
-  - platform: template
-    id: bezug_k${k}
-    name: "Kanal ${k} Empfehlung pro"
-    icon: mdi:cup-water
-    options:
-      - "1 l"
-      - "10 l"
-      - "100 l"
-    initial_option: "100 l"
-    optimistic: true
-    restore_value: true
-    entity_category: config
-    on_value:
-      - script.execute: berechnen_k${k}
 
 script:
   # Modus "nach Wassermenge": Tagesmenge = Netto-Liter × Empfehlung ÷ Bezug.
@@ -82,9 +71,7 @@ script:
     then:
       - lambda: |-
           if (id(eingabe_k${k}).active_index() != 1) { id(ueber_max_g_k${k}) = false; return; }
-          static const float BEZUG[3] = {1.0f, 10.0f, 100.0f};
-          auto idx = id(bezug_k${k}).active_index();
-          const float bezug = (idx.has_value() && *idx < 3) ? BEZUG[*idx] : 100.0f;
+          const float bezug = id(bezug_l_g_k${k}) >= 1.0f ? id(bezug_l_g_k${k}) : 100.0f;
           const float x = roundf(id(wasser_g) * id(empf_g_k${k}) / bezug * 100.0f) / 100.0f;
           if (x > id(max_g_k${k})) {
             id(ueber_max_g_k${k}) = true;
@@ -179,6 +166,27 @@ number:
             }
           }
           id(max_k${k}).publish_state(id(max_g_k${k}));
+      - script.execute: berechnen_k${k}
+
+  # Worauf sich die Empfehlung bezieht (steht auf der Düngerflasche),
+  # z. B. 1, 10, 33 oder 100 l.
+  - platform: template
+    id: bezug_k${k}
+    name: "Kanal ${k} Empfehlung pro"
+    icon: mdi:cup-water
+    unit_of_measurement: l
+    mode: box
+    min_value: 1
+    max_value: 1000
+    step: 1
+    update_interval: 2s
+    entity_category: config
+    lambda: return id(bezug_l_g_k${k});
+    set_action:
+      - lambda: |-
+          ESP_LOGI("dosierung", "Kanal ${k}: Empfehlung bezogen auf %.0f -> %.0f l", id(bezug_l_g_k${k}), x);
+          id(bezug_l_g_k${k}) = x;
+          id(bezug_k${k}).publish_state(x);
       - script.execute: berechnen_k${k}
 
   # Empfehlung des Düngerherstellers, z. B. "1 ml pro 100 l pro Tag".
@@ -345,6 +353,19 @@ sensor:
     update_interval: 5s
     lambda: return id(heute_k${k});
   # Nur für die Übertragung zum Display (ESP-NOW), nicht in Home Assistant.
+  # Zeitfenster als Minute des Tages (z. B. 8:00 = 480).
+  - platform: template
+    id: erste_min_k${k}
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: return (float) (id(erste_k${k}).hour * 60 + id(erste_k${k}).minute);
+  - platform: template
+    id: letzte_min_k${k}
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: return (float) (id(letzte_k${k}).hour * 60 + id(letzte_k${k}).minute);
   - platform: template
     id: max_sensor_k${k}
     internal: true

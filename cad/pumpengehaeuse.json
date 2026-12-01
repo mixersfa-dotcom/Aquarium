@@ -1,0 +1,2392 @@
+[
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 146.5,
+   "width": 85.0,
+   "height": 140.0,
+   "corner": [
+    0.0,
+    0,
+    0
+   ],
+   "operation": "new",
+   "body_name": "Pumpe Gehaeuse links"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "edges": [
+    [
+     0.0,
+     0,
+     70.0
+    ],
+    [
+     0.0,
+     85.0,
+     70.0
+    ]
+   ],
+   "radius": 4.0,
+   "body": "Pumpe Gehaeuse links",
+   "tangent_chain": false
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 143.5,
+   "width": 75.5,
+   "height": 138.0,
+   "corner": [
+    3.0,
+    6.5,
+    3.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3.0,
+   "width": 85.0,
+   "height": 140.0,
+   "corner": [
+    143.5,
+    0,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 59.0,
+   "height": 131.0,
+   "corner": [
+    142.5,
+    16.0,
+    10.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    142.5,
+    35.0,
+    6.5
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    142.5,
+    60.0,
+    6.5
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    142.5,
+    11.5,
+    40.0
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    142.5,
+    11.5,
+    110.0
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    142.5,
+    78.5,
+    40.0
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    142.5,
+    78.5,
+    120.0
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 23.0,
+   "height": 8.5,
+   "base": [
+    44.5,
+    -1,
+    66.5
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    29.0,
+    -1,
+    51.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    29.0,
+    -1,
+    82.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    60.0,
+    -1,
+    51.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    60.0,
+    -1,
+    82.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.6,
+   "height": 3.5,
+   "base": [
+    44.5,
+    3.0,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 8.5,
+   "base": [
+    44.5,
+    -1,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 23.0,
+   "height": 8.5,
+   "base": [
+    112.5,
+    -1,
+    66.5
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    97.0,
+    -1,
+    51.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    97.0,
+    -1,
+    82.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    128.0,
+    -1,
+    51.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    128.0,
+    -1,
+    82.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.6,
+   "height": 3.5,
+   "base": [
+    112.5,
+    3.0,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 8.5,
+   "base": [
+    112.5,
+    -1,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 16.3,
+   "height": 8.5,
+   "base": [
+    78.5,
+    -1,
+    121.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 28.0,
+   "height": 3.5,
+   "base": [
+    78.5,
+    4.0,
+    121.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 11.0,
+   "height": 5.0,
+   "base": [
+    35.0,
+    81.0,
+    30.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    -1,
+    30,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    -1,
+    38,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    -1,
+    46,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    -1,
+    54,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    -1,
+    62,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    -1,
+    70,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 8.0,
+   "base": [
+    75.5,
+    74.0,
+    14.0
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 7.5,
+   "base": [
+    75.5,
+    73.99,
+    14.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 8.0,
+   "base": [
+    75.5,
+    74.0,
+    106.0
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 7.5,
+   "base": [
+    75.5,
+    73.99,
+    106.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 8.0,
+   "height": 137.0,
+   "base": [
+    7.5,
+    11.0,
+    3.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 12.0,
+   "base": [
+    7.5,
+    11.0,
+    128.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 8.0,
+   "height": 137.0,
+   "base": [
+    7.5,
+    77.5,
+    3.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 12.0,
+   "base": [
+    7.5,
+    77.5,
+    128.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 8.0,
+   "height": 137.0,
+   "base": [
+    139.0,
+    22.0,
+    3.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 12.0,
+   "base": [
+    139.0,
+    22.0,
+    128.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 146.5,
+   "width": 85.0,
+   "height": 3.0,
+   "corner": [
+    0.0,
+    0,
+    140.0
+   ],
+   "operation": "new",
+   "body_name": "Pumpe Deckel links"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "edges": [
+    [
+     0.0,
+     0,
+     141.5
+    ],
+    [
+     0.0,
+     85.0,
+     141.5
+    ]
+   ],
+   "radius": 4.0,
+   "body": "Pumpe Deckel links",
+   "tangent_chain": false
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    7.5,
+    11.0,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.5,
+   "height": 2.0,
+   "base": [
+    7.5,
+    11.0,
+    141.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    7.5,
+    77.5,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.5,
+   "height": 2.0,
+   "base": [
+    7.5,
+    77.5,
+    141.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    139.0,
+    22.0,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.5,
+   "height": 2.0,
+   "base": [
+    139.0,
+    22.0,
+    141.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    80,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    88,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    96,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    104,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    112,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    120,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    128,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    136,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel links"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 146.5,
+   "width": 85.0,
+   "height": 140.0,
+   "corner": [
+    146.5,
+    0,
+    0
+   ],
+   "operation": "new",
+   "body_name": "Pumpe Gehaeuse rechts"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "edges": [
+    [
+     293.0,
+     0,
+     70.0
+    ],
+    [
+     293.0,
+     85.0,
+     70.0
+    ]
+   ],
+   "radius": 4.0,
+   "body": "Pumpe Gehaeuse rechts",
+   "tangent_chain": false
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 143.5,
+   "width": 75.5,
+   "height": 138.0,
+   "corner": [
+    146.5,
+    6.5,
+    3.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3.0,
+   "width": 85.0,
+   "height": 140.0,
+   "corner": [
+    146.5,
+    0,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 59.0,
+   "height": 131.0,
+   "corner": [
+    145.5,
+    16.0,
+    10.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    145.5,
+    35.0,
+    6.5
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    145.5,
+    60.0,
+    6.5
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    145.5,
+    11.5,
+    40.0
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    145.5,
+    11.5,
+    110.0
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    145.5,
+    78.5,
+    40.0
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    145.5,
+    78.5,
+    120.0
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 23.0,
+   "height": 8.5,
+   "base": [
+    180.5,
+    -1,
+    66.5
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    165.0,
+    -1,
+    51.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    165.0,
+    -1,
+    82.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    196.0,
+    -1,
+    51.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    196.0,
+    -1,
+    82.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.6,
+   "height": 3.5,
+   "base": [
+    180.5,
+    3.0,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 8.5,
+   "base": [
+    180.5,
+    -1,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 23.0,
+   "height": 8.5,
+   "base": [
+    248.5,
+    -1,
+    66.5
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    233.0,
+    -1,
+    51.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    233.0,
+    -1,
+    82.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    264.0,
+    -1,
+    51.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.5,
+   "base": [
+    264.0,
+    -1,
+    82.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.6,
+   "height": 3.5,
+   "base": [
+    248.5,
+    3.0,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 8.5,
+   "base": [
+    248.5,
+    -1,
+    102.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 29.2,
+   "width": 3.0,
+   "height": 28.5,
+   "corner": [
+    199.9,
+    4.5,
+    106.75
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 25.0,
+   "width": 7.5,
+   "height": 14.0,
+   "corner": [
+    202.0,
+    -1,
+    116.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.5,
+   "height": 5.0,
+   "base": [
+    258.0,
+    81.0,
+    110.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    289.0,
+    30,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    289.0,
+    38,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    289.0,
+    46,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    289.0,
+    54,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    289.0,
+    62,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 5.0,
+   "width": 3,
+   "height": 75,
+   "corner": [
+    289.0,
+    70,
+    25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 8.0,
+   "base": [
+    217.5,
+    74.0,
+    14.0
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 7.5,
+   "base": [
+    217.5,
+    73.99,
+    14.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 8.0,
+   "base": [
+    217.5,
+    74.0,
+    106.0
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 7.5,
+   "base": [
+    217.5,
+    73.99,
+    106.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 8.0,
+   "height": 137.0,
+   "base": [
+    285.5,
+    11.0,
+    3.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 12.0,
+   "base": [
+    285.5,
+    11.0,
+    128.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 8.0,
+   "height": 137.0,
+   "base": [
+    285.5,
+    77.5,
+    3.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 12.0,
+   "base": [
+    285.5,
+    77.5,
+    128.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 8.0,
+   "height": 137.0,
+   "base": [
+    154.0,
+    22.0,
+    3.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 12.0,
+   "base": [
+    154.0,
+    22.0,
+    128.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Gehaeuse rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 146.5,
+   "width": 85.0,
+   "height": 3.0,
+   "corner": [
+    146.5,
+    0,
+    140.0
+   ],
+   "operation": "new",
+   "body_name": "Pumpe Deckel rechts"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "edges": [
+    [
+     293.0,
+     0,
+     141.5
+    ],
+    [
+     293.0,
+     85.0,
+     141.5
+    ]
+   ],
+   "radius": 4.0,
+   "body": "Pumpe Deckel rechts",
+   "tangent_chain": false
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    285.5,
+    11.0,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.5,
+   "height": 2.0,
+   "base": [
+    285.5,
+    11.0,
+    141.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    285.5,
+    77.5,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.5,
+   "height": 2.0,
+   "base": [
+    285.5,
+    77.5,
+    141.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 5.0,
+   "base": [
+    154.0,
+    22.0,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.5,
+   "height": 2.0,
+   "base": [
+    154.0,
+    22.0,
+    141.5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    153,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    161,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    169,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    177,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    185,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    193,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    201,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 3,
+   "width": 26,
+   "height": 5.0,
+   "corner": [
+    209,
+    50,
+    139.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Deckel rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 57.0,
+   "width": 23.0,
+   "height": 57.0,
+   "corner": [
+    16.0,
+    -23.0,
+    38.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz Kopf 1"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 16.0,
+   "width": 15.0,
+   "height": 10.0,
+   "corner": [
+    36.5,
+    -19.0,
+    28.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz Tuellen 1"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 42.3,
+   "width": 23.0,
+   "height": 42.3,
+   "corner": [
+    23.35,
+    6.5,
+    45.35
+   ],
+   "operation": "new",
+   "body_name": "Referenz Motor 1"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 57.0,
+   "width": 23.0,
+   "height": 57.0,
+   "corner": [
+    84.0,
+    -23.0,
+    38.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz Kopf 2"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 16.0,
+   "width": 15.0,
+   "height": 10.0,
+   "corner": [
+    104.5,
+    -19.0,
+    28.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz Tuellen 2"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 42.3,
+   "width": 23.0,
+   "height": 42.3,
+   "corner": [
+    91.35,
+    6.5,
+    45.35
+   ],
+   "operation": "new",
+   "body_name": "Referenz Motor 2"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 57.0,
+   "width": 23.0,
+   "height": 57.0,
+   "corner": [
+    152.0,
+    -23.0,
+    38.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz Kopf 3"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 16.0,
+   "width": 15.0,
+   "height": 10.0,
+   "corner": [
+    172.5,
+    -19.0,
+    28.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz Tuellen 3"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 42.3,
+   "width": 23.0,
+   "height": 42.3,
+   "corner": [
+    159.35,
+    6.5,
+    45.35
+   ],
+   "operation": "new",
+   "body_name": "Referenz Motor 3"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 57.0,
+   "width": 23.0,
+   "height": 57.0,
+   "corner": [
+    220.0,
+    -23.0,
+    38.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz Kopf 4"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 16.0,
+   "width": 15.0,
+   "height": 10.0,
+   "corner": [
+    240.5,
+    -19.0,
+    28.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz Tuellen 4"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 42.3,
+   "width": 23.0,
+   "height": 42.3,
+   "corner": [
+    227.35,
+    6.5,
+    45.35
+   ],
+   "operation": "new",
+   "body_name": "Referenz Motor 4"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 24.5,
+   "height": 12.0,
+   "base": [
+    78.5,
+    -12.0,
+    121.0
+   ],
+   "operation": "new",
+   "axis": "Y",
+   "body_name": "Referenz Not-Aus Kopf"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 15.5,
+   "height": 31.0,
+   "base": [
+    78.5,
+    0.5,
+    121.0
+   ],
+   "operation": "new",
+   "axis": "Y",
+   "body_name": "Referenz Not-Aus"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 28.7,
+   "width": 4.1,
+   "height": 27.8,
+   "corner": [
+    200.15,
+    4.5,
+    107.1
+   ],
+   "operation": "new",
+   "body_name": "Referenz OLED"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 10.2,
+   "width": 8.9,
+   "height": 2.5,
+   "corner": [
+    209.4,
+    8.6,
+    131.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz OLED Stifte"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.0,
+   "height": 3.2,
+   "base": [
+    44.5,
+    3.2,
+    102.0
+   ],
+   "operation": "new",
+   "axis": "Y",
+   "body_name": "Referenz LED 1"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.0,
+   "height": 3.2,
+   "base": [
+    112.5,
+    3.2,
+    102.0
+   ],
+   "operation": "new",
+   "axis": "Y",
+   "body_name": "Referenz LED 2"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.0,
+   "height": 3.2,
+   "base": [
+    180.5,
+    3.2,
+    102.0
+   ],
+   "operation": "new",
+   "axis": "Y",
+   "body_name": "Referenz LED 3"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.0,
+   "height": 3.2,
+   "base": [
+    248.5,
+    3.2,
+    102.0
+   ],
+   "operation": "new",
+   "axis": "Y",
+   "body_name": "Referenz LED 4"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 150.0,
+   "width": 1.6,
+   "height": 100.0,
+   "corner": [
+    71.5,
+    72.4,
+    10.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz Platine"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 142.0,
+   "width": 30.0,
+   "height": 90.0,
+   "corner": [
+    75.5,
+    42.4,
+    15.0
+   ],
+   "operation": "new",
+   "body_name": "Referenz Bauteile"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe-gehaeuse-links.stl",
+   "bodies": [
+    "Pumpe Gehaeuse links"
+   ],
+   "quality": "fine"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe-deckel-links.stl",
+   "bodies": [
+    "Pumpe Deckel links"
+   ],
+   "quality": "fine"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe-gehaeuse-rechts.stl",
+   "bodies": [
+    "Pumpe Gehaeuse rechts"
+   ],
+   "quality": "fine"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe-deckel-rechts.stl",
+   "bodies": [
+    "Pumpe Deckel rechts"
+   ],
+   "quality": "fine"
+  }
+ }
+]
