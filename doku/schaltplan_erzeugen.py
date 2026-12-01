@@ -36,7 +36,7 @@ def mosfet(cx,cy,name):
 a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Arial, Helvetica, sans-serif">')
 a(f'<rect width="{W}" height="{H}" fill="white"/>')
 text(20,32,"Lichtsteuerung: 11 Kanäle für 12-V-LED-Streifen (MOSFET IRLB8721, selbst gelötet, koppelbar)",20,weight="bold")
-text(20,54,"Stand 2026-12-01 · Board und GPIOs sind ein VORSCHLAG (noch nicht bestätigt) · Leistung je Kanal gerechnet mit 30 W (2,5 A)",13,c=ROT)
+text(20,54,"Stand 2026-12-01 · Board und GPIOs festgelegt · Leistung je Kanal gerechnet mit 30 W (2,5 A)",13,c=GRAU)
 
 Y12, YGND = 130, 760
 # Netzteil
@@ -57,7 +57,7 @@ text(115,309,"z. B. MP1584 / LM2596",11,"middle",GRAU)
 dot(280,Y12,ROT); sich_v(280,Y12,265,"F13 1 A"); line(280,265,190,265,ROT); text(196,260,"IN+",11,c=ROT)
 line(190,305,210,305,BLAU); dot(210,305,BLAU); text(150,330,"IN− / OUT− an GND",11,c=BLAU)
 # ESP32
-rect(40,380,170,330,fill="#f3f7fb"); text(125,404,"ESP32",15,"middle",weight="bold"); text(125,420,"Board offen (Vorschlag:",11,"middle",GRAU); text(125,434,"ESP32-WROOM-32)",11,"middle",GRAU)
+rect(40,380,170,330,fill="#f3f7fb"); text(125,404,"ESP32",15,"middle",weight="bold"); text(125,420,"ESP32-WROOM-32U",11,"middle",GRAU); text(125,434,"DevKitC V4 (Antenne!)",11,"middle",GRAU)
 line(60,320,60,380,ROT); text(66,355,"OUT+ → 5V/VIN",11,c=ROT)
 line(125,710,125,YGND,BLAU); dot(125,YGND,BLAU); text(131,738,"GND",11,c=BLAU)
 gpios = [16,17,18,19,21,22,23,25,26,27,32]

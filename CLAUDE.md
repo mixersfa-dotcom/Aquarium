@@ -28,7 +28,8 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
 2. **Lichtsteuerung** (ESP32): **11 PWM-Kanäle** (festgelegt 2026-12-01, Kanal 8–11 Reserve; jeder Kanal kann an einen anderen gekoppelt werden), Tagesverlauf mit Dimmung nach aktuellen Wetterdaten.
    - Firmware `lichtsteuerung.yaml` (Stand 2026-12-01).
    - **Festgelegt (2026-12-01):** 12-V-LED-Streifen, **gerechnet mit 30 W pro Kanal** (2,5 A, zusammen 330 W). Pro Kanal ein MOSFET **IRLB8721**, selbst auf einer Europlatine 160 × 100 mm gelötet (100 Ω GPIO→Gate, 10 kΩ Gate→GND). ESP32 und Step-down sitzen daneben, der ESP32 hängt über Stecker J1 daran. +12 V zu den Streifen über Kfz-Sicherungsverteiler (11 × 4 A, dazu 1 A für den Step-down), Hauptsicherung 40 A, Netzteil mind. 400 W. Schaltplan und Lochraster-Layout: `doku/verkabelung-lichtsteuerung.md`.
-   - **Offen:** ESP32-Board und Pins (Vorschlag GPIO 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32 für Kanal 1–11, PWM 1 kHz; Kanal 10/11 auf GPIO 27/32 vom Nutzer gewählt). Vor dem ersten Flashen nachfragen.
+   - **Board (festgelegt 2026-12-01):** **ESP32-WROOM-32U DevKitC V4** (USB-C, externe Antenne), in ESPHome `board: esp32dev`. Die Antenne muss angeschlossen sein, bevor das Gerät funkt.
+   - **Pins (festgelegt 2026-12-01):** Kanal 1–11 = GPIO 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32. PWM 1 kHz. Frei: GPIO 4, 13, 14, 33 sowie die Eingänge 34, 35, 36, 39.
    - Wetterort: Das Display sucht den Ort per Namen (Open-Meteo-Ortssuche) und sendet die Koordinaten per ESP-NOW. In Home Assistant können die Koordinaten auch direkt gesetzt werden.
 3. **Touch-Display** (fertiges ESP32-Touch-Display-Board mit eigenem Controller): zeigt Werte der beiden anderen Geräte an und nimmt Eingaben entgegen. Der Ort für die Wetterdaten wird über Display bzw. Tastatur eingegeben. **Modell: LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (siehe unten).
 

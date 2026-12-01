@@ -3,7 +3,7 @@
 Stand: 2026-12-01. **Teilweise festgelegt:**
 
 - Festgelegt (Nutzer, 2026-12-01): 12-V-LED-Streifen. Pro Kanal schaltet ein MOSFET IRLB8721, selbst auf Lochraster gelötet. **11 Kanäle** (Festlegung 2026-12-01, Kanal 8–11 als Reserve), **gerechnet mit 30 W pro Kanal** (2,5 A, zusammen 330 W, 27,5 A). Kanäle lassen sich koppeln (siehe unten).
-- Noch offen: das ESP32-Board und damit die GPIOs (Vorschlag unten). Die Platine ist davon unabhängig, der ESP32 hängt über Stecker J1 daran. ESP32 und Step-down sitzen neben der Platine.
+- Board festgelegt (2026-12-01): **ESP32-WROOM-32U DevKitC V4** (USB-C, externe Antenne, in ESPHome `esp32dev`). Es hängt über Stecker J1 an der Platine. ESP32 und Step-down sitzen neben der Platine. Die Antenne muss angesteckt sein, bevor das Board eingeschaltet wird.
 
 Schaltplan: [`schaltplan-lichtsteuerung.svg`](schaltplan-lichtsteuerung.svg)
 
@@ -53,7 +53,7 @@ GND ────────────┴────────────�
 | Lochrasterplatine | 1 | Europlatine 160 × 100 mm, Raster 2,54 mm | Aufbau (63 × 39 Löcher) |
 | Kupferdraht | ca. 20 cm | massiv 2,5 mm², blank oder abisoliert | GND-Schiene |
 
-## Pinbelegung (Vorschlag, nicht bestätigt)
+## Pinbelegung (festgelegt 2026-12-01)
 
 Nur reine Ausgänge, keine Strapping-Pins. Bei einem Board mit PSRAM (WROVER)
 sind GPIO 16 und 17 belegt, dann müssen andere Pins her.

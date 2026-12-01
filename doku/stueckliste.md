@@ -89,12 +89,12 @@ unzuverlässig laufen.
 
 Festgelegt (2026-12-01): 11 Kanäle (Kanal 8–11 Reserve, koppelbar), 12-V-LED-Streifen, gerechnet mit 30 W pro Kanal.
 Pro Kanal ein MOSFET IRLB8721, selbst gelötet auf einer Europlatine. Schaltplan,
-Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Das Board
-ist noch offen, es hängt über Stecker J1 an der Platine.
+Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
+(festgelegt 2026-12-01): ESP32-WROOM-32U DevKitC V4, hängt über Stecker J1 an der Platine.
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 1 | ESP32-Board | Vorschlag: ESP32-WROOM-32 (ohne PSRAM, sonst sind GPIO 16/17 belegt) | Steuerung | offen |
+| ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4, USB-C, mit Antennen-Kit (3er-Pack, 2 Stück Reserve) | Steuerung | bestellt (2026-12-01) |
 | ☐ | 11 | MOSFET | IRLB8721 (TO-220), Logic-Level | schaltet je einen Streifen | kaufen |
 | ☐ | 11 | Widerstand | 100 Ω | GPIO → Gate | kaufen |
 | ☐ | 11 | Widerstand | 10 kΩ | Gate → GND, Licht beim Start aus | kaufen |

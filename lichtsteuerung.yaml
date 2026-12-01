@@ -2,13 +2,12 @@
 # 11 PWM-Kanäle, Tagesverlauf mit Sonnenauf- und -untergang, Dimmung nach den
 # aktuellen Wetterdaten eines frei wählbaren Ortes (Open-Meteo, ohne API-Schlüssel).
 #
-# !!! HARDWARE NOCH NICHT FESTGELEGT !!!
-# Board, LED-Treiber und Pins sind ein VORSCHLAG und vom Nutzer noch nicht
-# bestätigt (Stand 2026-12-01). Vor dem ersten Flashen klären:
-#   - welches ESP32-Board (Vorschlag: ESP32-WROOM-32, board esp32dev)
-#   - welche LED-Treiber bzw. MOSFETs, und welche PWM-Frequenz sie vertragen
-#   - welche Farbe an welchem Kanal hängt
-# Die Pins stehen gesammelt unten in den Substitutionen.
+# Hardware (festgelegt 2026-12-01):
+#  - Board: ESP32-WROOM-32U DevKitC V4 (USB-C) mit externer Antenne
+#    (Antenne vor dem Einschalten anstecken). In ESPHome: esp32dev.
+#  - 11 Kanäle für 12-V-LED-Streifen, pro Kanal ein MOSFET IRLB8721,
+#    PWM 1 kHz. Schaltplan: doku/verkabelung-lichtsteuerung.md
+# Noch offen: welche Farbe an welchem Kanal hängt (nur für die Namen).
 #
 # Ablauf:
 #  - Uhrzeit per NTP. Ohne gültige Uhrzeit gilt "Licht ohne Uhrzeit" (Start: aus).
@@ -27,9 +26,8 @@ substitutions:
   geraetename: aquarium-licht
   freundlicher_name: "Aquarium Licht"
   zeitzone: Europe/Berlin
-  # VORSCHLAG, nicht bestätigt: reine Ausgänge, keine Strapping-Pins.
-  # Kanal 8 bis 11 sind Reserve (Festlegung 2026-12-01: 11 Kanäle).
-  # GPIO 16/17 sind bei Boards mit PSRAM (WROVER) belegt.
+  # Pins festgelegt 2026-12-01: reine Ausgänge, keine Strapping-Pins.
+  # Kanal 8 bis 11 sind Reserve.
   pin_k1: GPIO16
   pin_k2: GPIO17
   pin_k3: GPIO18
@@ -41,8 +39,8 @@ substitutions:
   pin_k9: GPIO26
   pin_k10: GPIO27
   pin_k11: GPIO32
-  # VORSCHLAG: 1 kHz verträgt die Mehrzahl der LED-Treiber mit PWM-Eingang.
-  # Beim ESP32 ergibt das 16 Bit Auflösung, also feines Dimmen im Dunkeln.
+  # 1 kHz: passt zu den IRLB8721. Beim ESP32 ergibt das 16 Bit Auflösung,
+  # also feines Dimmen im Dunkeln.
   pwm_frequenz: 1000Hz
 
 esphome:
