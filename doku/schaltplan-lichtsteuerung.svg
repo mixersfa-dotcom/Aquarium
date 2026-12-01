@@ -1,0 +1,430 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" font-family="Arial, Helvetica, sans-serif">
+<rect width="1280" height="900" fill="white"/>
+<text x="20" y="32" font-size="20" text-anchor="start" fill="#111" font-weight="bold">Lichtsteuerung: 7 Kanäle für 12-V-LED-Streifen (MOSFET IRLB8721, selbst gelötet)</text>
+<text x="20" y="54" font-size="13" text-anchor="start" fill="#c62828" font-weight="normal">Stand 2026-12-01 · Board und GPIOs sind ein VORSCHLAG (noch nicht bestätigt) · Leistung je Kanal angenommen bis 25 W (ca. 2,1 A)</text>
+<rect x="20" y="85" width="170" height="120" rx="0" stroke="#111" stroke-width="2" fill="#fafafa"/>
+<text x="105" y="108" font-size="14" text-anchor="middle" fill="#111" font-weight="bold">Netzteil 12 V</text>
+<text x="105" y="126" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">z. B. Mean Well LRS-350-12</text>
+<text x="105" y="141" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">(mind. 250 W bei 7 × 25 W)</text>
+<text x="30" y="170" font-size="11" text-anchor="start" fill="#666" font-weight="normal">230 V: L / N / PE</text>
+<text x="30" y="186" font-size="11" text-anchor="start" fill="#666" font-weight="normal">(Schutzleiter anschließen)</text>
+<circle cx="190" cy="130" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="196" y="122" font-size="12" text-anchor="start" fill="#c62828" font-weight="normal">+V</text>
+<circle cx="190" cy="185" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="196" y="180" font-size="12" text-anchor="start" fill="#1565c0" font-weight="normal">−V</text>
+<line x1="195" y1="130" x2="225" y2="130" stroke="#c62828" stroke-width="3"/>
+<rect x="225" y="123" width="40" height="14" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
+<line x1="225" y1="130" x2="265" y2="130" stroke="#c62828" stroke-width="1.5"/>
+<text x="245" y="154" font-size="12" text-anchor="middle" fill="#c62828" font-weight="normal">F1  20 A träge</text>
+<line x1="265" y1="130" x2="1250" y2="130" stroke="#c62828" stroke-width="4"/>
+<text x="1250" y="122" font-size="12" text-anchor="end" fill="#c62828" font-weight="normal">+12 V (Leitung 2,5 mm²)</text>
+<line x1="195" y1="185" x2="210" y2="185" stroke="#1565c0" stroke-width="3"/>
+<line x1="210" y1="185" x2="210" y2="760" stroke="#1565c0" stroke-width="4"/>
+<line x1="210" y1="760" x2="1250" y2="760" stroke="#1565c0" stroke-width="4"/>
+<text x="1250" y="778" font-size="12" text-anchor="end" fill="#1565c0" font-weight="normal">GND-Schiene (2,5 mm² bzw. verzinnter Draht 1,5 mm² auf der Platine)</text>
+<rect x="40" y="250" width="150" height="70" rx="0" stroke="#111" stroke-width="2" fill="#fafafa"/>
+<text x="115" y="275" font-size="14" text-anchor="middle" fill="#111" font-weight="bold">Step-down</text>
+<text x="115" y="293" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">12 V → 5 V, mind. 1 A</text>
+<text x="115" y="309" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">z. B. MP1584 / LM2596</text>
+<circle cx="280" cy="130" r="4" fill="#c62828"/>
+<line x1="280" y1="130" x2="280" y2="265" stroke="#c62828" stroke-width="2"/>
+<line x1="280" y1="265" x2="190" y2="265" stroke="#c62828" stroke-width="2"/>
+<text x="196" y="260" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">IN+</text>
+<line x1="190" y1="305" x2="210" y2="305" stroke="#1565c0" stroke-width="2"/>
+<circle cx="210" cy="305" r="4" fill="#1565c0"/>
+<text x="150" y="330" font-size="11" text-anchor="start" fill="#1565c0" font-weight="normal">IN− / OUT− an GND</text>
+<rect x="40" y="380" width="170" height="330" rx="0" stroke="#111" stroke-width="2" fill="#f3f7fb"/>
+<text x="125" y="404" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">ESP32</text>
+<text x="125" y="420" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">Board offen (Vorschlag:</text>
+<text x="125" y="434" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">ESP32-WROOM-32)</text>
+<line x1="60" y1="320" x2="60" y2="380" stroke="#c62828" stroke-width="2"/>
+<text x="66" y="355" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">OUT+ → 5V/VIN</text>
+<line x1="125" y1="710" x2="125" y2="760" stroke="#1565c0" stroke-width="2"/>
+<circle cx="125" cy="760" r="4" fill="#1565c0"/>
+<text x="131" y="738" font-size="11" text-anchor="start" fill="#1565c0" font-weight="normal">GND</text>
+<line x1="210" y1="465" x2="232" y2="465" stroke="#111" stroke-width="2"/>
+<text x="204" y="469" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO16</text>
+<text x="238" y="469" font-size="12" text-anchor="start" fill="#666" font-weight="normal">→ G1</text>
+<line x1="210" y1="499" x2="232" y2="499" stroke="#111" stroke-width="2"/>
+<text x="204" y="503" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO17</text>
+<text x="238" y="503" font-size="12" text-anchor="start" fill="#666" font-weight="normal">→ G2</text>
+<line x1="210" y1="533" x2="232" y2="533" stroke="#111" stroke-width="2"/>
+<text x="204" y="537" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO18</text>
+<text x="238" y="537" font-size="12" text-anchor="start" fill="#666" font-weight="normal">→ G3</text>
+<line x1="210" y1="567" x2="232" y2="567" stroke="#111" stroke-width="2"/>
+<text x="204" y="571" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO19</text>
+<text x="238" y="571" font-size="12" text-anchor="start" fill="#666" font-weight="normal">→ G4</text>
+<line x1="210" y1="601" x2="232" y2="601" stroke="#111" stroke-width="2"/>
+<text x="204" y="605" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO21</text>
+<text x="238" y="605" font-size="12" text-anchor="start" fill="#666" font-weight="normal">→ G5</text>
+<line x1="210" y1="635" x2="232" y2="635" stroke="#111" stroke-width="2"/>
+<text x="204" y="639" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO22</text>
+<text x="238" y="639" font-size="12" text-anchor="start" fill="#666" font-weight="normal">→ G6</text>
+<line x1="210" y1="669" x2="232" y2="669" stroke="#111" stroke-width="2"/>
+<text x="204" y="673" font-size="12" text-anchor="end" fill="#111" font-weight="normal">GPIO23</text>
+<text x="238" y="673" font-size="12" text-anchor="start" fill="#666" font-weight="normal">→ G7</text>
+<circle cx="380" cy="130" r="4" fill="#c62828"/>
+<line x1="380" y1="130" x2="380" y2="158.5" stroke="#c62828" stroke-width="2"/>
+<rect x="373" y="158.5" width="14" height="28" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
+<line x1="380" y1="158.5" x2="380" y2="186.5" stroke="#c62828" stroke-width="1.5"/>
+<line x1="380" y1="186.5" x2="380" y2="215" stroke="#c62828" stroke-width="2"/>
+<text x="391" y="176.5" font-size="12" text-anchor="start" fill="#111" font-weight="normal">F2 3 A</text>
+<circle cx="380" cy="228" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="389" y="232" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">LED+ K1</text>
+<line x1="380" y1="215" x2="380" y2="223" stroke="#c62828" stroke-width="2"/>
+<rect x="340" y="250" width="80" height="80" rx="0" stroke="#666" stroke-width="2" fill="#fffde7" stroke-dasharray="5,4"/>
+<text x="380" y="280" font-size="11" text-anchor="middle" fill="#111" font-weight="normal">LED-Streifen</text>
+<text x="380" y="296" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">Kanal 1</text>
+<text x="380" y="312" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">12 V, ≤ 25 W</text>
+<line x1="380" y1="233" x2="380" y2="250" stroke="#c62828" stroke-width="2" stroke-dasharray="4,3"/>
+<line x1="380" y1="330" x2="380" y2="347" stroke="#111" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="380" cy="352" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="389" y="356" font-size="11" text-anchor="start" fill="#111" font-weight="normal">LED− K1</text>
+<line x1="380" y1="357" x2="380" y2="440" stroke="#111" stroke-width="2"/>
+<line x1="380" y1="440" x2="380" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="380" y1="498" x2="380" y2="520" stroke="#111" stroke-width="2"/>
+<line x1="368" y1="462" x2="380" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="368" y1="498" x2="380" y2="498" stroke="#111" stroke-width="2"/>
+<line x1="368" y1="480" x2="380" y2="480" stroke="#111" stroke-width="2"/>
+<line x1="368" y1="456" x2="368" y2="468" stroke="#111" stroke-width="3"/>
+<line x1="368" y1="476" x2="368" y2="488" stroke="#111" stroke-width="3"/>
+<line x1="368" y1="492" x2="368" y2="504" stroke="#111" stroke-width="3"/>
+<line x1="360" y1="460" x2="360" y2="500" stroke="#111" stroke-width="2"/>
+<line x1="344" y1="494" x2="360" y2="494" stroke="#111" stroke-width="2"/>
+<polygon points="369,480 377,475 377,485" fill="#111"/>
+<line x1="380" y1="480" x2="380" y2="498" stroke="#111" stroke-width="2"/>
+<text x="388" y="454" font-size="11" text-anchor="start" fill="#666" font-weight="normal">D</text>
+<text x="388" y="516" font-size="11" text-anchor="start" fill="#666" font-weight="normal">S</text>
+<text x="342" y="510" font-size="11" text-anchor="start" fill="#666" font-weight="normal">G</text>
+<text x="388" y="418" font-size="13" text-anchor="start" fill="#111" font-weight="bold">Q1</text>
+<text x="388" y="432" font-size="11" text-anchor="start" fill="#666" font-weight="normal">IRLB8721</text>
+<line x1="380" y1="520" x2="380" y2="760" stroke="#1565c0" stroke-width="2.5"/>
+<circle cx="380" cy="760" r="4" fill="#1565c0"/>
+<line x1="344" y1="494" x2="336" y2="494" stroke="#111" stroke-width="2"/>
+<circle cx="336" cy="494" r="4" fill="#111"/>
+<line x1="282" y1="494" x2="293.0" y2="494" stroke="#111" stroke-width="2"/>
+<rect x="293.0" y="488" width="32" height="12" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="325.0" y1="494" x2="336" y2="494" stroke="#111" stroke-width="2"/>
+<text x="309.0" y="484" font-size="12" text-anchor="middle" fill="#111" font-weight="normal">100 Ω</text>
+<line x1="282" y1="494" x2="282" y2="534" stroke="#111" stroke-width="2"/>
+<text x="284" y="550" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">G1 ← GPIO16</text>
+<line x1="336" y1="494" x2="336" y2="551.0" stroke="#111" stroke-width="2"/>
+<rect x="330" y="551.0" width="12" height="32" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="336" y1="583.0" x2="336" y2="640" stroke="#111" stroke-width="2"/>
+<text x="346" y="571.0" font-size="12" text-anchor="start" fill="#111" font-weight="normal">10 kΩ</text>
+<line x1="336" y1="640" x2="336" y2="760" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="336" cy="760" r="4" fill="#1565c0"/>
+<circle cx="505" cy="130" r="4" fill="#c62828"/>
+<line x1="505" y1="130" x2="505" y2="158.5" stroke="#c62828" stroke-width="2"/>
+<rect x="498" y="158.5" width="14" height="28" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
+<line x1="505" y1="158.5" x2="505" y2="186.5" stroke="#c62828" stroke-width="1.5"/>
+<line x1="505" y1="186.5" x2="505" y2="215" stroke="#c62828" stroke-width="2"/>
+<text x="516" y="176.5" font-size="12" text-anchor="start" fill="#111" font-weight="normal">F3 3 A</text>
+<circle cx="505" cy="228" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="514" y="232" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">LED+ K2</text>
+<line x1="505" y1="215" x2="505" y2="223" stroke="#c62828" stroke-width="2"/>
+<rect x="465" y="250" width="80" height="80" rx="0" stroke="#666" stroke-width="2" fill="#fffde7" stroke-dasharray="5,4"/>
+<text x="505" y="280" font-size="11" text-anchor="middle" fill="#111" font-weight="normal">LED-Streifen</text>
+<text x="505" y="296" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">Kanal 2</text>
+<text x="505" y="312" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">12 V, ≤ 25 W</text>
+<line x1="505" y1="233" x2="505" y2="250" stroke="#c62828" stroke-width="2" stroke-dasharray="4,3"/>
+<line x1="505" y1="330" x2="505" y2="347" stroke="#111" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="505" cy="352" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="514" y="356" font-size="11" text-anchor="start" fill="#111" font-weight="normal">LED− K2</text>
+<line x1="505" y1="357" x2="505" y2="440" stroke="#111" stroke-width="2"/>
+<line x1="505" y1="440" x2="505" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="505" y1="498" x2="505" y2="520" stroke="#111" stroke-width="2"/>
+<line x1="493" y1="462" x2="505" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="493" y1="498" x2="505" y2="498" stroke="#111" stroke-width="2"/>
+<line x1="493" y1="480" x2="505" y2="480" stroke="#111" stroke-width="2"/>
+<line x1="493" y1="456" x2="493" y2="468" stroke="#111" stroke-width="3"/>
+<line x1="493" y1="476" x2="493" y2="488" stroke="#111" stroke-width="3"/>
+<line x1="493" y1="492" x2="493" y2="504" stroke="#111" stroke-width="3"/>
+<line x1="485" y1="460" x2="485" y2="500" stroke="#111" stroke-width="2"/>
+<line x1="469" y1="494" x2="485" y2="494" stroke="#111" stroke-width="2"/>
+<polygon points="494,480 502,475 502,485" fill="#111"/>
+<line x1="505" y1="480" x2="505" y2="498" stroke="#111" stroke-width="2"/>
+<text x="513" y="454" font-size="11" text-anchor="start" fill="#666" font-weight="normal">D</text>
+<text x="513" y="516" font-size="11" text-anchor="start" fill="#666" font-weight="normal">S</text>
+<text x="467" y="510" font-size="11" text-anchor="start" fill="#666" font-weight="normal">G</text>
+<text x="513" y="418" font-size="13" text-anchor="start" fill="#111" font-weight="bold">Q2</text>
+<text x="513" y="432" font-size="11" text-anchor="start" fill="#666" font-weight="normal">IRLB8721</text>
+<line x1="505" y1="520" x2="505" y2="760" stroke="#1565c0" stroke-width="2.5"/>
+<circle cx="505" cy="760" r="4" fill="#1565c0"/>
+<line x1="469" y1="494" x2="461" y2="494" stroke="#111" stroke-width="2"/>
+<circle cx="461" cy="494" r="4" fill="#111"/>
+<line x1="407" y1="494" x2="418.0" y2="494" stroke="#111" stroke-width="2"/>
+<rect x="418.0" y="488" width="32" height="12" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="450.0" y1="494" x2="461" y2="494" stroke="#111" stroke-width="2"/>
+<text x="434.0" y="484" font-size="12" text-anchor="middle" fill="#111" font-weight="normal">100 Ω</text>
+<line x1="407" y1="494" x2="407" y2="534" stroke="#111" stroke-width="2"/>
+<text x="409" y="550" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">G2 ← GPIO17</text>
+<line x1="461" y1="494" x2="461" y2="551.0" stroke="#111" stroke-width="2"/>
+<rect x="455" y="551.0" width="12" height="32" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="461" y1="583.0" x2="461" y2="640" stroke="#111" stroke-width="2"/>
+<text x="471" y="571.0" font-size="12" text-anchor="start" fill="#111" font-weight="normal">10 kΩ</text>
+<line x1="461" y1="640" x2="461" y2="760" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="461" cy="760" r="4" fill="#1565c0"/>
+<circle cx="630" cy="130" r="4" fill="#c62828"/>
+<line x1="630" y1="130" x2="630" y2="158.5" stroke="#c62828" stroke-width="2"/>
+<rect x="623" y="158.5" width="14" height="28" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
+<line x1="630" y1="158.5" x2="630" y2="186.5" stroke="#c62828" stroke-width="1.5"/>
+<line x1="630" y1="186.5" x2="630" y2="215" stroke="#c62828" stroke-width="2"/>
+<text x="641" y="176.5" font-size="12" text-anchor="start" fill="#111" font-weight="normal">F4 3 A</text>
+<circle cx="630" cy="228" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="639" y="232" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">LED+ K3</text>
+<line x1="630" y1="215" x2="630" y2="223" stroke="#c62828" stroke-width="2"/>
+<rect x="590" y="250" width="80" height="80" rx="0" stroke="#666" stroke-width="2" fill="#fffde7" stroke-dasharray="5,4"/>
+<text x="630" y="280" font-size="11" text-anchor="middle" fill="#111" font-weight="normal">LED-Streifen</text>
+<text x="630" y="296" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">Kanal 3</text>
+<text x="630" y="312" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">12 V, ≤ 25 W</text>
+<line x1="630" y1="233" x2="630" y2="250" stroke="#c62828" stroke-width="2" stroke-dasharray="4,3"/>
+<line x1="630" y1="330" x2="630" y2="347" stroke="#111" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="630" cy="352" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="639" y="356" font-size="11" text-anchor="start" fill="#111" font-weight="normal">LED− K3</text>
+<line x1="630" y1="357" x2="630" y2="440" stroke="#111" stroke-width="2"/>
+<line x1="630" y1="440" x2="630" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="630" y1="498" x2="630" y2="520" stroke="#111" stroke-width="2"/>
+<line x1="618" y1="462" x2="630" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="618" y1="498" x2="630" y2="498" stroke="#111" stroke-width="2"/>
+<line x1="618" y1="480" x2="630" y2="480" stroke="#111" stroke-width="2"/>
+<line x1="618" y1="456" x2="618" y2="468" stroke="#111" stroke-width="3"/>
+<line x1="618" y1="476" x2="618" y2="488" stroke="#111" stroke-width="3"/>
+<line x1="618" y1="492" x2="618" y2="504" stroke="#111" stroke-width="3"/>
+<line x1="610" y1="460" x2="610" y2="500" stroke="#111" stroke-width="2"/>
+<line x1="594" y1="494" x2="610" y2="494" stroke="#111" stroke-width="2"/>
+<polygon points="619,480 627,475 627,485" fill="#111"/>
+<line x1="630" y1="480" x2="630" y2="498" stroke="#111" stroke-width="2"/>
+<text x="638" y="454" font-size="11" text-anchor="start" fill="#666" font-weight="normal">D</text>
+<text x="638" y="516" font-size="11" text-anchor="start" fill="#666" font-weight="normal">S</text>
+<text x="592" y="510" font-size="11" text-anchor="start" fill="#666" font-weight="normal">G</text>
+<text x="638" y="418" font-size="13" text-anchor="start" fill="#111" font-weight="bold">Q3</text>
+<text x="638" y="432" font-size="11" text-anchor="start" fill="#666" font-weight="normal">IRLB8721</text>
+<line x1="630" y1="520" x2="630" y2="760" stroke="#1565c0" stroke-width="2.5"/>
+<circle cx="630" cy="760" r="4" fill="#1565c0"/>
+<line x1="594" y1="494" x2="586" y2="494" stroke="#111" stroke-width="2"/>
+<circle cx="586" cy="494" r="4" fill="#111"/>
+<line x1="532" y1="494" x2="543.0" y2="494" stroke="#111" stroke-width="2"/>
+<rect x="543.0" y="488" width="32" height="12" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="575.0" y1="494" x2="586" y2="494" stroke="#111" stroke-width="2"/>
+<text x="559.0" y="484" font-size="12" text-anchor="middle" fill="#111" font-weight="normal">100 Ω</text>
+<line x1="532" y1="494" x2="532" y2="534" stroke="#111" stroke-width="2"/>
+<text x="534" y="550" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">G3 ← GPIO18</text>
+<line x1="586" y1="494" x2="586" y2="551.0" stroke="#111" stroke-width="2"/>
+<rect x="580" y="551.0" width="12" height="32" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="586" y1="583.0" x2="586" y2="640" stroke="#111" stroke-width="2"/>
+<text x="596" y="571.0" font-size="12" text-anchor="start" fill="#111" font-weight="normal">10 kΩ</text>
+<line x1="586" y1="640" x2="586" y2="760" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="586" cy="760" r="4" fill="#1565c0"/>
+<circle cx="755" cy="130" r="4" fill="#c62828"/>
+<line x1="755" y1="130" x2="755" y2="158.5" stroke="#c62828" stroke-width="2"/>
+<rect x="748" y="158.5" width="14" height="28" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
+<line x1="755" y1="158.5" x2="755" y2="186.5" stroke="#c62828" stroke-width="1.5"/>
+<line x1="755" y1="186.5" x2="755" y2="215" stroke="#c62828" stroke-width="2"/>
+<text x="766" y="176.5" font-size="12" text-anchor="start" fill="#111" font-weight="normal">F5 3 A</text>
+<circle cx="755" cy="228" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="764" y="232" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">LED+ K4</text>
+<line x1="755" y1="215" x2="755" y2="223" stroke="#c62828" stroke-width="2"/>
+<rect x="715" y="250" width="80" height="80" rx="0" stroke="#666" stroke-width="2" fill="#fffde7" stroke-dasharray="5,4"/>
+<text x="755" y="280" font-size="11" text-anchor="middle" fill="#111" font-weight="normal">LED-Streifen</text>
+<text x="755" y="296" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">Kanal 4</text>
+<text x="755" y="312" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">12 V, ≤ 25 W</text>
+<line x1="755" y1="233" x2="755" y2="250" stroke="#c62828" stroke-width="2" stroke-dasharray="4,3"/>
+<line x1="755" y1="330" x2="755" y2="347" stroke="#111" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="755" cy="352" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="764" y="356" font-size="11" text-anchor="start" fill="#111" font-weight="normal">LED− K4</text>
+<line x1="755" y1="357" x2="755" y2="440" stroke="#111" stroke-width="2"/>
+<line x1="755" y1="440" x2="755" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="755" y1="498" x2="755" y2="520" stroke="#111" stroke-width="2"/>
+<line x1="743" y1="462" x2="755" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="743" y1="498" x2="755" y2="498" stroke="#111" stroke-width="2"/>
+<line x1="743" y1="480" x2="755" y2="480" stroke="#111" stroke-width="2"/>
+<line x1="743" y1="456" x2="743" y2="468" stroke="#111" stroke-width="3"/>
+<line x1="743" y1="476" x2="743" y2="488" stroke="#111" stroke-width="3"/>
+<line x1="743" y1="492" x2="743" y2="504" stroke="#111" stroke-width="3"/>
+<line x1="735" y1="460" x2="735" y2="500" stroke="#111" stroke-width="2"/>
+<line x1="719" y1="494" x2="735" y2="494" stroke="#111" stroke-width="2"/>
+<polygon points="744,480 752,475 752,485" fill="#111"/>
+<line x1="755" y1="480" x2="755" y2="498" stroke="#111" stroke-width="2"/>
+<text x="763" y="454" font-size="11" text-anchor="start" fill="#666" font-weight="normal">D</text>
+<text x="763" y="516" font-size="11" text-anchor="start" fill="#666" font-weight="normal">S</text>
+<text x="717" y="510" font-size="11" text-anchor="start" fill="#666" font-weight="normal">G</text>
+<text x="763" y="418" font-size="13" text-anchor="start" fill="#111" font-weight="bold">Q4</text>
+<text x="763" y="432" font-size="11" text-anchor="start" fill="#666" font-weight="normal">IRLB8721</text>
+<line x1="755" y1="520" x2="755" y2="760" stroke="#1565c0" stroke-width="2.5"/>
+<circle cx="755" cy="760" r="4" fill="#1565c0"/>
+<line x1="719" y1="494" x2="711" y2="494" stroke="#111" stroke-width="2"/>
+<circle cx="711" cy="494" r="4" fill="#111"/>
+<line x1="657" y1="494" x2="668.0" y2="494" stroke="#111" stroke-width="2"/>
+<rect x="668.0" y="488" width="32" height="12" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="700.0" y1="494" x2="711" y2="494" stroke="#111" stroke-width="2"/>
+<text x="684.0" y="484" font-size="12" text-anchor="middle" fill="#111" font-weight="normal">100 Ω</text>
+<line x1="657" y1="494" x2="657" y2="534" stroke="#111" stroke-width="2"/>
+<text x="659" y="550" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">G4 ← GPIO19</text>
+<line x1="711" y1="494" x2="711" y2="551.0" stroke="#111" stroke-width="2"/>
+<rect x="705" y="551.0" width="12" height="32" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="711" y1="583.0" x2="711" y2="640" stroke="#111" stroke-width="2"/>
+<text x="721" y="571.0" font-size="12" text-anchor="start" fill="#111" font-weight="normal">10 kΩ</text>
+<line x1="711" y1="640" x2="711" y2="760" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="711" cy="760" r="4" fill="#1565c0"/>
+<circle cx="880" cy="130" r="4" fill="#c62828"/>
+<line x1="880" y1="130" x2="880" y2="158.5" stroke="#c62828" stroke-width="2"/>
+<rect x="873" y="158.5" width="14" height="28" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
+<line x1="880" y1="158.5" x2="880" y2="186.5" stroke="#c62828" stroke-width="1.5"/>
+<line x1="880" y1="186.5" x2="880" y2="215" stroke="#c62828" stroke-width="2"/>
+<text x="891" y="176.5" font-size="12" text-anchor="start" fill="#111" font-weight="normal">F6 3 A</text>
+<circle cx="880" cy="228" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="889" y="232" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">LED+ K5</text>
+<line x1="880" y1="215" x2="880" y2="223" stroke="#c62828" stroke-width="2"/>
+<rect x="840" y="250" width="80" height="80" rx="0" stroke="#666" stroke-width="2" fill="#fffde7" stroke-dasharray="5,4"/>
+<text x="880" y="280" font-size="11" text-anchor="middle" fill="#111" font-weight="normal">LED-Streifen</text>
+<text x="880" y="296" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">Kanal 5</text>
+<text x="880" y="312" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">12 V, ≤ 25 W</text>
+<line x1="880" y1="233" x2="880" y2="250" stroke="#c62828" stroke-width="2" stroke-dasharray="4,3"/>
+<line x1="880" y1="330" x2="880" y2="347" stroke="#111" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="880" cy="352" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="889" y="356" font-size="11" text-anchor="start" fill="#111" font-weight="normal">LED− K5</text>
+<line x1="880" y1="357" x2="880" y2="440" stroke="#111" stroke-width="2"/>
+<line x1="880" y1="440" x2="880" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="880" y1="498" x2="880" y2="520" stroke="#111" stroke-width="2"/>
+<line x1="868" y1="462" x2="880" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="868" y1="498" x2="880" y2="498" stroke="#111" stroke-width="2"/>
+<line x1="868" y1="480" x2="880" y2="480" stroke="#111" stroke-width="2"/>
+<line x1="868" y1="456" x2="868" y2="468" stroke="#111" stroke-width="3"/>
+<line x1="868" y1="476" x2="868" y2="488" stroke="#111" stroke-width="3"/>
+<line x1="868" y1="492" x2="868" y2="504" stroke="#111" stroke-width="3"/>
+<line x1="860" y1="460" x2="860" y2="500" stroke="#111" stroke-width="2"/>
+<line x1="844" y1="494" x2="860" y2="494" stroke="#111" stroke-width="2"/>
+<polygon points="869,480 877,475 877,485" fill="#111"/>
+<line x1="880" y1="480" x2="880" y2="498" stroke="#111" stroke-width="2"/>
+<text x="888" y="454" font-size="11" text-anchor="start" fill="#666" font-weight="normal">D</text>
+<text x="888" y="516" font-size="11" text-anchor="start" fill="#666" font-weight="normal">S</text>
+<text x="842" y="510" font-size="11" text-anchor="start" fill="#666" font-weight="normal">G</text>
+<text x="888" y="418" font-size="13" text-anchor="start" fill="#111" font-weight="bold">Q5</text>
+<text x="888" y="432" font-size="11" text-anchor="start" fill="#666" font-weight="normal">IRLB8721</text>
+<line x1="880" y1="520" x2="880" y2="760" stroke="#1565c0" stroke-width="2.5"/>
+<circle cx="880" cy="760" r="4" fill="#1565c0"/>
+<line x1="844" y1="494" x2="836" y2="494" stroke="#111" stroke-width="2"/>
+<circle cx="836" cy="494" r="4" fill="#111"/>
+<line x1="782" y1="494" x2="793.0" y2="494" stroke="#111" stroke-width="2"/>
+<rect x="793.0" y="488" width="32" height="12" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="825.0" y1="494" x2="836" y2="494" stroke="#111" stroke-width="2"/>
+<text x="809.0" y="484" font-size="12" text-anchor="middle" fill="#111" font-weight="normal">100 Ω</text>
+<line x1="782" y1="494" x2="782" y2="534" stroke="#111" stroke-width="2"/>
+<text x="784" y="550" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">G5 ← GPIO21</text>
+<line x1="836" y1="494" x2="836" y2="551.0" stroke="#111" stroke-width="2"/>
+<rect x="830" y="551.0" width="12" height="32" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="836" y1="583.0" x2="836" y2="640" stroke="#111" stroke-width="2"/>
+<text x="846" y="571.0" font-size="12" text-anchor="start" fill="#111" font-weight="normal">10 kΩ</text>
+<line x1="836" y1="640" x2="836" y2="760" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="836" cy="760" r="4" fill="#1565c0"/>
+<circle cx="1005" cy="130" r="4" fill="#c62828"/>
+<line x1="1005" y1="130" x2="1005" y2="158.5" stroke="#c62828" stroke-width="2"/>
+<rect x="998" y="158.5" width="14" height="28" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
+<line x1="1005" y1="158.5" x2="1005" y2="186.5" stroke="#c62828" stroke-width="1.5"/>
+<line x1="1005" y1="186.5" x2="1005" y2="215" stroke="#c62828" stroke-width="2"/>
+<text x="1016" y="176.5" font-size="12" text-anchor="start" fill="#111" font-weight="normal">F7 3 A</text>
+<circle cx="1005" cy="228" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="1014" y="232" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">LED+ K6</text>
+<line x1="1005" y1="215" x2="1005" y2="223" stroke="#c62828" stroke-width="2"/>
+<rect x="965" y="250" width="80" height="80" rx="0" stroke="#666" stroke-width="2" fill="#fffde7" stroke-dasharray="5,4"/>
+<text x="1005" y="280" font-size="11" text-anchor="middle" fill="#111" font-weight="normal">LED-Streifen</text>
+<text x="1005" y="296" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">Kanal 6</text>
+<text x="1005" y="312" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">12 V, ≤ 25 W</text>
+<line x1="1005" y1="233" x2="1005" y2="250" stroke="#c62828" stroke-width="2" stroke-dasharray="4,3"/>
+<line x1="1005" y1="330" x2="1005" y2="347" stroke="#111" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="1005" cy="352" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="1014" y="356" font-size="11" text-anchor="start" fill="#111" font-weight="normal">LED− K6</text>
+<line x1="1005" y1="357" x2="1005" y2="440" stroke="#111" stroke-width="2"/>
+<line x1="1005" y1="440" x2="1005" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="1005" y1="498" x2="1005" y2="520" stroke="#111" stroke-width="2"/>
+<line x1="993" y1="462" x2="1005" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="993" y1="498" x2="1005" y2="498" stroke="#111" stroke-width="2"/>
+<line x1="993" y1="480" x2="1005" y2="480" stroke="#111" stroke-width="2"/>
+<line x1="993" y1="456" x2="993" y2="468" stroke="#111" stroke-width="3"/>
+<line x1="993" y1="476" x2="993" y2="488" stroke="#111" stroke-width="3"/>
+<line x1="993" y1="492" x2="993" y2="504" stroke="#111" stroke-width="3"/>
+<line x1="985" y1="460" x2="985" y2="500" stroke="#111" stroke-width="2"/>
+<line x1="969" y1="494" x2="985" y2="494" stroke="#111" stroke-width="2"/>
+<polygon points="994,480 1002,475 1002,485" fill="#111"/>
+<line x1="1005" y1="480" x2="1005" y2="498" stroke="#111" stroke-width="2"/>
+<text x="1013" y="454" font-size="11" text-anchor="start" fill="#666" font-weight="normal">D</text>
+<text x="1013" y="516" font-size="11" text-anchor="start" fill="#666" font-weight="normal">S</text>
+<text x="967" y="510" font-size="11" text-anchor="start" fill="#666" font-weight="normal">G</text>
+<text x="1013" y="418" font-size="13" text-anchor="start" fill="#111" font-weight="bold">Q6</text>
+<text x="1013" y="432" font-size="11" text-anchor="start" fill="#666" font-weight="normal">IRLB8721</text>
+<line x1="1005" y1="520" x2="1005" y2="760" stroke="#1565c0" stroke-width="2.5"/>
+<circle cx="1005" cy="760" r="4" fill="#1565c0"/>
+<line x1="969" y1="494" x2="961" y2="494" stroke="#111" stroke-width="2"/>
+<circle cx="961" cy="494" r="4" fill="#111"/>
+<line x1="907" y1="494" x2="918.0" y2="494" stroke="#111" stroke-width="2"/>
+<rect x="918.0" y="488" width="32" height="12" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="950.0" y1="494" x2="961" y2="494" stroke="#111" stroke-width="2"/>
+<text x="934.0" y="484" font-size="12" text-anchor="middle" fill="#111" font-weight="normal">100 Ω</text>
+<line x1="907" y1="494" x2="907" y2="534" stroke="#111" stroke-width="2"/>
+<text x="909" y="550" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">G6 ← GPIO22</text>
+<line x1="961" y1="494" x2="961" y2="551.0" stroke="#111" stroke-width="2"/>
+<rect x="955" y="551.0" width="12" height="32" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="961" y1="583.0" x2="961" y2="640" stroke="#111" stroke-width="2"/>
+<text x="971" y="571.0" font-size="12" text-anchor="start" fill="#111" font-weight="normal">10 kΩ</text>
+<line x1="961" y1="640" x2="961" y2="760" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="961" cy="760" r="4" fill="#1565c0"/>
+<circle cx="1130" cy="130" r="4" fill="#c62828"/>
+<line x1="1130" y1="130" x2="1130" y2="158.5" stroke="#c62828" stroke-width="2"/>
+<rect x="1123" y="158.5" width="14" height="28" rx="0" stroke="#c62828" stroke-width="2" fill="none"/>
+<line x1="1130" y1="158.5" x2="1130" y2="186.5" stroke="#c62828" stroke-width="1.5"/>
+<line x1="1130" y1="186.5" x2="1130" y2="215" stroke="#c62828" stroke-width="2"/>
+<text x="1141" y="176.5" font-size="12" text-anchor="start" fill="#111" font-weight="normal">F8 3 A</text>
+<circle cx="1130" cy="228" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="1139" y="232" font-size="11" text-anchor="start" fill="#c62828" font-weight="normal">LED+ K7</text>
+<line x1="1130" y1="215" x2="1130" y2="223" stroke="#c62828" stroke-width="2"/>
+<rect x="1090" y="250" width="80" height="80" rx="0" stroke="#666" stroke-width="2" fill="#fffde7" stroke-dasharray="5,4"/>
+<text x="1130" y="280" font-size="11" text-anchor="middle" fill="#111" font-weight="normal">LED-Streifen</text>
+<text x="1130" y="296" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">Kanal 7</text>
+<text x="1130" y="312" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">12 V, ≤ 25 W</text>
+<line x1="1130" y1="233" x2="1130" y2="250" stroke="#c62828" stroke-width="2" stroke-dasharray="4,3"/>
+<line x1="1130" y1="330" x2="1130" y2="347" stroke="#111" stroke-width="2" stroke-dasharray="4,3"/>
+<circle cx="1130" cy="352" r="5" fill="white" stroke="#111" stroke-width="2"/>
+<text x="1139" y="356" font-size="11" text-anchor="start" fill="#111" font-weight="normal">LED− K7</text>
+<line x1="1130" y1="357" x2="1130" y2="440" stroke="#111" stroke-width="2"/>
+<line x1="1130" y1="440" x2="1130" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="1130" y1="498" x2="1130" y2="520" stroke="#111" stroke-width="2"/>
+<line x1="1118" y1="462" x2="1130" y2="462" stroke="#111" stroke-width="2"/>
+<line x1="1118" y1="498" x2="1130" y2="498" stroke="#111" stroke-width="2"/>
+<line x1="1118" y1="480" x2="1130" y2="480" stroke="#111" stroke-width="2"/>
+<line x1="1118" y1="456" x2="1118" y2="468" stroke="#111" stroke-width="3"/>
+<line x1="1118" y1="476" x2="1118" y2="488" stroke="#111" stroke-width="3"/>
+<line x1="1118" y1="492" x2="1118" y2="504" stroke="#111" stroke-width="3"/>
+<line x1="1110" y1="460" x2="1110" y2="500" stroke="#111" stroke-width="2"/>
+<line x1="1094" y1="494" x2="1110" y2="494" stroke="#111" stroke-width="2"/>
+<polygon points="1119,480 1127,475 1127,485" fill="#111"/>
+<line x1="1130" y1="480" x2="1130" y2="498" stroke="#111" stroke-width="2"/>
+<text x="1138" y="454" font-size="11" text-anchor="start" fill="#666" font-weight="normal">D</text>
+<text x="1138" y="516" font-size="11" text-anchor="start" fill="#666" font-weight="normal">S</text>
+<text x="1092" y="510" font-size="11" text-anchor="start" fill="#666" font-weight="normal">G</text>
+<text x="1138" y="418" font-size="13" text-anchor="start" fill="#111" font-weight="bold">Q7</text>
+<text x="1138" y="432" font-size="11" text-anchor="start" fill="#666" font-weight="normal">IRLB8721</text>
+<line x1="1130" y1="520" x2="1130" y2="760" stroke="#1565c0" stroke-width="2.5"/>
+<circle cx="1130" cy="760" r="4" fill="#1565c0"/>
+<line x1="1094" y1="494" x2="1086" y2="494" stroke="#111" stroke-width="2"/>
+<circle cx="1086" cy="494" r="4" fill="#111"/>
+<line x1="1032" y1="494" x2="1043.0" y2="494" stroke="#111" stroke-width="2"/>
+<rect x="1043.0" y="488" width="32" height="12" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="1075.0" y1="494" x2="1086" y2="494" stroke="#111" stroke-width="2"/>
+<text x="1059.0" y="484" font-size="12" text-anchor="middle" fill="#111" font-weight="normal">100 Ω</text>
+<line x1="1032" y1="494" x2="1032" y2="534" stroke="#111" stroke-width="2"/>
+<text x="1034" y="550" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">G7 ← GPIO23</text>
+<line x1="1086" y1="494" x2="1086" y2="551.0" stroke="#111" stroke-width="2"/>
+<rect x="1080" y="551.0" width="12" height="32" rx="0" stroke="#111" stroke-width="2" fill="none"/>
+<line x1="1086" y1="583.0" x2="1086" y2="640" stroke="#111" stroke-width="2"/>
+<text x="1096" y="571.0" font-size="12" text-anchor="start" fill="#111" font-weight="normal">10 kΩ</text>
+<line x1="1086" y1="640" x2="1086" y2="760" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="1086" cy="760" r="4" fill="#1565c0"/>
+<rect x="300" y="365" width="880" height="365" rx="0" stroke="#666" stroke-width="2" fill="none" stroke-dasharray="8,6"/>
+<text x="1175" y="382" font-size="12" text-anchor="end" fill="#666" font-weight="normal">Lochrasterplatine (Steuerseite)</text>
+<text x="20" y="800" font-size="14" text-anchor="start" fill="#111" font-weight="bold">Hinweise</text>
+<text x="20" y="822" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• Strom der Streifen nicht über die Lochraster-Leiterbahnen: +12 V geht von F2–F8 direkt zum Streifen, die GND-Rückleitung über eine verzinnte Drahtschiene (1,5 mm²) zur GND-Klemme.</text>
+<text x="20" y="840" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• 10 kΩ Gate–GND hält jeden Kanal beim Einschalten, Flashen und Neustart sicher aus. 100 Ω begrenzt den Umladestrom des Gates.</text>
+<text x="20" y="858" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• GND von Netzteil, Step-down und ESP32 sind verbunden (gemeinsame Masse), sonst funktioniert das Schalten nicht.</text>
+<text x="20" y="876" font-size="12" text-anchor="start" fill="#111" font-weight="normal">• IRLB8721 von vorn (Schrift lesbar, Beine unten): links G, Mitte D, rechts S. Die Metallfahne ist D (nicht mit GND verbinden).</text>
+</svg>

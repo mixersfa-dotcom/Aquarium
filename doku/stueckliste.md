@@ -87,17 +87,27 @@ unzuverlässig laufen.
 
 ## Lichtsteuerung
 
-Die Firmware (`lichtsteuerung.yaml`) steht, die Hardware ist noch **nicht
-festgelegt**. Die Pins in der Firmware sind ein Vorschlag (GPIO 16, 17, 18,
-19, 21, 22, 23, PWM 1 kHz). Erst nach Klärung kaufen.
+Festgelegt (2026-12-01): 12-V-LED-Streifen mit je ca. 25 W, pro Kanal ein
+MOSFET IRLB8721, selbst auf Lochraster gelötet. Schaltplan und Aufbau:
+`doku/verkabelung-lichtsteuerung.md`. Das Board ist noch offen. Die
+Netzteilgröße hängt davon ab, ob die 25 W pro Streifen gelten.
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
 | ☐ | 1 | ESP32-Board | Vorschlag: ESP32-WROOM-32 (ohne PSRAM, sonst sind GPIO 16/17 belegt) | Steuerung | offen |
-| ☐ | 7 | LED-Treiber oder MOSFET-Stufe | mit PWM-Eingang 3,3 V, passend zu den LEDs | ein Treiber pro Kanal | offen |
-| ☐ | – | LEDs / Leuchte | 7 Kanäle, Farben je Kanal | Licht | offen |
-| ☐ | 1 | Netzteil | passend zu LEDs und Treibern | Versorgung | offen |
-| ☐ | 1 | Step-down-Wandler | auf 5 V, mind. 1 A | Versorgung ESP32 | offen |
+| ☐ | 7 | MOSFET | IRLB8721 (TO-220), Logic-Level | schaltet je einen Streifen | kaufen |
+| ☐ | 7 | Widerstand | 100 Ω | GPIO → Gate | kaufen |
+| ☐ | 7 | Widerstand | 10 kΩ | Gate → GND, Licht beim Start aus | kaufen |
+| ☐ | 7 | Sicherung mit Halter | 3 A flink (z. B. Kfz-Flachsicherung Mini) | je Streifen | kaufen |
+| ☐ | 1 | Sicherung mit Halter | 20 A träge | Hauptsicherung 12 V | kaufen |
+| ☐ | 16 | Schraubklemme | 2-polig, Raster 5,08 mm (8 Stück à 2 Pole) | LED+/LED− je Kanal, +12 V, GND | kaufen |
+| ☐ | 1 | Lochrasterplatine | ca. 10 × 15 cm | Aufbau | kaufen |
+| ☐ | 1 | Kupferdraht verzinnt | 1,5 mm² | GND-Schiene auf der Platine | prüfen |
+| ☐ | – | Litze | 2,5 mm² (Zuleitung), 0,75 mm² (zu den Streifen) | Verdrahtung | prüfen |
+| ☐ | – | LED-Streifen | 12 V, ca. 25 W (Anzahl pro Kanal noch klären) | Licht | vorhanden |
+| ☐ | 1 | Netzteil | 12 V, mind. 250 W, geschlossen (z. B. Mean Well LRS-350-12) | Versorgung | offen |
+| ☐ | 1 | Step-down-Wandler | 12 V → 5 V, mind. 1 A | Versorgung ESP32 | kaufen |
+| ☐ | 1 | Gehäuse | mit Kabelverschraubungen | Schutz vor Feuchtigkeit | kaufen |
 
 ## Werkzeug (falls nicht vorhanden)
 
