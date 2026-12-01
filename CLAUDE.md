@@ -33,6 +33,9 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
    - Wetterort: Das Display sucht den Ort per Namen (Open-Meteo-Ortssuche) und sendet die Koordinaten per ESP-NOW. In Home Assistant können die Koordinaten auch direkt gesetzt werden.
 3. **Touch-Display** (fertiges ESP32-Touch-Display-Board mit eigenem Controller): zeigt Werte der beiden anderen Geräte an und nimmt Eingaben entgegen. Der Ort für die Wetterdaten wird über Display bzw. Tastatur eingegeben.
    - **Neu (Entscheidung 2026-12-01): Waveshare ESP32-S3-Touch-LCD-4.3B** (IPS, Typ B), Oberfläche mit **LVGL** (siehe unten). Bestellt am 2026-12-01, noch nicht getestet.
+   - Firmware `touch-display-43b.yaml` (kompiliert, nicht am Gerät getestet). Aufbau: `packages/display43b/` mit `hardware.yaml`, `einstellungen.yaml`, `funk.yaml`, `oberflaeche.yaml`, Logik in `include/bedienung.h`. Stil laut Vorschau: dunkel, Karten, Türkis als Akzent. Gleicher Gerätename `aquarium-display` wie das alte Display: es darf nur eines laufen.
+   - Bildschirm geht nach einstellbarer Zeit aus (Hintergrundbeleuchtung nur an/aus). Die erste Berührung weckt nur, außer auf der Stelle des Not-Aus-Knopfs: dort löst sie den Not-Aus sofort aus.
+   - Symbolschrift `fonts/materialdesignicons-webfont.ttf` liegt im Projekt (Lizenz daneben), weil GitHub-Downloads beim Bauen in der Cloud gesperrt sind.
    - Bisher: **LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (`touch-display.yaml`). Bleibt lauffähig, bis das neue Display läuft.
 
 ### Touch-Display Waveshare ESP32-S3-Touch-LCD-4.3B (neu)

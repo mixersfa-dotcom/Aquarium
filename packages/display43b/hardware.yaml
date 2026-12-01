@@ -1,0 +1,71 @@
+# Hardware des Touch-Displays Waveshare ESP32-S3-Touch-LCD-4.3B (Package).
+# Pins laut offiziellem Schaltplan, siehe CLAUDE.md. Nichts anderes annehmen.
+
+# Log über USB: RS485 belegt IO43/IO44 (UART0).
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+# Ein I2C-Bus für Touch (GT911), IO-Expander (CH422G) und Uhr (PCF85063A).
+i2c:
+  id: bus_i2c
+  sda: GPIO8
+  scl: GPIO9
+  frequency: 400kHz
+
+ch422g:
+  - id: expander
+
+# Hintergrundbeleuchtung: EXIO2 schaltet sie an oder aus (kein PWM möglich).
+# Weil der Pin hier benutzt wird, lässt das Display ihn selbst in Ruhe.
+switch:
+  - platform: gpio
+    id: hintergrund
+    name: "Bildschirm"
+    icon: mdi:monitor
+    restore_mode: ALWAYS_ON
+    entity_category: config
+    pin:
+      ch422g: expander
+      number: 2
+      mode:
+        output: true
+
+# Display 800 × 480, RGB parallel. Pins, Takt und Reset (EXIO3) bringt das
+# ESPHome-Modell mit; sie entsprechen dem Schaltplan des 4.3B.
+display:
+  - platform: mipi_rgb
+    id: anzeige
+    model: ESP32-S3-TOUCH-LCD-4.3
+    update_interval: never
+    auto_clear_enabled: false
+
+# Kapazitiver Touch GT911. Reset über EXIO1, Interrupt an IO4.
+touchscreen:
+  - platform: gt911
+    id: beruehrung
+    display: anzeige
+    interrupt_pin: GPIO4
+    reset_pin:
+      ch422g: expander
+      number: 1
+    # Bildschirm aus: Licht sofort an. Den Tipp selbst fängt die Weck-Schicht
+    # ab (oberflaeche.yaml), damit er nichts darunter auslöst.
+    on_touch:
+      - lambda: |-
+          if (id(dunkel)) id(hintergrund).turn_on();
+
+# Uhr: NTP (aus basis.yaml) und die eingebaute RTC PCF85063A als Rückfall.
+# Die RTC wird bei jeder NTP-Synchronisierung nachgestellt und beim Start gelesen.
+time:
+  - id: !extend ntp_zeit
+    on_time_sync:
+      then:
+        - pcf85063.write_time:
+            id: rtc_zeit
+  - platform: pcf85063
+    id: rtc_zeit
+    update_interval: never

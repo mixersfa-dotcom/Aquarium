@@ -13,10 +13,11 @@ Status: **vorhanden** = laut Nutzer schon da · **bestellt** = unterwegs ·
 |---|---|---|---|---|---|
 | ☐ | 1 | **Touch-Display Waveshare ESP32-S3-Touch-LCD-4.3B** | 4,3", 800 × 480, kapazitiv (GT911), ESP32-S3 N16R8, RS485 und CAN isoliert, Versorgung über Schraubklemme (VIN, Schaltregler, 12 V passt) | Anzeige und Bedienung (ersetzt das E32R40T, Entscheidung 2026-12-01) | bestellt (2026-12-01, AliExpress, „Typ B“, IPS) |
 | ☐ | 1 | Touch-Display LCDWIKI 4.0" ESP32-32E | Variante E32R40T (resistiver Touch) | bisheriges Display, wird ersetzt (Reserve/Test) | vorhanden |
+| ☐ | 1 | Gehäuse für das 4.3B | Waveshare-Angebot mit Gehäuse oder Neukonstruktion (die STL-Teile unten passen nur zum E32R40T) | Schutz, Wand/Tisch | offen |
 | ☐ | 1 | USB-Netzteil | 5 V, mind. 1 A, USB-C oder USB-A | Dauerversorgung des Displays | vorhanden |
 | ☐ | 1 | USB-C-Kabel | Länge passend zum Aufstellort | Versorgung | vorhanden |
 
-### Druckteile Touch-Display (`cad/stl/`, einfarbig)
+### Druckteile Touch-Display E32R40T (`cad/stl/`, einfarbig)
 
 | ✓ | Menge | Teil | Datei | Hinweis |
 |---|---|---|---|---|

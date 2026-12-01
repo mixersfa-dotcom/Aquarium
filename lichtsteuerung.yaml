@@ -79,6 +79,12 @@ wifi:
 globals:
   - id: stufe                # aktuelle Helligkeit pro Kanal (0..1)
     type: std::array<float, 11>
+  - id: an_wirksam_g         # wirksamer Beginn/Ende des Tages (Minute), für das Display
+    type: int
+    initial_value: "-1"
+  - id: aus_wirksam_g
+    type: int
+    initial_value: "-1"
   - id: kurve_g              # Tagesverlauf (0..1)
     type: float
     initial_value: "0"
@@ -371,6 +377,8 @@ interval:
               an = id(sonne_auf_g);
               ende = id(sonne_unter_g);
             }
+            id(an_wirksam_g) = an;
+            id(aus_wirksam_g) = ende;
             const float jetzt = t.hour * 60.0f + t.minute + t.second / 60.0f;
             kurve = tageskurve(jetzt, an, ende, std::isnan(id(rampe).state) ? 60.0f : id(rampe).state);
           }
@@ -452,6 +460,9 @@ packet_transport:
       - gesamt
       - wolken
       - wetter_code
+      - an_min
+      - aus_min
+      - rampe_min
     binary_sensors:
       - wetter_aktuell
       - zeit_ok
@@ -480,6 +491,22 @@ sensor:
     accuracy_decimals: 0
     update_interval: 60s
     lambda: return id(wolken_g);
+  # Wirksame Zeiten des Tagesverlaufs, für die Kurve auf dem Display.
+  - platform: template
+    id: an_min
+    internal: true
+    update_interval: 30s
+    lambda: "return id(an_wirksam_g) < 0 ? NAN : (float) id(an_wirksam_g);"
+  - platform: template
+    id: aus_min
+    internal: true
+    update_interval: 30s
+    lambda: "return id(aus_wirksam_g) < 0 ? NAN : (float) id(aus_wirksam_g);"
+  - platform: template
+    id: rampe_min
+    internal: true
+    update_interval: 30s
+    lambda: return id(rampe).state;
   - platform: template
     id: wetter_code
     internal: true
