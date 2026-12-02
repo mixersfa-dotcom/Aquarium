@@ -38,7 +38,7 @@ Status: **vorhanden** = laut Nutzer schon da · **bestellt** = unterwegs ·
 | ☐ | 4 | Kühlkörper für TMC2209 | klein, selbstklebend (liegen oft bei) | Wärme | prüfen |
 | ☐ | 1 | RTC-Modul | DS3231 (I2C), mit Halter für CR2032 | Uhrzeit ohne WLAN | bestellt (2026-11-30) |
 | ☐ | 1 | Knopfzelle | CR2032 | Pufferbatterie RTC | bestellt (2026-11-30) |
-| ☐ | 1 | OLED-Display | **QIQIAZI 0,96"** (Amazon B0F13SD2ZF, 3er-Pack), SSD1306, 128×64, I2C, 3,3–5 V, **zweifarbig: oben 16 Zeilen gelb, Rest blau**, Modul 28,7 × 27,8 × 4,1 mm, Adresse 0x3C | Statusanzeige | bestellt (2026-11-30) |
+| ☐ | 1 | OLED-Display | **QIQIAZI 0,96"** (Amazon B0F13SD2ZF, 3er-Pack), SSD1306, 128×64, I2C, 3,3–5 V, **zweifarbig: oben 16 Zeilen gelb, Rest blau**, Modul 28,7 × 27,8 × 4,1 mm, Adresse 0x3C | Statusanzeige | vorhanden (erhalten 2026-12-02) |
 | ☐ | 4 | RGB-LEDs | **WS2812B auf runder Einzelplatine Ø 10 mm** (GERUI, Amazon B0DRJMGT9C, 100 Stück), 5 V, Lötpads 5V/GND/Din/Dout auf der Rückseite | Status pro Kanal | bestellt (2026-11-30) |
 | ☐ | 1 | Not-Aus-Taster | **Gebildet 16 mm**, Variante NC (Amazon B0FFMTCFLK, 2 Stück): Öffner, verriegelnd (Drehen zum Entriegeln), Pilzkopf Ø 24,5 mm, Einbauloch 16 mm, Plattenstärke 1–5 mm, Kabel angeschlossen | Not-Aus an der Pumpe | bestellt (2026-11-30) |
 
