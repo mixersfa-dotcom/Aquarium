@@ -1,0 +1,467 @@
+<title>Schaltplan Dosierpumpe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: ein Plan in vier Blättern untereinander, verbunden über gleiche Netznamen (Fähnchen) */
+:root {
+  --bg: #eef2f4; --panel: #ffffff; --fg: #17212b; --muted: #5b6876; --rand: #cdd6dd;
+  --pwr: #c2362f; --gnd: #1f5fa8; --warn: #a8500b; --akzent: #0f7c74;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11171d; --panel: #18212a; --fg: #e3e9ee; --muted: #93a1ae; --rand: #2b3742;
+  --pwr: #ff6b5e; --gnd: #6aa8ff; --warn: #f0a050; --akzent: #3fc1b4; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11171d; --panel: #18212a; --fg: #e3e9ee; --muted: #93a1ae; --rand: #2b3742;
+  --pwr: #ff6b5e; --gnd: #6aa8ff; --warn: #f0a050; --akzent: #3fc1b4; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.seite { max-width: 1080px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 10px; }
+.zeile { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--akzent); }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 19px; margin: 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.legende { display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.legende span { display: inline-flex; align-items: center; gap: 8px; }
+.legende i { display: inline-block; width: 26px; height: 0; border-top: 2.5px solid currentColor; }
+.l-p { color: var(--pwr); } .l-g { color: var(--gnd); } .l-s { color: var(--fg); } .l-d i { border-top-style: dashed; }
+section { display: grid; gap: 12px; }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--rand); border-radius: 6px; overflow: hidden; }
+.blatt { overflow-x: auto; padding: 14px 10px 6px; }
+figcaption { padding: 10px 16px 14px; border-top: 1px solid var(--rand); font-size: 14px; color: var(--muted); max-width: none; }
+svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--fg); }
+svg text { font-family: var(--mono); font-size: 12px; fill: currentColor; }
+svg .ref { font-weight: 600; font-size: 13px; }
+svg .sm { font-size: 11px; fill: var(--muted); }
+svg .tp { fill: var(--pwr); } svg .tg { fill: var(--gnd); } svg .tw { fill: var(--warn); font-weight: 600; }
+.w { stroke: currentColor; stroke-width: 1.6; fill: none; }
+.pl { stroke: currentColor; stroke-width: 2.6; fill: none; }
+.pw { stroke: var(--pwr); stroke-width: 2.2; fill: none; }
+.gn { stroke: var(--gnd); stroke-width: 2.2; fill: none; }
+.bx { fill: var(--panel); stroke: currentColor; stroke-width: 1.5; }
+.fp { fill: var(--panel); stroke: var(--pwr); stroke-width: 1.5; }
+.fg { fill: var(--panel); stroke: var(--gnd); stroke-width: 1.5; }
+.fs { fill: var(--panel); stroke: currentColor; stroke-width: 1.2; }
+.sym { fill: currentColor; } .dp { fill: var(--pwr); } .dg { fill: var(--gnd); } .ds { fill: currentColor; }
+.dash { stroke-dasharray: 5 4; }
+table { border-collapse: collapse; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid var(--rand); padding: 5px 12px; text-align: left; }
+th { background: var(--bg); font-weight: 600; }
+.tabelle { overflow-x: auto; }
+.hinweise { display: grid; gap: 6px; padding-left: 18px; margin: 0; max-width: 72ch; }
+a { color: var(--akzent); }
+</style>
+
+<div class="seite">
+<header>
+  <div class="zeile">Aquarium-Steuerung · Platine Rev A · Stand 2026-12-02</div>
+  <h1>Schaltplan Dosierpumpe</h1>
+  <p>Vier Schlauchpumpen an TMC2209-Treibern, gesteuert von einem ESP32-DevKitC V4, der auf der Platine steckt. Die vier Blätter hängen über gleichnamige Netze zusammen: Ein Fähnchen „+12V“ auf Blatt 1 ist dieselbe Leitung wie „+12V“ auf Blatt 3.</p>
+  <div class="legende">
+    <span class="l-p"><i></i>Versorgung (+12V, +5V, +3V3)</span>
+    <span class="l-g"><i></i>Masse (GND)</span>
+    <span class="l-s"><i></i>Signal</span>
+    <span class="l-s l-d"><i></i>Option, normal nicht verbunden</span>
+  </div>
+</header>
+
+<!-- ============================================================ Blatt 1 -->
+<section>
+  <h2>1 · Versorgung</h2>
+  <figure>
+    <div class="blatt">
+    <svg viewBox="0 0 1000 300" role="img" aria-label="12 Volt kommen über X1, Sicherung F1 und Verpolschutzdiode D1 auf die Schiene +12V. Daran hängen C5, die TVS-Diode D3, die Treiber und der Step-down, der über D2 die Schiene +5V speist.">
+      <!-- X1 -->
+      <rect class="bx" x="20" y="56" width="56" height="214" rx="3"/>
+      <text class="ref" x="48" y="46" text-anchor="middle">X1</text>
+      <text class="sm" x="48" y="170" text-anchor="middle">12 V</text>
+      <text x="68" y="84" text-anchor="end">1</text>
+      <text x="68" y="254" text-anchor="end">2</text>
+      <!-- F1 -->
+      <path class="pw" d="M76 80 H110"/>
+      <rect class="fp" x="110" y="72" width="50" height="16" rx="2"/>
+      <path class="w" d="M110 80 H160"/>
+      <text class="ref" x="135" y="62" text-anchor="middle">F1</text>
+      <text class="sm" x="135" y="106" text-anchor="middle">3 A träge</text>
+      <path class="pw" d="M160 80 H200"/>
+      <text class="sm" x="180" y="72" text-anchor="middle">+12V_F</text>
+      <!-- D1 -->
+      <polygon class="sym" points="200,68 200,92 224,80"/>
+      <path class="pl" d="M226 68 V92"/>
+      <text class="ref" x="213" y="58" text-anchor="middle">D1 SB560</text>
+      <text class="sm" x="213" y="110" text-anchor="middle">Verpolschutz</text>
+      <!-- Schienen -->
+      <path class="pw" d="M226 80 H905" stroke-width="2.6"/>
+      <path class="gn" d="M76 250 H905" stroke-width="2.6"/>
+      <!-- C5 -->
+      <circle class="dp" cx="320" cy="80" r="3.5"/><circle class="dg" cx="320" cy="250" r="3.5"/>
+      <path class="pw" d="M320 80 V150"/>
+      <path class="pl" d="M306 150 H334 M306 164 Q320 156 334 164"/>
+      <path class="gn" d="M320 161 V250"/>
+      <text x="300" y="148" text-anchor="end">+</text>
+      <text class="ref" x="342" y="150">C5</text>
+      <text class="sm" x="342" y="166">470 µF 35 V</text>
+      <!-- D3 TVS -->
+      <circle class="dp" cx="430" cy="80" r="3.5"/><circle class="dg" cx="430" cy="250" r="3.5"/>
+      <path class="pw" d="M430 80 V150"/>
+      <path class="pl" d="M418 150 H442"/>
+      <polygon class="sym" points="418,174 442,174 430,152"/>
+      <path class="gn" d="M430 174 V250"/>
+      <text class="ref" x="450" y="160">D3 P6KE15A</text>
+      <text class="sm" x="450" y="176">Überspannung</text>
+      <!-- Abzweig Treiber -->
+      <circle class="dp" cx="590" cy="80" r="3.5"/>
+      <path class="pw" d="M590 80 V114"/>
+      <rect class="fs" x="540" y="114" width="100" height="44" rx="3"/>
+      <text x="590" y="132" text-anchor="middle">VM U2–U5</text>
+      <text class="sm" x="590" y="149" text-anchor="middle">je 100 µF</text>
+      <text class="sm" x="590" y="176" text-anchor="middle">→ Blatt 3</text>
+      <!-- U6 Step-down -->
+      <circle class="dp" cx="700" cy="80" r="3.5"/>
+      <path class="pw" d="M700 80 V118"/>
+      <rect class="bx" x="680" y="118" width="120" height="88" rx="3"/>
+      <text class="ref" x="740" y="146" text-anchor="middle">U6 Step-down</text>
+      <text x="740" y="164" text-anchor="middle">12 V → 5,3 V</text>
+      <text class="sm" x="740" y="182" text-anchor="middle">THT: Modul</text>
+      <text class="sm" x="740" y="196" text-anchor="middle">SMD: TPS54202</text>
+      <text class="sm" x="706" y="112">IN+</text>
+      <path class="gn" d="M700 206 V250 M780 206 V250"/>
+      <circle class="dg" cx="700" cy="250" r="3.5"/><circle class="dg" cx="780" cy="250" r="3.5"/>
+      <!-- D2 -->
+      <path class="pw" d="M800 140 H818"/>
+      <polygon class="sym" points="818,128 818,152 842,140"/>
+      <path class="pl" d="M844 128 V152"/>
+      <text class="ref" x="831" y="120" text-anchor="middle">D2 1N5822</text>
+      <path class="pw" d="M844 140 H905"/>
+      <!-- C8 C9 -->
+      <circle class="dp" cx="874" cy="140" r="3.5"/><circle class="dg" cx="874" cy="250" r="3.5"/>
+      <path class="pw" d="M874 140 V190"/>
+      <path class="pl" d="M860 190 H888 M860 198 H888"/>
+      <path class="gn" d="M874 198 V250"/>
+      <text class="sm" x="866" y="222" text-anchor="end">C8 100 nF</text>
+      <text class="sm" x="866" y="236" text-anchor="end">C9 22 µF</text>
+      <!-- Fähnchen -->
+      <rect class="fp" x="905" y="70" width="78" height="20" rx="3"/><text class="tp" x="944" y="84" text-anchor="middle">+12V</text>
+      <rect class="fp" x="905" y="130" width="78" height="20" rx="3"/><text class="tp" x="944" y="144" text-anchor="middle">+5V</text>
+      <rect class="fg" x="905" y="240" width="78" height="20" rx="3"/><text class="tg" x="944" y="254" text-anchor="middle">GND</text>
+    </svg>
+    </div>
+    <figcaption>Strompfad von der Buchse bis zu den Schienen. D1 sperrt bei falsch gepoltem Netzteil, D3 begrenzt Spitzen beim Einstecken. D2 trennt den Step-down vom 5-V-Pin, damit beim Flashen USB stecken darf, ohne dass sich beide Quellen gegeneinander drücken. Hinter D2 liegen etwa 4,9 V. Die +3V3 erzeugt der Regler auf dem DevKitC (Pin 3V3 auf Blatt 2).</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ Blatt 2 -->
+<section>
+  <h2>2 · ESP32-DevKitC V4</h2>
+  <figure>
+    <div class="blatt">
+    <svg viewBox="0 0 760 500" role="img" aria-label="Belegung der beiden Buchsenleisten des DevKitC. Links J2 mit Not-Aus, RS485, STEP und DIR der Kanäle 1 bis 3, EN und Versorgung. Rechts J3 mit LED-Daten, I2C, Kanal 4 und UART.">
+      <rect class="bx" x="290" y="30" width="180" height="450" rx="4"/>
+      <text class="ref" x="380" y="54" text-anchor="middle">U1 ESP32</text>
+      <text class="sm" x="380" y="70" text-anchor="middle">DevKitC V4 · 2 × 19</text>
+      <text class="sm" x="380" y="86" text-anchor="middle">↑ Antenne U.FL</text>
+      <text class="sm" x="380" y="472" text-anchor="middle">USB ↓</text>
+      <text class="sm" x="300" y="86">J2</text><text class="sm" x="460" y="86" text-anchor="end">J3</text>
+
+      <!-- J2 links: Pin n bei y = 80 + 20 n -->
+      <g>
+        <path class="pw" d="M230 100 H290"/><text x="298" y="104">1  3V3</text>
+        <rect class="fp" x="128" y="90" width="100" height="20" rx="3"/><text class="tp" x="178" y="104" text-anchor="middle">+3V3</text>
+
+        <path class="w" d="M230 180 H290"/><text x="298" y="184">5  IO34</text>
+        <rect class="fs" x="128" y="170" width="100" height="20" rx="3"/><text x="178" y="184" text-anchor="middle">NOTAUS</text>
+        <path class="w" d="M230 200 H290"/><text x="298" y="204">6  IO35</text>
+        <rect class="fs" x="128" y="190" width="100" height="20" rx="3"/><text x="178" y="204" text-anchor="middle">RS485_RX</text>
+        <path class="w" d="M230 220 H290"/><text x="298" y="224">7  IO32</text>
+        <rect class="fs" x="128" y="210" width="100" height="20" rx="3"/><text x="178" y="224" text-anchor="middle">STEP3</text>
+        <path class="w" d="M230 240 H290"/><text x="298" y="244">8  IO33</text>
+        <rect class="fs" x="128" y="230" width="100" height="20" rx="3"/><text x="178" y="244" text-anchor="middle">DIR2</text>
+        <path class="w" d="M230 260 H290"/><text x="298" y="264">9  IO25</text>
+        <rect class="fs" x="128" y="250" width="100" height="20" rx="3"/><text x="178" y="264" text-anchor="middle">STEP1</text>
+        <path class="w" d="M230 280 H290"/><text x="298" y="284">10 IO26</text>
+        <rect class="fs" x="128" y="270" width="100" height="20" rx="3"/><text x="178" y="284" text-anchor="middle">DIR1</text>
+        <path class="w" d="M230 300 H290"/><text x="298" y="304">11 IO27</text>
+        <rect class="fs" x="128" y="290" width="100" height="20" rx="3"/><text x="178" y="304" text-anchor="middle">STEP2</text>
+        <path class="w" d="M230 320 H290"/><text x="298" y="324">12 IO14</text>
+        <rect class="fs" x="128" y="310" width="100" height="20" rx="3"/><text x="178" y="324" text-anchor="middle">RS485_TX</text>
+        <path class="gn" d="M230 360 H290"/><text x="298" y="364">14 GND</text>
+        <rect class="fg" x="128" y="350" width="100" height="20" rx="3"/><text class="tg" x="178" y="364" text-anchor="middle">GND</text>
+        <path class="w" d="M230 380 H290"/><text x="298" y="384">15 IO13</text>
+        <rect class="fs" x="128" y="370" width="100" height="20" rx="3"/><text x="178" y="384" text-anchor="middle">EN_DRV</text>
+        <path class="pw" d="M230 460 H290"/><text x="298" y="464">19 5V</text>
+        <rect class="fp" x="128" y="450" width="100" height="20" rx="3"/><text class="tp" x="178" y="464" text-anchor="middle">+5V</text>
+      </g>
+      <!-- J3 rechts -->
+      <g>
+        <path class="gn" d="M470 100 H530"/><text x="462" y="104" text-anchor="end">GND  1</text>
+        <rect class="fg" x="532" y="90" width="100" height="20" rx="3"/><text class="tg" x="582" y="104" text-anchor="middle">GND</text>
+        <path class="w" d="M470 120 H530"/><text x="462" y="124" text-anchor="end">IO23  2</text>
+        <rect class="fs" x="532" y="110" width="100" height="20" rx="3"/><text x="582" y="124" text-anchor="middle">LED_GPIO</text>
+        <path class="w" d="M470 140 H530"/><text x="462" y="144" text-anchor="end">IO22  3</text>
+        <rect class="fs" x="532" y="130" width="100" height="20" rx="3"/><text x="582" y="144" text-anchor="middle">SCL</text>
+        <path class="w" d="M470 200 H530"/><text x="462" y="204" text-anchor="end">IO21  6</text>
+        <rect class="fs" x="532" y="190" width="100" height="20" rx="3"/><text x="582" y="204" text-anchor="middle">SDA</text>
+        <path class="gn" d="M470 220 H530"/><text x="462" y="224" text-anchor="end">GND  7</text>
+        <rect class="fg" x="532" y="210" width="100" height="20" rx="3"/><text class="tg" x="582" y="224" text-anchor="middle">GND</text>
+        <path class="w" d="M470 240 H530"/><text x="462" y="244" text-anchor="end">IO19  8</text>
+        <rect class="fs" x="532" y="230" width="100" height="20" rx="3"/><text x="582" y="244" text-anchor="middle">DIR4</text>
+        <path class="w" d="M470 260 H530"/><text x="462" y="264" text-anchor="end">IO18  9</text>
+        <rect class="fs" x="532" y="250" width="100" height="20" rx="3"/><text x="582" y="264" text-anchor="middle">STEP4</text>
+        <path class="w" d="M470 300 H530"/><text x="462" y="304" text-anchor="end">IO17 11</text>
+        <rect class="fs" x="532" y="290" width="100" height="20" rx="3"/><text x="582" y="304" text-anchor="middle">UART_TX</text>
+        <path class="w" d="M470 320 H530"/><text x="462" y="324" text-anchor="end">IO16 12</text>
+        <rect class="fs" x="532" y="310" width="100" height="20" rx="3"/><text x="582" y="324" text-anchor="middle">UART</text>
+        <path class="w" d="M470 340 H530"/><text x="462" y="344" text-anchor="end">IO4 13</text>
+        <rect class="fs" x="532" y="330" width="100" height="20" rx="3"/><text x="582" y="344" text-anchor="middle">DIR3</text>
+      </g>
+      <text class="sm" x="380" y="406" text-anchor="middle">frei: EN, IO0, IO2,</text>
+      <text class="sm" x="380" y="420" text-anchor="middle">IO5, IO12, IO15,</text>
+      <text class="sm" x="380" y="434" text-anchor="middle">TX, RX, Flash</text>
+    </svg>
+    </div>
+    <figcaption>Die Pins stehen an ihrer echten Position in der Leiste, Pin 1 am Antennenende. Kein Strapping-Pin (IO0, 2, 5, 12, 15) ist belegt, damit der ESP32 immer sauber startet. IO34 und IO35 sind reine Eingänge und tragen nur Not-Aus und RS485-Empfang.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ Blatt 3 -->
+<section>
+  <h2>3 · Treiber TMC2209 (Kanal n = 1 … 4)</h2>
+  <figure>
+    <div class="blatt">
+    <svg viewBox="0 0 1000 400" role="img" aria-label="Ein Treiberkanal. GPIO 13 schaltet über R13 die gemeinsame EN-Leitung, R2 zieht sie hoch. GPIO 17 sendet über R1 auf die gemeinsame UART-Leitung, GPIO 16 liest direkt mit. Rechts VM mit Elko, die Motorspulen am Stecker Mn und VIO an 3,3 Volt.">
+      <!-- EN -->
+      <rect class="fs" x="20" y="50" width="110" height="20" rx="3"/><text x="75" y="64" text-anchor="middle">EN_DRV</text>
+      <text class="sm" x="75" y="44" text-anchor="middle">GPIO 13</text>
+      <path class="w" d="M130 60 H170"/>
+      <rect class="bx" x="170" y="53" width="40" height="14" rx="2"/>
+      <text class="ref" x="190" y="46" text-anchor="middle">R13 0 Ω</text>
+      <path class="w" d="M210 60 H400"/>
+      <text x="340" y="54">EN_BUS</text>
+      <rect class="fp" x="226" y="2" width="58" height="20" rx="3"/><text class="tp" x="255" y="16" text-anchor="middle">+3V3</text>
+      <path class="pw" d="M255 22 V28"/>
+      <rect class="bx" x="248" y="28" width="14" height="22" rx="2"/>
+      <path class="w" d="M255 50 V60"/><circle class="ds" cx="255" cy="60" r="3.5"/>
+      <text class="ref" x="268" y="44">R2 10 k</text>
+      <!-- J7 Option -->
+      <circle class="ds" cx="150" cy="60" r="3.5"/>
+      <path class="w dash" d="M150 60 V104 H196 M236 104 H306 V60"/>
+      <circle class="bx" cx="198" cy="104" r="3"/><circle class="bx" cx="234" cy="104" r="3"/>
+      <path class="w" d="M199 98 L232 104"/>
+      <circle class="ds" cx="306" cy="60" r="3.5"/>
+      <text class="sm" x="228" y="126" text-anchor="middle">J7 Option: Hardware-Not-Aus,</text>
+      <text class="sm" x="228" y="140" text-anchor="middle">dann R13 entfernen</text>
+      <!-- UART -->
+      <rect class="fs" x="20" y="170" width="110" height="20" rx="3"/><text x="75" y="184" text-anchor="middle">UART_TX</text>
+      <text class="sm" x="75" y="164" text-anchor="middle">GPIO 17</text>
+      <path class="w" d="M130 180 H170"/>
+      <rect class="bx" x="170" y="173" width="40" height="14" rx="2"/>
+      <text class="ref" x="190" y="166" text-anchor="middle">R1 1 k</text>
+      <path class="w" d="M210 180 H400"/>
+      <text x="340" y="174">UART</text>
+      <rect class="fs" x="20" y="210" width="110" height="20" rx="3"/><text x="75" y="224" text-anchor="middle">UART</text>
+      <text class="sm" x="75" y="246" text-anchor="middle">GPIO 16, liest direkt</text>
+      <path class="w" d="M130 220 H280 V180"/><circle class="ds" cx="280" cy="180" r="3.5"/>
+      <!-- MS, STEP, DIR -->
+      <path class="w" d="M360 100 H400 M360 140 H400"/>
+      <text class="sm" x="354" y="104" text-anchor="end">MS1 → GND oder +3V3</text>
+      <text class="sm" x="354" y="144" text-anchor="end">MS2 → siehe Tabelle</text>
+      <rect class="fs" x="250" y="290" width="100" height="20" rx="3"/><text x="300" y="304" text-anchor="middle">STEPn</text>
+      <rect class="fs" x="250" y="330" width="100" height="20" rx="3"/><text x="300" y="344" text-anchor="middle">DIRn</text>
+      <path class="w" d="M350 300 H400 M350 340 H400"/>
+      <text class="sm" x="392" y="224" text-anchor="end">frei</text><text class="sm" x="392" y="264" text-anchor="end">frei</text>
+      <!-- Modul -->
+      <rect class="bx" x="400" y="38" width="160" height="324" rx="4"/>
+      <text class="ref" x="480" y="28" text-anchor="middle">U2–U5 TMC2209</text>
+      <text class="sm" x="480" y="210" text-anchor="middle">BTT V1.3</text>
+      <text x="408" y="64">1 EN</text><text x="408" y="104">2 MS1</text><text x="408" y="144">3 MS2</text>
+      <text x="408" y="184">4 PDN_UART</text><text class="sm" x="408" y="224">5</text><text class="sm" x="408" y="264">6</text>
+      <text x="408" y="304">7 STEP</text><text x="408" y="344">8 DIR</text>
+      <text x="552" y="64" text-anchor="end">VM 9</text><text x="552" y="104" text-anchor="end">GND 10</text>
+      <text x="552" y="144" text-anchor="end">2B 11</text><text x="552" y="184" text-anchor="end">2A 12</text>
+      <text x="552" y="224" text-anchor="end">1A 13</text><text x="552" y="264" text-anchor="end">1B 14</text>
+      <text x="552" y="304" text-anchor="end">VIO 15</text><text x="552" y="344" text-anchor="end">GND 16</text>
+      <!-- VM -->
+      <path class="pw" d="M560 60 H880"/>
+      <rect class="fp" x="880" y="50" width="70" height="20" rx="3"/><text class="tp" x="915" y="64" text-anchor="middle">+12V</text>
+      <circle class="dp" cx="610" cy="60" r="3.5"/>
+      <path class="pw" d="M610 60 V76"/>
+      <path class="pl" d="M596 76 H624 M596 90 Q610 82 624 90"/>
+      <path class="gn" d="M610 87 V100 M600 100 H620 M604 104 H616 M608 108 H612"/>
+      <text class="ref" x="632" y="84">Cn 100 µF</text>
+      <!-- GND 10 und 16 -->
+      <path class="gn" d="M560 100 H580 V108 M570 108 H590 M574 112 H586 M578 116 H582"/>
+      <path class="gn" d="M560 340 H580 V348 M570 348 H590 M574 352 H586 M578 356 H582"/>
+      <!-- VIO -->
+      <path class="pw" d="M560 300 H620"/>
+      <rect class="fp" x="620" y="290" width="70" height="20" rx="3"/><text class="tp" x="655" y="304" text-anchor="middle">+3V3</text>
+      <!-- Motorstecker -->
+      <path class="w" d="M560 140 H660 M560 180 H660 M560 220 H660 M560 260 H660"/>
+      <rect class="bx" x="660" y="122" width="54" height="156" rx="3"/>
+      <text class="ref" x="687" y="114" text-anchor="middle">Mn</text>
+      <text x="687" y="144" text-anchor="middle">1</text><text x="687" y="184" text-anchor="middle">2</text>
+      <text x="687" y="224" text-anchor="middle">3</text><text x="687" y="264" text-anchor="middle">4</text>
+      <path class="w" d="M714 140 H780 M714 180 H780 M714 220 H780 M714 260 H780"/>
+      <path class="w" d="M780 140 q12 5 0 10 q12 5 0 10 q12 5 0 10 q12 5 0 10 M780 220 q12 5 0 10 q12 5 0 10 q12 5 0 10 q12 5 0 10"/>
+      <text x="800" y="164">Spule B</text><text x="800" y="244">Spule A</text>
+      <text class="sm" x="800" y="296">Motor n, NEMA 17 flach</text>
+      <text class="sm" x="800" y="310">3,6 Ω je Spule</text>
+    </svg>
+    </div>
+    <figcaption>EN und UART sind für alle vier Treiber eine gemeinsame Leitung. R2 hält EN hoch, damit die Treiber beim Start, beim Reset und beim Absturz aus sind; erst GPIO 13 gibt sie frei. Der Motorstecker hat Spule B an Pin 1–2 und Spule A an Pin 3–4. Läuft ein Motor falsch herum, die Drehrichtung des Kanals umschalten.</figcaption>
+  </figure>
+  <div class="tabelle">
+    <table>
+      <thead><tr><th>Kanal</th><th>Treiber</th><th>MS1</th><th>MS2</th><th>UART-Adresse</th><th>STEP / DIR</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>U2</td><td>GND</td><td>GND</td><td>0</td><td>IO25 / IO26</td></tr>
+        <tr><td>2</td><td>U3</td><td>+3V3</td><td>GND</td><td>1</td><td>IO27 / IO33</td></tr>
+        <tr><td>3</td><td>U4</td><td>GND</td><td>+3V3</td><td>2</td><td>IO32 / IO4</td></tr>
+        <tr><td>4</td><td>U5</td><td>+3V3</td><td>+3V3</td><td>3</td><td>IO18 / IO19</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ Blatt 4 -->
+<section>
+  <h2>4 · Not-Aus, LEDs, I²C und RS485</h2>
+  <figure>
+    <div class="blatt">
+    <svg viewBox="0 0 1000 470" role="img" aria-label="Oben der Not-Aus-Eingang mit R4, R5 und C7 sowie der Reserve-Stecker J6 für RS485. In der Mitte die LED-Datenleitung über Pull-down R14, Pegelwandler U7 und R3 zum Stecker J4 und den vier WS2812. Unten OLED J2 und RTC J3 am I2C-Bus.">
+      <!-- ===== Not-Aus ===== -->
+      <rect class="bx" x="96" y="82" width="34" height="58" rx="3"/>
+      <text class="ref" x="113" y="74" text-anchor="middle">J5</text>
+      <text class="sm" x="124" y="100" text-anchor="end">1</text><text class="sm" x="124" y="130" text-anchor="end">2</text>
+      <path class="w" d="M96 96 H56 V103 M96 126 H56 V119"/>
+      <circle class="bx" cx="56" cy="104" r="2.5"/><circle class="bx" cx="56" cy="118" r="2.5"/>
+      <path class="pl" d="M50 104 V118"/>
+      <path class="w dash" d="M50 111 H34"/><rect class="bx" x="20" y="104" width="14" height="14" rx="6"/>
+      <text class="sm" x="64" y="158" text-anchor="middle">Taster, Öffner</text>
+      <path class="w" d="M130 96 H220"/>
+      <path class="gn" d="M130 126 H160 V134 M150 134 H170 M154 138 H166 M158 142 H162"/>
+      <circle class="ds" cx="180" cy="96" r="3.5"/>
+      <path class="w" d="M180 96 V78"/>
+      <rect class="bx" x="173" y="52" width="14" height="26" rx="2"/>
+      <path class="pw" d="M180 52 V40"/>
+      <rect class="fp" x="151" y="20" width="58" height="20" rx="3"/><text class="tp" x="180" y="34" text-anchor="middle">+3V3</text>
+      <text class="ref" x="194" y="68">R4 10 k</text>
+      <text class="sm" x="196" y="114">NOTAUS_SW</text>
+      <rect class="bx" x="220" y="89" width="40" height="14" rx="2"/>
+      <text class="ref" x="240" y="82" text-anchor="middle">R5 1 k</text>
+      <path class="w" d="M260 96 H360"/>
+      <circle class="ds" cx="320" cy="96" r="3.5"/>
+      <path class="w" d="M320 96 V110"/>
+      <path class="pl" d="M306 110 H334 M306 118 H334"/>
+      <path class="gn" d="M320 118 V128 M310 128 H330 M314 132 H326 M318 136 H322"/>
+      <text class="ref" x="342" y="122">C7 100 nF</text>
+      <rect class="fs" x="360" y="86" width="104" height="20" rx="3"/><text x="412" y="100" text-anchor="middle">NOTAUS</text>
+      <text class="sm" x="412" y="80" text-anchor="middle">GPIO 34</text>
+
+      <!-- ===== RS485 ===== -->
+      <rect class="fs" x="650" y="50" width="130" height="20" rx="3"/><text x="715" y="64" text-anchor="middle">RS485_TX</text>
+      <rect class="fs" x="650" y="76" width="130" height="20" rx="3"/><text x="715" y="90" text-anchor="middle">RS485_RX</text>
+      <path class="w" d="M780 60 H860 M780 86 H860"/>
+      <rect class="bx" x="860" y="44" width="40" height="80" rx="3"/>
+      <text class="ref" x="880" y="36" text-anchor="middle">J6</text>
+      <text class="sm" x="880" y="64" text-anchor="middle">1</text><text class="sm" x="880" y="90" text-anchor="middle">2</text><text class="sm" x="880" y="114" text-anchor="middle">3</text>
+      <path class="gn" d="M900 110 H920 V118 M910 118 H930 M914 122 H926 M918 126 H922"/>
+      <text class="sm" x="650" y="116">Reserve, falls ESP-NOW</text>
+      <text class="sm" x="650" y="130">nicht zuverlässig ist</text>
+
+      <!-- ===== LEDs ===== -->
+      <rect class="fs" x="20" y="230" width="110" height="20" rx="3"/><text x="75" y="244" text-anchor="middle">LED_GPIO</text>
+      <text class="sm" x="75" y="224" text-anchor="middle">GPIO 23</text>
+      <path class="w" d="M130 240 H250"/>
+      <circle class="ds" cx="190" cy="240" r="3.5"/>
+      <path class="w" d="M190 240 V252"/>
+      <rect class="bx" x="183" y="252" width="14" height="24" rx="2"/>
+      <path class="gn" d="M190 276 V286 M180 286 H200 M184 290 H196 M188 294 H192"/>
+      <text class="ref" x="204" y="270">R14</text><text class="sm" x="204" y="284">100 k</text>
+      <polygon class="bx" points="250,214 250,266 300,240"/>
+      <text class="ref" x="275" y="186" text-anchor="middle">U7 74AHCT125</text>
+      <text class="sm" x="275" y="202" text-anchor="middle">VCC +5V · OE# GND</text>
+      <path class="w" d="M300 240 H380"/>
+      <path class="w dash" d="M226 240 V312 H336 V240"/>
+      <circle class="ds" cx="226" cy="240" r="3.5"/><circle class="ds" cx="336" cy="240" r="3.5"/>
+      <text class="sm" x="281" y="330" text-anchor="middle">JP1: nur ohne U7 brücken</text>
+      <text class="sm" x="352" y="232">LED_BUF</text>
+      <rect class="bx" x="380" y="233" width="40" height="14" rx="2"/>
+      <text class="ref" x="400" y="226" text-anchor="middle">R3 330 Ω</text>
+      <path class="w" d="M420 240 H520"/>
+      <text class="sm" x="440" y="232">LED_DIN</text>
+      <rect class="fp" x="430" y="196" width="58" height="20" rx="3"/><text class="tp" x="459" y="210" text-anchor="middle">+5V</text>
+      <path class="pw" d="M488 206 H504 V215 H520"/>
+      <path class="gn" d="M520 265 H504 V273 M494 273 H514 M498 277 H510 M502 281 H506"/>
+      <rect class="bx" x="520" y="202" width="46" height="76" rx="3"/>
+      <text class="ref" x="543" y="196" text-anchor="middle">J4</text>
+      <text class="sm" x="543" y="219" text-anchor="middle">1</text><text class="sm" x="543" y="244" text-anchor="middle">2</text><text class="sm" x="543" y="269" text-anchor="middle">3</text>
+      <!-- Kabel und LED-Kette -->
+      <path class="pw" d="M566 215 H975"/>
+      <path class="gn" d="M566 265 H975"/>
+      <path class="w" d="M566 240 H650"/>
+      <circle class="dp" cx="610" cy="215" r="3.5"/>
+      <path class="pw" d="M610 215 V222"/>
+      <path class="pl" d="M596 222 H624 M596 234 Q610 226 624 234"/>
+      <path class="gn" d="M610 231 V265"/><circle class="dg" cx="610" cy="265" r="3.5"/>
+      <text class="ref" x="610" y="288" text-anchor="middle">C6 220 µF</text>
+      <g>
+        <rect class="bx" x="650" y="228" width="60" height="24" rx="2"/><text x="680" y="244" text-anchor="middle">K1</text>
+        <rect class="bx" x="740" y="228" width="60" height="24" rx="2"/><text x="770" y="244" text-anchor="middle">K2</text>
+        <rect class="bx" x="830" y="228" width="60" height="24" rx="2"/><text x="860" y="244" text-anchor="middle">K3</text>
+        <rect class="bx" x="920" y="228" width="60" height="24" rx="2"/><text x="950" y="244" text-anchor="middle">K4</text>
+        <path class="w" d="M710 240 H740 M800 240 H830 M890 240 H920"/>
+        <path class="pw" d="M680 215 V228 M770 215 V228 M860 215 V228 M950 215 V228"/>
+        <path class="gn" d="M680 252 V265 M770 252 V265 M860 252 V265 M950 252 V265"/>
+        <circle class="dp" cx="680" cy="215" r="3"/><circle class="dp" cx="770" cy="215" r="3"/><circle class="dp" cx="860" cy="215" r="3"/>
+        <circle class="dg" cx="680" cy="265" r="3"/><circle class="dg" cx="770" cy="265" r="3"/><circle class="dg" cx="860" cy="265" r="3"/>
+      </g>
+      <text class="sm" x="815" y="300" text-anchor="middle">4 × WS2812B, DIN → DOUT, eine LED je Kanal</text>
+
+      <!-- ===== I2C ===== -->
+      <rect class="fp" x="140" y="360" width="80" height="20" rx="3"/><text class="tp" x="180" y="374" text-anchor="middle">+3V3</text>
+      <rect class="fs" x="140" y="385" width="80" height="20" rx="3"/><text x="180" y="399" text-anchor="middle">SCL</text>
+      <rect class="fs" x="140" y="410" width="80" height="20" rx="3"/><text x="180" y="424" text-anchor="middle">SDA</text>
+      <path class="pw" d="M220 370 H300"/><path class="w" d="M220 395 H300 M220 420 H300"/>
+      <path class="gn" d="M300 345 H280 V353 M270 353 H290 M274 357 H286 M278 361 H282"/>
+      <rect class="bx" x="300" y="332" width="46" height="102" rx="3"/>
+      <text class="ref" x="323" y="324" text-anchor="middle">J2 OLED</text>
+      <text class="sm" x="323" y="349" text-anchor="middle">1</text><text class="sm" x="323" y="374" text-anchor="middle">2</text>
+      <text class="sm" x="323" y="399" text-anchor="middle">3</text><text class="sm" x="323" y="424" text-anchor="middle">4</text>
+      <text class="sm" x="354" y="349">GND</text><text class="sm" x="354" y="374">VCC</text><text class="sm" x="354" y="399">SCL</text><text class="sm" x="354" y="424">SDA</text>
+      <text class="sm" x="354" y="452">0,96″ SSD1306 · 0x3C</text>
+
+      <rect class="fp" x="520" y="360" width="80" height="20" rx="3"/><text class="tp" x="560" y="374" text-anchor="middle">+3V3</text>
+      <rect class="fs" x="520" y="385" width="80" height="20" rx="3"/><text x="560" y="399" text-anchor="middle">SCL</text>
+      <rect class="fs" x="520" y="410" width="80" height="20" rx="3"/><text x="560" y="424" text-anchor="middle">SDA</text>
+      <path class="pw" d="M600 370 H680"/><path class="w" d="M600 395 H680 M600 420 H680"/>
+      <path class="gn" d="M680 345 H660 V353 M650 353 H670 M654 357 H666 M658 361 H662"/>
+      <rect class="bx" x="680" y="332" width="46" height="102" rx="3"/>
+      <text class="ref" x="703" y="324" text-anchor="middle">J3 RTC</text>
+      <text class="sm" x="703" y="349" text-anchor="middle">1</text><text class="sm" x="703" y="374" text-anchor="middle">2</text>
+      <text class="sm" x="703" y="399" text-anchor="middle">3</text><text class="sm" x="703" y="424" text-anchor="middle">4</text>
+      <text class="sm" x="734" y="349">GND</text><text class="sm" x="734" y="374">VCC</text><text class="sm" x="734" y="399">SCL</text><text class="sm" x="734" y="424">SDA</text>
+      <text class="sm" x="734" y="452">DS3231 · 0x68</text>
+      <text class="tw" x="800" y="386">ZS-042: Pinfolge</text>
+      <text class="tw" x="800" y="402">umgekehrt!</text>
+      <text class="sm" x="800" y="418">vor dem Stecken messen</text>
+    </svg>
+    </div>
+    <figcaption>Not-Aus: Der Öffner zieht NOTAUS_SW im Normalbetrieb auf GND. Gedrückter Taster oder gerissenes Kabel lassen R4 die Leitung hochziehen, die Firmware stoppt dann alle Kanäle. R5 und C7 halten Störungen vom Eingang fern. LEDs: R14 hält den Eingang des Pegelwandlers beim Start auf Low, U7 hebt die Daten auf 5 V, R3 dämpft die Leitung. Die I²C-Pull-ups sitzen auf den Modulen.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Bauteile außerhalb der Blätter</h2>
+  <ul class="hinweise">
+    <li>Befestigung: vier Löcher M3 im Abstand 142 × 92 mm, passend zum gedruckten Gehäuse.</li>
+    <li>Prüfpunkte gibt es keine eigenen. Gemessen wird an X1, an den Stiftleisten und an den Treiberbuchsen.</li>
+    <li>Quelle der Netzliste: <code>pcb/pumpe_pcb.py</code>. Ändert sich dort etwas, wird dieser Plan nachgezogen.</li>
+    <li>Platine und Fertigungsdaten: <a href="https://github.com/mixersfa-dotcom/Aquarium/tree/main/pcb">pcb/ im Repository</a>.</li>
+  </ul>
+</section>
+</div>
