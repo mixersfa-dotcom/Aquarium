@@ -77,6 +77,14 @@ wifi:
     - delay: 10s
     - script.execute: wetter_holen
 
+# Nach der ersten Zeitsynchronisierung sofort Wetter holen. Vorher ist unklar,
+# welcher Tag gilt, und die Aufzeichnung wird verworfen.
+time:
+  - id: !extend ntp_zeit
+    on_time_sync:
+      then:
+        - script.execute: wetter_holen
+
 # ---------------------------------------------------------------- Globale Werte
 
 globals:
@@ -370,15 +378,18 @@ script:
                 then:
                   - http_request.get:
                       url: !lambda |-
-                        char url[220];
+                        // Bewölkung im 15-Minuten-Raster, gestern bis morgen, in Ortszeit
+                        // des Wetterorts (timezone=auto). Daraus wird der Tag mit dem
+                        // Datum von hier aufgezeichnet (gleiche Uhrzeit, zeitversetzt).
+                        char url[300];
                         snprintf(url, sizeof(url),
                                  "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
-                                 "&current=cloud_cover,weather_code&daily=sunrise,sunset"
-                                 "&forecast_days=1&timezone=auto",
+                                 "&minutely_15=cloud_cover,weather_code&daily=sunrise,sunset"
+                                 "&past_days=1&forecast_days=2&timezone=auto",
                                  id(breite_g), id(laenge_g));
                         return std::string(url);
                       capture_response: true
-                      max_response_buffer_size: 4kB
+                      max_response_buffer_size: 16kB
                       on_response:
                         then:
                           - lambda: |-
@@ -386,22 +397,55 @@ script:
                                 ESP_LOGW("wetter", "Open-Meteo antwortet mit %d", response->status_code);
                                 return;
                               }
-                              const bool ok = json::parse_json(body, [](JsonObject root) -> bool {
-                                JsonObject jetzt = root["current"];
-                                if (jetzt.isNull() || !jetzt["cloud_cover"].is<float>()) return false;
-                                id(wolken_g) = jetzt["cloud_cover"].as<float>();
-                                id(code_g) = jetzt["weather_code"] | -1;
-                                id(sonne_auf_g) = licht::iso_minute(root["daily"]["sunrise"][0] | "");
-                                id(sonne_unter_g) = licht::iso_minute(root["daily"]["sunset"][0] | "");
-                                return true;
+                              // Ohne gültige Uhrzeit hier ist unklar, welcher Tag gilt.
+                              auto hier = id(ntp_zeit).now();
+                              if (!licht::zeit_gueltig(hier)) { ESP_LOGW("wetter", "Keine gültige Uhrzeit, Wetter nicht übernommen"); return; }
+                              char datum[11];
+                              licht::datum_text(hier, datum);
+                              int anzahl = 0, auf = -1, unter = -1, versatz_s = 0;
+                              std::string zone;
+                              const bool ok = json::parse_json(body, [&](JsonObject root) -> bool {
+                                JsonObject m15 = root["minutely_15"];
+                                JsonArray zeit = m15["time"], wolken = m15["cloud_cover"], code = m15["weather_code"];
+                                if (zeit.isNull() || wolken.isNull()) return false;
+                                licht::aufzeichnung_leeren();
+                                for (size_t i = 0; i < zeit.size(); i++) {
+                                  const int v = licht::iso_viertel(zeit[i] | "", datum);
+                                  if (v < 0 || !wolken[i].is<float>()) continue;
+                                  licht::wolken15[v] = wolken[i].as<float>();
+                                  licht::code15[v] = (int8_t) (code[i] | -1);
+                                  anzahl++;
+                                }
+                                JsonArray tage = root["daily"]["time"];
+                                for (size_t i = 0; i < tage.size(); i++) {
+                                  if (strcmp(tage[i] | "", datum) != 0) continue;
+                                  auf = licht::iso_minute(root["daily"]["sunrise"][i] | "");
+                                  unter = licht::iso_minute(root["daily"]["sunset"][i] | "");
+                                }
+                                versatz_s = root["utc_offset_seconds"] | 0;
+                                zone = root["timezone"] | "";
+                                return anzahl > 0;
                               });
-                              if (!ok) { ESP_LOGW("wetter", "Wetterdaten nicht lesbar"); return; }
+                              if (!ok) { ESP_LOGW("wetter", "Wetterdaten nicht lesbar oder kein Wert für %s", datum); return; }
+                              strncpy(licht::tag15, datum, sizeof(licht::tag15));
+                              id(sonne_auf_g) = auf;
+                              id(sonne_unter_g) = unter;
                               id(wetter_ms) = millis();
                               if (id(wetter_ms) == 0) id(wetter_ms) = 1;
-                              ESP_LOGI("wetter", "Bewölkung %.0f %%, %s, Sonne %02d:%02d bis %02d:%02d (Ortszeit)",
-                                       id(wolken_g), licht::wetter_text(id(code_g)),
-                                       id(sonne_auf_g) / 60, id(sonne_auf_g) % 60,
-                                       id(sonne_unter_g) / 60, id(sonne_unter_g) % 60);
+                              // Zeitunterschied: Ortszeit dort minus Ortszeit hier (für Anzeige und Log)
+                              const time_t jetzt_utc = ::time(nullptr);
+                              struct tm g;
+                              gmtime_r(&jetzt_utc, &g);
+                              const int utc_min = g.tm_hour * 60 + g.tm_min;
+                              int hier_versatz = (hier.hour * 60 + hier.minute) - utc_min;
+                              if (hier_versatz > 720) hier_versatz -= 1440;
+                              if (hier_versatz < -720) hier_versatz += 1440;
+                              licht::versatz_min = versatz_s / 60 - hier_versatz;
+                              const float w = licht::wolken_zeitversetzt(hier);
+                              ESP_LOGI("wetter", "Aufgezeichnet: %d Viertelstunden für %s (%s, %+.1f h zu hier). "
+                                       "Jetzt %.0f %% Bewölkung (Wert von %02d:%02d Ortszeit dort), Sonne %02d:%02d bis %02d:%02d",
+                                       anzahl, datum, zone.c_str(), licht::versatz_min / 60.0f, w, hier.hour, hier.minute,
+                                       auf / 60, auf % 60, unter / 60, unter % 60);
                       on_error:
                         then:
                           - logger.log:
@@ -426,8 +470,19 @@ interval:
             id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5), id(max_k6), id(max_k7),
             id(max_k8), id(max_k9), id(max_k10), id(max_k11)};
 
+          // Bewölkung zur gleichen Uhrzeit am Wetterort aus der Aufzeichnung
+          auto t0 = id(ntp_zeit).now();
+          bool heute = false;
+          if (zeit_gueltig(t0) && aufzeichnung_heute(t0)) {
+            const float w = wolken_zeitversetzt(t0);
+            if (!std::isnan(w)) {
+              id(wolken_g) = w;
+              id(code_g) = code_zeitversetzt(t0);
+              heute = true;
+            }
+          }
           // Wetterfaktor sanft nachführen (etwa 5 Minuten bis zum neuen Wert).
-          const bool wetter_ok = id(wetter_ms) != 0 && millis() - id(wetter_ms) < WETTER_GUELTIG_MS;
+          const bool wetter_ok = heute && id(wetter_ms) != 0 && millis() - id(wetter_ms) < WETTER_GUELTIG_MS;
           const float ziel = (id(wetter_an).state && wetter_ok)
                              ? wetterfaktor(id(wolken_g), id(wolken_dimmung).state) : 1.0f;
           id(faktor_g) += (ziel - id(faktor_g)) / 300.0f;
@@ -574,6 +629,16 @@ packet_transport:
       - ort_ok
 
 sensor:
+  # Zeitunterschied Wetterort minus hier (Stunden), z. B. -4 für Recife im Winter
+  - platform: template
+    id: versatz_h
+    name: "Zeitunterschied Wetterort"
+    icon: mdi:map-clock
+    unit_of_measurement: h
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: "return licht::tag15[0] ? licht::versatz_min / 60.0f : NAN;"
   # Tagesverlauf × Wetter in Prozent (für Display und Home Assistant).
   - platform: template
     id: gesamt

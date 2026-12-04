@@ -144,6 +144,7 @@ Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbst
 - Pro Kanal sind Name und Farbe am Display einstellbar (nur Anzeige, gespeichert auf dem Display). Name und Balken erscheinen in der Kanalfarbe. Bei „automatisch“ wird die Farbe am Namen erkannt (z. B. „Blau“ → blau).
 - **Mondlicht (2026-12-01):** Ein Kanal kann als Mondkanal gewählt werden. Nachts leuchtet er nach der Mondphase (aus dem Datum berechnet, weltweit gleich; Wolken dimmen mit) oder mit fester Stärke. Optional läuft er tagsüber im normalen Tagesverlauf mit. Übergang weich mit der Tageskurve. Einstellbar am Display (Seite „Mondlicht“, Übernahme per Zähler wie bei den Kanälen) und in Home Assistant.
 - Wetter (z. B. Bewölkung) dimmt das Licht, ohne die Kanalverhältnisse zu zerstören.
+- **Wetterort in anderer Zeitzone (gebaut 2026-12-04): „gleiche Uhrzeit, zeitversetzt“.** Um 10:00 hier gilt das Wetter von 10:00 Ortszeit am Wetterort. Die Lichtsteuerung holt alle 15 Minuten (und nach jeder Zeitsynchronisierung) die Bewölkung im Viertelstundenraster (Open-Meteo `minutely_15`, gestern bis morgen) und speichert den Tag mit dem Datum von hier. Zwischen den Viertelstunden wird weich übergeblendet. Diagnose-Sensor „Zeitunterschied Wetterort“.
 - Bei Ausfall der Wetterdaten wird auf einen festen Standard-Tagesverlauf zurückgefallen.
 
 ## App (festgelegt 2026-12-02, noch nicht gebaut)

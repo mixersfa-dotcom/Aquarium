@@ -18,7 +18,9 @@ static const int KANAELE = 11;
 static const int MIN_JAHR = 2026;  // Uhrzeit davor gilt als ungültig (wie bei der Pumpe)
 
 // Wetterdaten gelten so lange als aktuell. Danach Standard-Tagesverlauf.
-static const uint32_t WETTER_GUELTIG_MS = 2UL * 60UL * 60UL * 1000UL;  // 2 Stunden
+// Die Aufzeichnung enthält Werte für den ganzen Tag (auch Vorhersage), deshalb
+// darf sie länger gelten als ein einzelner aktueller Wert.
+static const uint32_t WETTER_GUELTIG_MS = 6UL * 60UL * 60UL * 1000UL;  // 6 Stunden
 
 inline bool zeit_gueltig(const esphome::ESPTime &t) { return t.is_valid() && t.year >= MIN_JAHR; }
 
@@ -70,6 +72,65 @@ inline const char *mond_kurz(double alter) {
   static const char *const NAMEN[8] = {"Neumond", "zunehmend", "Halbmond", "zunehmend",
                                        "Vollmond", "abnehmend", "Halbmond", "abnehmend"};
   return NAMEN[((int) (alter / MOND_ZYKLUS * 8.0 + 0.5)) % 8];
+}
+
+// ------------------------------------------------------------ Wetterort, zeitversetzt
+//
+// Der Tag am Wetterort wird auf die Uhr hier gelegt ("gleiche Uhrzeit"): Um
+// 10:00 hier gilt das Wetter von 10:00 Ortszeit dort. Dafür wird alle 15
+// Minuten die Bewölkung im Viertelstundenraster geholt (Open-Meteo,
+// minutely_15, in Ortszeit des Wetterorts) und für das Datum von hier
+// gespeichert. Liegt der Ort westlich (z. B. Recife, 4 h zurück), sind das
+// Vorhersagewerte, liegt er östlich, schon gemessene Werte.
+static const int VIERTEL = 96;                  // Viertelstunden pro Tag
+inline float wolken15[VIERTEL];                 // Bewölkung (%) je Viertelstunde, NAN = fehlt
+inline int8_t code15[VIERTEL];                  // Wettercode je Viertelstunde, -1 = fehlt
+inline char tag15[11] = "";                     // Datum (JJJJ-MM-TT), für das die Werte gelten
+inline int versatz_min = 0;                     // Zeitunterschied Wetterort minus hier (Minuten)
+
+inline void datum_text(const esphome::ESPTime &t, char *aus) {
+  snprintf(aus, 11, "%04d-%02d-%02d", t.year, t.month, t.day_of_month);
+}
+
+inline void aufzeichnung_leeren() {
+  for (int i = 0; i < VIERTEL; i++) { wolken15[i] = NAN; code15[i] = -1; }
+  tag15[0] = 0;
+}
+
+// Gilt die Aufzeichnung für heute (Datum von hier)?
+inline bool aufzeichnung_heute(const esphome::ESPTime &t) {
+  char d[11];
+  datum_text(t, d);
+  return tag15[0] != 0 && strcmp(d, tag15) == 0;
+}
+
+// Bewölkung zur gleichen Uhrzeit am Wetterort, weich zwischen den Viertelstunden.
+inline float wolken_zeitversetzt(const esphome::ESPTime &t) {
+  if (!aufzeichnung_heute(t)) return NAN;
+  const float m = t.hour * 60.0f + t.minute + t.second / 60.0f;
+  int i = (int) (m / 15.0f);
+  if (i < 0) i = 0;
+  if (i >= VIERTEL) i = VIERTEL - 1;
+  const float a = wolken15[i];
+  if (std::isnan(a)) return NAN;
+  float b = (i + 1 < VIERTEL) ? wolken15[i + 1] : a;
+  if (std::isnan(b)) b = a;
+  const float f = (m - i * 15.0f) / 15.0f;
+  return a + (b - a) * f;
+}
+
+inline int code_zeitversetzt(const esphome::ESPTime &t) {
+  if (!aufzeichnung_heute(t)) return -1;
+  int i = (t.hour * 60 + t.minute) / 15;
+  return (i >= 0 && i < VIERTEL) ? code15[i] : -1;
+}
+
+// "2026-12-05T10:15" -> Datum gleich? und Viertelstunde 41. -1 bei Fehler.
+inline int iso_viertel(const char *s, const char *datum) {
+  if (s == nullptr || strlen(s) < 16 || strncmp(s, datum, 10) != 0 || s[10] != 'T') return -1;
+  const int h = atoi(s + 11), mi = atoi(s + 14);
+  if (h < 0 || h > 23 || mi < 0 || mi > 59) return -1;
+  return (h * 60 + mi) / 15;
 }
 
 // Weicher Übergang 0..1 (Kosinus), damit Auf- und Untergang nicht ruckeln.

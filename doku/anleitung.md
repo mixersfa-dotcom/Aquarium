@@ -110,6 +110,9 @@ Tagesmenge wird nie überschritten.
 - **Farbe „automatisch“**: Die Farbe wird am Namen erkannt, z. B. „Blau“.
 - **Wetter**: Wolken am Wetterort dimmen alle Kanäle gleich stark, das
   Farbverhältnis bleibt. Ohne Wetterdaten läuft der feste Tagesverlauf.
+- **Andere Zeitzone**: Liegt der Wetterort in einer anderen Zeitzone, gilt
+  die gleiche Uhrzeit: Um 10:00 hier kommt das Wetter von 10:00 Uhr dort.
+  Die Lichtsteuerung holt die Werte alle 15 Minuten.
 
 ### Mondlicht
 
