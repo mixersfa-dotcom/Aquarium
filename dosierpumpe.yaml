@@ -33,16 +33,16 @@ esphome:
         - lambda: |-
             using dosierung::kanal;
             kanal[0] = {id(motor_k1), &id(heute_k1), &id(erledigt_k1), &id(tagesmenge_g_k1), &id(max_g_k1),
-                        &id(kal_g_k1), id(aktiv_k1), id(richtung_k1), id(anzahl_k1), id(erste_k1), id(letzte_k1),
+                        {&id(kal0_g_k1), &id(kal1_g_k1), &id(kal2_g_k1)}, id(aktiv_k1), id(richtung_k1), id(anzahl_k1), id(erste_k1), id(letzte_k1),
                         id(zeitart_k1), id(vorlauf_k1), id(tempo_k1)};
             kanal[1] = {id(motor_k2), &id(heute_k2), &id(erledigt_k2), &id(tagesmenge_g_k2), &id(max_g_k2),
-                        &id(kal_g_k2), id(aktiv_k2), id(richtung_k2), id(anzahl_k2), id(erste_k2), id(letzte_k2),
+                        {&id(kal0_g_k2), &id(kal1_g_k2), &id(kal2_g_k2)}, id(aktiv_k2), id(richtung_k2), id(anzahl_k2), id(erste_k2), id(letzte_k2),
                         id(zeitart_k2), id(vorlauf_k2), id(tempo_k2)};
             kanal[2] = {id(motor_k3), &id(heute_k3), &id(erledigt_k3), &id(tagesmenge_g_k3), &id(max_g_k3),
-                        &id(kal_g_k3), id(aktiv_k3), id(richtung_k3), id(anzahl_k3), id(erste_k3), id(letzte_k3),
+                        {&id(kal0_g_k3), &id(kal1_g_k3), &id(kal2_g_k3)}, id(aktiv_k3), id(richtung_k3), id(anzahl_k3), id(erste_k3), id(letzte_k3),
                         id(zeitart_k3), id(vorlauf_k3), id(tempo_k3)};
             kanal[3] = {id(motor_k4), &id(heute_k4), &id(erledigt_k4), &id(tagesmenge_g_k4), &id(max_g_k4),
-                        &id(kal_g_k4), id(aktiv_k4), id(richtung_k4), id(anzahl_k4), id(erste_k4), id(letzte_k4),
+                        {&id(kal0_g_k4), &id(kal1_g_k4), &id(kal2_g_k4)}, id(aktiv_k4), id(richtung_k4), id(anzahl_k4), id(erste_k4), id(letzte_k4),
                         id(zeitart_k4), id(vorlauf_k4), id(tempo_k4)};
             dosierung::licht_an = &id(licht_an_g);
             dosierung::verbunden = true;
@@ -253,6 +253,10 @@ packet_transport:
       - ueber_max_bs_k2
       - ueber_max_bs_k3
       - ueber_max_bs_k4
+      - kal_fehlt_bs_k1
+      - kal_fehlt_bs_k2
+      - kal_fehlt_bs_k3
+      - kal_fehlt_bs_k4
 
 # ---------------------------------------------------------------- Motortreiber
 
@@ -527,10 +531,11 @@ interval:
               return;
             }
             id(treiber_fehler_g) = false;
-            lauf.geschw = TEMPO_SCHRITTE[tempo_stufe(c)];
+            // Geschwindigkeit der Vorbereitung verwenden (passt zur Kalibrierung dieses Laufs)
+            lauf.geschw = TEMPO_SCHRITTE[lauf.stufe];
             c.motor->set_max_speed(lauf.geschw);
-            ESP_LOGI("dosierung", "Kanal %d: Geschwindigkeit %s (%.0f Schritte/s)", lauf.kanal + 1,
-                     TEMPO_NAME[tempo_stufe(c)], lauf.geschw);
+            ESP_LOGI("dosierung", "Kanal %d: Geschwindigkeit %s (%.0f Schritte/s, %.0f Schritte/ml)", lauf.kanal + 1,
+                     TEMPO_NAME[lauf.stufe], lauf.geschw, lauf.kal);
             lauf.start = c.motor->current_position;
             const int32_t ziel = lauf.start + (c.richtung->state ? -lauf.schritte : lauf.schritte);
             id(treiber_en).turn_on();
@@ -862,6 +867,8 @@ text_sensor:
       if (!zeit_gueltig(id(ntp_zeit).now())) return {"Keine gültige Uhrzeit"};
       for (auto &c : kanal)
         if (verbunden && c.aktiv->state && vor_licht(c) && id(licht_an_g) < 0) return {"Licht-an unbekannt"};
+      for (auto &c : kanal)
+        if (verbunden && c.aktiv->state && !kalibriert(c)) return {"Kalibrierung fehlt"};
       return {"Bereit"};
 
 font:

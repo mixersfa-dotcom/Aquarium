@@ -362,18 +362,20 @@ inline const char *tempo_text(float stufe) {
 }
 
 inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::string &loesung, bool aktiv,
-                        bool verbunden, float tempo = NAN) {
+                        bool verbunden, float tempo = NAN, bool kal_fehlt = false) {
   it.fill(Color::BLACK);
   kanal_kopf(it, schrift, kanal, loesung, "");
   const char *schalter = !verbunden ? "Kanal ein/aus (nicht verbunden)" : (aktiv ? "Kanal deaktivieren" : "Kanal aktivieren");
   char tempo_t[48];
-  snprintf(tempo_t, sizeof(tempo_t), "Geschwindigkeit: %s", verbunden ? tempo_text(tempo) : "nicht verbunden");
+  snprintf(tempo_t, sizeof(tempo_t), "Geschwindigkeit: %s%s", verbunden ? tempo_text(tempo) : "nicht verbunden",
+           verbunden && kal_fehlt ? " (nicht kalibriert)" : "");
   const char *const TEXTE[MENUE_N] = {"Dosierung einrichten", "Obergrenze ändern", schalter, tempo_t,
                                       "Lösung umbenennen", "Zurück"};
   for (int i = 0; i < MENUE_N; i++) {
     Color f = FARBE_TASTE;
     if (i == 0) f = FARBE_AKTIV;
     if (i == 2 && verbunden) f = aktiv ? FARBE_TASTE_ABBRUCH : FARBE_TASTE_OK;
+    if (i == 3 && verbunden && kal_fehlt) f = FARBE_WARNUNG;
     it.filled_rectangle(RAND, MENUE_Y[i], BREITE - 2 * RAND, MENUE_H - 4, f);
     it.print(BREITE / 2, MENUE_Y[i] + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXTE[i]);
   }

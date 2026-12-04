@@ -70,9 +70,12 @@ Eine Kanal-Karte antippen öffnet das Menü:
      „Licht-an unbekannt“.
    - **Geschwindigkeit** (Kanal-Menü): jedes Antippen schaltet weiter
      zwischen langsam (7,5 U/min), mittel (18,75 U/min) und schnell
-     (37,5 U/min). Gilt für Gaben, Füllen und Kalibrierlauf. Nach einem
-     Wechsel den Kanal neu kalibrieren, weil Schlauchpumpen je nach
-     Drehzahl etwas anders fördern.
+     (37,5 U/min). Gilt für Gaben, Füllen und Kalibrierlauf. Jede
+     Geschwindigkeit hat ihre eigene Kalibrierung. Wechselst du zu einer
+     schon kalibrierten Geschwindigkeit, gilt deren gespeicherter Wert.
+     Ist sie noch nicht kalibriert, steht dort „(nicht kalibriert)“ und
+     der Kanal dosiert keine Gaben, bis du ihn in dieser Geschwindigkeit
+     kalibriert hast.
 2. **Obergrenze ändern**: höchste Tagesmenge des Kanals. Jede Änderung muss
    bestätigt werden.
 3. **Kanal deaktivieren / aktivieren**: Deaktivieren wirkt sofort,

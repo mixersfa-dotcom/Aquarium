@@ -15,6 +15,11 @@
 //    Flash steht. Ein Stromausfall mitten in der Gabe führt so höchstens zu
 //    weniger, nie zu mehr als der Tagesmenge.
 //  - Immer nur ein Kanal gleichzeitig.
+//  - Kalibrierung je Geschwindigkeit: Jede Stufe (langsam, mittel, schnell)
+//    hat ihren eigenen Wert "Schritte pro ml". Ein Wechsel zu einer Stufe, die
+//    schon kalibriert ist, braucht keine neue Kalibrierung. Ohne Wert für die
+//    gewählte Stufe werden keine Gaben dosiert (Füllen und Kalibrierlauf gehen
+//    mit einem Startwert), bis der Kanal in dieser Stufe kalibriert ist.
 //  - Dosierzeit "vor Licht-an": genau EINE Gabe pro Tag (die ganze Tagesmenge),
 //    eine einstellbare Zahl Minuten vor dem Beginn des Sonnenaufgangs. Sie wird
 //    nie erst nach Licht-an gestartet. Ist die Licht-an-Zeit unbekannt, wird
@@ -35,6 +40,7 @@ static const float KALIBRIER_ML = 10.0f;     // Menge des Kalibrierlaufs
 static const float MIN_GABE_ML = 0.01f;      // kleinere Gaben werden ausgelassen
 static const int MIN_JAHR = 2026;            // ältere Uhrzeit gilt als ungültig
 static const uint32_t FLASH_WARTEZEIT_MS = 3000;  // > flash_write_interval
+static const float KAL_START = 1000.0f;      // Startwert für Füllen/Kalibrierlauf ohne Kalibrierung
 
 enum Art : int { ART_DOSIS = 0, ART_FUELLEN = 1, ART_KALIBRIEREN = 2 };
 enum Phase : int { PHASE_LEER = 0, PHASE_WARTEN = 1, PHASE_LAEUFT = 2 };
@@ -46,7 +52,7 @@ struct Kanal {
   int *erledigt = nullptr;         // heute abgearbeitete Gaben
   float *tagesmenge = nullptr;     // X (ml)
   float *maximum = nullptr;        // harte Obergrenze (ml)
-  float *kalibrierung = nullptr;   // Schritte pro ml
+  float *kal[3] = {nullptr, nullptr, nullptr};  // Schritte pro ml je Geschwindigkeit, 0 = nicht kalibriert
   esphome::switch_::Switch *aktiv = nullptr;
   esphome::switch_::Switch *richtung = nullptr;
   esphome::number::Number *anzahl = nullptr;
@@ -68,6 +74,14 @@ inline int tempo_stufe(const Kanal &k) {
   auto i = k.tempo->active_index();
   return (i.has_value() && *i <= 2) ? (int) *i : 2;
 }
+
+// Kalibrierwert einer Stufe, 0 = nicht kalibriert.
+inline float kal_wert(const Kanal &k, int stufe) {
+  if (stufe < 0 || stufe > 2 || k.kal[stufe] == nullptr) return 0.0f;
+  const float v = *k.kal[stufe];
+  return (std::isnan(v) || v <= 0.0f) ? 0.0f : v;
+}
+inline bool kalibriert(const Kanal &k) { return kal_wert(k, tempo_stufe(k)) > 0.0f; }
 inline Kanal kanal[KANAELE];
 inline bool verbunden = false;
 inline int *licht_an = nullptr;   // zuletzt bekannte Licht-an-Zeit (Minute), -1 = unbekannt
@@ -105,8 +119,15 @@ struct Lauf {
   float ml = 0.0f;        // geplante Menge
   uint32_t t0 = 0;        // Zeitpunkt (millis) des Phasenbeginns
   float geschw = 2000.0f; // Geschwindigkeit dieses Laufs (Schritte/s)
+  int stufe = 2;          // Geschwindigkeitsstufe dieses Laufs
+  float kal = KAL_START;  // Schritte pro ml dieses Laufs
 };
 inline Lauf lauf;
+
+// Letzter Kalibrierlauf je Kanal: mit welcher Stufe und welchem Wert er lief.
+// "Kalibrierung übernehmen" rechnet damit und speichert in genau diese Stufe.
+inline int kal_lauf_stufe[KANAELE] = {-1, -1, -1, -1};
+inline float kal_lauf_wert[KANAELE] = {0.0f, 0.0f, 0.0f, 0.0f};
 
 inline bool zeit_gueltig(const esphome::ESPTime &t) { return t.is_valid() && t.year >= MIN_JAHR; }
 
@@ -143,14 +164,33 @@ inline float gabe_menge(const Kanal &k, int i, int n) {
 inline bool lauf_vorbereiten(int k, int art, float ml) {
   if (k < 0 || k >= KANAELE || lauf.kanal >= 0) return false;
   Kanal &c = kanal[k];
-  const float kal = *c.kalibrierung;
-  if (std::isnan(ml) || ml <= 0.0f || std::isnan(kal) || kal <= 0.0f) return false;
+  const int stufe = tempo_stufe(c);
+  float kal = kal_wert(c, stufe);
+  if (std::isnan(ml) || ml <= 0.0f) return false;
+  if (kal <= 0.0f) {
+    if (art == ART_DOSIS) {
+      ESP_LOGW("dosierung", "Kanal %d: Geschwindigkeit %s ist nicht kalibriert, Gabe nicht dosiert", k + 1,
+               TEMPO_NAME[stufe]);
+      return false;
+    }
+    // Füllen und Kalibrierlauf gehen auch ohne Kalibrierung: Wert einer anderen,
+    // schon kalibrierten Stufe nehmen (fördert fast gleich), sonst den Startwert.
+    kal = KAL_START;
+    for (int s : {2, 1, 0})
+      if (kal_wert(c, s) > 0.0f) { kal = kal_wert(c, s); break; }
+  }
+  if (art == ART_KALIBRIEREN) {
+    kal_lauf_stufe[k] = stufe;
+    kal_lauf_wert[k] = kal;
+  }
   if (art == ART_DOSIS) *c.heute += ml;
   lauf = Lauf();
   lauf.kanal = k;
   lauf.art = art;
   lauf.ml = ml;
   lauf.schritte = (int32_t) lroundf(ml * kal);
+  lauf.stufe = stufe;
+  lauf.kal = kal;
   lauf.phase = PHASE_WARTEN;
   lauf.t0 = esphome::millis();
   static const char *const ARTEN[3] = {"Dosis", "Füllen", "Kalibrierlauf"};
@@ -163,7 +203,7 @@ inline bool lauf_vorbereiten(int k, int art, float ml) {
 inline float lauf_gefoerdert() {
   if (lauf.kanal < 0 || lauf.phase != PHASE_LAEUFT) return 0.0f;
   const Kanal &c = kanal[lauf.kanal];
-  return (float) std::abs(c.motor->current_position - lauf.start) / *c.kalibrierung;
+  return (float) std::abs(c.motor->current_position - lauf.start) / lauf.kal;
 }
 
 // Vorgang abbrechen (Not-Aus, Zeitüberschreitung). Bei einer Dosis wird die

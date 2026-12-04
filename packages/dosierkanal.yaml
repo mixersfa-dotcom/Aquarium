@@ -25,10 +25,20 @@ globals:
     type: float
     restore_value: true
     initial_value: "10"
-  - id: kal_g_k${k}          # Kalibrierung (Schritte pro ml), vor Gebrauch kalibrieren
+  # Kalibrierung (Schritte pro ml) je Geschwindigkeit: 0 langsam, 1 mittel,
+  # 2 schnell. 0 = in dieser Stufe noch nicht kalibriert.
+  - id: kal0_g_k${k}
     type: float
     restore_value: true
-    initial_value: "1000"
+    initial_value: "0"
+  - id: kal1_g_k${k}
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: kal2_g_k${k}
+    type: float
+    restore_value: true
+    initial_value: "0"
   - id: schlauch_k${k}       # Zeitpunkt des letzten Schlauchwechsels (Unix-Zeit), 0 = unbekannt
     type: uint32_t
     restore_value: true
@@ -80,7 +90,14 @@ select:
     entity_category: config
     on_value:
       - lambda: |-
-          ESP_LOGW("dosierung", "Kanal ${k}: Geschwindigkeit %s", x.c_str());
+          const auto &c = dosierung::kanal[${k} - 1];
+          if (!dosierung::verbunden) return;
+          if (dosierung::kalibriert(c))
+            ESP_LOGW("dosierung", "Kanal ${k}: Geschwindigkeit %s, gespeicherte Kalibrierung %.0f Schritte/ml",
+                     x.c_str(), dosierung::kal_wert(c, dosierung::tempo_stufe(c)));
+          else
+            ESP_LOGW("dosierung", "Kanal ${k}: Geschwindigkeit %s ist noch nicht kalibriert. "
+                     "Bis zur Kalibrierung werden keine Gaben dosiert.", x.c_str());
   # Wie die Tagesmenge entsteht.
   - platform: template
     id: eingabe_k${k}
@@ -255,11 +272,19 @@ number:
     step: 1
     update_interval: 2s
     entity_category: config
-    lambda: return id(kal_g_k${k});
+    # zeigt und setzt den Wert der gerade gewählten Geschwindigkeit
+    lambda: |-
+      if (!dosierung::verbunden) return NAN;
+      const auto &c = dosierung::kanal[${k} - 1];
+      const float v = dosierung::kal_wert(c, dosierung::tempo_stufe(c));
+      return v > 0.0f ? v : NAN;
     set_action:
       - lambda: |-
-          ESP_LOGW("sicherheit", "Kanal ${k}: Kalibrierung %.0f -> %.0f Schritte/ml", id(kal_g_k${k}), x);
-          id(kal_g_k${k}) = x;
+          auto &c = dosierung::kanal[${k} - 1];
+          const int s = dosierung::tempo_stufe(c);
+          ESP_LOGW("sicherheit", "Kanal ${k}: Kalibrierung (%s) %.0f -> %.0f Schritte/ml", dosierung::TEMPO_NAME[s],
+                   dosierung::kal_wert(c, s), x);
+          *c.kal[s] = x;
           id(kal_k${k}).publish_state(x);
 
   - platform: template
@@ -367,16 +392,26 @@ button:
     on_press:
       - lambda: |-
           const float gemessen = id(gemessen_k${k}).state;
-          if (std::isnan(gemessen) || gemessen < 2.0f || gemessen > 50.0f) {
-            ESP_LOGW("sicherheit", "Kanal ${k}: gemessene Menge %.1f ml unplausibel (erlaubt 2 bis 50 ml)", gemessen);
+          // Untergrenze 0,5 ml: Der allererste Lauf mit dem Startwert fördert oft
+          // deutlich weniger als 10 ml. Dann einfach ein zweites Mal kalibrieren.
+          if (std::isnan(gemessen) || gemessen < 0.5f || gemessen > 50.0f) {
+            ESP_LOGW("sicherheit", "Kanal ${k}: gemessene Menge %.1f ml unplausibel (erlaubt 0,5 bis 50 ml)", gemessen);
             return;
           }
-          const float alt = id(kal_g_k${k});
+          // Gerechnet wird mit dem Wert, mit dem der letzte Kalibrierlauf lief,
+          // und gespeichert in genau dessen Geschwindigkeitsstufe.
+          const int s = dosierung::kal_lauf_stufe[${k} - 1];
+          if (s < 0 || s > 2) {
+            ESP_LOGW("sicherheit", "Kanal ${k}: erst einen Kalibrierlauf starten, dann die gemessene Menge übernehmen");
+            return;
+          }
+          const float alt = dosierung::kal_lauf_wert[${k} - 1];
           const float neu = roundf(alt * dosierung::KALIBRIER_ML / gemessen);
-          id(kal_g_k${k}) = neu;
+          *dosierung::kanal[${k} - 1].kal[s] = neu;
+          dosierung::kal_lauf_stufe[${k} - 1] = -1;
           id(kal_k${k}).publish_state(neu);
-          ESP_LOGW("sicherheit", "Kanal ${k}: Kalibrierung %.0f -> %.0f Schritte/ml (gemessen %.1f statt 10 ml)",
-                   alt, neu, gemessen);
+          ESP_LOGW("sicherheit", "Kanal ${k}: Kalibrierung (%s) %.0f -> %.0f Schritte/ml (gemessen %.1f statt 10 ml)",
+                   dosierung::TEMPO_NAME[s], alt, neu, gemessen);
 
   - platform: template
     name: "Kanal ${k} Schlauch gewechselt"
@@ -472,6 +507,13 @@ sensor:
       return (float) (((int64_t) t.timestamp - (int64_t) id(schlauch_k${k})) / 86400);
 
 binary_sensor:
+  # Gewählte Geschwindigkeit hat noch keine Kalibrierung (auch für das Display).
+  - platform: template
+    id: kal_fehlt_bs_k${k}
+    name: "Kanal ${k} Kalibrierung fehlt"
+    icon: mdi:beaker-question-outline
+    device_class: problem
+    lambda: return dosierung::verbunden && !dosierung::kalibriert(dosierung::kanal[${k} - 1]);
   # Nur für die Übertragung zum Display (ESP-NOW).
   - platform: template
     id: aktiv_bs_k${k}

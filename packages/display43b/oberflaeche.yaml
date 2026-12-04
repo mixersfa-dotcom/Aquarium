@@ -1576,8 +1576,10 @@ script:
           const float ts = tempo[(k - 1) & 3];
           static const char *const TN[3] = {"langsam", "mittel", "schnell"};
           char tt[48];
-          snprintf(tt, sizeof(tt), "Geschwindigkeit: %s",
-                   !verb ? "nicht verbunden" : ((std::isnan(ts) || ts < 0 || ts > 2) ? "unbekannt" : TN[(int) ts]));
+          const bool kf[4] = {id(p_kal_fehlt_k1).state, id(p_kal_fehlt_k2).state, id(p_kal_fehlt_k3).state, id(p_kal_fehlt_k4).state};
+          snprintf(tt, sizeof(tt), "Geschwindigkeit: %s%s",
+                   !verb ? "nicht verbunden" : ((std::isnan(ts) || ts < 0 || ts > 2) ? "unbekannt" : TN[(int) ts]),
+                   verb && kf[(k - 1) & 3] ? " (nicht kalibriert)" : "");
           bedienung::setze_text(id(lbl_menue_tempo), tt);
       - lvgl.page.show: seite_kanal_menue
 

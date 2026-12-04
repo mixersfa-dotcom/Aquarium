@@ -521,6 +521,22 @@ binary_sensor:
     provider: aquarium-dosierpumpe
     remote_id: aktiv_bs_k1
   - platform: packet_transport
+    id: p_kal_fehlt_k1
+    provider: aquarium-dosierpumpe
+    remote_id: kal_fehlt_bs_k1
+  - platform: packet_transport
+    id: p_kal_fehlt_k2
+    provider: aquarium-dosierpumpe
+    remote_id: kal_fehlt_bs_k2
+  - platform: packet_transport
+    id: p_kal_fehlt_k3
+    provider: aquarium-dosierpumpe
+    remote_id: kal_fehlt_bs_k3
+  - platform: packet_transport
+    id: p_kal_fehlt_k4
+    provider: aquarium-dosierpumpe
+    remote_id: kal_fehlt_bs_k4
+  - platform: packet_transport
     id: p_ueber_max_k1
     provider: aquarium-dosierpumpe
     remote_id: ueber_max_bs_k1
