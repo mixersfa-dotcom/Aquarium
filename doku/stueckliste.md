@@ -7,6 +7,11 @@ Status: **vorhanden** = laut Nutzer schon da · **bestellt** = unterwegs ·
 **kaufen** = fehlt noch · **prüfen** = unklar, ob schon da ·
 **offen** = Bauteil noch nicht festgelegt, Nutzer fragen.
 
+Excel-Fassung pro Gerät: `doku/stueckliste-dosierpumpe.xlsx` und
+`doku/stueckliste-lichtsteuerung.xlsx`, mit Spalten für Preis und Erledigt.
+Sie entstehen aus dieser Datei: nach jeder Änderung hier
+`python doku/stueckliste_excel_erzeugen.py` ausführen.
+
 ## Touch-Display
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
