@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Aquarium – Dosierung</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,a{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 480px; height: 320px; box-sizing: border-box; padding: 12px 14px; background: #0E1418; color: #E6EDF0; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px">
+  <div style="height: 36px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 6px">
+      <a href="Main.dc.html" aria-label="Zurück zur Übersicht" style="width: 44px; height: 36px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: #E6EDF0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </a>
+      <span style="font-size: 17px; font-weight: 600">Dosierung</span>
+    </div>
+    <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: {{accent}}">
+      <span style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>
+      Automatik
+    </span>
+  </div>
+
+  <div style="height: 64px; box-sizing: border-box; background: #161E23; border-radius: 14px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 12px; color: #9AABB3">Nächste Dosis</span>
+      <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 26px; font-weight: 600; letter-spacing: -0.02em">09:00</span><span style="font-size: 13px; color: #9AABB3">morgen · 3 Kanäle</span></span>
+    </div>
+    <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8FA0A8">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+      heute 09:00 dosiert
+    </span>
+  </div>
+
+  <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: center">
+    <button type="button" aria-pressed="true" style="height: 58px; border: 1px solid #2A3741; background: #161E23; color: #E6EDF0; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: left">
+      <span style="display: flex; justify-content: space-between; align-items: center">
+        <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 13px; font-weight: 500; color: #E6EDF0">Kanal 1</span><span style="font-size: 11px; color: #8FA0A8">09:00 · 5 ml</span></span>
+        <span style="width: 28px; height: 16px; border-radius: 8px; background: {{accent}}; position: relative; flex-shrink: 0"><span style="position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #0E1418"></span></span>
+      </span>
+      <span style="display: flex; align-items: center; gap: 8px">
+        <span style="flex-grow: 1; height: 4px; border-radius: 2px; background: #25313A"><span style="display: block; width: 62%; height: 4px; border-radius: 2px; background: {{accent}}"></span></span>
+        <span style="font-size: 11px; color: #8FA0A8; width: 30px; text-align: right">62 %</span>
+      </span>
+    </button>
+    <button type="button" aria-pressed="true" style="height: 58px; border: 1px solid #2A3741; background: #161E23; color: #E6EDF0; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: left">
+      <span style="display: flex; justify-content: space-between; align-items: center">
+        <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 13px; font-weight: 500; color: #E6EDF0">Kanal 2</span><span style="font-size: 11px; color: #8FA0A8">09:00 · 3 ml</span></span>
+        <span style="width: 28px; height: 16px; border-radius: 8px; background: {{accent}}; position: relative; flex-shrink: 0"><span style="position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #0E1418"></span></span>
+      </span>
+      <span style="display: flex; align-items: center; gap: 8px">
+        <span style="flex-grow: 1; height: 4px; border-radius: 2px; background: #25313A"><span style="display: block; width: 48%; height: 4px; border-radius: 2px; background: {{accent}}"></span></span>
+        <span style="font-size: 11px; color: #8FA0A8; width: 30px; text-align: right">48 %</span>
+      </span>
+    </button>
+    <button type="button" aria-pressed="true" style="height: 58px; border: 1px solid #2A3741; background: #161E23; color: #E6EDF0; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: left">
+      <span style="display: flex; justify-content: space-between; align-items: center">
+        <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 13px; font-weight: 500; color: #E6EDF0">Kanal 3</span><span style="font-size: 11px; color: #8FA0A8">09:00 · 2 ml</span></span>
+        <span style="width: 28px; height: 16px; border-radius: 8px; background: {{accent}}; position: relative; flex-shrink: 0"><span style="position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #0E1418"></span></span>
+      </span>
+      <span style="display: flex; align-items: center; gap: 8px">
+        <span style="flex-grow: 1; height: 4px; border-radius: 2px; background: #25313A"><span style="display: block; width: 14%; height: 4px; border-radius: 2px; background: #E0A458"></span></span>
+        <span style="font-size: 11px; color: #E0A458; width: 30px; text-align: right">14 %</span>
+      </span>
+    </button>
+    <button type="button" aria-pressed="false" style="height: 58px; border: 1px solid #2A3741; background: transparent; color: #E6EDF0; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: left">
+      <span style="display: flex; justify-content: space-between; align-items: center">
+        <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 13px; font-weight: 500; color: #9AABB3">Kanal 4</span><span style="font-size: 11px; color: #8FA0A8">deaktiviert</span></span>
+        <span style="width: 28px; height: 16px; border-radius: 8px; background: #2A3741; position: relative; flex-shrink: 0"><span style="position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #8FA0A8"></span></span>
+      </span>
+      <span style="display: flex; align-items: center; gap: 8px">
+        <span style="flex-grow: 1; height: 4px; border-radius: 2px; background: #25313A"><span style="display: block; width: 80%; height: 4px; border-radius: 2px; background: #3A4A55"></span></span>
+        <span style="font-size: 11px; color: #8FA0A8; width: 30px; text-align: right">80 %</span>
+      </span>
+    </button>
+  </div>
+
+  <div style="height: 48px; display: flex; gap: 8px">
+    <button type="button" style="flex-grow: 1; height: 48px; border: 1px solid #2A3741; background: transparent; color: #E6EDF0; border-radius: 12px; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 7v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7M9 11h6"/></svg>
+      Vorrat aufgefüllt
+    </button>
+    <button type="button" style="flex-grow: 1; height: 48px; border: none; background: {{accent}}; color: #0E1418; border-radius: 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
+      Jetzt dosieren
+    </button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FC4B8","options":["#5FC4B8","#6FA8DC","#8BC48A","#E0A458"]},"$preview":{"width":480,"height":320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#5FC4B8' };
+  }
+}
+</script>
+</body>
+</html>

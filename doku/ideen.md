@@ -21,3 +21,9 @@ ist beschlossen oder gebaut. Offene Punkte stehen jeweils dabei.
 | ☐ | Fütterungspause-Button am Touch-Display | Display | Offen: Was pausiert? Dosierung, Licht oder eine Strömungs-/Filterpumpe (die es im Projekt noch nicht gibt), und wie lange. |
 | ☐ | Dosier-Log auf der microSD-Karte | Display (hat den SD-Slot) | Die Pumpe meldet jede Gabe per ESP-NOW, das Display schreibt sie mit Zeit auf die Karte. `packet_transport` kann keine Texte, also eigene kleine Meldung nötig. Pins vorhanden (CS IO5, SPI 18/19/23). |
 | ☐ | Warnton über den Lautsprecherausgang | Display (FM8002E, DAC IO26) | Lautsprecher (8 Ω, bis 1,5 W) muss angeschlossen werden. Sinnvoll für Not-Aus, Temperatur- und Füllstandsalarm. Offen: Nachtruhe (stumm zu bestimmten Zeiten?). |
+
+## Display-Entwurf „Testbildschirm“ (2026-12-01)
+
+Neuer Oberflächen-Entwurf mit sechs Bildschirmen (Übersicht, Licht,
+Fütterungspause, Nachtmodus, Alarm, Dosierung mit 4 Kanälen). **Nur Entwurf,
+noch nicht umsetzen.** Dateien und offene Punkte: `doku/entwurf-testbildschirm/`.
