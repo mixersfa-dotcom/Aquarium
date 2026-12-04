@@ -52,3 +52,4 @@ packages:
   einstellungen: !include packages/display43b/einstellungen.yaml
   funk: !include packages/display43b/funk.yaml
   oberflaeche: !include packages/display43b/oberflaeche.yaml
+  speicher_diagnose: !include packages/speicher_diagnose.yaml

@@ -1,6 +1,6 @@
 # Stückliste
 
-Stand: 2026-12-01. Grundlage sind `doku/verkabelung-dosierpumpe.md` und die
+Stand: 2026-12-03. Grundlage sind `doku/verkabelung-dosierpumpe.md` und die
 Festlegungen in der CLAUDE.md.
 
 Status: **vorhanden** = laut Nutzer schon da · **bestellt** = unterwegs ·
@@ -94,7 +94,9 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ☐ | 1 | Pumpenschlauch | Silikon oder chemikalienbeständig (z. B. PharMed), passend zum Pumpenkopf | Förderschlauch | prüfen |
 | ☐ | 1 | Ersatzschlauch | wie oben | Schlauchwechsel (Erinnerung nach 90 Tagen) | kaufen |
 | ☐ | 1 | Zuleitungsschlauch | z. B. 4/6 mm, säurebeständig | Vorratsbehälter → Pumpe → Aquarium | prüfen |
-| ☐ | 4 | Vorratsbehälter | mit Deckel und Schlauchdurchführung | Düngerlösungen | prüfen |
+| ☐ | 4 | Vorratsbehälter | Originalflaschen der Dünger; Schlauch von oben durch den Deckel, kleine Belüftungsöffnung im Deckel (Entscheidung 2026-12-03) | Düngerlösungen | vorhanden (Dünger), Deckel bohren |
+| ☐ | 4 | Schlauchgewicht | klein, chemikalienbeständig (z. B. Edelstahl oder Glas), passend zum Schlauch 6×4 mm | hält das Schlauchende am Flaschenboden | kaufen |
+| ☐ | 1 | Luft-im-Schlauch-Sensor (Test) | DFRobot SEN0370 (XKC-Y26A-V), kapazitive Klemme, Schlauch 6–10 mm außen, digital, 3,3 V | erst ein Stück testen, bei Erfolg 4 Stück (einer pro Kanal) | kaufen |
 | ☐ | 1 | Halter für die Schlauchenden | am Beckenrand, über dem Wasser | kein Zurücklaufen | kaufen |
 | ☐ | 1 | Messzylinder | 10 ml oder 25 ml, mit 0,1-ml-Teilung | Kalibrierung | kaufen |
 

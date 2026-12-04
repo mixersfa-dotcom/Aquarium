@@ -38,6 +38,8 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
    - Firmware `touch-display-43b.yaml` (kompiliert, nicht am Gerät getestet). Aufbau: `packages/display43b/` mit `hardware.yaml`, `einstellungen.yaml`, `funk.yaml`, `oberflaeche.yaml`, Logik in `include/bedienung.h`. Stil laut Vorschau: dunkel, Karten, Türkis als Akzent. Gleicher Gerätename `aquarium-display` wie das alte Display: es darf nur eines laufen.
    - Hilfeseite (Fragezeichen oben rechts): QR-Code auf `doku/anleitung.md` (Adresse in der Substitution `hilfe_url`) und Kurzanleitung. Die Anleitung bei Änderungen an der Bedienung mitpflegen.
    - SD-Karte wird nicht gebraucht (Einstellungen im Flash).
+   - SD-Karte bleibt vorerst ungenutzt (bestätigt 2026-12-03). Vor einer Nutzung prüfen, ob eine SD-Komponente beim 4.3B mit dem CS über den IO-Expander (EXIO4) funktioniert. ESPHome hat keine offizielle SD-Komponente.
+   - **Speicher-Diagnose (2026-12-03):** `packages/speicher_diagnose.yaml` (freier Speicher, größter freier Block, Minimum seit Start) ist in beide Display-Varianten eingebunden.
    - Bildschirm geht nach einstellbarer Zeit aus (Hintergrundbeleuchtung nur an/aus). Die erste Berührung weckt nur, außer auf der Stelle des Not-Aus-Knopfs: dort löst sie den Not-Aus sofort aus.
    - Symbolschrift `fonts/materialdesignicons-webfont.ttf` liegt im Projekt (Lizenz daneben), weil GitHub-Downloads beim Bauen in der Cloud gesperrt sind.
    - Bisher: **LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (`touch-display.yaml`). Bleibt lauffähig, bis das neue Display läuft.
@@ -90,6 +92,8 @@ Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbst
   - Kopplung: automatisch über den Gerätenamen im Paketkopf (`include/funk.h`, Namespace `kopplung`). Beim Nachbau werden keine MAC-Adressen eingetragen. Die MACs stehen auf dem Display unter Optionen > Geräte und Funk und an der Pumpe als Diagnose-Entitäten.
   - Umsetzung: ESPHome `espnow` + `packet_transport` (Broadcast, verschlüsselt mit `espnow_schluessel` aus secrets.yaml, Rolling Code, Ping-Pong als Verbindungsstatus). Not-Aus und Freigabe vom Display gehen als **steigende Zähler** an die Pumpe, nie als Ein/Aus-Zustand. Das Display zeigt den Not-Aus-Zustand, den die Pumpe meldet. Texte (Lösungsnamen, Wetterort) kann `packet_transport` nicht übertragen. Die Lösungsnamen liegen deshalb weiter auf dem Display.
 - Schnittstelle nach außen: ESPHome-native API. Alle Sollwerte, Zähler und Schalter erscheinen in Home Assistant als Entitäten. MQTT ist optional und kommt später dazu, falls nötig.
+- **Display als Zentrale (festgelegt 2026-12-02):** Das Display ist die zentrale Stelle für Eingaben. Es überträgt alle Werte per ESP-NOW an die zuständigen Geräte und sammelt deren Status ein. Sollwerte und Alarmgrenzen liegen auf dem Display und zusätzlich in den jeweiligen Geräten, das Display ist die führende Stelle. Jedes Gerät läuft mit den gespeicherten Werten weiter, wenn das Display ausfällt. Harte Sicherheitsgrenzen setzt immer das jeweilige Gerät selbst durch.
+- **Kein HTTP zwischen den Geräten (2026-12-03):** Eine Übertragung per HTTP mit Passwort pro Gerät wurde verworfen. Untereinander nur ESP-NOW (Rückfall RS485).
 - Wetterdaten holt das Lichtgerät selbst per HTTP von einem Dienst ohne API-Schlüssel (z. B. Open-Meteo). Der Ort ist einstellbar.
 - Home Assistant ist für Claude noch nicht erreichbar. Entitäten und Konfiguration daher so bauen, dass sie ohne Zugriff getestet werden können.
 
@@ -104,6 +108,11 @@ Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbst
   - Süßwasser: Assistent fragt Netto-Wassermenge, Empfehlung und Gaben pro Tag. Die Empfehlung bezieht sich auf **1 l, eine frei wählbare Menge (z. B. 33 l, Start 10 l) oder 100 l**. Die Obergrenze wird nur nach Rückfrage angehoben.
   - Beide Assistenten fragen außerdem das **Zeitfenster** (erste und letzte Gabe, in 30-Minuten-Schritten). Die Gaben werden gleichmäßig dazwischen verteilt, bei 1 Gabe gibt es nur eine Uhrzeit.
   - Seewasser: keine Wassermenge und keine Empfehlung. Der Assistent fragt die **Tagesmenge direkt** und die Gaben pro Tag. Die **Obergrenze wird automatisch auf die Tagesmenge gesetzt** (Entscheidung des Nutzers). Sie schützt damit weiter vor Fehlern im Zeitplan, nicht aber vor einer falsch eingegebenen Tagesmenge. Die Zusammenfassung fragt deshalb „Ist die Menge richtig?“.
+- **Einzelgabe und Dosierzeit relativ zu Licht-an (festgelegt 2026-12-03):** Pro Kanal ist eine Einzelgabe möglich (1 Gabe pro Tag, die ganze Tagesmenge auf einmal). Statt einer festen Uhrzeit kann die Gabe relativ zu Licht-an liegen, z. B. „10 Minuten vor Licht-an“, und folgt dann automatisch der Licht-an-Zeit der Lichtsteuerung.
+  - **Licht-an** = Beginn des Sonnenaufgangs, also der Moment, in dem der erste Lichtkanal über 0 % geht (nicht das Erreichen der vollen Helligkeit).
+  - Anlass: MasterLine Carbo. Laut Etikett „darf nur täglich dosiert werden, vor Einschalten des Lichts“. Dieser Kanal bekommt eine Einzelgabe 10 Minuten vor Licht-an.
+  - Die Pumpe merkt sich die zuletzt bekannte Licht-an-Zeit im Flash und dosiert danach weiter, wenn Display oder Lichtsteuerung ausfallen.
+  - Wird die Licht-an-Zeit verschoben, nachdem die Gabe des Tages schon gelaufen ist, gibt es keine zweite Gabe. „Heute gedosiert“ und die harte Obergrenze gelten unverändert.
 - **Kanal ein/aus am Display:** Kanal-Menü > „Kanal deaktivieren“ wirkt sofort. „Kanal aktivieren“ nur nach Rückfrage.
 - **Kanalfarben am Display:** Kanal 1 Hellblau, 2 Violett, 3 Türkis, 4 Pink. Deaktivierte Kanäle erscheinen abgeschwächt.
 - **Kalibrierung (festgelegt):** Pro Kanal ein Testlauf, der laut aktuellem Kalibrierwert z. B. 10 ml fördert. Der Nutzer misst die echte Menge und gibt sie ein, daraus wird „Schritte pro ml“ neu berechnet.
@@ -120,6 +129,10 @@ Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbst
 - Dosieren nur bei gültiger Uhrzeit: per NTP synchronisiert **oder** aus dem RTC-Modul DS3231. Eine RTC-Zeit gilt nur als gültig, wenn sie plausibel ist (Jahr ≥ 2026). Damit ist ausgeschlossen, dass ein frisch eingesetztes RTC ohne gestellte Uhr oder eines mit leerer Batterie auf eine Zeit wie 2000-01-01 springt und zur falschen Zeit dosiert. Ohne NTP und ohne gültige RTC-Zeit wird nicht dosiert.
 - Manuelles Füllen/Ansaugen ist auch ohne gültige Uhrzeit erlaubt, weil es ein bewusster Handgriff ist und nicht zur Tagesmenge zählt.
 - Pro Kanal eine Kalibrierung (Schritte pro ml), damit die Mengen stimmen.
+- **Dünger-Behälter (festgelegt 2026-12-03):** Originalflaschen der Dünger (z. B. Aqua Rebell Makro Basic NPK, MasterLine Carbo 1000 ml, weiß und undurchsichtig). Der Ansaugschlauch (Silikon 6×4 mm) geht von oben durch den Deckel, ein Gewicht hält das Ende am Flaschenboden. Der Deckel braucht eine kleine Belüftungsöffnung.
+- **Restmengen-Zähler (geplant, noch nicht gebaut):** Restmenge pro Kanal aus der geförderten Menge berechnet. Beim Flaschenwechsel wird die Füllmenge eingegeben bzw. quittiert. Vorwarnung, wenn die Restmenge nur noch für 10 Tage reicht (Restmenge geteilt durch Tagesmenge).
+- **Luft-im-Schlauch-Sensor (geplant, noch nicht gebaut):** pro Kanal ein Sensor am Ansaugschlauch zwischen Deckel und Pumpe. Meldet er beim Dosieren Luft (Flasche leer oder Schlauch herausgerutscht), stoppt die Pumpe den Kanal und sendet selbst einen ntfy-Alarm. Erster Test mit **DFRobot SEN0370 (XKC-Y26A-V)**, kapazitive Klemme für 6–10 mm Außendurchmesser, digitaler Ausgang, 3,3 V. Erst mit Wasser und echtem Dünger testen, dann einbauen. Plan B: Kupferfolien-Elektroden an ESP32-Touch-Pins. Braucht 4 digitale Eingänge an der Pumpe (wenige Pins frei, ggf. I²C-Pin-Erweiterung).
+- **Dünger-Datenbank (geplant, noch nicht gebaut):** feste Tabelle in der Display-Firmware (beide Varianten) mit Dünger, Hersteller, Art, Dosierempfehlung laut Hersteller und Zeitregel (z. B. „Einzelgabe 10 Minuten vor Licht-an“). Werte sind nur Vorschläge, nur aus Etikett oder Herstellerangabe. Die Tagesmenge bestätigt der Nutzer, die harten Grenzen gelten immer.
 - **Verpasste Gaben (festgelegt am 2026-11-29):** Eine verpasste Gabe wird nicht zu ihrer eigentlichen Zeit nachgeholt, sondern zur **letzten Gabe des Tages addiert**. Die letzte Gabe ist damit immer „Tagesmenge X minus heute gedosiert“ (deckt auch die Rundungsreste ab), begrenzt durch die harte Obergrenze. Ist die Zeit der letzten Gabe schon vorbei, wenn das Gerät wieder läuft, wird der **Rest verworfen**. Am nächsten Tag beginnt alles neu, es wird nichts übertragen.
 
 ## Lichtlogik
@@ -129,6 +142,25 @@ Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbst
 - **Mondlicht (2026-12-01):** Ein Kanal kann als Mondkanal gewählt werden. Nachts leuchtet er nach der Mondphase (aus dem Datum berechnet, weltweit gleich; Wolken dimmen mit) oder mit fester Stärke. Optional läuft er tagsüber im normalen Tagesverlauf mit. Übergang weich mit der Tageskurve. Einstellbar am Display (Seite „Mondlicht“, Übernahme per Zähler wie bei den Kanälen) und in Home Assistant.
 - Wetter (z. B. Bewölkung) dimmt das Licht, ohne die Kanalverhältnisse zu zerstören.
 - Bei Ausfall der Wetterdaten wird auf einen festen Standard-Tagesverlauf zurückgefallen.
+
+## App (festgelegt 2026-12-02, noch nicht gebaut)
+
+- **Flutter**, zwingend eine gemeinsame Codebasis für Android und iPhone. **Zuerst nur Android**, die iPhone-Version ist zurückgestellt (braucht Mac mit Xcode oder Cloud-Build und ein Apple-Entwicklerkonto; der Entwicklungsrechner läuft mit Windows).
+- **Nur im Heimnetz**, kein Zugriff von unterwegs.
+- Die App spricht **nur mit dem Display** (Zentrale), nicht mit Pumpe oder Lichtsteuerung, und nicht über Home Assistant. Sie schreibt Werte an das Display und liest alle Statuswerte über das Display.
+- **Schnittstelle: ESPHome-Web-Server** am Display (Version 3) mit Anmeldung Art **`digest`**, Live-Updates über `/events`. Benutzer und Passwort nur in `secrets.yaml` (`web_benutzer`, `web_passwort`). Der Web-Server wird erst mit dem Bau der App ergänzt, dann in **beiden** Display-Varianten. Verworfen: native API (keine Dart-/Flutter-Bibliothek gefunden), MQTT (braucht Broker).
+- **Gerätesuche:** mDNS (`aquarium-display.local`), Rückfall manuelle Eingabe der Adresse. Feste Adressen im Router.
+- Die App steuert alles: Wetterort (schreibt den Ortsnamen ins Textfeld am Display, das Display sucht und sendet die Koordinaten), alle 11 Lichtkanäle, alle 4 Dosierkanäle.
+- Die App kann keine Sicherheitsgrenze umgehen. Zahlenwerte der Dosierung haben Mindest- und Höchstwerte in der ESPHome-Konfiguration.
+
+## Alarme (festgelegt 2026-12-02/03, noch nicht gebaut)
+
+- **Benachrichtigung:** in der App und als Push über **ntfy**. **Jedes Gerät sendet seine Alarme selbst** per HTTPS an ntfy (nicht das Display), damit Alarme auch bei Display-Ausfall ankommen. Langer, zufälliger Themenname in `secrets.yaml`. Keine sensiblen Inhalte in den Meldungen.
+- **Normalität** = fester, einstellbarer Sollwert je Messgröße (kein gleitender Mittelwert).
+- **Temperatur:** Alarm bei 1,5 °C Abweichung vom Sollwert, keine Vorwarnung.
+- **Übrige Messgrößen:** Vorwarnung bei 10 % Abweichung, Alarm bei 15 %.
+- **Dünger-Behälter:** Vorwarnung, wenn die berechnete Restmenge nur noch für 10 Tage reicht. Alarm vom Luft-im-Schlauch-Sensor.
+- Die harten Sicherheitsgrenzen der Dosierung gelten unabhängig davon immer.
 
 ## Arbeitsweise
 

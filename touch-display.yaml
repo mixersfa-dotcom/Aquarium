@@ -40,6 +40,7 @@ esp32:
 
 packages:
   basis: !include packages/basis.yaml
+  speicher_diagnose: !include packages/speicher_diagnose.yaml
 
 globals:
   # Zeitpunkt der letzten Berührung (millis), für das Dimmen.

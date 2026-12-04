@@ -1,0 +1,20 @@
+# Speicher-Diagnose für das Touch-Display (beide Varianten).
+# Das Display ist die Zentrale: Anzeige, Funk zu Pumpe und Licht und später
+# die Schnittstelle für die App laufen gleichzeitig. Diese Sensoren zeigen
+# früh, ob der Arbeitsspeicher reicht. Besonders wichtig beim E32R40T, das
+# kein PSRAM hat. (Entscheidung vom 2026-12-03)
+
+debug:
+  update_interval: 30s
+
+sensor:
+  - platform: debug
+    free:
+      name: "Freier Speicher"
+      entity_category: diagnostic
+    block:
+      name: "Größter freier Speicherblock"
+      entity_category: diagnostic
+    min_free:
+      name: "Freier Speicher Minimum seit Start"
+      entity_category: diagnostic
