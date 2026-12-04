@@ -15,6 +15,11 @@
 //    Flash steht. Ein Stromausfall mitten in der Gabe führt so höchstens zu
 //    weniger, nie zu mehr als der Tagesmenge.
 //  - Immer nur ein Kanal gleichzeitig.
+//  - Restmenge je Kanal (Flasche): jede geförderte Menge wird abgezogen
+//    (Gaben, Füllen, Ansaugen, Kalibrierlauf). Sie ist eine Schätzung und
+//    sperrt das Dosieren nicht. "Flasche gewechselt" setzt sie auf die Füllmenge.
+//  - Ansaugen nach dem Flaschenwechsel: läuft schnell, bis "Stopp" kommt,
+//    höchstens die eingestellte Zeit. Zählt nicht zur Tagesmenge.
 //  - Kalibrierung je Geschwindigkeit: Jede Stufe (langsam, mittel, schnell)
 //    hat ihren eigenen Wert "Schritte pro ml". Ein Wechsel zu einer Stufe, die
 //    schon kalibriert ist, braucht keine neue Kalibrierung. Ohne Wert für die
@@ -42,7 +47,8 @@ static const int MIN_JAHR = 2026;            // ältere Uhrzeit gilt als ungült
 static const uint32_t FLASH_WARTEZEIT_MS = 3000;  // > flash_write_interval
 static const float KAL_START = 1000.0f;      // Startwert für Füllen/Kalibrierlauf ohne Kalibrierung
 
-enum Art : int { ART_DOSIS = 0, ART_FUELLEN = 1, ART_KALIBRIEREN = 2 };
+enum Art : int { ART_DOSIS = 0, ART_FUELLEN = 1, ART_KALIBRIEREN = 2, ART_ANSAUGEN = 3 };
+static const char *const ART_NAME[4] = {"Dosis", "Füllen", "Kalibrierlauf", "Ansaugen"};
 enum Phase : int { PHASE_LEER = 0, PHASE_WARTEN = 1, PHASE_LAEUFT = 2 };
 
 // Verweise auf die ESPHome-Objekte eines Kanals (in on_boot gesetzt).
@@ -61,6 +67,7 @@ struct Kanal {
   esphome::select::Select *zeitart = nullptr;     // 0 = Uhrzeit, 1 = vor Licht-an
   esphome::number::Number *vorlauf = nullptr;     // Minuten vor Licht-an
   esphome::select::Select *tempo = nullptr;       // 0 = langsam, 1 = mittel, 2 = schnell
+  float *rest = nullptr;                          // Restmenge in der Flasche (ml), < 0 = unbekannt
 };
 
 // Dosiergeschwindigkeit in Mikroschritten pro Sekunde (16 Mikroschritte,
@@ -121,6 +128,7 @@ struct Lauf {
   float geschw = 2000.0f; // Geschwindigkeit dieses Laufs (Schritte/s)
   int stufe = 2;          // Geschwindigkeitsstufe dieses Laufs
   float kal = KAL_START;  // Schritte pro ml dieses Laufs
+  uint32_t limit_ms = 0;  // Ansaugen: höchstens so lange (ms)
 };
 inline Lauf lauf;
 
@@ -193,10 +201,93 @@ inline bool lauf_vorbereiten(int k, int art, float ml) {
   lauf.kal = kal;
   lauf.phase = PHASE_WARTEN;
   lauf.t0 = esphome::millis();
-  static const char *const ARTEN[3] = {"Dosis", "Füllen", "Kalibrierlauf"};
-  ESP_LOGI("dosierung", "Kanal %d: %s %.2f ml (%ld Schritte) vorbereitet", k + 1, ARTEN[art], ml,
+  ESP_LOGI("dosierung", "Kanal %d: %s %.2f ml (%ld Schritte) vorbereitet", k + 1, ART_NAME[art], ml,
            (long) lauf.schritte);
   return true;
+}
+
+// Restmenge um die geförderte Menge verringern (nur wenn sie bekannt ist).
+inline void rest_abziehen(int k, float ml) {
+  if (k < 0 || k >= KANAELE || kanal[k].rest == nullptr || std::isnan(ml) || ml <= 0.0f) return;
+  float &r = *kanal[k].rest;
+  if (std::isnan(r) || r < 0.0f) return;
+  r = std::max(0.0f, r - ml);
+}
+
+// Ansaugen vorbereiten: schnell, höchstens "sekunden". Die Menge ist erst am
+// Ende bekannt (geförderte Schritte geteilt durch die Kalibrierung).
+inline bool ansaugen_vorbereiten(int k, float sekunden) {
+  if (k < 0 || k >= KANAELE || lauf.kanal >= 0) return false;
+  Kanal &c = kanal[k];
+  if (std::isnan(sekunden) || sekunden < 1.0f) return false;
+  float kal = kal_wert(c, 2);
+  if (kal <= 0.0f) {
+    kal = KAL_START;
+    for (int s : {1, 0})
+      if (kal_wert(c, s) > 0.0f) { kal = kal_wert(c, s); break; }
+  }
+  lauf = Lauf();
+  lauf.kanal = k;
+  lauf.art = ART_ANSAUGEN;
+  lauf.stufe = 2;
+  lauf.kal = kal;
+  lauf.limit_ms = (uint32_t) (sekunden * 1000.0f);
+  lauf.schritte = (int32_t) (TEMPO_SCHRITTE[2] * (sekunden + 2.0f));   // Ziel liegt hinter der Zeitgrenze
+  lauf.ml = (float) lauf.schritte / kal;
+  lauf.phase = PHASE_WARTEN;
+  lauf.t0 = esphome::millis();
+  ESP_LOGI("dosierung", "Kanal %d: Ansaugen vorbereitet, höchstens %.0f s", k + 1, sekunden);
+  return true;
+}
+
+// Ansaugen anhalten (Taste "Stopp"). Vor dem Start wird nur abgebrochen.
+inline void ansaugen_stoppen(int k) {
+  if (lauf.kanal != k || lauf.art != ART_ANSAUGEN) return;
+  if (lauf.phase == PHASE_WARTEN) {
+    ESP_LOGI("dosierung", "Kanal %d: Ansaugen vor dem Start abgebrochen", k + 1);
+    lauf = Lauf();
+    return;
+  }
+  Kanal &c = kanal[k];
+  c.motor->set_target(c.motor->current_position);   // bremst ab, Ende im Überwachungsintervall
+  ESP_LOGI("dosierung", "Kanal %d: Ansaugen gestoppt", k + 1);
+}
+
+// Gemessene Menge des letzten Kalibrierlaufs übernehmen. Gerechnet wird mit
+// dem Wert, mit dem der Lauf lief, gespeichert in genau dessen Stufe.
+// Gibt den neuen Wert zurück, 0 = abgelehnt.
+inline float kalibrierung_uebernehmen(int k, float gemessen) {
+  if (k < 0 || k >= KANAELE) return 0.0f;
+  // Untergrenze 0,5 ml: Der allererste Lauf mit dem Startwert fördert oft
+  // deutlich weniger als 10 ml. Dann einfach ein zweites Mal kalibrieren.
+  if (std::isnan(gemessen) || gemessen < 0.5f || gemessen > 50.0f) {
+    ESP_LOGW("sicherheit", "Kanal %d: gemessene Menge %.1f ml unplausibel (erlaubt 0,5 bis 50 ml)", k + 1, gemessen);
+    return 0.0f;
+  }
+  const int s = kal_lauf_stufe[k];
+  if (s < 0 || s > 2) {
+    ESP_LOGW("sicherheit", "Kanal %d: erst einen Kalibrierlauf machen, dann die gemessene Menge übernehmen", k + 1);
+    return 0.0f;
+  }
+  if (lauf.kanal == k) {
+    ESP_LOGW("sicherheit", "Kanal %d: Kalibrierlauf läuft noch, erst danach übernehmen", k + 1);
+    return 0.0f;
+  }
+  const float alt = kal_lauf_wert[k];
+  const float neu = roundf(alt * KALIBRIER_ML / gemessen);
+  *kanal[k].kal[s] = neu;
+  kal_lauf_stufe[k] = -1;
+  ESP_LOGW("sicherheit", "Kanal %d: Kalibrierung (%s) %.0f -> %.0f Schritte/ml (gemessen %.1f statt 10 ml)", k + 1,
+           TEMPO_NAME[s], alt, neu, gemessen);
+  return neu;
+}
+
+// Kanäle mit abgeschlossenem Kalibrierlauf, der noch übernommen werden kann (Bit k).
+inline int kal_bereit_maske() {
+  int m = 0;
+  for (int k = 0; k < KANAELE; k++)
+    if (kal_lauf_stufe[k] >= 0 && lauf.kanal != k) m |= 1 << k;
+  return m;
 }
 
 // Bisher geförderte Menge des laufenden Vorgangs.
@@ -219,6 +310,7 @@ inline void lauf_abbrechen(const char *grund) {
     if (nicht_gefoerdert > 0.0f) *c.heute -= nicht_gefoerdert;
     if (*c.heute < 0.0f) *c.heute = 0.0f;
   }
+  rest_abziehen(lauf.kanal, gefoerdert);
   ESP_LOGW("dosierung", "Kanal %d: Vorgang abgebrochen (%s), gefördert %.2f von %.2f ml", lauf.kanal + 1, grund,
            gefoerdert, lauf.ml);
   lauf = Lauf();

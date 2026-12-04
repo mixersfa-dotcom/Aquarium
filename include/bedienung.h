@@ -346,6 +346,49 @@ inline std::string bezug_waehlen(int i, const std::string &eingabe) {
   return e_vorgabe();
 }
 
+// ------------------------------------------------------------ Kalibrieren
+// Ablauf: Kalibrierlauf starten (die Pumpe fördert laut aktueller Kalibrierung
+// 10 ml in einen Messbecher), Menge ablesen, eingeben, übernehmen. Jede
+// Geschwindigkeit hat ihre eigene Kalibrierung.
+inline float k_gemessen = 10.0f;   // eingegebene gemessene Menge (ml)
+inline void kal_wert_aendern(float d) {
+  k_gemessen = std::max(0.5f, std::min(50.0f, roundf((k_gemessen + d) * 10.0f) / 10.0f));
+}
+inline const char *kal_status(bool verbunden, bool laeuft, bool bereit, bool kal_fehlt) {
+  if (!verbunden) return "Pumpe nicht verbunden";
+  if (laeuft) return "Kalibrierlauf läuft ...";
+  if (bereit) return "Menge im Messbecher ablesen, eingeben, übernehmen";
+  if (kal_fehlt) return "Nicht kalibriert: Messbecher drunter, Lauf starten";
+  return "Kalibriert. Zum Nachkalibrieren Lauf starten";
+}
+
+// ------------------------------------------------------------ Flasche und Ansaugen
+// Nach dem Flaschenwechsel: Füllmenge der neuen Flasche einstellen, "Flasche
+// gewechselt" tippen (Restmenge = Füllmenge), dann ansaugen, bis der Dünger am
+// Auslauf ankommt, und "Stopp" tippen. Die Pumpe hält spätestens nach der
+// eingestellten Zeit selbst an. Jede geförderte Menge wird von der Restmenge abgezogen.
+inline float f_menge = 1000.0f;    // Füllmenge der neuen Flasche (ml)
+inline void flasche_aendern(float d) { f_menge = std::max(10.0f, std::min(5000.0f, f_menge + d)); }
+// "Restmenge 640 ml, reicht noch 21 Tage"; warn = weniger als 10 Tage
+inline std::string rest_text(float rest, float tagesmenge, bool &warn) {
+  warn = false;
+  char t[80];
+  if (std::isnan(rest) || rest < 0) return "Restmenge unbekannt (noch keine Flasche eingetragen)";
+  if (std::isnan(tagesmenge) || tagesmenge <= 0.0f) {
+    snprintf(t, sizeof(t), "Restmenge %.0f ml", rest);
+    return t;
+  }
+  const int tage = (int) floorf(rest / tagesmenge);
+  warn = tage < 10;
+  snprintf(t, sizeof(t), "Restmenge %.0f ml, reicht noch %d %s", rest, tage, tage == 1 ? "Tag" : "Tage");
+  return t;
+}
+inline const char *ansaug_status(bool verbunden, bool laeuft) {
+  if (!verbunden) return "Pumpe nicht verbunden";
+  if (laeuft) return "Saugt an ... Stopp tippen, sobald Dünger am Auslauf ist";
+  return "Ansaugen: läuft bis Stopp, höchstens bis zur Zeitgrenze";
+}
+
 // Zeitfenster in 30-Minuten-Schritten.
 inline void zeit_erste(int r) {
   if (e_licht_aktiv()) {

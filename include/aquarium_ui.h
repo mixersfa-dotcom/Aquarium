@@ -342,9 +342,9 @@ inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eig
 // ------------------------------------------------------------ Kanal-Menü
 
 // Auswahl nach Antippen einer Kanalzeile auf der Dosierseite.
-static const int MENUE_N = 6;
-static const int MENUE_Y[MENUE_N] = {46, 90, 134, 178, 222, 266};
-static const int MENUE_H = 44;
+static const int MENUE_N = 7;
+static const int MENUE_Y[MENUE_N] = {44, 82, 120, 158, 196, 234, 272};
+static const int MENUE_H = 38;
 
 // Kopfzeile in Kanalfarbe mit Kanalnummer und Lösungsname.
 inline void kanal_kopf(Display &it, BaseFont *schrift, int kanal, const std::string &loesung, const char *zusatz) {
@@ -367,10 +367,10 @@ inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::st
   kanal_kopf(it, schrift, kanal, loesung, "");
   const char *schalter = !verbunden ? "Kanal ein/aus (nicht verbunden)" : (aktiv ? "Kanal deaktivieren" : "Kanal aktivieren");
   char tempo_t[48];
-  snprintf(tempo_t, sizeof(tempo_t), "Geschwindigkeit: %s%s", verbunden ? tempo_text(tempo) : "nicht verbunden",
-           verbunden && kal_fehlt ? " (nicht kalibriert)" : "");
+  snprintf(tempo_t, sizeof(tempo_t), "Tempo %s, kalibrieren%s", verbunden ? tempo_text(tempo) : "?",
+           verbunden && kal_fehlt ? " (fehlt)" : "");
   const char *const TEXTE[MENUE_N] = {"Dosierung einrichten", "Obergrenze ändern", schalter, tempo_t,
-                                      "Lösung umbenennen", "Zurück"};
+                                      "Flasche wechseln, ansaugen", "Lösung umbenennen", "Zurück"};
   for (int i = 0; i < MENUE_N; i++) {
     Color f = FARBE_TASTE;
     if (i == 0) f = FARBE_AKTIV;
@@ -381,10 +381,157 @@ inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::st
   }
 }
 
-// 0 = daneben, 1 = einrichten, 2 = Obergrenze, 3 = ein/aus, 4 = Geschwindigkeit, 5 = umbenennen, 6 = zurück
+// 0 = daneben, 1 = einrichten, 2 = Obergrenze, 3 = ein/aus, 4 = Geschwindigkeit und Kalibrieren,
+// 5 = Flasche und Ansaugen, 6 = umbenennen, 7 = zurück
 inline int kanal_menue_treffer(int y) {
   for (int i = 0; i < MENUE_N; i++)
     if (y >= MENUE_Y[i] && y < MENUE_Y[i] + MENUE_H) return i + 1;
+  return 0;
+}
+
+
+// ------------------------------------------------------------ Kalibrieren
+// Ablauf: Kalibrierlauf starten (die Pumpe fördert laut aktueller Kalibrierung
+// 10 ml in einen Messbecher), Menge ablesen, eingeben, übernehmen. Jede
+// Geschwindigkeit hat ihre eigene Kalibrierung.
+inline float k_gemessen = 10.0f;   // eingegebene gemessene Menge (ml)
+inline void kal_wert_aendern(float d) {
+  k_gemessen = std::max(0.5f, std::min(50.0f, roundf((k_gemessen + d) * 10.0f) / 10.0f));
+}
+inline const char *kal_status(bool verbunden, bool laeuft, bool bereit, bool kal_fehlt) {
+  if (!verbunden) return "Pumpe nicht verbunden";
+  if (laeuft) return "Kalibrierlauf läuft ...";
+  if (bereit) return "Menge im Messbecher ablesen, eingeben, übernehmen";
+  if (kal_fehlt) return "Nicht kalibriert: Messbecher drunter, Lauf starten";
+  return "Kalibriert. Zum Nachkalibrieren Lauf starten";
+}
+
+
+// ------------------------------------------------------------ Flasche und Ansaugen
+// Nach dem Flaschenwechsel: Füllmenge der neuen Flasche einstellen, "Flasche
+// gewechselt" tippen (Restmenge = Füllmenge), dann ansaugen, bis der Dünger am
+// Auslauf ankommt, und "Stopp" tippen. Die Pumpe hält spätestens nach der
+// eingestellten Zeit selbst an. Jede geförderte Menge wird von der Restmenge abgezogen.
+inline float f_menge = 1000.0f;    // Füllmenge der neuen Flasche (ml)
+inline void flasche_aendern(float d) { f_menge = std::max(10.0f, std::min(5000.0f, f_menge + d)); }
+// "Restmenge 640 ml, reicht noch 21 Tage"; warn = weniger als 10 Tage
+inline std::string rest_text(float rest, float tagesmenge, bool &warn) {
+  warn = false;
+  char t[80];
+  if (std::isnan(rest) || rest < 0) return "Restmenge unbekannt (noch keine Flasche eingetragen)";
+  if (std::isnan(tagesmenge) || tagesmenge <= 0.0f) {
+    snprintf(t, sizeof(t), "Restmenge %.0f ml", rest);
+    return t;
+  }
+  const int tage = (int) floorf(rest / tagesmenge);
+  warn = tage < 10;
+  snprintf(t, sizeof(t), "Restmenge %.0f ml, reicht noch %d %s", rest, tage, tage == 1 ? "Tag" : "Tage");
+  return t;
+}
+inline const char *ansaug_status(bool verbunden, bool laeuft) {
+  if (!verbunden) return "Pumpe nicht verbunden";
+  if (laeuft) return "Saugt an ... Stopp tippen, sobald Dünger am Auslauf ist";
+  return "Ansaugen: läuft bis Stopp, höchstens bis zur Zeitgrenze";
+}
+
+static const int KAL_TEMPO_Y = 46;
+static const int KAL_STATUS_Y = 96;
+static const int KAL_LAUF_Y = 124;
+static const int KAL_WERT_Y = 178;
+static const int KAL_UNTEN_Y = 242;
+static const int KAL_ZEILE_H = 44;
+static const int KAL_WERT_B = 70;
+static const int KAL_UNTEN_H = 60;
+inline int kal_wert_x(int i) {
+  static const int X[4] = {RAND, RAND + KAL_WERT_B + 6, BREITE - RAND - 2 * KAL_WERT_B - 6, BREITE - RAND - KAL_WERT_B};
+  return X[i];
+}
+
+static const int FL_REST_Y = 50;
+static const int FL_MENGE_Y = 78;
+static const int FL_WECHSEL_Y = 128;
+static const int FL_STATUS_Y = 178;
+static const int FL_ANSAUG_Y = 200;
+static const int FL_UNTEN_Y = 258;
+
+inline void flasche_seite(Display &it, BaseFont *schrift, int kanal, const std::string &loesung, bool verbunden,
+                          float rest, float tagesmenge, bool laeuft) {
+  it.fill(Color::BLACK);
+  kanal_kopf(it, schrift, kanal, loesung, " - Flasche");
+  bool warn = false;
+  const std::string r = rest_text(rest, tagesmenge, warn);
+  it.print(RAND, FL_REST_Y, schrift, warn ? FARBE_WARNUNG : Color::WHITE, TextAlign::TOP_LEFT, r.c_str());
+  static const char *const TX[4] = {"-100", "-10", "+10", "+100"};
+  for (int i = 0; i < 4; i++) {
+    it.filled_rectangle(kal_wert_x(i), FL_MENGE_Y, KAL_WERT_B, KAL_ZEILE_H, FARBE_TASTE);
+    it.print(kal_wert_x(i) + KAL_WERT_B / 2, FL_MENGE_Y + KAL_ZEILE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, TX[i]);
+  }
+  char t[64];
+  snprintf(t, sizeof(t), "%.0f ml", f_menge);
+  it.print(BREITE / 2, FL_MENGE_Y + KAL_ZEILE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, t);
+  snprintf(t, sizeof(t), "Neue Flasche eingesetzt (%.0f ml)", f_menge);
+  it.filled_rectangle(RAND, FL_WECHSEL_Y, BREITE - 2 * RAND, KAL_ZEILE_H - 4, FARBE_AKTIV);
+  it.print(BREITE / 2, FL_WECHSEL_Y + (KAL_ZEILE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, t);
+  it.print(RAND, FL_STATUS_Y, schrift, laeuft ? FARBE_OK : FARBE_GRAU, TextAlign::TOP_LEFT,
+           laeuft ? "Saugt an ... Stopp, sobald Dünger kommt" : "Ansaugen läuft bis Stopp (mit Zeitgrenze)");
+  const int b = (BREITE - 3 * RAND) / 2;
+  it.filled_rectangle(RAND, FL_ANSAUG_Y, b, 50, laeuft ? FARBE_TASTE : FARBE_TASTE_OK);
+  it.print(RAND + b / 2, FL_ANSAUG_Y + 25, schrift, Color::WHITE, TextAlign::CENTER, "Ansaugen starten");
+  it.filled_rectangle(2 * RAND + b, FL_ANSAUG_Y, b, 50, laeuft ? FARBE_TASTE_ABBRUCH : FARBE_TASTE);
+  it.print(2 * RAND + b + b / 2, FL_ANSAUG_Y + 25, schrift, Color::WHITE, TextAlign::CENTER, "Stopp");
+  it.filled_rectangle(RAND, FL_UNTEN_Y, BREITE - 2 * RAND, 50, FARBE_TASTE);
+  it.print(BREITE / 2, FL_UNTEN_Y + 25, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
+}
+
+// 0 = daneben, 1..4 = -100/-10/+10/+100, 5 = Flasche gewechselt, 6 = Ansaugen, 7 = Stopp, 8 = Zurück
+inline int flasche_treffer(int x, int y) {
+  if (y >= FL_MENGE_Y && y < FL_MENGE_Y + KAL_ZEILE_H)
+    for (int i = 0; i < 4; i++)
+      if (x >= kal_wert_x(i) && x < kal_wert_x(i) + KAL_WERT_B) return 1 + i;
+  if (y >= FL_WECHSEL_Y && y < FL_WECHSEL_Y + KAL_ZEILE_H) return 5;
+  if (y >= FL_ANSAUG_Y && y < FL_ANSAUG_Y + 50) return x < BREITE / 2 ? 6 : 7;
+  if (y >= FL_UNTEN_Y && y < FL_UNTEN_Y + 50) return 8;
+  return 0;
+}
+
+
+inline void kal_seite(Display &it, BaseFont *schrift, int kanal, const std::string &loesung, bool verbunden,
+                      float tempo, bool kal_fehlt, bool laeuft, bool bereit) {
+  it.fill(Color::BLACK);
+  kanal_kopf(it, schrift, kanal, loesung, " - Kalibrieren");
+  char t[64];
+  snprintf(t, sizeof(t), "Geschwindigkeit: %s%s", verbunden ? tempo_text(tempo) : "nicht verbunden",
+           verbunden && kal_fehlt ? " (nicht kalibriert)" : "");
+  it.filled_rectangle(RAND, KAL_TEMPO_Y, BREITE - 2 * RAND, KAL_ZEILE_H - 4,
+                      verbunden && kal_fehlt ? FARBE_WARNUNG : FARBE_TASTE);
+  it.print(BREITE / 2, KAL_TEMPO_Y + (KAL_ZEILE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, t);
+  it.print(RAND, KAL_STATUS_Y, schrift, bereit ? FARBE_OK : FARBE_GRAU, TextAlign::TOP_LEFT,
+           kal_status(verbunden, laeuft, bereit, kal_fehlt));
+  it.filled_rectangle(RAND, KAL_LAUF_Y, BREITE - 2 * RAND, KAL_ZEILE_H - 4, laeuft ? FARBE_TASTE : FARBE_AKTIV);
+  it.print(BREITE / 2, KAL_LAUF_Y + (KAL_ZEILE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER,
+           laeuft ? "Läuft ..." : "Kalibrierlauf starten (10 ml)");
+  static const char *const TX[4] = {"-1", "-0,1", "+0,1", "+1"};
+  for (int i = 0; i < 4; i++) {
+    it.filled_rectangle(kal_wert_x(i), KAL_WERT_Y, KAL_WERT_B, KAL_ZEILE_H, FARBE_TASTE);
+    it.print(kal_wert_x(i) + KAL_WERT_B / 2, KAL_WERT_Y + KAL_ZEILE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, TX[i]);
+  }
+  snprintf(t, sizeof(t), "%s ml", zahl_text(k_gemessen, 1).c_str());
+  it.print(BREITE / 2, KAL_WERT_Y + KAL_ZEILE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, t);
+  const int b = (BREITE - 3 * RAND) / 2;
+  it.filled_rectangle(RAND, KAL_UNTEN_Y, b, KAL_UNTEN_H, FARBE_TASTE);
+  it.print(RAND + b / 2, KAL_UNTEN_Y + KAL_UNTEN_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
+  it.filled_rectangle(2 * RAND + b, KAL_UNTEN_Y, b, KAL_UNTEN_H, bereit ? FARBE_TASTE_OK : FARBE_TASTE);
+  it.print(2 * RAND + b + b / 2, KAL_UNTEN_Y + KAL_UNTEN_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Übernehmen");
+}
+
+// 0 = daneben, 1 = Geschwindigkeit, 2 = Lauf starten, 3..6 = -1/-0,1/+0,1/+1, 7 = Zurück, 8 = Übernehmen
+inline int kal_treffer(int x, int y) {
+  if (y >= KAL_TEMPO_Y && y < KAL_TEMPO_Y + KAL_ZEILE_H) return 1;
+  if (y >= KAL_LAUF_Y && y < KAL_LAUF_Y + KAL_ZEILE_H) return 2;
+  if (y >= KAL_WERT_Y && y < KAL_WERT_Y + KAL_ZEILE_H)
+    for (int i = 0; i < 4; i++)
+      if (x >= kal_wert_x(i) && x < kal_wert_x(i) + KAL_WERT_B) return 3 + i;
+  if (y >= KAL_UNTEN_Y && y < KAL_UNTEN_Y + KAL_UNTEN_H) return x < BREITE / 2 ? 7 : 8;
   return 0;
 }
 

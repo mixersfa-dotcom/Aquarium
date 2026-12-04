@@ -15,7 +15,11 @@ Am echten Gerät kann das Bild leicht abweichen (z. B. Schriftbreite).
 | `display43b_mond.png` | Mondlicht |
 | `display43b_optionen.png` | Optionen |
 | `display43b_hilfe.png` | Hilfe mit QR-Code |
+| `display43b_kalibrieren.png` | Geschwindigkeit und Kalibrieren (Kanal-Menü) |
+| `display43b_flasche.png` | Flasche wechseln und ansaugen (Kanal-Menü) |
 | `e32r40t_start.png` | gleicher Stil auf dem bisherigen Display (480 × 320) |
+| `e32r40t_kalibrieren.png` | Geschwindigkeit und Kalibrieren auf dem E32R40T (480 × 320) |
+| `e32r40t_flasche.png` | Flasche wechseln und ansaugen auf dem E32R40T (480 × 320) |
 
 ## OLED der Dosierpumpe (128 × 64, zweifarbig gelb/blau)
 
@@ -37,5 +41,8 @@ gelb (Zustand, Uhrzeit), die unteren 48 blau (Kanäle).
 
 - Display: `quellen/start.html` und `quellen/seiten.html` im Browser öffnen
   (800 × 480, Bildschirmfoto).
+- Flasche: `quellen/flasche.html#b43` bzw. `#e32`, wie Kalibrieren.
+- Kalibrieren: `quellen/kalibrieren.html#b43` (800 × 480) und `#e32` (480 × 320),
+  z. B. mit Edge: `msedge --headless=new --screenshot=bild.png --window-size=800,480 <Datei>#b43`.
 - OLED: aus dem Projektordner `python doku/vorschau/quellen/oled.py`
   (braucht die Roboto-Schrift, die nach dem Kompilieren unter `.esphome/font/` liegt).

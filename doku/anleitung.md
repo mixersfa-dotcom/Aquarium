@@ -68,7 +68,21 @@ Eine Kanal-Karte antippen öffnet das Menü:
      Zeit folgt automatisch der Lichtsteuerung. Weiß die Pumpe die
      Licht-an-Zeit noch nicht, dosiert sie diesen Kanal nicht und zeigt
      „Licht-an unbekannt“.
-   - **Geschwindigkeit** (Kanal-Menü): jedes Antippen schaltet weiter
+   - **Flasche wechseln, ansaugen** (Kanal-Menü): Füllmenge der neuen
+     Flasche mit −100/−10/+10/+100 einstellen und „Neue Flasche eingesetzt“
+     tippen. Dann „Ansaugen starten“: Die Pumpe läuft schnell, bis du
+     „Stopp“ tippst, sobald Dünger am Auslauf ankommt, spätestens nach der
+     eingestellten Zeit (Start 60 s, in Home Assistant „Ansaugen höchstens“).
+     Die geförderte Menge zählt nicht zur Tagesmenge, wird aber von der
+     Restmenge abgezogen. Oben steht, wie lange die Flasche noch reicht. Ab
+     weniger als 10 Tagen erscheint der Text orange.
+   - **Kalibrieren** (Kanal-Menü > „Geschwindigkeit, kalibrieren“):
+     Messbecher unter den Auslauf stellen, „Kalibrierlauf starten (10 ml)“
+     tippen. Nach dem Lauf die Menge im Becher ablesen, mit −1/−0,1/+0,1/+1
+     einstellen und „Übernehmen“ tippen. Der Wert gilt für die gerade
+     gewählte Geschwindigkeit. Beim allerersten Mal kommt oft deutlich
+     weniger als 10 ml heraus, dann einfach ein zweites Mal kalibrieren.
+   - **Geschwindigkeit** (auf derselben Seite): jedes Antippen schaltet weiter
      zwischen langsam (7,5 U/min), mittel (18,75 U/min) und schnell
      (37,5 U/min). Gilt für Gaben, Füllen und Kalibrierlauf. Jede
      Geschwindigkeit hat ihre eigene Kalibrierung. Wechselst du zu einer

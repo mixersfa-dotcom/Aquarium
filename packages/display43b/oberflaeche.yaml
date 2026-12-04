@@ -499,12 +499,12 @@ lvgl:
             height: 384
             styles: st_karte
             scrollable: false
-            layout: { type: flex, flex_flow: column, flex_align_cross: center, pad_row: 10 }
+            layout: { type: flex, flex_flow: column, flex_align_cross: center, pad_row: 8 }
             widgets:
               - label: { id: lbl_menue_titel, text: "Kanal", text_font: f22 }
               - button:
                   width: 500
-                  height: 44
+                  height: 40
                   styles: st_taste_ok
                   on_click:
                     - lambda: |-
@@ -541,7 +541,7 @@ lvgl:
                     - label: { text: "Dosierung einrichten", align: center }
               - button:
                   width: 500
-                  height: 44
+                  height: 40
                   on_click:
                     - lambda: |-
                         const int k = id(menue_kanal) - 1;
@@ -554,7 +554,7 @@ lvgl:
               - button:
                   id: bt_menue_aktiv
                   width: 500
-                  height: 44
+                  height: 40
                   on_click:
                     - lambda: |-
                         using namespace bedienung;
@@ -570,28 +570,29 @@ lvgl:
                         }
                   widgets:
                     - label: { id: lbl_menue_aktiv, text: "Kanal deaktivieren", align: center }
-              # Geschwindigkeit: bei jedem Antippen eine Stufe weiter
+              # Geschwindigkeit und Kalibrieren (eigene Seite)
               - button:
                   width: 500
-                  height: 44
+                  height: 40
                   on_click:
-                    - lambda: |-
-                        if (!id(pumpe_verbunden).state) return;
-                        const int k = id(menue_kanal) - 1;
-                        const float tempo[4] = {id(p_tempo_k1).state, id(p_tempo_k2).state, id(p_tempo_k3).state, id(p_tempo_k4).state};
-                        const int alt = std::isnan(tempo[k]) ? 2 : (int) tempo[k];
-                        const int stufe = (alt + 1) % 3;
-                        id(tempo_senden).execute(k + 1, stufe);
-                        if (k == 0) id(p_tempo_k1).publish_state(stufe);
-                        if (k == 1) id(p_tempo_k2).publish_state(stufe);
-                        if (k == 2) id(p_tempo_k3).publish_state(stufe);
-                        if (k == 3) id(p_tempo_k4).publish_state(stufe);
-                    - script.execute: zeige_kanal_menue
+                    - lambda: bedienung::k_gemessen = 10.0f;
+                    - lvgl.page.show: seite_kalibrieren
                   widgets:
                     - label: { id: lbl_menue_tempo, text: "Geschwindigkeit", align: center }
+              # Flasche wechseln und ansaugen (eigene Seite)
               - button:
                   width: 500
-                  height: 44
+                  height: 40
+                  on_click:
+                    - lambda: |-
+                        const int k = id(menue_kanal) - 1;
+                        bedienung::f_menge = id(ew_flasche)[k] >= 10.0f ? id(ew_flasche)[k] : 1000.0f;
+                    - lvgl.page.show: seite_flasche
+                  widgets:
+                    - label: { text: "Flasche wechseln, ansaugen", align: center }
+              - button:
+                  width: 500
+                  height: 40
                   on_click:
                     - lambda: id(tastatur_ziel) = id(menue_kanal);
                     - script.execute: tastatur_oeffnen
@@ -599,11 +600,238 @@ lvgl:
                     - label: { text: "Lösung umbenennen", align: center }
               - button:
                   width: 500
-                  height: 44
+                  height: 40
                   on_click:
                     lvgl.page.show: seite_dosierung
                   widgets:
                     - label: { text: "Zurück", align: center }
+
+    # ---------------------------------------------------------- Flasche wechseln und ansaugen
+    - id: seite_flasche
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+        - script.execute: flasche_aktualisieren
+      widgets:
+        - obj:
+            align: center
+            y: 30
+            width: 720
+            height: 392
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { id: lbl_fl_titel, text: "", text_font: f22, x: 8, y: 4 }
+              - label: { id: lbl_fl_rest, text: "", x: 8, y: 48, width: 680, long_mode: wrap }
+              - label: { text: "Neue Flasche:", text_color: 0x8BA1B0, x: 8, y: 100 }
+              - button:
+                  x: 150
+                  y: 84
+                  width: 80
+                  height: 52
+                  on_click:
+                    - lambda: bedienung::flasche_aendern(-100.0f);
+                    - script.execute: flasche_aktualisieren
+                  widgets:
+                    - label: { text: "-100", text_font: f22, align: center }
+              - button:
+                  x: 236
+                  y: 84
+                  width: 80
+                  height: 52
+                  on_click:
+                    - lambda: bedienung::flasche_aendern(-10.0f);
+                    - script.execute: flasche_aktualisieren
+                  widgets:
+                    - label: { text: "-10", text_font: f22, align: center }
+              - label: { id: lbl_fl_menge, text: "1000 ml", text_font: f32b, x: 322, y: 92, width: 184, text_align: center }
+              - button:
+                  x: 510
+                  y: 84
+                  width: 80
+                  height: 52
+                  on_click:
+                    - lambda: bedienung::flasche_aendern(10.0f);
+                    - script.execute: flasche_aktualisieren
+                  widgets:
+                    - label: { text: "+10", text_font: f22, align: center }
+              - button:
+                  x: 596
+                  y: 84
+                  width: 80
+                  height: 52
+                  on_click:
+                    - lambda: bedienung::flasche_aendern(100.0f);
+                    - script.execute: flasche_aktualisieren
+                  widgets:
+                    - label: { text: "+100", text_font: f22, align: center }
+              - button:
+                  x: 8
+                  y: 148
+                  width: 672
+                  height: 52
+                  on_click:
+                    - lambda: |-
+                        if (!id(pumpe_verbunden).state) return;
+                        const int k = id(menue_kanal) - 1;
+                        id(ew_flasche)[k] = bedienung::f_menge;
+                        id(kal_senden).execute(k + 1, 10, bedienung::f_menge);
+                  widgets:
+                    - label: { id: lbl_fl_wechsel, text: "Neue Flasche eingesetzt", align: center }
+              - label: { id: lbl_fl_status, text: "", text_color: 0x8BA1B0, x: 8, y: 214, width: 680, long_mode: wrap }
+              - button:
+                  id: bt_fl_start
+                  x: 8
+                  y: 244
+                  width: 330
+                  height: 56
+                  styles: st_taste_ok
+                  on_click:
+                    - lambda: |-
+                        if (!id(pumpe_verbunden).state) return;
+                        id(kal_senden).execute(id(menue_kanal), 8, 0.0f);
+                  widgets:
+                    - label: { text: "Ansaugen starten", align: center }
+              - button:
+                  id: bt_fl_stopp
+                  x: 350
+                  y: 244
+                  width: 330
+                  height: 56
+                  on_click:
+                    - lambda: |-
+                        if (!id(pumpe_verbunden).state) return;
+                        id(kal_senden).execute(id(menue_kanal), 9, 0.0f);
+                  widgets:
+                    - label: { text: "Stopp", align: center }
+              - button:
+                  x: 8
+                  y: 316
+                  width: 672
+                  height: 56
+                  on_click:
+                    - script.execute: zeige_kanal_menue
+                  widgets:
+                    - label: { text: "Zurück", align: center }
+
+    # ---------------------------------------------------------- Geschwindigkeit und Kalibrieren
+    - id: seite_kalibrieren
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+        - script.execute: kal_aktualisieren
+      widgets:
+        - obj:
+            align: center
+            y: 30
+            width: 720
+            height: 392
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { id: lbl_kal_titel, text: "", text_font: f22, x: 8, y: 4 }
+              - button:
+                  id: bt_kal_tempo
+                  x: 8
+                  y: 46
+                  width: 672
+                  height: 52
+                  on_click:
+                    - lambda: |-
+                        if (!id(pumpe_verbunden).state) return;
+                        const int k = id(menue_kanal) - 1;
+                        if ((int) id(p_lauf).state - 1 == k) return;
+                        const float tempo[4] = {id(p_tempo_k1).state, id(p_tempo_k2).state, id(p_tempo_k3).state, id(p_tempo_k4).state};
+                        const int stufe = ((std::isnan(tempo[k]) ? 2 : (int) tempo[k]) + 1) % 3;
+                        id(tempo_senden).execute(k + 1, stufe);
+                        if (k == 0) id(p_tempo_k1).publish_state(stufe);
+                        if (k == 1) id(p_tempo_k2).publish_state(stufe);
+                        if (k == 2) id(p_tempo_k3).publish_state(stufe);
+                        if (k == 3) id(p_tempo_k4).publish_state(stufe);
+                    - script.execute: kal_aktualisieren
+                  widgets:
+                    - label: { id: lbl_kal_tempo, text: "Geschwindigkeit", align: center }
+              - label: { id: lbl_kal_status, text: "", text_color: 0x8BA1B0, x: 8, y: 110, width: 672, long_mode: wrap }
+              - button:
+                  id: bt_kal_lauf
+                  x: 8
+                  y: 144
+                  width: 672
+                  height: 52
+                  styles: st_taste_ok
+                  on_click:
+                    - lambda: |-
+                        if (!id(pumpe_verbunden).state) return;
+                        const int k = id(menue_kanal) - 1;
+                        if ((int) id(p_lauf).state - 1 == k) return;
+                        id(kal_senden).execute(k + 1, 6, 0.0f);
+                  widgets:
+                    - label: { id: lbl_kal_lauf, text: "Kalibrierlauf starten (10 ml)", align: center }
+              - label: { text: "Gemessen:", text_color: 0x8BA1B0, x: 8, y: 228 }
+              - button:
+                  x: 140
+                  y: 212
+                  width: 100
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::kal_wert_aendern(-1.0f);
+                    - script.execute: kal_aktualisieren
+                  widgets:
+                    - label: { text: "-1", text_font: f22, align: center }
+              - button:
+                  x: 250
+                  y: 212
+                  width: 100
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::kal_wert_aendern(-0.1f);
+                    - script.execute: kal_aktualisieren
+                  widgets:
+                    - label: { text: "-0,1", text_font: f22, align: center }
+              - label: { id: lbl_kal_wert, text: "10,0 ml", text_font: f32b, x: 366, y: 220 }
+              - button:
+                  x: 470
+                  y: 212
+                  width: 100
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::kal_wert_aendern(0.1f);
+                    - script.execute: kal_aktualisieren
+                  widgets:
+                    - label: { text: "+0,1", text_font: f22, align: center }
+              - button:
+                  x: 580
+                  y: 212
+                  width: 100
+                  height: 56
+                  on_click:
+                    - lambda: bedienung::kal_wert_aendern(1.0f);
+                    - script.execute: kal_aktualisieren
+                  widgets:
+                    - label: { text: "+1", text_font: f22, align: center }
+              - button:
+                  x: 8
+                  y: 296
+                  width: 330
+                  height: 60
+                  on_click:
+                    - script.execute: zeige_kanal_menue
+                  widgets:
+                    - label: { text: "Zurück", align: center }
+              - button:
+                  id: bt_kal_ok
+                  x: 350
+                  y: 296
+                  width: 330
+                  height: 60
+                  on_click:
+                    - lambda: |-
+                        if (!id(pumpe_verbunden).state) return;
+                        id(kal_senden).execute(id(menue_kanal), 7, bedienung::k_gemessen);
+                  widgets:
+                    - label: { text: "Übernehmen", align: center }
 
     # ---------------------------------------------------------- Einrichtungs-Assistent
     # Links Frage, Eingabe und Hinweise, rechts das Zahlenfeld, unten die Tasten.
@@ -1494,6 +1722,8 @@ script:
           if (s == id(seite_start)->obj) { aktiv = 0; }
           else if (s == id(seite_dosierung)->obj) { aktiv = 1; titel = "Dosierung"; }
           else if (s == id(seite_kanal_menue)->obj) { aktiv = 1; titel = "Dosierung"; }
+          else if (s == id(seite_kalibrieren)->obj) { aktiv = 1; titel = "Kalibrieren"; }
+          else if (s == id(seite_flasche)->obj) { aktiv = 1; titel = "Flasche und Ansaugen"; }
           else if (s == id(seite_einrichten)->obj || s == id(seite_rueckfrage)->obj) { titel = "Dosierung einrichten"; nav_an = false; }
           else if (s == id(seite_notaus_frage)->obj) { titel = "Not-Aus"; nav_an = false; }
           else if (s == id(seite_licht)->obj) { aktiv = 2; titel = "Licht"; }
@@ -1577,11 +1807,70 @@ script:
           static const char *const TN[3] = {"langsam", "mittel", "schnell"};
           char tt[48];
           const bool kf[4] = {id(p_kal_fehlt_k1).state, id(p_kal_fehlt_k2).state, id(p_kal_fehlt_k3).state, id(p_kal_fehlt_k4).state};
-          snprintf(tt, sizeof(tt), "Geschwindigkeit: %s%s",
+          snprintf(tt, sizeof(tt), "Geschwindigkeit %s, kalibrieren%s",
                    !verb ? "nicht verbunden" : ((std::isnan(ts) || ts < 0 || ts > 2) ? "unbekannt" : TN[(int) ts]),
-                   verb && kf[(k - 1) & 3] ? " (nicht kalibriert)" : "");
+                   verb && kf[(k - 1) & 3] ? " (fehlt)" : "");
           bedienung::setze_text(id(lbl_menue_tempo), tt);
       - lvgl.page.show: seite_kanal_menue
+
+  # Seite Flasche und Ansaugen aktualisieren
+  - id: flasche_aktualisieren
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const int k = id(menue_kanal);
+          const int i = (k - 1) & 3;
+          char t[96];
+          if (ls[i].empty()) snprintf(t, sizeof(t), "Kanal %d · Flasche", k);
+          else snprintf(t, sizeof(t), "Kanal %d · %s · Flasche", k, ls[i].c_str());
+          setze_text(id(lbl_fl_titel), t);
+          const bool verb = id(pumpe_verbunden).state;
+          const float rest[4] = {id(p_rest_k1).state, id(p_rest_k2).state, id(p_rest_k3).state, id(p_rest_k4).state};
+          const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state,
+                                  id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+          bool warn = false;
+          const std::string r = verb ? rest_text(rest[i], menge[i], warn) : "Pumpe nicht verbunden";
+          setze_text(id(lbl_fl_rest), r.c_str());
+          lv_obj_set_style_text_color(id(lbl_fl_rest), farbe(warn ? 0xF2A93B : 0xE8F0F4), 0);
+          snprintf(t, sizeof(t), "%.0f ml", f_menge);
+          setze_text(id(lbl_fl_menge), t);
+          snprintf(t, sizeof(t), "Neue Flasche eingesetzt (%.0f ml)", f_menge);
+          setze_text(id(lbl_fl_wechsel), t);
+          const bool laeuft = verb && (int) id(p_lauf).state == k;
+          setze_text(id(lbl_fl_status), ansaug_status(verb, laeuft));
+          lv_obj_set_style_bg_color(id(bt_fl_stopp), farbe(laeuft ? 0x6E2A2E : 0x17293A), 0);
+
+  # Seite Geschwindigkeit und Kalibrieren aktualisieren
+  - id: kal_aktualisieren
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const int k = id(menue_kanal);
+          const int i = (k - 1) & 3;
+          char t[96];
+          if (ls[i].empty()) snprintf(t, sizeof(t), "Kanal %d · Kalibrieren", k);
+          else snprintf(t, sizeof(t), "Kanal %d · %s · Kalibrieren", k, ls[i].c_str());
+          setze_text(id(lbl_kal_titel), t);
+          const bool verb = id(pumpe_verbunden).state;
+          const float tempo[4] = {id(p_tempo_k1).state, id(p_tempo_k2).state, id(p_tempo_k3).state, id(p_tempo_k4).state};
+          const bool kf[4] = {id(p_kal_fehlt_k1).state, id(p_kal_fehlt_k2).state, id(p_kal_fehlt_k3).state, id(p_kal_fehlt_k4).state};
+          const int maske = std::isnan(id(p_kal_bereit).state) ? 0 : (int) id(p_kal_bereit).state;
+          const bool laeuft = verb && (int) id(p_lauf).state == k;
+          const bool bereit = verb && ((maske >> i) & 1);
+          static const char *const TN[3] = {"langsam", "mittel", "schnell"};
+          const float ts = tempo[i];
+          snprintf(t, sizeof(t), "Geschwindigkeit: %s%s",
+                   !verb ? "nicht verbunden" : ((std::isnan(ts) || ts < 0 || ts > 2) ? "unbekannt" : TN[(int) ts]),
+                   verb && kf[i] ? " (nicht kalibriert)" : "");
+          setze_text(id(lbl_kal_tempo), t);
+          lv_obj_set_style_bg_color(id(bt_kal_tempo), farbe(verb && kf[i] ? 0x6B4A12 : 0x17293A), 0);
+          setze_text(id(lbl_kal_status), kal_status(verb, laeuft, bereit, kf[i]));
+          setze_text(id(lbl_kal_lauf), laeuft ? "Läuft ..." : "Kalibrierlauf starten (10 ml)");
+          snprintf(t, sizeof(t), "%s ml", zahl_text(k_gemessen, 1).c_str());
+          setze_text(id(lbl_kal_wert), t);
+          lv_obj_set_style_bg_color(id(bt_kal_ok), farbe(bereit ? 0x1F6F4A : 0x17293A), 0);
 
   # Einrichtungs-Assistent öffnen (Werte vorher in bedienung:: gesetzt)
   - id: assistent_oeffnen
@@ -1856,6 +2145,19 @@ script:
 # ---------------------------------------------------------------- Aktualisierung
 
 interval:
+  # Kalibrier-Seite: Zustand der Pumpe (Lauf, bereit zum Übernehmen) nachführen
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: return lv_screen_active() == id(seite_kalibrieren)->obj;
+          then:
+            - script.execute: kal_aktualisieren
+      - if:
+          condition:
+            lambda: return lv_screen_active() == id(seite_flasche)->obj;
+          then:
+            - script.execute: flasche_aktualisieren
   # Alle Werte einmal pro Sekunde. Texte werden nur bei Änderung neu gesetzt.
   - interval: 1s
     then:

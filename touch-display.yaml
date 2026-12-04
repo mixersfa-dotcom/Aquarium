@@ -90,6 +90,10 @@ globals:
     type: std::array<int, 4>
     restore_value: true
     initial_value: "{1, 1, 1, 1}"
+  - id: ew_flasche          # Füllmenge der zuletzt eingetragenen Flasche (ml) je Kanal
+    type: std::array<float, 4>
+    restore_value: true
+    initial_value: "{1000.0f, 1000.0f, 1000.0f, 1000.0f}"
   - id: ew_bezug_eigen      # frei wählbare Bezugsmenge (l) je Kanal, Start 10 l
     type: std::array<float, 4>
     restore_value: true
@@ -773,6 +777,26 @@ sensor:
     provider: aquarium-dosierpumpe
     remote_id: lauf_sensor
   - platform: packet_transport
+    id: p_rest_k1
+    provider: aquarium-dosierpumpe
+    remote_id: rest_s_k1
+  - platform: packet_transport
+    id: p_rest_k2
+    provider: aquarium-dosierpumpe
+    remote_id: rest_s_k2
+  - platform: packet_transport
+    id: p_rest_k3
+    provider: aquarium-dosierpumpe
+    remote_id: rest_s_k3
+  - platform: packet_transport
+    id: p_rest_k4
+    provider: aquarium-dosierpumpe
+    remote_id: rest_s_k4
+  - platform: packet_transport
+    id: p_kal_bereit
+    provider: aquarium-dosierpumpe
+    remote_id: kal_bereit_s
+  - platform: packet_transport
     id: p_tempo_k1
     provider: aquarium-dosierpumpe
     remote_id: tempo_s_k1
@@ -1371,6 +1395,28 @@ script:
                    aquarium_ui::e_modus == 1 ? "Obergrenze" : "Einrichtung", aquarium_ui::e_kanal);
   # Kanal an der Pumpe ein- oder ausschalten (Art 4), gleicher Übernahme-Weg.
   # Dosiergeschwindigkeit eines Kanals an die Pumpe (0 langsam, 1 mittel, 2 schnell).
+  # Befehle mit Menge an die Pumpe: 6 = Kalibrierlauf starten, 7 = gemessene Menge übernehmen,
+  # 8 = Ansaugen starten, 9 = Ansaugen stoppen, 10 = Flasche gewechselt (Füllmenge)
+  - id: kal_senden
+    mode: single
+    parameters:
+      kanal: int
+      art: int
+      menge: float
+    then:
+      - lambda: |-
+          id(es_art).publish_state((float) art);
+          id(es_kanal).publish_state((float) kanal);
+          id(es_menge).publish_state(menge);
+          id(es_max).publish_state(-1.0f);
+      - delay: 1s
+      - lambda: |-
+          id(uebernahme_g) += 1.0f;
+          id(es_uebernahme).publish_state(id(uebernahme_g));
+          static const char *const NAME[5] = {"Kalibrierlauf starten", "gemessene Menge übernehmen",
+                                              "Ansaugen starten", "Ansaugen stoppen", "Flasche gewechselt"};
+          ESP_LOGW("dosierung", "Kanal %d: %s an die Pumpe gesendet", kanal,
+                   (art >= 6 && art <= 10) ? NAME[art - 6] : "Befehl");
   - id: tempo_senden
     mode: single
     parameters:
@@ -1944,6 +1990,33 @@ display:
         lambda: |-
           aquarium_ui::rueckfrage_zeichnen(it, id(schrift_klein));
 
+      # ------------------------------------------- Flasche wechseln und ansaugen
+      - id: seite_flasche
+        lambda: |-
+          const std::string loesung[4] = {
+            id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const int k = id(menue_kanal);
+          const float rest[4] = {id(p_rest_k1).state, id(p_rest_k2).state, id(p_rest_k3).state, id(p_rest_k4).state};
+          const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state,
+                                  id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+          const bool verb = id(pumpe_verbunden).state;
+          aquarium_ui::flasche_seite(it, id(schrift_klein), k, loesung[(k - 1) & 3], verb,
+                                     verb ? rest[(k - 1) & 3] : NAN, menge[(k - 1) & 3],
+                                     verb && (int) id(p_lauf).state == k);
+
+      # ------------------------------------------- Geschwindigkeit und Kalibrieren
+      - id: seite_kalibrieren
+        lambda: |-
+          const std::string loesung[4] = {
+            id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const int k = id(menue_kanal);
+          const float tempo[4] = {id(p_tempo_k1).state, id(p_tempo_k2).state, id(p_tempo_k3).state, id(p_tempo_k4).state};
+          const bool kf[4] = {id(p_kal_fehlt_k1).state, id(p_kal_fehlt_k2).state, id(p_kal_fehlt_k3).state, id(p_kal_fehlt_k4).state};
+          const int maske = std::isnan(id(p_kal_bereit).state) ? 0 : (int) id(p_kal_bereit).state;
+          const bool verb = id(pumpe_verbunden).state;
+          aquarium_ui::kal_seite(it, id(schrift_klein), k, loesung[(k - 1) & 3], verb, tempo[(k - 1) & 3],
+                                 kf[(k - 1) & 3], verb && (int) id(p_lauf).state == k, verb && (maske >> (k - 1)) & 1);
+
       # ------------------------------------------- Not-Aus aufheben?
       - id: seite_notaus_frage
         lambda: |-
@@ -2045,6 +2118,49 @@ touchscreen:
               else id(anzeige).show_page(id(seite_dosierung));
             }
             neu_zeichnen = ergebnis != E_NICHTS;
+          } else if (seite == id(seite_flasche)) {
+            const int wahl = flasche_treffer(x, y);
+            const int k = id(menue_kanal) - 1;
+            const bool verb = id(pumpe_verbunden).state;
+            static const float SCHRITT[4] = {-100.0f, -10.0f, 10.0f, 100.0f};
+            if (wahl >= 1 && wahl <= 4) {
+              flasche_aendern(SCHRITT[wahl - 1]);
+            } else if (wahl == 5 && verb) {
+              id(ew_flasche)[k] = f_menge;
+              id(kal_senden).execute(k + 1, 10, f_menge);
+            } else if (wahl == 6 && verb) {
+              id(kal_senden).execute(k + 1, 8, 0.0f);
+            } else if (wahl == 7 && verb) {
+              id(kal_senden).execute(k + 1, 9, 0.0f);
+            } else if (wahl == 8) {
+              id(anzeige).show_page(id(seite_kanal_menue));
+            }
+            neu_zeichnen = wahl != 0;
+          } else if (seite == id(seite_kalibrieren)) {
+            const int wahl = kal_treffer(x, y);
+            const int k = id(menue_kanal) - 1;
+            const bool verb = id(pumpe_verbunden).state;
+            const bool laeuft = (int) id(p_lauf).state - 1 == k;
+            if (wahl == 1 && verb && !laeuft) {
+              // Geschwindigkeit: bei jedem Antippen eine Stufe weiter (langsam, mittel, schnell)
+              const float tempo[4] = {id(p_tempo_k1).state, id(p_tempo_k2).state, id(p_tempo_k3).state, id(p_tempo_k4).state};
+              const int neu = ((std::isnan(tempo[k]) ? 2 : (int) tempo[k]) + 1) % 3;
+              id(tempo_senden).execute(k + 1, neu);
+              if (k == 0) id(p_tempo_k1).publish_state(neu);
+              if (k == 1) id(p_tempo_k2).publish_state(neu);
+              if (k == 2) id(p_tempo_k3).publish_state(neu);
+              if (k == 3) id(p_tempo_k4).publish_state(neu);
+            } else if (wahl == 2 && verb && !laeuft) {
+              id(kal_senden).execute(k + 1, 6, 0.0f);
+            } else if (wahl >= 3 && wahl <= 6) {
+              static const float SCHRITT[4] = {-1.0f, -0.1f, 0.1f, 1.0f};
+              kal_wert_aendern(SCHRITT[wahl - 3]);
+            } else if (wahl == 7) {
+              id(anzeige).show_page(id(seite_kanal_menue));
+            } else if (wahl == 8 && verb) {
+              id(kal_senden).execute(k + 1, 7, k_gemessen);
+            }
+            neu_zeichnen = wahl != 0;
           } else if (seite == id(seite_rueckfrage)) {
             // Nein: zurück in den Assistenten. Ja: mit neuer Obergrenze senden.
             const int antwort = frage_treffer(x, y);
@@ -2151,21 +2267,17 @@ touchscreen:
                 }
               }
             } else if (wahl == 4) {
-              // Geschwindigkeit: bei jedem Antippen eine Stufe weiter (langsam, mittel, schnell)
-              if (id(pumpe_verbunden).state) {
-                const float tempo[4] = {id(p_tempo_k1).state, id(p_tempo_k2).state, id(p_tempo_k3).state, id(p_tempo_k4).state};
-                const int alt = std::isnan(tempo[k]) ? 2 : (int) tempo[k];
-                const int neu = (alt + 1) % 3;
-                id(tempo_senden).execute(k + 1, neu);
-                if (k == 0) id(p_tempo_k1).publish_state(neu);
-                if (k == 1) id(p_tempo_k2).publish_state(neu);
-                if (k == 2) id(p_tempo_k3).publish_state(neu);
-                if (k == 3) id(p_tempo_k4).publish_state(neu);
-              }
+              // Geschwindigkeit und Kalibrieren
+              k_gemessen = 10.0f;
+              id(anzeige).show_page(id(seite_kalibrieren));
             } else if (wahl == 5) {
+              // Flasche wechseln und ansaugen
+              f_menge = id(ew_flasche)[k] >= 10.0f ? id(ew_flasche)[k] : 1000.0f;
+              id(anzeige).show_page(id(seite_flasche));
+            } else if (wahl == 6) {
               tastatur_oeffnen(k + 1, loesung[k]->state, 20);
               id(anzeige).show_page(id(seite_tastatur));
-            } else if (wahl == 6) {
+            } else if (wahl == 7) {
               id(anzeige).show_page(id(seite_dosierung));
             }
             neu_zeichnen = wahl != 0;

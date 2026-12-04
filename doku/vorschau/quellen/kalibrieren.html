@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<!-- Vorschau der Seite "Geschwindigkeit und Kalibrieren" für beide Displays.
+     Maße, Farben und Texte aus packages/display43b/oberflaeche.yaml (4.3B) und
+     include/aquarium_ui.h (E32R40T). Beispielwerte: Kanal 1 "Eisen", Geschwindigkeit
+     mittel, nicht kalibriert, Kalibrierlauf fertig (Übernehmen bereit), gemessen 9,6 ml.
+     Aufruf: index.html#b43 (800 x 480) oder #e32 (480 x 320). -->
+<style>
+:root{--bg:#0a141c;--karte:#122130;--karte2:#17293a;--linie:#223a4f;--text:#e8f0f4;--grau:#8ba1b0;
+--akzent:#22c3b0;--akzent2:#1a8f84;--warn:#f2a93b;--ok:#4cc38a;--warnbg:#6b4a12;--okbg:#1f6f4a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--text)}
+.s{position:relative;overflow:hidden;display:none}
+.s.an{display:block}
+.a{position:absolute}
+/* ---------- 4.3B */
+#b43{width:800px;height:480px;background:var(--bg)}
+.kopf{position:absolute;left:0;top:0;width:800px;height:52px;display:flex;align-items:center;padding:0 16px 0 20px;gap:8px}
+.kopf .t{font-size:22px;font-weight:500;flex:1}
+.chip{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--grau);background:var(--karte);border-radius:14px;padding:5px 10px}
+.p{width:10px;height:10px;border-radius:5px;background:var(--ok)}
+.karte{position:absolute;background:var(--karte);border-radius:16px}
+.taste{position:absolute;background:var(--karte2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px}
+/* ---------- E32R40T */
+#e32{width:480px;height:320px;background:#000;font-size:15px}
+.e{position:absolute;display:flex;align-items:center;justify-content:center;color:#fff}
+</style></head><body>
+
+<!-- ======================================================= 4.3B -->
+<div class="s" id="b43">
+  <div class="kopf"><div class="t">Kalibrieren</div>
+    <div class="chip"><span class="p"></span>Pumpe</div><div class="chip"><span class="p"></span>Licht</div>
+    <div class="chip"><span class="p" style="background:var(--akzent)"></span>WLAN</div>
+    <div style="font-size:22px;padding-left:8px">21:47</div>
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="#22c3b0"><circle cx="12" cy="12" r="10"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#0a141c" font-family="Arial">?</text></svg>
+  </div>
+  <!-- Karte 720 x 392, mittig, 30 px nach unten: links 40, oben 74 -->
+  <div class="karte" style="left:40px;top:74px;width:720px;height:392px">
+    <div class="a" style="left:8px;top:4px;font-size:22px;font-weight:500;padding:8px">Kanal 1 · Eisen · Kalibrieren</div>
+    <div class="taste" style="left:24px;top:46px;width:672px;height:52px;background:var(--warnbg)">Geschwindigkeit: mittel (nicht kalibriert)</div>
+    <div class="a" style="left:24px;top:116px;color:var(--grau);font-size:18px">Menge im Messbecher ablesen, eingeben, übernehmen</div>
+    <div class="taste" style="left:24px;top:144px;width:672px;height:52px;background:var(--akzent2)">Kalibrierlauf starten (10 ml)</div>
+    <div class="a" style="left:24px;top:232px;color:var(--grau);font-size:18px">Gemessen:</div>
+    <div class="taste" style="left:156px;top:212px;width:100px;height:56px;font-size:22px">-1</div>
+    <div class="taste" style="left:266px;top:212px;width:100px;height:56px;font-size:22px">-0,1</div>
+    <div class="a" style="left:382px;top:220px;font-size:32px;font-weight:700">9,6 ml</div>
+    <div class="taste" style="left:486px;top:212px;width:100px;height:56px;font-size:22px">+0,1</div>
+    <div class="taste" style="left:596px;top:212px;width:100px;height:56px;font-size:22px">+1</div>
+    <div class="taste" style="left:24px;top:296px;width:330px;height:60px">Zurück</div>
+    <div class="taste" style="left:366px;top:296px;width:330px;height:60px;background:var(--okbg)">Übernehmen</div>
+  </div>
+</div>
+
+<!-- ======================================================= E32R40T -->
+<div class="s" id="e32">
+  <!-- Kopf in Kanalfarbe (Kanal 1 Hellblau), Höhe 40 -->
+  <div class="a" style="left:0;top:0;width:480px;height:40px;background:rgb(60,160,255);color:#000;display:flex;align-items:center;padding-left:12px">Kanal 1: Eisen - Kalibrieren</div>
+  <div class="e" style="left:12px;top:46px;width:456px;height:40px;background:rgb(255,160,0)">Geschwindigkeit: mittel (nicht kalibriert)</div>
+  <div class="a" style="left:12px;top:96px;color:rgb(60,200,90)">Menge im Messbecher ablesen, eingeben, übernehmen</div>
+  <div class="e" style="left:12px;top:124px;width:456px;height:40px;background:rgb(0,120,180)">Kalibrierlauf starten (10 ml)</div>
+  <div class="e" style="left:12px;top:178px;width:70px;height:44px;background:rgb(45,45,50)">-1</div>
+  <div class="e" style="left:88px;top:178px;width:70px;height:44px;background:rgb(45,45,50)">-0,1</div>
+  <div class="e" style="left:158px;top:178px;width:164px;height:44px">9,6 ml</div>
+  <div class="e" style="left:322px;top:178px;width:70px;height:44px;background:rgb(45,45,50)">+0,1</div>
+  <div class="e" style="left:398px;top:178px;width:70px;height:44px;background:rgb(45,45,50)">+1</div>
+  <div class="e" style="left:12px;top:242px;width:222px;height:60px;background:rgb(45,45,50)">Zurück</div>
+  <div class="e" style="left:246px;top:242px;width:222px;height:60px;background:rgb(0,130,60)">Übernehmen</div>
+</div>
+
+<script>
+const ziel = (location.hash || "#b43").slice(1);
+document.getElementById(ziel).classList.add("an");
+</script>
+</body></html>

@@ -38,6 +38,10 @@ globals:
     type: std::array<int, 4>
     restore_value: true
     initial_value: "{1, 1, 1, 1}"
+  - id: ew_flasche          # Füllmenge der zuletzt eingetragenen Flasche (ml) je Kanal
+    type: std::array<float, 4>
+    restore_value: true
+    initial_value: "{1000.0f, 1000.0f, 1000.0f, 1000.0f}"
   - id: ew_bezug_eigen      # frei wählbare Bezugsmenge (l) je Kanal, Start 10 l
     type: std::array<float, 4>
     restore_value: true

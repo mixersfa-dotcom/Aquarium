@@ -51,6 +51,14 @@ globals:
     type: float
     restore_value: true
     initial_value: "100"
+  - id: rest_g_k${k}         # Restmenge in der Flasche (ml), -1 = unbekannt
+    type: float
+    restore_value: true
+    initial_value: "-1"
+  - id: flasche_g_k${k}      # Füllmenge der zuletzt eingesetzten Flasche (ml)
+    type: float
+    restore_value: true
+    initial_value: "1000"
   - id: ueber_max_g_k${k}    # berechnete Tagesmenge liegt über der Obergrenze
     type: bool
     restore_value: false
@@ -315,6 +323,41 @@ number:
     mode: box
     entity_category: config
 
+  # Restmenge in der Flasche. Wird bei jeder Förderung kleiner. Hier von Hand
+  # korrigierbar, z. B. nach Nachfüllen.
+  - platform: template
+    id: rest_k${k}
+    name: "Kanal ${k} Restmenge"
+    icon: mdi:bottle-tonic-outline
+    unit_of_measurement: ml
+    mode: box
+    min_value: 0
+    max_value: 5000
+    step: 1
+    update_interval: 10s
+    lambda: "return id(rest_g_k${k}) < 0 ? NAN : id(rest_g_k${k});"
+    set_action:
+      - lambda: |-
+          ESP_LOGW("dosierung", "Kanal ${k}: Restmenge auf %.0f ml gesetzt", x);
+          id(rest_g_k${k}) = x;
+          id(rest_k${k}).publish_state(x);
+  - platform: template
+    id: flasche_k${k}
+    name: "Kanal ${k} Flaschengröße"
+    icon: mdi:bottle-tonic
+    unit_of_measurement: ml
+    mode: box
+    min_value: 10
+    max_value: 5000
+    step: 10
+    update_interval: 10s
+    entity_category: config
+    lambda: return id(flasche_g_k${k});
+    set_action:
+      - lambda: |-
+          id(flasche_g_k${k}) = x;
+          id(flasche_k${k}).publish_state(x);
+
   - platform: template
     id: fuellmenge_k${k}
     name: "Kanal ${k} Füllmenge"
@@ -392,26 +435,30 @@ button:
     on_press:
       - lambda: |-
           const float gemessen = id(gemessen_k${k}).state;
-          // Untergrenze 0,5 ml: Der allererste Lauf mit dem Startwert fördert oft
-          // deutlich weniger als 10 ml. Dann einfach ein zweites Mal kalibrieren.
-          if (std::isnan(gemessen) || gemessen < 0.5f || gemessen > 50.0f) {
-            ESP_LOGW("sicherheit", "Kanal ${k}: gemessene Menge %.1f ml unplausibel (erlaubt 0,5 bis 50 ml)", gemessen);
-            return;
-          }
-          // Gerechnet wird mit dem Wert, mit dem der letzte Kalibrierlauf lief,
-          // und gespeichert in genau dessen Geschwindigkeitsstufe.
-          const int s = dosierung::kal_lauf_stufe[${k} - 1];
-          if (s < 0 || s > 2) {
-            ESP_LOGW("sicherheit", "Kanal ${k}: erst einen Kalibrierlauf starten, dann die gemessene Menge übernehmen");
-            return;
-          }
-          const float alt = dosierung::kal_lauf_wert[${k} - 1];
-          const float neu = roundf(alt * dosierung::KALIBRIER_ML / gemessen);
-          *dosierung::kanal[${k} - 1].kal[s] = neu;
-          dosierung::kal_lauf_stufe[${k} - 1] = -1;
-          id(kal_k${k}).publish_state(neu);
-          ESP_LOGW("sicherheit", "Kanal ${k}: Kalibrierung (%s) %.0f -> %.0f Schritte/ml (gemessen %.1f statt 10 ml)",
-                   dosierung::TEMPO_NAME[s], alt, neu, gemessen);
+          const float neu = dosierung::kalibrierung_uebernehmen(${k} - 1, gemessen);
+          if (neu > 0.0f) id(kal_k${k}).publish_state(neu);
+
+  # Flaschenwechsel: Restmenge = Flaschengröße. Danach ansaugen.
+  - platform: template
+    name: "Kanal ${k} Flasche gewechselt"
+    icon: mdi:bottle-tonic-plus
+    on_press:
+      - lambda: |-
+          id(rest_g_k${k}) = id(flasche_g_k${k});
+          ESP_LOGW("dosierung", "Kanal ${k}: neue Flasche, Restmenge %.0f ml", id(rest_g_k${k}));
+  - platform: template
+    name: "Kanal ${k} Ansaugen starten"
+    icon: mdi:play
+    on_press:
+      - lambda: |-
+          if (id(not_aus_g)) { ESP_LOGW("dosierung", "Kanal ${k}: Ansaugen gesperrt, Not-Aus aktiv"); return; }
+          if (!dosierung::ansaugen_vorbereiten(${k} - 1, id(ansaug_max_g)))
+            ESP_LOGW("dosierung", "Kanal ${k}: Ansaugen nicht möglich (anderer Kanal läuft?)");
+  - platform: template
+    name: "Kanal ${k} Ansaugen stoppen"
+    icon: mdi:stop
+    on_press:
+      - lambda: dosierung::ansaugen_stoppen(${k} - 1);
 
   - platform: template
     name: "Kanal ${k} Schlauch gewechselt"
@@ -463,6 +510,24 @@ sensor:
         return m < 0 ? NAN : (float) m;
       }
       return (float) (id(letzte_k${k}).hour * 60 + id(letzte_k${k}).minute);
+  # Restmenge für das Display (-1 = unbekannt)
+  - platform: template
+    id: rest_s_k${k}
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: return id(rest_g_k${k});
+  # Wie viele Tage die Restmenge bei der aktuellen Tagesmenge noch reicht
+  - platform: template
+    id: rest_tage_k${k}
+    name: "Kanal ${k} Flasche reicht noch"
+    icon: mdi:calendar-end
+    unit_of_measurement: d
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: |-
+      if (id(rest_g_k${k}) < 0 || id(tagesmenge_g_k${k}) <= 0.0f) return NAN;
+      return floorf(id(rest_g_k${k}) / id(tagesmenge_g_k${k}));
   # Für das Display: Geschwindigkeit 0 = langsam, 1 = mittel, 2 = schnell.
   - platform: template
     id: tempo_s_k${k}
@@ -507,6 +572,14 @@ sensor:
       return (float) (((int64_t) t.timestamp - (int64_t) id(schlauch_k${k})) / 86400);
 
 binary_sensor:
+  # Vorwarnung: Flasche reicht nur noch für weniger als 10 Tage
+  - platform: template
+    name: "Kanal ${k} Flasche bald leer"
+    icon: mdi:bottle-tonic-outline
+    device_class: problem
+    lambda: |-
+      const float tage = id(rest_tage_k${k}).state;
+      return id(aktiv_k${k}).state && !std::isnan(tage) && tage < 10.0f;
   # Gewählte Geschwindigkeit hat noch keine Kalibrierung (auch für das Display).
   - platform: template
     id: kal_fehlt_bs_k${k}

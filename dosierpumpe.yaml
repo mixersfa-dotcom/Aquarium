@@ -34,16 +34,16 @@ esphome:
             using dosierung::kanal;
             kanal[0] = {id(motor_k1), &id(heute_k1), &id(erledigt_k1), &id(tagesmenge_g_k1), &id(max_g_k1),
                         {&id(kal0_g_k1), &id(kal1_g_k1), &id(kal2_g_k1)}, id(aktiv_k1), id(richtung_k1), id(anzahl_k1), id(erste_k1), id(letzte_k1),
-                        id(zeitart_k1), id(vorlauf_k1), id(tempo_k1)};
+                        id(zeitart_k1), id(vorlauf_k1), id(tempo_k1), &id(rest_g_k1)};
             kanal[1] = {id(motor_k2), &id(heute_k2), &id(erledigt_k2), &id(tagesmenge_g_k2), &id(max_g_k2),
                         {&id(kal0_g_k2), &id(kal1_g_k2), &id(kal2_g_k2)}, id(aktiv_k2), id(richtung_k2), id(anzahl_k2), id(erste_k2), id(letzte_k2),
-                        id(zeitart_k2), id(vorlauf_k2), id(tempo_k2)};
+                        id(zeitart_k2), id(vorlauf_k2), id(tempo_k2), &id(rest_g_k2)};
             kanal[2] = {id(motor_k3), &id(heute_k3), &id(erledigt_k3), &id(tagesmenge_g_k3), &id(max_g_k3),
                         {&id(kal0_g_k3), &id(kal1_g_k3), &id(kal2_g_k3)}, id(aktiv_k3), id(richtung_k3), id(anzahl_k3), id(erste_k3), id(letzte_k3),
-                        id(zeitart_k3), id(vorlauf_k3), id(tempo_k3)};
+                        id(zeitart_k3), id(vorlauf_k3), id(tempo_k3), &id(rest_g_k3)};
             kanal[3] = {id(motor_k4), &id(heute_k4), &id(erledigt_k4), &id(tagesmenge_g_k4), &id(max_g_k4),
                         {&id(kal0_g_k4), &id(kal1_g_k4), &id(kal2_g_k4)}, id(aktiv_k4), id(richtung_k4), id(anzahl_k4), id(erste_k4), id(letzte_k4),
-                        id(zeitart_k4), id(vorlauf_k4), id(tempo_k4)};
+                        id(zeitart_k4), id(vorlauf_k4), id(tempo_k4), &id(rest_g_k4)};
             dosierung::licht_an = &id(licht_an_g);
             dosierung::verbunden = true;
     # Uhrzeit aus dem RTC holen. Ist das RTC ungestellt oder die Batterie
@@ -145,6 +145,10 @@ globals:
     type: float
     restore_value: true
     initial_value: "-1"
+  - id: ansaug_max_g         # Ansaugen: höchstens so viele Sekunden
+    type: float
+    restore_value: true
+    initial_value: "60"
   - id: fuell_max_g          # Obergrenze pro Füllbefehl (ml)
     type: float
     restore_value: true
@@ -238,6 +242,11 @@ packet_transport:
       - tempo_s_k2
       - tempo_s_k3
       - tempo_s_k4
+      - kal_bereit_s
+      - rest_s_k1
+      - rest_s_k2
+      - rest_s_k3
+      - rest_s_k4
       - vorlauf_s_k2
       - vorlauf_s_k3
       - vorlauf_s_k4
@@ -388,6 +397,26 @@ number:
       - script.execute: berechnen_k2
       - script.execute: berechnen_k3
       - script.execute: berechnen_k4
+
+  # Ansaugen nach dem Flaschenwechsel: höchstens so lange (Sicherheit, falls
+  # niemand "Stopp" drückt).
+  - platform: template
+    id: ansaug_max
+    name: "Ansaugen höchstens"
+    icon: mdi:timer-sand
+    unit_of_measurement: s
+    mode: box
+    min_value: 10
+    max_value: 300
+    step: 5
+    update_interval: 2s
+    entity_category: config
+    lambda: return id(ansaug_max_g);
+    set_action:
+      - lambda: |-
+          ESP_LOGW("sicherheit", "Ansaugen höchstens %.0f -> %.0f s", id(ansaug_max_g), x);
+          id(ansaug_max_g) = x;
+          id(ansaug_max).publish_state(x);
 
   # Obergrenze pro Füllbefehl. Erhöhen nur entsperrt, wie die Tages-Obergrenzen.
   - platform: template
@@ -545,11 +574,18 @@ interval:
             return;
           }
 
+          // Ansaugen: an der Zeitgrenze selbst anhalten
+          if (lauf.art == ART_ANSAUGEN && millis() - lauf.t0 > lauf.limit_ms && c.motor->target_position != c.motor->current_position) {
+            c.motor->set_target(c.motor->current_position);
+            ESP_LOGW("dosierung", "Kanal %d: Ansaugen nach %.0f s beendet (Zeitgrenze)", lauf.kanal + 1, lauf.limit_ms / 1000.0f);
+          }
+
           if (c.motor->has_reached_target()) {
             id(treiber_en).turn_off();
-            static const char *const ARTEN[3] = {"Dosis", "Füllen", "Kalibrierlauf"};
+            const float gefoerdert = lauf_gefoerdert();
+            rest_abziehen(lauf.kanal, gefoerdert);
             ESP_LOGI("dosierung", "Kanal %d: %s fertig, %.2f ml. Heute gesamt %.2f ml", lauf.kanal + 1,
-                     ARTEN[lauf.art], lauf.ml, *c.heute);
+                     ART_NAME[lauf.art], gefoerdert, *c.heute);
             lauf = Lauf();
             return;
           }
@@ -571,6 +607,14 @@ sensor:
     accuracy_decimals: 0
     update_interval: 1s
     lambda: return (float) (dosierung::lauf.kanal + 1);
+
+  # Kanäle mit Kalibrierlauf, der übernommen werden kann (Bitmaske, für das Display)
+  - platform: template
+    id: kal_bereit_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 2s
+    lambda: return (float) dosierung::kal_bereit_maske();
 
   # Zähler vom Display (über ESP-NOW).
   - platform: packet_transport
@@ -669,7 +713,9 @@ sensor:
     internal: true
   # Art der Übernahme: 1 = Süßwasser-Einrichtung, 2 = nur Obergrenze,
   # 3 = Seewasser (Tagesmenge direkt, Obergrenze = Tagesmenge), 4 = Kanal ein/aus,
-  # 5 = Geschwindigkeit (Stufe in es_aktiv).
+  # 5 = Geschwindigkeit (Stufe in es_aktiv), 6 = Kalibrierlauf starten,
+  # 7 = gemessene Menge übernehmen (Menge in es_menge), 8 = Ansaugen starten,
+  # 9 = Ansaugen stoppen, 10 = Flasche gewechselt (Füllmenge in es_menge).
   - platform: packet_transport
     id: d_art
     provider: aquarium-display
@@ -716,6 +762,51 @@ sensor:
           const int k = (int) id(d_kanal).state - 1;
           if (k < 0 || k > 3) { ESP_LOGW("dosierung", "Übernahme vom Display: ungültiger Kanal"); return; }
           const int art = std::isnan(id(d_art).state) ? 1 : (int) id(d_art).state;
+
+          // Art 8: Ansaugen starten, Art 9: Ansaugen stoppen
+          if (art == 8) {
+            if (id(not_aus_g)) { ESP_LOGW("dosierung", "Kanal %d: Ansaugen gesperrt, Not-Aus aktiv", k + 1); return; }
+            if (!dosierung::ansaugen_vorbereiten(k, id(ansaug_max_g)))
+              ESP_LOGW("dosierung", "Kanal %d: Ansaugen nicht möglich (anderer Kanal läuft?)", k + 1);
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+          if (art == 9) {
+            dosierung::ansaugen_stoppen(k);
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+          // Art 10: Flasche gewechselt, Füllmenge in es_menge
+          if (art == 10) {
+            const float m = id(d_menge).state;
+            if (std::isnan(m) || m < 10.0f || m > 5000.0f) { ESP_LOGW("dosierung", "Füllmenge vom Display ungültig"); return; }
+            float *rest[4] = {&id(rest_g_k1), &id(rest_g_k2), &id(rest_g_k3), &id(rest_g_k4)};
+            float *flasche[4] = {&id(flasche_g_k1), &id(flasche_g_k2), &id(flasche_g_k3), &id(flasche_g_k4)};
+            *flasche[k] = m;
+            *rest[k] = m;
+            ESP_LOGW("dosierung", "Kanal %d: neue Flasche, Restmenge %.0f ml", k + 1, m);
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+
+          // Art 6: Kalibrierlauf starten (fördert laut aktueller Kalibrierung 10 ml)
+          if (art == 6) {
+            if (id(not_aus_g)) { ESP_LOGW("dosierung", "Kanal %d: Kalibrieren gesperrt, Not-Aus aktiv", k + 1); return; }
+            if (!dosierung::lauf_vorbereiten(k, dosierung::ART_KALIBRIEREN, dosierung::KALIBRIER_ML))
+              ESP_LOGW("dosierung", "Kanal %d: Kalibrierlauf nicht möglich (anderer Kanal läuft?)", k + 1);
+            else
+              ESP_LOGW("dosierung", "Kanal %d: Kalibrierlauf vom Display gestartet", k + 1);
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+          // Art 7: gemessene Menge des Kalibrierlaufs übernehmen (Wert in es_menge)
+          if (art == 7) {
+            esphome::number::Number *kal_n[4] = {id(kal_k1), id(kal_k2), id(kal_k3), id(kal_k4)};
+            const float neu = dosierung::kalibrierung_uebernehmen(k, id(d_menge).state);
+            if (neu > 0.0f) kal_n[k]->publish_state(neu);
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
 
           // Art 5: Geschwindigkeit (Wert in es_aktiv: 0 langsam, 1 mittel, 2 schnell)
           if (art == 5) {
@@ -859,7 +950,7 @@ text_sensor:
       using namespace dosierung;
       if (id(not_aus_g)) return {"NOT-AUS"};
       if (lauf.kanal >= 0) {
-        static const char *const ARTEN[3] = {"dosiert", "füllt", "kalibriert"};
+        static const char *const ARTEN[4] = {"dosiert", "füllt", "kalibriert", "saugt an"};
         char text[32];
         snprintf(text, sizeof(text), "Kanal %d %s", lauf.kanal + 1, ARTEN[lauf.art]);
         return {text};
@@ -907,7 +998,7 @@ display:
       else if (id(treiber_fehler_g)) snprintf(zustand, sizeof(zustand), "Treiberfehler");
       else if (!zeit_gueltig(t)) snprintf(zustand, sizeof(zustand), "Keine Uhrzeit");
       else if (lauf.kanal >= 0) {
-        static const char *const ARTEN[3] = {"Dosiert", "Füllt", "Kalibriert"};
+        static const char *const ARTEN[4] = {"Dosiert", "Füllt", "Kalibriert", "Saugt an"};
         snprintf(zustand, sizeof(zustand), "%s K%d", ARTEN[lauf.art], lauf.kanal + 1);
       } else {
         for (int k = 0; k < KANAELE; k++) {

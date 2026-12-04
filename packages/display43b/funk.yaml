@@ -193,6 +193,26 @@ sensor:
   # ------------------------------------------------ von der Pumpe
   # Zeitfenster je Kanal (Minute des Tages)
   - platform: packet_transport
+    id: p_rest_k1
+    provider: aquarium-dosierpumpe
+    remote_id: rest_s_k1
+  - platform: packet_transport
+    id: p_rest_k2
+    provider: aquarium-dosierpumpe
+    remote_id: rest_s_k2
+  - platform: packet_transport
+    id: p_rest_k3
+    provider: aquarium-dosierpumpe
+    remote_id: rest_s_k3
+  - platform: packet_transport
+    id: p_rest_k4
+    provider: aquarium-dosierpumpe
+    remote_id: rest_s_k4
+  - platform: packet_transport
+    id: p_kal_bereit
+    provider: aquarium-dosierpumpe
+    remote_id: kal_bereit_s
+  - platform: packet_transport
     id: p_tempo_k1
     provider: aquarium-dosierpumpe
     remote_id: tempo_s_k1
@@ -645,6 +665,28 @@ script:
 
   # Kanal an der Pumpe ein- oder ausschalten (Art 4), gleicher Übernahme-Weg.
   # Dosiergeschwindigkeit eines Kanals an die Pumpe (0 langsam, 1 mittel, 2 schnell).
+  # Befehle mit Menge an die Pumpe: 6 = Kalibrierlauf starten, 7 = gemessene Menge übernehmen,
+  # 8 = Ansaugen starten, 9 = Ansaugen stoppen, 10 = Flasche gewechselt (Füllmenge)
+  - id: kal_senden
+    mode: single
+    parameters:
+      kanal: int
+      art: int
+      menge: float
+    then:
+      - lambda: |-
+          id(es_art).publish_state((float) art);
+          id(es_kanal).publish_state((float) kanal);
+          id(es_menge).publish_state(menge);
+          id(es_max).publish_state(-1.0f);
+      - delay: 1s
+      - lambda: |-
+          id(uebernahme_g) += 1.0f;
+          id(es_uebernahme).publish_state(id(uebernahme_g));
+          static const char *const NAME[5] = {"Kalibrierlauf starten", "gemessene Menge übernehmen",
+                                              "Ansaugen starten", "Ansaugen stoppen", "Flasche gewechselt"};
+          ESP_LOGW("dosierung", "Kanal %d: %s an die Pumpe gesendet", kanal,
+                   (art >= 6 && art <= 10) ? NAME[art - 6] : "Befehl");
   - id: tempo_senden
     mode: single
     parameters:
