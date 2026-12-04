@@ -15,6 +15,11 @@
 //    Flash steht. Ein Stromausfall mitten in der Gabe führt so höchstens zu
 //    weniger, nie zu mehr als der Tagesmenge.
 //  - Immer nur ein Kanal gleichzeitig.
+//  - Dosierzeit "vor Licht-an": genau EINE Gabe pro Tag (die ganze Tagesmenge),
+//    eine einstellbare Zahl Minuten vor dem Beginn des Sonnenaufgangs. Sie wird
+//    nie erst nach Licht-an gestartet. Ist die Licht-an-Zeit unbekannt, wird
+//    nicht dosiert. Ist die Gabe des Tages gelaufen, gibt es keine zweite, auch
+//    wenn sich Licht-an verschiebt.
 
 #pragma once
 
@@ -47,9 +52,48 @@ struct Kanal {
   esphome::number::Number *anzahl = nullptr;
   esphome::datetime::TimeEntity *erste = nullptr;
   esphome::datetime::TimeEntity *letzte = nullptr;
+  esphome::select::Select *zeitart = nullptr;     // 0 = Uhrzeit, 1 = vor Licht-an
+  esphome::number::Number *vorlauf = nullptr;     // Minuten vor Licht-an
+  esphome::select::Select *tempo = nullptr;       // 0 = langsam, 1 = mittel, 2 = schnell
 };
+
+// Dosiergeschwindigkeit in Mikroschritten pro Sekunde (16 Mikroschritte,
+// 3200 Schritte pro Umdrehung): langsam 7,5, mittel 18,75, schnell 37,5 U/min.
+// Der Pumpenkopf C90A ist bis 50 U/min angegeben.
+static const float TEMPO_SCHRITTE[3] = {400.0f, 1000.0f, 2000.0f};
+static const char *const TEMPO_NAME[3] = {"langsam", "mittel", "schnell"};
+
+inline int tempo_stufe(const Kanal &k) {
+  if (k.tempo == nullptr) return 2;
+  auto i = k.tempo->active_index();
+  return (i.has_value() && *i <= 2) ? (int) *i : 2;
+}
 inline Kanal kanal[KANAELE];
 inline bool verbunden = false;
+inline int *licht_an = nullptr;   // zuletzt bekannte Licht-an-Zeit (Minute), -1 = unbekannt
+
+inline bool vor_licht(const Kanal &k) {
+  if (k.zeitart == nullptr) return false;
+  auto i = k.zeitart->active_index();
+  return i.has_value() && *i == 1;
+}
+
+inline int vorlauf_min(const Kanal &k) {
+  const float v = k.vorlauf->state;
+  return std::isnan(v) ? 10 : (int) v;
+}
+
+// Soll-Zeit "vor Licht-an" (Minute des Tages). -1 = Licht-an unbekannt.
+inline int licht_gabe_minute(int an, int vorlauf) {
+  if (an < 0 || an >= 1440) return -1;
+  return an > vorlauf ? an - vorlauf : 0;
+}
+
+// Wie lange nach der Soll-Zeit darf die Gabe vor Licht-an noch starten?
+// Höchstens das Nachholfenster und nie bis nach Licht-an.
+inline int licht_fenster(int an, int soll) {
+  return std::max(1, std::min(NACHHOL_FENSTER_MIN, an - soll));
+}
 
 // Der eine laufende Vorgang.
 struct Lauf {
@@ -60,6 +104,7 @@ struct Lauf {
   int32_t schritte = 0;   // geplante Schritte
   float ml = 0.0f;        // geplante Menge
   uint32_t t0 = 0;        // Zeitpunkt (millis) des Phasenbeginns
+  float geschw = 2000.0f; // Geschwindigkeit dieses Laufs (Schritte/s)
 };
 inline Lauf lauf;
 
@@ -68,6 +113,7 @@ inline bool zeit_gueltig(const esphome::ESPTime &t) { return t.is_valid() && t.y
 inline int zeit_minute(esphome::datetime::TimeEntity *t) { return t->hour * 60 + t->minute; }
 
 inline int anzahl_gaben(const Kanal &k) {
+  if (vor_licht(k)) return 1;     // Einzelgabe
   const float a = k.anzahl->state;
   if (std::isnan(a) || a < 1.0f) return 1;
   return (int) a;

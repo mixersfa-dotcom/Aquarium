@@ -505,6 +505,8 @@ espnow:
     then:
       - lambda: |-
           kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-display");
+          // Die Pumpe fragt die Licht-an-Zeit direkt ab (Einzelgabe vor Licht-an).
+          kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-dosierpumpe", kopplung::pumpe_mac);
 
 packet_transport:
   - platform: espnow

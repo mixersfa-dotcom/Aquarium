@@ -47,6 +47,40 @@ globals:
     initial_value: "false"
 
 select:
+  # Wann dosiert wird: zu festen Uhrzeiten oder als Einzelgabe vor Licht-an
+  # (z. B. Kohlenstoffdünger "täglich vor Einschalten des Lichts").
+  - platform: template
+    id: zeitart_k${k}
+    name: "Kanal ${k} Dosierzeit"
+    icon: mdi:weather-sunset-up
+    options:
+      - "Uhrzeit"
+      - "vor Licht-an"
+    initial_option: "Uhrzeit"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    on_value:
+      - lambda: |-
+          ESP_LOGW("dosierung", "Kanal ${k}: Dosierzeit %s", x.c_str());
+  # Dosiergeschwindigkeit: gilt für Gaben, Füllen und Kalibrierlauf.
+  # Nach einem Wechsel neu kalibrieren, weil die Fördermenge je Umdrehung
+  # bei Schlauchpumpen leicht von der Drehzahl abhängt.
+  - platform: template
+    id: tempo_k${k}
+    name: "Kanal ${k} Geschwindigkeit"
+    icon: mdi:speedometer
+    options:
+      - "langsam"
+      - "mittel"
+      - "schnell"
+    initial_option: "schnell"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    on_value:
+      - lambda: |-
+          ESP_LOGW("dosierung", "Kanal ${k}: Geschwindigkeit %s", x.c_str());
   # Wie die Tagesmenge entsteht.
   - platform: template
     id: eingabe_k${k}
@@ -240,6 +274,22 @@ number:
     restore_value: true
     mode: box
 
+  # Minuten vor Licht-an (nur bei Dosierzeit "vor Licht-an"). Mindestens 5,
+  # damit die Gabe sicher vor dem Licht startet.
+  - platform: template
+    id: vorlauf_k${k}
+    name: "Kanal ${k} Minuten vor Licht-an"
+    icon: mdi:timer-outline
+    unit_of_measurement: min
+    min_value: 5
+    max_value: 240
+    step: 5
+    initial_value: 10
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+
   - platform: template
     id: fuellmenge_k${k}
     name: "Kanal ${k} Füllmenge"
@@ -359,13 +409,44 @@ sensor:
     internal: true
     accuracy_decimals: 0
     update_interval: 10s
-    lambda: return (float) (id(erste_k${k}).hour * 60 + id(erste_k${k}).minute);
+    lambda: |-
+      const auto &c = dosierung::kanal[${k} - 1];
+      if (dosierung::verbunden && dosierung::vor_licht(c)) {
+        const int m = dosierung::licht_gabe_minute(*dosierung::licht_an, dosierung::vorlauf_min(c));
+        return m < 0 ? NAN : (float) m;
+      }
+      return (float) (id(erste_k${k}).hour * 60 + id(erste_k${k}).minute);
   - platform: template
     id: letzte_min_k${k}
     internal: true
     accuracy_decimals: 0
     update_interval: 10s
-    lambda: return (float) (id(letzte_k${k}).hour * 60 + id(letzte_k${k}).minute);
+    lambda: |-
+      const auto &c = dosierung::kanal[${k} - 1];
+      if (dosierung::verbunden && dosierung::vor_licht(c)) {
+        const int m = dosierung::licht_gabe_minute(*dosierung::licht_an, dosierung::vorlauf_min(c));
+        return m < 0 ? NAN : (float) m;
+      }
+      return (float) (id(letzte_k${k}).hour * 60 + id(letzte_k${k}).minute);
+  # Für das Display: Geschwindigkeit 0 = langsam, 1 = mittel, 2 = schnell.
+  - platform: template
+    id: tempo_s_k${k}
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      auto i = id(tempo_k${k}).active_index();
+      return i.has_value() ? (float) *i : 2.0f;
+  # Für das Display: Minuten vor Licht-an, -1 = feste Uhrzeit.
+  - platform: template
+    id: vorlauf_s_k${k}
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      const auto &c = dosierung::kanal[${k} - 1];
+      if (!dosierung::verbunden || !dosierung::vor_licht(c)) return -1.0f;
+      return (float) dosierung::vorlauf_min(c);
   - platform: template
     id: max_sensor_k${k}
     internal: true

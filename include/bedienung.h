@@ -184,6 +184,11 @@ inline bool e_bezug_eingabe = false; // Eingabefeld bearbeitet gerade die eigene
 inline int e_erste = 480;            // Zeitfenster: erste Gabe (Minute des Tages)
 inline int e_letzte = 1200;          // Zeitfenster: letzte Gabe
 inline int e_anzahl = 1;
+// Einzelgabe relativ zu Licht-an (nur bei 1 Gabe pro Tag).
+inline bool e_licht = false;       // true = vor Licht-an, false = feste Uhrzeit
+inline int e_vorlauf = 10;         // Minuten vor Licht-an
+inline bool e_licht_aktiv() { return e_licht && e_anzahl <= 1; }
+inline void vorlauf_aendern(int r) { e_vorlauf = std::max(5, std::min(240, e_vorlauf + r * 5)); }
 inline std::string e_fehler;
 inline std::string b_titel, b_zeile1, b_zeile2, b_zeile3, b_ja;
 
@@ -267,7 +272,10 @@ inline std::string e_frage() {
     return "Empfehlung pro " + bezug_text(e_bezug) + " und Tag (steht auf der Flasche)";
   }
   if (e_ist_anzahl()) return "Wie oft pro Tag dosieren?";
-  if (e_ist_zeit()) return e_anzahl <= 1 ? "Uhrzeit der Gabe" : "Zeitfenster: erste und letzte Gabe";
+  if (e_ist_zeit()) {
+    if (e_licht_aktiv()) return "Minuten vor Licht-an (Beginn Sonnenaufgang)";
+    return e_anzahl <= 1 ? "Uhrzeit der Gabe" : "Zeitfenster: erste und letzte Gabe";
+  }
   return "Ist die Menge richtig?";
 }
 inline const char *e_einheit() {
@@ -277,6 +285,11 @@ inline const char *e_einheit() {
   return "";
 }
 inline std::string zeitfenster_text() {
+  if (e_licht_aktiv()) {
+    char v[48];
+    snprintf(v, sizeof(v), "Gabe %d Minuten vor Licht-an", e_vorlauf);
+    return v;
+  }
   if (e_anzahl <= 1) return "Gabe um " + uhrzeit(e_erste);
   if (e_anzahl <= 4) {
     std::string t = "Gaben um ";
@@ -335,6 +348,10 @@ inline std::string bezug_waehlen(int i, const std::string &eingabe) {
 
 // Zeitfenster in 30-Minuten-Schritten.
 inline void zeit_erste(int r) {
+  if (e_licht_aktiv()) {
+    vorlauf_aendern(r);
+    return;
+  }
   e_erste = std::max(0, std::min(1410, e_erste + r * ZEIT_SCHRITT));
   if (e_anzahl <= 1) e_letzte = e_erste;
   else if (e_letzte < e_erste) e_letzte = e_erste;

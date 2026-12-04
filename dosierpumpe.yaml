@@ -33,13 +33,18 @@ esphome:
         - lambda: |-
             using dosierung::kanal;
             kanal[0] = {id(motor_k1), &id(heute_k1), &id(erledigt_k1), &id(tagesmenge_g_k1), &id(max_g_k1),
-                        &id(kal_g_k1), id(aktiv_k1), id(richtung_k1), id(anzahl_k1), id(erste_k1), id(letzte_k1)};
+                        &id(kal_g_k1), id(aktiv_k1), id(richtung_k1), id(anzahl_k1), id(erste_k1), id(letzte_k1),
+                        id(zeitart_k1), id(vorlauf_k1), id(tempo_k1)};
             kanal[1] = {id(motor_k2), &id(heute_k2), &id(erledigt_k2), &id(tagesmenge_g_k2), &id(max_g_k2),
-                        &id(kal_g_k2), id(aktiv_k2), id(richtung_k2), id(anzahl_k2), id(erste_k2), id(letzte_k2)};
+                        &id(kal_g_k2), id(aktiv_k2), id(richtung_k2), id(anzahl_k2), id(erste_k2), id(letzte_k2),
+                        id(zeitart_k2), id(vorlauf_k2), id(tempo_k2)};
             kanal[2] = {id(motor_k3), &id(heute_k3), &id(erledigt_k3), &id(tagesmenge_g_k3), &id(max_g_k3),
-                        &id(kal_g_k3), id(aktiv_k3), id(richtung_k3), id(anzahl_k3), id(erste_k3), id(letzte_k3)};
+                        &id(kal_g_k3), id(aktiv_k3), id(richtung_k3), id(anzahl_k3), id(erste_k3), id(letzte_k3),
+                        id(zeitart_k3), id(vorlauf_k3), id(tempo_k3)};
             kanal[3] = {id(motor_k4), &id(heute_k4), &id(erledigt_k4), &id(tagesmenge_g_k4), &id(max_g_k4),
-                        &id(kal_g_k4), id(aktiv_k4), id(richtung_k4), id(anzahl_k4), id(erste_k4), id(letzte_k4)};
+                        &id(kal_g_k4), id(aktiv_k4), id(richtung_k4), id(anzahl_k4), id(erste_k4), id(letzte_k4),
+                        id(zeitart_k4), id(vorlauf_k4), id(tempo_k4)};
+            dosierung::licht_an = &id(licht_an_g);
             dosierung::verbunden = true;
     # Uhrzeit aus dem RTC holen. Ist das RTC ungestellt oder die Batterie
     # leer, liefert es eine Zeit vor 2026; dann wird nicht dosiert, bis NTP da ist.
@@ -155,6 +160,12 @@ globals:
     restore_value: false
     initial_value: "0"
   # Zuletzt gesehene Zählerstände vom Display (-1 = noch nie empfangen).
+  # Licht-an (Beginn Sonnenaufgang) von der Lichtsteuerung, Minute des Tages.
+  # Im Flash gemerkt, damit die Gabe "vor Licht-an" auch bei Funkausfall läuft.
+  - id: licht_an_g
+    type: int
+    restore_value: true
+    initial_value: "-1"
   - id: notaus_gesehen
     type: float
     restore_value: true
@@ -182,6 +193,7 @@ espnow:
     then:
       - lambda: |-
           kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-display");
+          kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-licht", kopplung::licht_mac);
 
 packet_transport:
   - platform: espnow
@@ -193,6 +205,10 @@ packet_transport:
     ping_pong_enable: true
     providers:
       - name: aquarium-display
+        encryption:
+          key: !secret espnow_schluessel
+      # Lichtsteuerung: liefert die Licht-an-Zeit direkt, auch ohne Display.
+      - name: aquarium-licht
         encryption:
           key: !secret espnow_schluessel
     sensors:
@@ -217,6 +233,14 @@ packet_transport:
       - letzte_min_k3
       - letzte_min_k4
       - lauf_sensor
+      - vorlauf_s_k1
+      - tempo_s_k1
+      - tempo_s_k2
+      - tempo_s_k3
+      - tempo_s_k4
+      - vorlauf_s_k2
+      - vorlauf_s_k3
+      - vorlauf_s_k4
     binary_sensors:
       - notaus_status
       - aktiv_bs_k1
@@ -439,6 +463,9 @@ interval:
           const int datum = t.year * 10000 + t.month * 100 + t.day_of_month;
           if (datum != id(tag_g)) {
             for (auto &c : kanal) { *c.heute = 0.0f; *c.erledigt = 0; }
+            for (int k = 0; k < KANAELE; k++)
+              if (kanal[k].aktiv->state && vor_licht(kanal[k]) && id(licht_an_g) < 0)
+                ESP_LOGW("dosierung", "Kanal %d: Licht-an unbekannt, Gabe vor Licht-an nicht möglich", k + 1);
             id(tag_g) = datum;
             ESP_LOGI("dosierung", "Neuer Tag %d: Zähler zurückgesetzt", datum);
           }
@@ -450,9 +477,16 @@ interval:
             const int n = anzahl_gaben(c);
             while (*c.erledigt < n) {
               const int i = *c.erledigt;
-              const int soll = gabe_minute(zeit_minute(c.erste), zeit_minute(c.letzte), n, i);
+              int soll, fenster = NACHHOL_FENSTER_MIN;
+              if (vor_licht(c)) {                           // Einzelgabe vor Licht-an
+                soll = licht_gabe_minute(id(licht_an_g), vorlauf_min(c));
+                if (soll < 0) break;                        // Licht-an unbekannt: nicht dosieren
+                fenster = licht_fenster(id(licht_an_g), soll);
+              } else {
+                soll = gabe_minute(zeit_minute(c.erste), zeit_minute(c.letzte), n, i);
+              }
               if (jetzt < soll) break;                      // noch nicht fällig
-              if (jetzt >= soll + NACHHOL_FENSTER_MIN) {    // verpasst
+              if (jetzt >= soll + fenster) {                // verpasst
                 (*c.erledigt)++;
                 ESP_LOGW("dosierung", "Kanal %d: Gabe %d/%d (%02d:%02d) verpasst, %s", k + 1, i + 1, n,
                          soll / 60, soll % 60, i == n - 1 ? "Rest des Tages verworfen" : "Menge geht in die letzte Gabe");
@@ -493,6 +527,10 @@ interval:
               return;
             }
             id(treiber_fehler_g) = false;
+            lauf.geschw = TEMPO_SCHRITTE[tempo_stufe(c)];
+            c.motor->set_max_speed(lauf.geschw);
+            ESP_LOGI("dosierung", "Kanal %d: Geschwindigkeit %s (%.0f Schritte/s)", lauf.kanal + 1,
+                     TEMPO_NAME[tempo_stufe(c)], lauf.geschw);
             lauf.start = c.motor->current_position;
             const int32_t ziel = lauf.start + (c.richtung->state ? -lauf.schritte : lauf.schritte);
             id(treiber_en).turn_on();
@@ -512,7 +550,7 @@ interval:
           }
 
           // Sicherheitsnetz: deutlich länger als erwartet -> abbrechen.
-          const float erwartet_ms = (float) lauf.schritte / ${geschwindigkeit} * 1000.0f;
+          const float erwartet_ms = (float) lauf.schritte / lauf.geschw * 1000.0f;
           if (millis() - lauf.t0 > (uint32_t) (erwartet_ms * 2.0f) + 10000) {
             lauf_abbrechen("Zeitüberschreitung");
             id(treiber_en).turn_off();
@@ -625,7 +663,8 @@ sensor:
     remote_id: es_aktiv
     internal: true
   # Art der Übernahme: 1 = Süßwasser-Einrichtung, 2 = nur Obergrenze,
-  # 3 = Seewasser (Tagesmenge direkt, Obergrenze = Tagesmenge), 4 = Kanal ein/aus.
+  # 3 = Seewasser (Tagesmenge direkt, Obergrenze = Tagesmenge), 4 = Kanal ein/aus,
+  # 5 = Geschwindigkeit (Stufe in es_aktiv).
   - platform: packet_transport
     id: d_art
     provider: aquarium-display
@@ -638,6 +677,26 @@ sensor:
     provider: aquarium-display
     remote_id: es_max
     internal: true
+  # Dosierzeit vom Display: Minuten vor Licht-an, -1 = feste Uhrzeit
+  - platform: packet_transport
+    id: d_vorlauf
+    provider: aquarium-display
+    remote_id: es_vorlauf
+    internal: true
+  # Licht-an direkt von der Lichtsteuerung
+  - platform: packet_transport
+    id: d_licht_an
+    provider: aquarium-licht
+    remote_id: an_min
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x) || x < 0 || x >= 1440) return;
+          const int m = (int) x;
+          if (m != id(licht_an_g)) {
+            ESP_LOGI("dosierung", "Licht-an %02d:%02d von der Lichtsteuerung", m / 60, m % 60);
+            id(licht_an_g) = m;
+          }
   - platform: packet_transport
     id: d_uebernahme
     provider: aquarium-display
@@ -652,6 +711,16 @@ sensor:
           const int k = (int) id(d_kanal).state - 1;
           if (k < 0 || k > 3) { ESP_LOGW("dosierung", "Übernahme vom Display: ungültiger Kanal"); return; }
           const int art = std::isnan(id(d_art).state) ? 1 : (int) id(d_art).state;
+
+          // Art 5: Geschwindigkeit (Wert in es_aktiv: 0 langsam, 1 mittel, 2 schnell)
+          if (art == 5) {
+            esphome::select::Select *tempo[4] = {id(tempo_k1), id(tempo_k2), id(tempo_k3), id(tempo_k4)};
+            const float s = id(d_aktiv).state;
+            if (std::isnan(s) || s < 0 || s > 2) { ESP_LOGW("dosierung", "Geschwindigkeit vom Display ungültig"); return; }
+            tempo[k]->make_call().set_index((size_t) s).perform();
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
 
           // Art 4: Kanal ein- oder ausschalten
           if (art == 4) {
@@ -699,6 +768,20 @@ sensor:
                      e_min / 60, e_min % 60, l_min / 60, l_min % 60);
           }
 
+          // Dosierzeit (Art 1 und 3): feste Uhrzeit oder Einzelgabe vor Licht-an
+          const float vl = id(d_vorlauf).state;
+          if (!std::isnan(vl)) {
+            esphome::select::Select *zeitart[4] = {id(zeitart_k1), id(zeitart_k2), id(zeitart_k3), id(zeitart_k4)};
+            esphome::number::Number *vorlauf[4] = {id(vorlauf_k1), id(vorlauf_k2), id(vorlauf_k3), id(vorlauf_k4)};
+            if (vl >= 0) {
+              vorlauf[k]->make_call().set_value(std::max(5.0f, std::min(240.0f, vl))).perform();
+              zeitart[k]->make_call().set_index(1).perform();
+              ESP_LOGW("dosierung", "Kanal %d: Einzelgabe %.0f Minuten vor Licht-an", k + 1, vorlauf[k]->state);
+            } else {
+              zeitart[k]->make_call().set_index(0).perform();
+            }
+          }
+
           // Art 3: Seewasser, Tagesmenge direkt. Die Obergrenze wurde oben
           // schon auf die Tagesmenge gesetzt.
           if (art == 3) {
@@ -739,6 +822,16 @@ sensor:
           id(quittung_bis) = millis() + 1500;
 
 text_sensor:
+  - platform: template
+    name: "Licht-an zuletzt bekannt"
+    icon: mdi:weather-sunset-up
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (id(licht_an_g) < 0) return {"unbekannt"};
+      char b[6];
+      snprintf(b, sizeof(b), "%02d:%02d", id(licht_an_g) / 60, id(licht_an_g) % 60);
+      return {b};
   # MAC-Adressen für Nachbau und Fehlersuche (Diagnose in Home Assistant).
   - platform: wifi_info
     mac_address:
@@ -767,6 +860,8 @@ text_sensor:
         return {text};
       }
       if (!zeit_gueltig(id(ntp_zeit).now())) return {"Keine gültige Uhrzeit"};
+      for (auto &c : kanal)
+        if (verbunden && c.aktiv->state && vor_licht(c) && id(licht_an_g) < 0) return {"Licht-an unbekannt"};
       return {"Bereit"};
 
 font:

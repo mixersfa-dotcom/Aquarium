@@ -342,8 +342,8 @@ inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eig
 // ------------------------------------------------------------ Kanal-Menü
 
 // Auswahl nach Antippen einer Kanalzeile auf der Dosierseite.
-static const int MENUE_N = 5;
-static const int MENUE_Y[MENUE_N] = {46, 90, 134, 178, 222};
+static const int MENUE_N = 6;
+static const int MENUE_Y[MENUE_N] = {46, 90, 134, 178, 222, 266};
 static const int MENUE_H = 44;
 
 // Kopfzeile in Kanalfarbe mit Kanalnummer und Lösungsname.
@@ -354,13 +354,22 @@ inline void kanal_kopf(Display &it, BaseFont *schrift, int kanal, const std::str
   it.print(RAND, KOPF_H / 2, schrift, Color::BLACK, TextAlign::CENTER_LEFT, titel);
 }
 
+// Dosiergeschwindigkeit: 0 langsam, 1 mittel, 2 schnell (NAN = unbekannt)
+inline const char *tempo_text(float stufe) {
+  if (std::isnan(stufe) || stufe < 0 || stufe > 2) return "unbekannt";
+  static const char *const T[3] = {"langsam", "mittel", "schnell"};
+  return T[(int) stufe];
+}
+
 inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::string &loesung, bool aktiv,
-                        bool verbunden) {
+                        bool verbunden, float tempo = NAN) {
   it.fill(Color::BLACK);
   kanal_kopf(it, schrift, kanal, loesung, "");
   const char *schalter = !verbunden ? "Kanal ein/aus (nicht verbunden)" : (aktiv ? "Kanal deaktivieren" : "Kanal aktivieren");
-  const char *const TEXTE[MENUE_N] = {"Dosierung einrichten", "Obergrenze ändern", schalter, "Lösung umbenennen",
-                                      "Zurück"};
+  char tempo_t[48];
+  snprintf(tempo_t, sizeof(tempo_t), "Geschwindigkeit: %s", verbunden ? tempo_text(tempo) : "nicht verbunden");
+  const char *const TEXTE[MENUE_N] = {"Dosierung einrichten", "Obergrenze ändern", schalter, tempo_t,
+                                      "Lösung umbenennen", "Zurück"};
   for (int i = 0; i < MENUE_N; i++) {
     Color f = FARBE_TASTE;
     if (i == 0) f = FARBE_AKTIV;
@@ -370,7 +379,7 @@ inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::st
   }
 }
 
-// 0 = daneben, 1 = einrichten, 2 = Obergrenze, 3 = ein/aus, 4 = umbenennen, 5 = zurück
+// 0 = daneben, 1 = einrichten, 2 = Obergrenze, 3 = ein/aus, 4 = Geschwindigkeit, 5 = umbenennen, 6 = zurück
 inline int kanal_menue_treffer(int y) {
   for (int i = 0; i < MENUE_N; i++)
     if (y >= MENUE_Y[i] && y < MENUE_Y[i] + MENUE_H) return i + 1;
@@ -408,6 +417,11 @@ inline bool e_bezug_eingabe = false; // Zahlenfeld bearbeitet gerade die eigene 
 inline int e_erste = 480;          // Zeitfenster: erste Gabe (Minute des Tages)
 inline int e_letzte = 1200;        // Zeitfenster: letzte Gabe
 inline int e_anzahl = 1;
+// Einzelgabe relativ zu Licht-an (nur bei 1 Gabe pro Tag).
+inline bool e_licht = false;       // true = vor Licht-an, false = feste Uhrzeit
+inline int e_vorlauf = 10;         // Minuten vor Licht-an
+inline bool e_licht_aktiv() { return e_licht && e_anzahl <= 1; }
+inline void vorlauf_aendern(int r) { e_vorlauf = std::max(5, std::min(240, e_vorlauf + r * 5)); }
 inline std::string e_fehler;       // Hinweis bei ungültiger Eingabe
 
 // Bezugsmenge in Litern für die aktuelle Auswahl
@@ -569,9 +583,18 @@ inline float e_tagesmenge() { return e_wasser * e_empf / bezug_l(); }
 
 // Zeitfenster-Schritt: Plus/Minus in 30-Minuten-Schritten.
 inline bool zeit_taste(int x, int y) {
+  // Umschalter "feste Uhrzeit / vor Licht-an" (zweite Zeile, nur bei 1 Gabe)
+  if (e_anzahl <= 1 && y >= ZEIT_Y2 && y < ZEIT_Y2 + ZEIT_H) {
+    e_licht = !e_licht;
+    return true;
+  }
   const int r = plusminus_richtung(x);
   if (r == 0) return false;
   if (y >= ZEIT_Y1 && y < ZEIT_Y1 + ZEIT_H) {
+    if (e_licht_aktiv()) {
+      vorlauf_aendern(r);
+      return true;
+    }
     e_erste = std::max(0, std::min(1410, e_erste + r * ZEIT_SCHRITT));
     if (e_anzahl <= 1) e_letzte = e_erste;
     else if (e_letzte < e_erste) e_letzte = e_erste;
@@ -711,6 +734,11 @@ inline void einrichten_zurueck() {
 
 // "Gaben um 08:00, 12:00, 16:00, 20:00" bzw. "von 08:00 bis 20:00" bei vielen Gaben
 inline std::string zeitfenster_text() {
+  if (e_licht_aktiv()) {
+    char v[48];
+    snprintf(v, sizeof(v), "Gabe %d Minuten vor Licht-an", e_vorlauf);
+    return v;
+  }
   if (e_anzahl <= 1) return "Gabe um " + uhrzeit(e_erste);
   if (e_anzahl <= 4) {
     std::string t = "Gaben um ";
@@ -727,7 +755,16 @@ inline std::string zeitfenster_text() {
 inline void zeitfenster_zeichnen(Display &it, BaseFont *schrift) {
   it.print(RAND, 48, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Wann soll dosiert werden?");
   if (e_anzahl <= 1) {
-    plusminus_bei(it, schrift, ZEIT_Y1, ZEIT_H, "Uhrzeit", uhrzeit(e_erste).c_str());
+    if (e_licht) {
+      char v[16];
+      snprintf(v, sizeof(v), "%d min", e_vorlauf);
+      plusminus_bei(it, schrift, ZEIT_Y1, ZEIT_H, "Vor Licht-an", v);
+    } else {
+      plusminus_bei(it, schrift, ZEIT_Y1, ZEIT_H, "Uhrzeit", uhrzeit(e_erste).c_str());
+    }
+    it.filled_rectangle(RAND, ZEIT_Y2, BREITE - 2 * RAND, ZEIT_H, e_licht ? FARBE_AKTIV : FARBE_TASTE);
+    it.print(BREITE / 2, ZEIT_Y2 + ZEIT_H / 2, schrift, Color::WHITE, TextAlign::CENTER,
+             e_licht ? "vor Licht-an (antippen: Uhrzeit)" : "feste Uhrzeit (antippen: Licht)");
   } else {
     plusminus_bei(it, schrift, ZEIT_Y1, ZEIT_H, "Erste Gabe", uhrzeit(e_erste).c_str());
     plusminus_bei(it, schrift, ZEIT_Y2, ZEIT_H, "Letzte Gabe", uhrzeit(e_letzte).c_str());

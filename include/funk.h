@@ -54,6 +54,10 @@ inline std::string mac_text(uint64_t v) {
 // Zweiter Partner des Displays: die Lichtsteuerung. Nur zur Anzeige.
 inline uint64_t licht_mac = 0;
 
+// Zweiter Partner der Lichtsteuerung: die Dosierpumpe (holt sich dort die
+// Licht-an-Zeit). Nur zur Anzeige.
+inline uint64_t pumpe_mac = 0;
+
 // Unbekanntes Gerät: eintragen, wenn es der erwartete Partner ist.
 // "ziel" nimmt die MAC zur Anzeige auf. Hat ein Gerät mehrere Partner
 // (das Display), wird die Funktion einmal pro Partner aufgerufen.

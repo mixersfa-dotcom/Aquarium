@@ -61,6 +61,18 @@ Eine Kanal-Karte antippen öffnet das Menü:
    - **Zeitfenster**: erste und letzte Gabe in 30-Minuten-Schritten, die
      Gaben werden gleichmäßig dazwischen verteilt. Bei einer Gabe gibt es
      nur eine Uhrzeit.
+   - **Vor Licht-an** (nur bei 1 Gabe pro Tag): statt der Uhrzeit die
+     Taste „vor Licht-an“ wählen und die Minuten einstellen (5 bis 240,
+     Start 10). Die ganze Tagesmenge kommt dann jeden Tag so viele Minuten
+     vor dem Beginn des Sonnenaufgangs, z. B. für MasterLine Carbo. Die
+     Zeit folgt automatisch der Lichtsteuerung. Weiß die Pumpe die
+     Licht-an-Zeit noch nicht, dosiert sie diesen Kanal nicht und zeigt
+     „Licht-an unbekannt“.
+   - **Geschwindigkeit** (Kanal-Menü): jedes Antippen schaltet weiter
+     zwischen langsam (7,5 U/min), mittel (18,75 U/min) und schnell
+     (37,5 U/min). Gilt für Gaben, Füllen und Kalibrierlauf. Nach einem
+     Wechsel den Kanal neu kalibrieren, weil Schlauchpumpen je nach
+     Drehzahl etwas anders fördern.
 2. **Obergrenze ändern**: höchste Tagesmenge des Kanals. Jede Änderung muss
    bestätigt werden.
 3. **Kanal deaktivieren / aktivieren**: Deaktivieren wirkt sofort,
