@@ -1657,7 +1657,7 @@ display:
           const bool verbunden = id(pumpe_verbunden).state;
           const bool notaus = verbunden && id(p_notaus).state;
           const bool wartet = id(notaus_wartet) && !notaus;
-          kopfzeile(it, id(schrift_klein), "Aquarium", zeit, notaus || wartet);
+          kopfzeile(it, id(schrift_klein), "Aquarium", zeit, notaus || wartet, false);
 
           // Uhrzeit links, großer Not-Aus-Knopf rechts.
           const int ux = NOTAUS_X / 2;
@@ -1801,6 +1801,8 @@ display:
               farbe = FARBE_WARNUNG;
             } else {
               snprintf(werte, sizeof(werte), "%.1f / %.1f ml", heute[k], menge[k]);
+              for (char *p = werte; *p; p++)
+                if (*p == '.') *p = ',';
               anteil = menge[k] > 0.0f ? heute[k] / menge[k] : 0.0f;
               farbe = Color::WHITE;
             }

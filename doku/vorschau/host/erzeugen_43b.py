@@ -1,0 +1,47 @@
+"""Erzeugt eine Host-Konfiguration (SDL), die die echte LVGL-Oberfläche des
+4.3B-Displays ohne Funk und ohne Hardware auf dem PC darstellt.
+
+Aufruf: python erzeugen_43b.py <projektordner> <zielordner>
+"""
+import re
+import shutil
+import sys
+from pathlib import Path
+
+projekt = Path(sys.argv[1]).resolve()
+ziel = Path(sys.argv[2]).resolve()
+(ziel / "packages").mkdir(parents=True, exist_ok=True)
+(ziel / "include").mkdir(exist_ok=True)
+
+# Schriften und gemeinsame Header
+shutil.copytree(projekt / "fonts", ziel / "fonts", dirs_exist_ok=True)
+for h in ("licht.h", "bedienung.h"):
+    shutil.copy(projekt / "include" / h, ziel / "include" / h)
+# funk.h braucht die ESP-NOW-Komponente, die es auf dem PC nicht gibt.
+shutil.copy(Path(__file__).parent / "funk_mock.h", ziel / "include" / "funk.h")
+
+# Einstellungen und Oberfläche unverändert
+for n in ("einstellungen.yaml", "oberflaeche.yaml"):
+    shutil.copy(projekt / "packages" / "display43b" / n, ziel / "packages" / n)
+
+# Funk: ESP-NOW, packet_transport und HTTP entfernen, Werte als Vorlagen
+funk = (projekt / "packages" / "display43b" / "funk.yaml").read_text()
+anfang = funk.index("\nespnow:")
+ende = funk.index("\nsensor:")
+funk = funk[:anfang] + funk[ende:]
+funk = funk.replace("platform: packet_transport", "platform: template")
+funk = re.sub(r"\n\s+(provider|remote_id|type): [^\n]*", "", funk)
+# Ortssuche ohne HTTP
+a = funk.index("  - id: ort_suchen")
+b = funk.index("\ntext_sensor:")
+funk = funk[:a] + "  - id: ort_suchen\n    then:\n      - lambda: id(ort_status) = 2;\n" + funk[b:]
+# MAC-Anzeige ohne WLAN
+a = funk.index("\ntext_sensor:")
+funk = funk[:a] + "\ntext_sensor:\n  - platform: template\n    id: eigene_mac\n    lambda: return {\"24:6F:28:00:11:22\"};\n"
+(ziel / "packages" / "funk.yaml").write_text(funk)
+
+(ziel / "vorschau.yaml").write_text(
+    (Path(__file__).parent / "vorschau_43b.yaml").read_text()
+    .replace("@HILFE_URL@", "https://github.com/mixersfa-dotcom/Aquarium/blob/main/doku/anleitung.md")
+)
+print("fertig:", ziel)

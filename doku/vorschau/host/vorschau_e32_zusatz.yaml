@@ -1,0 +1,60 @@
+  - id: beispielwerte
+    then:
+      - lambda: |-
+          id(pumpe_verbunden).publish_state(true);
+          id(licht_verbunden).publish_state(true);
+          id(p_notaus).publish_state(false);
+          id(p_zeit_ok).publish_state(true);
+          id(p_treiber_fehler).publish_state(false);
+          id(loesung_k1).make_call().set_value("Eisen").perform();
+          id(loesung_k2).make_call().set_value("NPK").perform();
+          id(loesung_k3).make_call().set_value("Mangan").perform();
+          id(loesung_k4).make_call().set_value("Kalium").perform();
+          id(p_heute_k1).publish_state(1.2f); id(p_tagesmenge_k1).publish_state(2.0f); id(p_max_k1).publish_state(3.0f);
+          id(p_heute_k2).publish_state(3.0f); id(p_tagesmenge_k2).publish_state(3.0f); id(p_max_k2).publish_state(3.0f);
+          id(p_heute_k3).publish_state(0.4f); id(p_tagesmenge_k3).publish_state(1.0f); id(p_max_k3).publish_state(2.0f);
+          id(p_heute_k4).publish_state(0.0f); id(p_tagesmenge_k4).publish_state(1.5f); id(p_max_k4).publish_state(1.0f);
+          id(p_aktiv_k1).publish_state(true); id(p_aktiv_k2).publish_state(true);
+          id(p_aktiv_k3).publish_state(true); id(p_aktiv_k4).publish_state(false);
+          id(p_ueber_max_k1).publish_state(false); id(p_ueber_max_k2).publish_state(false);
+          id(p_ueber_max_k3).publish_state(false); id(p_ueber_max_k4).publish_state(false);
+          id(p_kal_fehlt_k1).publish_state(false); id(p_kal_fehlt_k2).publish_state(false);
+          id(p_kal_fehlt_k3).publish_state(false); id(p_kal_fehlt_k4).publish_state(false);
+          id(p_lauf).publish_state(1.0f);
+          id(p_kal_bereit).publish_state(1.0f);
+          id(p_tempo_k1).publish_state(2.0f);
+          id(p_rest_k1).publish_state(640.0f);
+          id(lp_gesamt).publish_state(72.0f);
+          id(lp_zeit).publish_state(true);
+          id(lp_test).publish_state(false);
+          id(lp_ort).publish_state(true);
+  - id: rundgang
+    then:
+      - delay: 1500ms
+      - logger.log: { format: "SEITE start", level: WARN }
+      - delay: 1s
+      - lambda: id(anzeige).show_page(id(seite_dosierung)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE dosierung", level: WARN }
+      - delay: 1s
+      - lambda: id(menue_kanal) = 1; id(anzeige).show_page(id(seite_kanal_menue)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE kanalmenue", level: WARN }
+      - delay: 1s
+      - lambda: aquarium_ui::f_menge = 1000.0f; id(p_lauf).publish_state(0.0f); id(anzeige).show_page(id(seite_flasche)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE flasche", level: WARN }
+      - delay: 1s
+      - lambda: aquarium_ui::k_gemessen = 9.6f; id(anzeige).show_page(id(seite_kalibrieren)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE kalibrieren", level: WARN }
+      - delay: 1s
+      - lambda: aquarium_ui::rueckfrage_aktivieren(4); id(anzeige).show_page(id(seite_rueckfrage)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE rueckfrage", level: WARN }
+      - delay: 1s
+      - lambda: id(anzeige).show_page(id(seite_hilfe)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE hilfe", level: WARN }
+      - delay: 1s
+      - logger.log: { format: "SEITE ende", level: WARN }

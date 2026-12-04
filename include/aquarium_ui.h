@@ -42,17 +42,18 @@ static const Color FARBE_GRAU(160, 160, 160);
 static const Color FARBE_WARNUNG(255, 160, 0);
 static const Color FARBE_OK(60, 200, 90);
 static const Color FARBE_TASTE_OK(0, 130, 60);
-static const Color FARBE_TASTE_ABBRUCH(110, 40, 40);
+// Abbrechen ist eine sichere Handlung und nutzt die normale Taste (FARBE_TASTE).
+// Rot bleibt dem Not-Aus vorbehalten.
 
 // Feste Farbe je Dosierkanal (bewusst verschieden von den Statusfarben
 // Rot/Orange/Grün): Kanal 1 Hellblau, 2 Violett, 3 Türkis, 4 Pink.
 static const Color FARBE_KANAL[4] = {Color(60, 160, 255), Color(170, 90, 255), Color(0, 200, 170),
                                      Color(255, 90, 150)};
 inline Color kanal_farbe(int kanal) { return FARBE_KANAL[(kanal - 1) & 3]; }
-// Abgeschwächte Kanalfarbe für deaktivierte Kanäle
+// Deaktivierte Kanäle in Grau: deutlich gedämpft, aber lesbar (8 : 1 auf Schwarz).
 inline Color kanal_farbe_aus(int kanal) {
-  const Color c = kanal_farbe(kanal);
-  return Color(c.r / 3, c.g / 3, c.b / 3);
+  (void) kanal;
+  return FARBE_GRAU;
 }
 
 // ------------------------------------------------------------ Allgemein
@@ -62,9 +63,12 @@ static const Color FARBE_NOTAUS_AKTIV(255, 200, 0);
 static const Color FARBE_NOTAUS_GESENDET(255, 120, 0);
 
 // Kopfzeile mit Seitentitel und Uhrzeit. Bei aktivem Not-Aus rot.
-inline void kopfzeile(Display &it, BaseFont *schrift, const char *titel, ESPTime zeit, bool not_aus = false) {
+// mit_uhr = false auf der Startseite, dort steht die Uhrzeit schon groß.
+inline void kopfzeile(Display &it, BaseFont *schrift, const char *titel, ESPTime zeit, bool not_aus = false,
+                      bool mit_uhr = true) {
   it.filled_rectangle(0, 0, BREITE, KOPF_H, not_aus ? FARBE_NOTAUS : FARBE_KOPF);
   it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, titel);
+  if (!mit_uhr) return;
   if (zeit.is_valid()) {
     it.strftime(BREITE - RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_RIGHT, "%H:%M", zeit);
   } else {
@@ -374,7 +378,7 @@ inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::st
   for (int i = 0; i < MENUE_N; i++) {
     Color f = FARBE_TASTE;
     if (i == 0) f = FARBE_AKTIV;
-    if (i == 2 && verbunden) f = aktiv ? FARBE_TASTE_ABBRUCH : FARBE_TASTE_OK;
+    if (i == 2 && verbunden && !aktiv) f = FARBE_TASTE_OK;
     if (i == 3 && verbunden && kal_fehlt) f = FARBE_WARNUNG;
     it.filled_rectangle(RAND, MENUE_Y[i], BREITE - 2 * RAND, MENUE_H - 4, f);
     it.print(BREITE / 2, MENUE_Y[i] + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXTE[i]);
@@ -401,7 +405,7 @@ inline void kal_wert_aendern(float d) {
 inline const char *kal_status(bool verbunden, bool laeuft, bool bereit, bool kal_fehlt) {
   if (!verbunden) return "Pumpe nicht verbunden";
   if (laeuft) return "Kalibrierlauf läuft ...";
-  if (bereit) return "Menge im Messbecher ablesen, eingeben, übernehmen";
+  if (bereit) return "Menge ablesen, eingeben, übernehmen";
   if (kal_fehlt) return "Nicht kalibriert: Messbecher drunter, Lauf starten";
   return "Kalibriert. Zum Nachkalibrieren Lauf starten";
 }
@@ -452,7 +456,7 @@ inline int kal_wert_x(int i) {
 static const int FL_REST_Y = 50;
 static const int FL_MENGE_Y = 78;
 static const int FL_WECHSEL_Y = 128;
-static const int FL_STATUS_Y = 178;
+static const int FL_STATUS_Y = 174;
 static const int FL_ANSAUG_Y = 200;
 static const int FL_UNTEN_Y = 258;
 
@@ -479,10 +483,11 @@ inline void flasche_seite(Display &it, BaseFont *schrift, int kanal, const std::
   const int b = (BREITE - 3 * RAND) / 2;
   it.filled_rectangle(RAND, FL_ANSAUG_Y, b, 50, laeuft ? FARBE_TASTE : FARBE_TASTE_OK);
   it.print(RAND + b / 2, FL_ANSAUG_Y + 25, schrift, Color::WHITE, TextAlign::CENTER, "Ansaugen starten");
-  it.filled_rectangle(2 * RAND + b, FL_ANSAUG_Y, b, 50, laeuft ? FARBE_TASTE_ABBRUCH : FARBE_TASTE);
+  it.filled_rectangle(2 * RAND + b, FL_ANSAUG_Y, b, 50, laeuft ? FARBE_AKTIV : FARBE_TASTE);
   it.print(2 * RAND + b + b / 2, FL_ANSAUG_Y + 25, schrift, Color::WHITE, TextAlign::CENTER, "Stopp");
-  it.filled_rectangle(RAND, FL_UNTEN_Y, BREITE - 2 * RAND, 50, FARBE_TASTE);
-  it.print(BREITE / 2, FL_UNTEN_Y + 25, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
+  // Zurück unten links, wie auf allen Unterseiten
+  it.filled_rectangle(RAND, FL_UNTEN_Y, b, 50, FARBE_TASTE);
+  it.print(RAND + b / 2, FL_UNTEN_Y + 25, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
 }
 
 // 0 = daneben, 1..4 = -100/-10/+10/+100, 5 = Flasche gewechselt, 6 = Ansaugen, 7 = Stopp, 8 = Zurück
@@ -492,7 +497,7 @@ inline int flasche_treffer(int x, int y) {
       if (x >= kal_wert_x(i) && x < kal_wert_x(i) + KAL_WERT_B) return 1 + i;
   if (y >= FL_WECHSEL_Y && y < FL_WECHSEL_Y + KAL_ZEILE_H) return 5;
   if (y >= FL_ANSAUG_Y && y < FL_ANSAUG_Y + 50) return x < BREITE / 2 ? 6 : 7;
-  if (y >= FL_UNTEN_Y && y < FL_UNTEN_Y + 50) return 8;
+  if (y >= FL_UNTEN_Y && y < FL_UNTEN_Y + 50 && x < BREITE / 2) return 8;
   return 0;
 }
 
@@ -849,7 +854,7 @@ inline WeiterErgebnis einrichten_weiter() {
   return W_SCHRITT;
 }
 
-// Rückfrage-Seite: [Nein] links, [Ja ...] rechts (Lage wie beim Not-Aus).
+// Rückfrage-Seite: [Abbrechen] links, [Ja ...] rechts (Lage wie beim Not-Aus).
 inline void rueckfrage_zeichnen(Display &it, BaseFont *schrift) {
   it.fill(Color::BLACK);
   it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_WARNUNG);
@@ -858,7 +863,7 @@ inline void rueckfrage_zeichnen(Display &it, BaseFont *schrift) {
   it.print(BREITE / 2, 112, schrift, Color::WHITE, TextAlign::CENTER, b_zeile2.c_str());
   it.print(BREITE / 2, 150, schrift, FARBE_WARNUNG, TextAlign::CENTER, b_zeile3.c_str());
   it.filled_rectangle(FRAGE_ABBRUCH_X, FRAGE_Y, FRAGE_B, FRAGE_H, FARBE_TASTE);
-  it.print(FRAGE_ABBRUCH_X + FRAGE_B / 2, FRAGE_Y + FRAGE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Nein");
+  it.print(FRAGE_ABBRUCH_X + FRAGE_B / 2, FRAGE_Y + FRAGE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Abbrechen");
   it.filled_rectangle(FRAGE_FREIGABE_X, FRAGE_Y, FRAGE_B, FRAGE_H, FARBE_TASTE_OK);
   it.print(FRAGE_FREIGABE_X + FRAGE_B / 2, FRAGE_Y + FRAGE_H / 2, schrift, Color::WHITE, TextAlign::CENTER,
            b_ja.c_str());
@@ -1025,14 +1030,13 @@ inline void einrichten_zeichnen(Display &it, BaseFont *schrift, const std::strin
 
   if (!e_fehler.empty()) it.print(RAND, 232, schrift, FARBE_WARNUNG, TextAlign::CENTER_LEFT, e_fehler.c_str());
 
-  static const char *const UNTEN[3] = {"Abbrechen", "Zurück", "Weiter"};
+  static const char *const UNTEN[3] = {"Abbrechen", "Schritt zurück", "Weiter"};
   for (int i = 0; i < 3; i++) {
     const int bx = 8 + i * (EU_B + 8);
     Color f = FARBE_TASTE;
     const char *t = UNTEN[i];
     const bool letzter = e_schritt == schritt_letzter();
     if (i == 2) { f = letzter ? FARBE_TASTE_OK : FARBE_AKTIV; if (letzter) t = "Übernehmen"; }
-    if (i == 0) f = FARBE_TASTE_ABBRUCH;
     it.filled_rectangle(bx, EU_Y, EU_B, EU_H, f);
     it.print(bx + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, t);
   }
@@ -1272,7 +1276,7 @@ inline void licht_kanal_zeichnen(Display &it, BaseFont *schrift, const std::stri
   }
 
   static const char *const UNTEN[3] = {"Abbrechen", "Umbenennen", "Übernehmen"};
-  static const Color FARBEN[3] = {FARBE_TASTE_ABBRUCH, FARBE_TASTE, FARBE_TASTE_OK};
+  static const Color FARBEN[3] = {FARBE_TASTE, FARBE_TASTE, FARBE_TASTE_OK};
   for (int i = 0; i < 3; i++) {
     const int bx = 8 + i * (EU_B + 8);
     it.filled_rectangle(bx, EU_Y, EU_B, EU_H, FARBEN[i]);
@@ -1341,7 +1345,7 @@ inline void mond_zeichnen(Display &it, BaseFont *schrift, const char *phase, con
   plusminus_bei(it, schrift, MOND_Y0 + 3 * MOND_H, MOND_H, "Feste Stärke", halbe_prozent(mo_fest_halb).c_str());
   plusminus_bei(it, schrift, MOND_Y0 + 4 * MOND_H, MOND_H, "Auch tagsüber", mo_tags ? "an" : "aus");
   const int b1 = 8, b3 = 8 + 2 * (EU_B + 8);
-  it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE_ABBRUCH);
+  it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE);
   it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Abbrechen");
   it.filled_rectangle(b3, EU_Y, EU_B, EU_H, FARBE_TASTE_OK);
   it.print(b3 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Übernehmen");
@@ -1364,8 +1368,10 @@ inline void hilfe_text(Display &it, BaseFont *schrift) {
     it.print(200, y, schrift, z[0] ? Color::WHITE : FARBE_GRAU, TextAlign::TOP_LEFT, z);
     y += z[0] ? 20 : 8;
   }
-  it.filled_rectangle(8, HILFE_ZURUECK_Y, BREITE - 16, 44, FARBE_TASTE);
-  it.print(BREITE / 2, HILFE_ZURUECK_Y + 22, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
+  // Zurück unten links, wie auf allen Unterseiten (Treffer weiter über die ganze Breite)
+  const int zb = (BREITE - 3 * RAND) / 2;
+  it.filled_rectangle(RAND, HILFE_ZURUECK_Y, zb, 44, FARBE_TASTE);
+  it.print(RAND + zb / 2, HILFE_ZURUECK_Y + 22, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
 }
 inline bool hilfe_zurueck_treffer(int y) { return y >= HILFE_ZURUECK_Y - 4; }
 
@@ -1518,7 +1524,6 @@ inline void tastatur_zeichnen(Display &it, BaseFont *schrift) {
   for (const auto &t : tasten()) {
     Color hg = FARBE_TASTE;
     if (t.art == T_OK) hg = FARBE_TASTE_OK;
-    else if (t.art == T_ABBRUCH) hg = FARBE_TASTE_ABBRUCH;
     else if (t.art == T_UMSCHALT && t_gross) hg = FARBE_AKTIV;
     it.filled_rectangle(t.x + 2, t.y + 2, t.b - 4, t.h - 4, hg);
 

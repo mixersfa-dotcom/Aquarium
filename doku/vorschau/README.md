@@ -1,26 +1,45 @@
 # Vorschaubilder
 
-Gezeichnet nach den Maßen, Farben und Schriften der Firmware, mit Beispielwerten.
-Am echten Gerät kann das Bild leicht abweichen (z. B. Schriftbreite).
+Die Bilder der beiden Touch-Displays kommen aus der **echten Firmware**: Die
+Oberfläche wird mit ESPHome `host` in einem SDL-Fenster auf dem PC gebaut
+(ohne Funk, mit Beispielwerten) und fotografiert. Was hier zu sehen ist,
+zeigt also auch das Gerät, bis auf die Uhrzeit und die Beispielwerte.
+Werkzeuge in `host/`, siehe „Neu erzeugen“.
+
+Beispielwerte: Kanal 1 Eisen 1,2 von 2,0 ml, Kanal 2 NPK erreicht, Kanal 3
+Mangan dosiert gerade, Kanal 4 Kalium über der Obergrenze (beim 4.3B) bzw.
+ausgeschaltet (beim E32R40T).
 
 ## Touch-Display Waveshare 4.3B (800 × 480)
 
 | Datei | Seite |
 |---|---|
 | `display43b_start.png` | Startseite |
+| `display43b_start_notaus.png` | Startseite bei aktivem Not-Aus, Kanal 4 ausgeschaltet |
 | `display43b_dosierung.png` | Dosierung |
+| `display43b_kanalmenue.png` | Kanal-Menü |
 | `display43b_einrichten.png` | Einrichtungs-Assistent, Schritt 2 |
-| `display43b_licht.png`, `display43b_licht2.png` | Licht (oben und gescrollt, Mondkanal) |
+| `display43b_rueckfrage.png` | Rückfrage „Kanal aktivieren?“ |
+| `display43b_kalibrieren.png` | Geschwindigkeit und Kalibrieren |
+| `display43b_flasche.png` | Flasche wechseln und ansaugen |
+| `display43b_licht.png` | Licht |
 | `display43b_lichtkanal.png` | Einstellungen eines Lichtkanals |
 | `display43b_mond.png` | Mondlicht |
 | `display43b_optionen.png` | Optionen |
 | `display43b_hilfe.png` | Hilfe mit QR-Code |
-| `display43b_kalibrieren.png` | Geschwindigkeit und Kalibrieren (Kanal-Menü) |
-| `display43b_flasche.png` | Flasche wechseln und ansaugen (Kanal-Menü) |
-| `e32r40t_start.png` | gleicher Stil auf dem bisherigen Display (480 × 320) |
-| `e32r40t_start_mond.png` | echte Startseite E32R40T mit Mondphase (Quelle `quellen/start_e32_mond.html`) |
-| `e32r40t_kalibrieren.png` | Geschwindigkeit und Kalibrieren auf dem E32R40T (480 × 320) |
-| `e32r40t_flasche.png` | Flasche wechseln und ansaugen auf dem E32R40T (480 × 320) |
+| `display43b_tastatur.png` | Tastatur (Wetterort) |
+
+## Touch-Display E32R40T (480 × 320)
+
+| Datei | Seite |
+|---|---|
+| `e32r40t_start.png` | Startseite mit Mondphase |
+| `e32r40t_dosierung.png` | Dosierung |
+| `e32r40t_kanalmenue.png` | Kanal-Menü |
+| `e32r40t_rueckfrage.png` | Rückfrage „Kanal aktivieren?“ |
+| `e32r40t_kalibrieren.png` | Geschwindigkeit und Kalibrieren |
+| `e32r40t_flasche.png` | Flasche wechseln und ansaugen |
+| `e32r40t_hilfe.png` | Hilfe mit QR-Code |
 
 ## OLED der Dosierpumpe (128 × 64, zweifarbig gelb/blau)
 
@@ -40,10 +59,10 @@ gelb (Zustand, Uhrzeit), die unteren 48 blau (Kanäle).
 
 ## Neu erzeugen
 
-- Display: `quellen/start.html` und `quellen/seiten.html` im Browser öffnen
-  (800 × 480, Bildschirmfoto).
-- Flasche: `quellen/flasche.html#b43` bzw. `#e32`, wie Kalibrieren.
-- Kalibrieren: `quellen/kalibrieren.html#b43` (800 × 480) und `#e32` (480 × 320),
-  z. B. mit Edge: `msedge --headless=new --screenshot=bild.png --window-size=800,480 <Datei>#b43`.
+- Touch-Displays (Linux, braucht ESPHome, `libsdl2-dev`, `xvfb`, `imagemagick`):
+  `doku/vorschau/host/erzeugen.sh` aus dem Projektordner. Ein anderer
+  ESPHome-Befehl kann als Argument übergeben werden. Neue Seiten oder andere
+  Beispielwerte: `host/vorschau_43b.yaml` bzw. `host/vorschau_e32_zusatz.yaml`
+  (Skript `rundgang`, jede Seite meldet sich mit „SEITE name“ im Log).
 - OLED: aus dem Projektordner `python doku/vorschau/quellen/oled.py`
   (braucht die Roboto-Schrift, die nach dem Kompilieren unter `.esphome/font/` liegt).

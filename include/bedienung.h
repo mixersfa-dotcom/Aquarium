@@ -17,6 +17,7 @@
 #include <cmath>
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace bedienung {
 
@@ -33,6 +34,11 @@ static const uint32_t AKZENT = 0x22C3B0;
 static const uint32_t GUT = 0x4CC38A;
 static const uint32_t WARNUNG = 0xF2A93B;
 static const uint32_t ROT = 0xE5484D;
+// Not-Aus-Knopf: etwas dunkler als ROT, damit weiße Schrift 4,75 : 1 erreicht.
+static const uint32_t NOTAUS_ROT = 0xD23A40;
+// Symbole (Material Design Icons) in der Schrift f18
+#define SYMBOL_HAKEN "\U000F012C"
+#define SYMBOL_WARNUNG "\U000F0026"
 
 inline lv_color_t farbe(uint32_t hex) { return lv_color_hex(hex); }
 
@@ -40,9 +46,40 @@ inline lv_color_t farbe(uint32_t hex) { return lv_color_hex(hex); }
 // 3 Türkis, 4 Pink. Deaktivierte Kanäle abgeschwächt.
 static const uint32_t KANAL_FARBE[4] = {0x3CA0FF, 0xAA5AFF, 0x00C8AA, 0xFF5A96};
 inline uint32_t kanal_farbe(int kanal) { return KANAL_FARBE[(kanal - 1) & 3]; }
+// Deaktivierte Kanäle in Grau: deutlich gedämpft, aber lesbar (5,5 : 1).
 inline uint32_t kanal_farbe_aus(int kanal) {
-  const uint32_t c = kanal_farbe(kanal);
-  return (((c >> 16) & 0xFF) / 3) << 16 | (((c >> 8) & 0xFF) / 3) << 8 | ((c & 0xFF) / 3);
+  (void) kanal;
+  return GRAU;
+}
+
+// Kontrast nach WCAG zwischen zwei Farben (1 bis 21).
+inline float helligkeit(uint32_t c) {
+  float k[3];
+  for (int i = 0; i < 3; i++) {
+    const float v = ((c >> (16 - 8 * i)) & 0xFF) / 255.0f;
+    k[i] = v <= 0.03928f ? v / 12.92f : powf((v + 0.055f) / 1.055f, 2.4f);
+  }
+  return 0.2126f * k[0] + 0.7152f * k[1] + 0.0722f * k[2];
+}
+inline float kontrast(uint32_t a, uint32_t b) {
+  const float la = helligkeit(a), lb = helligkeit(b);
+  return (std::max(la, lb) + 0.05f) / (std::min(la, lb) + 0.05f);
+}
+
+// Farbe als Schrift auf hg lesbar machen: so weit mit Weiß mischen, bis
+// mindestens 4,5 : 1 erreicht sind. Kräftige Farben bleiben für Ringe und Balken.
+inline uint32_t lesbar(uint32_t c, uint32_t hg = KARTE2) {
+  uint32_t r = c;
+  for (int anteil = 1; anteil <= 10 && kontrast(r, hg) < 4.5f; anteil++) {
+    uint32_t neu = 0;
+    for (int i = 0; i < 3; i++) {
+      const int s = 16 - 8 * i;
+      const int v = (c >> s) & 0xFF;
+      neu |= (uint32_t) (v + (255 - v) * anteil / 10) << s;
+    }
+    r = neu;
+  }
+  return r;
 }
 
 // Text nur setzen, wenn er sich ändert (spart Neuzeichnen).
@@ -55,6 +92,16 @@ inline void setze_text(lv_obj_t *obj, const char *text) {
 
 inline void setze_textfarbe(lv_obj_t *obj, uint32_t hex) {
   if (obj != nullptr) lv_obj_set_style_text_color(obj, farbe(hex), 0);
+}
+
+// Alle Seiten (im on_boot gefüllt). seite_jetzt() liefert die Seite, die gerade
+// angezeigt wird, auch während des Wechsels (on_load kommt beim START des
+// Wechsels, lv_screen_active() ist dann noch die alte Seite).
+inline std::vector<esphome::lvgl::LvPageType *> seiten;
+inline lv_obj_t *seite_jetzt() {
+  for (auto *p : seiten)
+    if (p->is_showing()) return p->obj;
+  return lv_screen_active();
 }
 
 inline void sichtbar(lv_obj_t *obj, bool an) {
@@ -545,7 +592,7 @@ inline void dosier_karten_bauen(lv_obj_t *eltern, const lv_font_t *gross, const 
 
     char t[16];
     snprintf(t, sizeof(t), "Kanal %d", k + 1);
-    d.kopf = label(d.karte, klein, kanal_farbe(k + 1), t);
+    d.kopf = label(d.karte, klein, lesbar(kanal_farbe(k + 1)), t);
     // Farbstreifen oben in der Kanalfarbe
     lv_obj_set_style_border_side(d.karte, LV_BORDER_SIDE_TOP, 0);
     lv_obj_set_style_border_width(d.karte, 4, 0);
@@ -570,10 +617,16 @@ inline void dosier_karten_bauen(lv_obj_t *eltern, const lv_font_t *gross, const 
 
     d.name = label(d.karte, mittel, TEXT, "");
     lv_label_set_long_mode(d.name, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(d.name, 156);
+    lv_obj_set_size(d.name, 156, 28);
     lv_obj_set_style_text_align(d.name, LV_TEXT_ALIGN_CENTER, 0);
     d.werte = label(d.karte, klein, GRAU, "-- / -- ml");
+    lv_label_set_long_mode(d.werte, LV_LABEL_LONG_DOT);
+    lv_obj_set_size(d.werte, 156, 22);
+    lv_obj_set_style_text_align(d.werte, LV_TEXT_ALIGN_CENTER, 0);
     d.zustand = label(d.karte, klein, GRAU, "");
+    lv_label_set_long_mode(d.zustand, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(d.zustand, 156);
+    lv_obj_set_style_text_align(d.zustand, LV_TEXT_ALIGN_CENTER, 0);
     (void) gross;
   }
 }
@@ -588,8 +641,8 @@ inline void dosier_karte_setzen(int k, const std::string &loesung, float heute, 
 
   // Kanalfarbe, deaktivierte Kanäle abgeschwächt
   const uint32_t kf = (!verbunden || aktiv) ? kanal_farbe(k + 1) : kanal_farbe_aus(k + 1);
-  setze_textfarbe(d.kopf, kf);
-  lv_obj_set_style_border_color(d.karte, farbe(kf), 0);
+  setze_textfarbe(d.kopf, lesbar(kf));
+  lv_obj_set_style_border_color(d.karte, farbe((!verbunden || aktiv) ? kf : LINIE), 0);
   char t[40];
   float anteil = 0.0f;
   uint32_t ringfarbe = kf;
@@ -643,15 +696,15 @@ inline void mini_ringe_bauen(lv_obj_t *eltern, const lv_font_t *mittel, const lv
   for (int k = 0; k < DOS_KANAELE; k++) {
     MiniRing &m = mini_ringe[k];
     lv_obj_t *spalte = karte(eltern, KARTE2);
-    lv_obj_set_size(spalte, 106, 138);
-    lv_obj_set_style_pad_all(spalte, 6, 0);
+    lv_obj_set_size(spalte, 106, 144);
+    lv_obj_set_style_pad_all(spalte, 4, 0);
     lv_obj_set_flex_flow(spalte, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(spalte, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_row(spalte, 2, 0);
     lv_obj_remove_flag(spalte, LV_OBJ_FLAG_CLICKABLE);
 
     m.ring = lv_arc_create(spalte);
-    lv_obj_set_size(m.ring, 72, 72);
+    lv_obj_set_size(m.ring, 80, 80);
     lv_arc_set_bg_angles(m.ring, 0, 360);
     lv_arc_set_rotation(m.ring, 270);
     lv_arc_set_range(m.ring, 0, 1000);
@@ -668,9 +721,12 @@ inline void mini_ringe_bauen(lv_obj_t *eltern, const lv_font_t *mittel, const lv
 
     m.name = label(spalte, mittel, TEXT, "");
     lv_label_set_long_mode(m.name, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(m.name, 96);
+    lv_obj_set_size(m.name, 98, 22);
     lv_obj_set_style_text_align(m.name, LV_TEXT_ALIGN_CENTER, 0);
     m.werte = label(spalte, klein, GRAU, "");
+    lv_label_set_long_mode(m.werte, LV_LABEL_LONG_DOT);
+    lv_obj_set_size(m.werte, 98, 22);
+    lv_obj_set_style_text_align(m.werte, LV_TEXT_ALIGN_CENTER, 0);
   }
 }
 
@@ -682,9 +738,11 @@ inline void mini_ring_setzen(int k, const std::string &loesung, float heute, flo
   snprintf(t, sizeof(t), "K%d", k + 1);
   setze_text(m.name, loesung.empty() ? t : loesung.c_str());
   const uint32_t kf = (!verbunden || aktiv) ? kanal_farbe(k + 1) : kanal_farbe_aus(k + 1);
-  setze_textfarbe(m.name, kf);
+  setze_textfarbe(m.name, lesbar(kf));
   float anteil = 0.0f;
   uint32_t ringfarbe = kf;
+  setze_textfarbe(m.prozent, TEXT);
+  setze_textfarbe(m.werte, GRAU);
   if (!verbunden || std::isnan(heute) || std::isnan(menge)) {
     setze_text(m.prozent, "--");
     setze_text(m.werte, "");
@@ -699,8 +757,18 @@ inline void mini_ring_setzen(int k, const std::string &loesung, float heute, flo
     for (char *p = t; *p; p++)
       if (*p == '.') *p = ',';
     setze_text(m.werte, t);
-    if (ueber_max) ringfarbe = WARNUNG;
-    else if (anteil >= 0.999f) ringfarbe = GUT;
+    // Zustand nie nur über die Farbe: Warnsymbol und Text bzw. Haken
+    if (ueber_max) {
+      ringfarbe = WARNUNG;
+      setze_text(m.prozent, SYMBOL_WARNUNG);
+      setze_textfarbe(m.prozent, WARNUNG);
+      setze_text(m.werte, "über Grenze");
+      setze_textfarbe(m.werte, WARNUNG);
+    } else if (anteil >= 0.999f) {
+      ringfarbe = GUT;
+      setze_text(m.prozent, SYMBOL_HAKEN "100%");
+      setze_textfarbe(m.prozent, GUT);
+    }
   }
   lv_arc_set_value(m.ring, (int32_t) (std::min(std::max(anteil, 0.0f), 1.0f) * 1000.0f));
   lv_obj_set_style_arc_color(m.ring, farbe(ringfarbe), LV_PART_INDICATOR);
@@ -798,7 +866,7 @@ inline void licht_zeilen_bauen(lv_obj_t *eltern, const lv_font_t *mittel, const 
 
     z.name = label(z.zeile, mittel, TEXT, "");
     lv_label_set_long_mode(z.name, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(z.name, 190);
+    lv_obj_set_size(z.name, 190, 22);
     lv_obj_align(z.name, LV_ALIGN_LEFT_MID, 0, 0);
 
     z.balken = lv_bar_create(z.zeile);
@@ -830,7 +898,7 @@ inline void licht_zeile_setzen(int k, const std::string &name, float stufe, floa
   LichtZeile &z = licht_zeilen[k];
   const int f = licht_farbe(farbwahl, name);
   setze_text(z.name, licht_name(k + 1, name).c_str());
-  setze_textfarbe(z.name, f > 0 ? LICHT_FARBE_HEX[f] : TEXT);
+  setze_textfarbe(z.name, f > 0 ? lesbar(LICHT_FARBE_HEX[f], KARTE) : TEXT);
   lv_obj_set_style_bg_color(z.balken, farbe(f > 0 ? LICHT_FARBE_HEX[f] : AKZENT), LV_PART_INDICATOR);
 
   char t[32];

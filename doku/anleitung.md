@@ -20,12 +20,22 @@ Die Geräte funken direkt miteinander (ESP-NOW), ohne Router. Jedes Gerät
 arbeitet auch allein weiter, wenn WLAN, Home Assistant oder ein anderes Gerät
 ausfällt.
 
+## Bedienung allgemein
+
+- Unten wechseln vier Tasten zwischen Start, Dosierung, Licht und Optionen.
+- Auf jeder Unterseite steht **unten links** die Taste zum Verlassen
+  („Zurück“ oder „Abbrechen“), **unten rechts** die Taste zum Bestätigen
+  („Weiter“, „Übernehmen“). Im Einrichtungs-Assistenten geht „Schritt
+  zurück“ (Mitte) einen Schritt zurück, ohne abzubrechen.
+- Rot ist nur der Not-Aus.
+
 ## Startseite
 
 - **Uhr und Datum**, darunter der eingestellte Wetterort.
 - **Not-Aus** (großer roter Knopf).
-- **Dosierung heute**: ein Ring pro Kanal. Grün = Tagesmenge erreicht,
-  gelb = berechnete Menge liegt über der Obergrenze.
+- **Dosierung heute**: ein Ring pro Kanal. Grün mit Haken = Tagesmenge
+  erreicht, orange mit Warnzeichen und „über Grenze“ = berechnete Menge liegt
+  über der Obergrenze. Ausgeschaltete Kanäle erscheinen grau mit „aus“.
 - **Licht**: aktuelle Helligkeit, Wetter und die Tageskurve mit der
   aktuellen Uhrzeit.
 - **Mondphase**: Mondsymbol mit Phase und beleuchtetem Anteil (z. B.

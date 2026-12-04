@@ -16,7 +16,8 @@
 # 4 Bit pro Pixel: weiche Kanten, scharfe Schrift.
 
 font:
-  - file: { type: gfonts, family: Roboto, weight: 400 }
+  # f14 nur für die grauen Überschriften in Großbuchstaben (halbfett).
+  - file: { type: gfonts, family: Roboto, weight: 500 }
     id: f14
     size: 14
     bpp: 4
@@ -28,6 +29,10 @@ font:
     bpp: 4
     glyphsets: [GF_Latin_Kernel]
     glyphs: "äöüÄÖÜß·–…°"
+    # Haken und Warnsymbol für die Ringe (Zustand nie nur über die Farbe)
+    extras:
+      - file: fonts/materialdesignicons-webfont.ttf
+        glyphs: ["\U000F012C", "\U000F0026"]
   - file: { type: gfonts, family: Roboto, weight: 500 }
     id: f22
     size: 22
@@ -38,7 +43,7 @@ font:
     id: f32b
     size: 32
     bpp: 4
-    glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ- 0123456789+"
+    glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ- 0123456789+,:ml"
   - file: { type: gfonts, family: Roboto, weight: 300 }
     id: f44
     size: 44
@@ -115,7 +120,7 @@ lvgl:
         bg_color: 0x22C3B0
       knob:
         bg_color: 0xE8F0F4
-        pad_all: 6
+        pad_all: 10
     dropdown:
       bg_color: 0x17293A
       border_width: 0
@@ -158,10 +163,10 @@ lvgl:
       bg_color: 0x8BA1B0
       border_width: 0
       pad_all: 0
+    # Haupttaste: weiße Schrift 5,1 : 1. Abbrechen nutzt die normale Taste,
+    # Rot bleibt dem Not-Aus vorbehalten.
     - id: st_taste_ok
-      bg_color: 0x1A8F84
-    - id: st_taste_abbruch
-      bg_color: 0x6E2A2E
+      bg_color: 0x13706A
 
   # ------------------------------------------------------------ immer sichtbar
   top_layer:
@@ -201,44 +206,44 @@ lvgl:
                       styles: st_leer
                       bg_color: 0x122130
                       bg_opa: cover
-                      radius: 14
+                      radius: 16
                       pad_left: 10
                       pad_right: 10
-                      height: 28
+                      height: 32
                       width: size_content
                       scrollable: false
                       layout: { type: flex, flex_flow: row, flex_align_cross: center, pad_column: 6 }
                       widgets:
                         - obj: { id: punkt_pumpe, styles: st_punkt }
-                        - label: { text: "Pumpe", styles: st_klein_grau }
+                        - label: { text: "Pumpe", text_font: f18, text_color: 0x8BA1B0 }
                   - obj:
                       styles: st_leer
                       bg_color: 0x122130
                       bg_opa: cover
-                      radius: 14
+                      radius: 16
                       pad_left: 10
                       pad_right: 10
-                      height: 28
+                      height: 32
                       width: size_content
                       scrollable: false
                       layout: { type: flex, flex_flow: row, flex_align_cross: center, pad_column: 6 }
                       widgets:
                         - obj: { id: punkt_licht, styles: st_punkt }
-                        - label: { text: "Licht", styles: st_klein_grau }
+                        - label: { text: "Licht", text_font: f18, text_color: 0x8BA1B0 }
                   - obj:
                       styles: st_leer
                       bg_color: 0x122130
                       bg_opa: cover
-                      radius: 14
+                      radius: 16
                       pad_left: 10
                       pad_right: 10
-                      height: 28
+                      height: 32
                       width: size_content
                       scrollable: false
                       layout: { type: flex, flex_flow: row, flex_align_cross: center, pad_column: 6 }
                       widgets:
                         - obj: { id: punkt_wlan, styles: st_punkt }
-                        - label: { text: "WLAN", styles: st_klein_grau }
+                        - label: { text: "WLAN", text_font: f18, text_color: 0x8BA1B0 }
                   - label:
                       id: lbl_uhr
                       text: "--:--"
@@ -248,7 +253,7 @@ lvgl:
                   - button:
                       id: btn_hilfe
                       width: 44
-                      height: 40
+                      height: 44
                       bg_opa: transp
                       on_click:
                         - script.execute: hilfe_oeffnen
@@ -284,7 +289,7 @@ lvgl:
                   lvgl.page.show: seite_start
                 widgets:
                   - label: { id: nav_i0, text: "\U000F02DC", text_font: f_icon }
-                  - label: { id: nav_t0, text: "Start", text_font: f14 }
+                  - label: { id: nav_t0, text: "Start", text_font: f18 }
             - button:
                 width: 180
                 height: 58
@@ -294,7 +299,7 @@ lvgl:
                   lvgl.page.show: seite_dosierung
                 widgets:
                   - label: { id: nav_i1, text: "\U000F058C", text_font: f_icon }
-                  - label: { id: nav_t1, text: "Dosierung", text_font: f14 }
+                  - label: { id: nav_t1, text: "Dosierung", text_font: f18 }
             - button:
                 width: 180
                 height: 58
@@ -304,7 +309,7 @@ lvgl:
                   lvgl.page.show: seite_licht
                 widgets:
                   - label: { id: nav_i2, text: "\U000F05A8", text_font: f_icon }
-                  - label: { id: nav_t2, text: "Licht", text_font: f14 }
+                  - label: { id: nav_t2, text: "Licht", text_font: f18 }
             - button:
                 width: 180
                 height: 58
@@ -314,7 +319,7 @@ lvgl:
                   lvgl.page.show: seite_optionen
                 widgets:
                   - label: { id: nav_i3, text: "\U000F0493", text_font: f_icon }
-                  - label: { id: nav_t3, text: "Optionen", text_font: f14 }
+                  - label: { id: nav_t3, text: "Optionen", text_font: f18 }
 
       # Weck-Schicht: liegt bei dunklem Bildschirm über allem und fängt die
       # erste Berührung ab, damit sie nichts darunter auslöst. AUSNAHME
@@ -369,11 +374,11 @@ lvgl:
               - label:
                   id: lbl_ort_start
                   text: ""
-                  styles: st_klein_grau
-                  text_letter_space: 0
+                  text_color: 0x8BA1B0
                   x: 4
                   y: 144
                   width: 240
+                  height: 22
                   long_mode: dot
         # Not-Aus
         - button:
@@ -383,9 +388,9 @@ lvgl:
             width: 270
             height: 146
             radius: 16
-            bg_color: 0xE5484D
+            bg_color: 0xD23A40
             pressed:
-              bg_color: 0xB52A30
+              bg_color: 0xA82E33
             layout: { type: flex, flex_flow: column, flex_align_main: center, flex_align_cross: center, pad_row: 2 }
             on_click:
               - lambda: |-
@@ -397,7 +402,7 @@ lvgl:
             widgets:
               - label: { id: lbl_notaus_icon, text: "\U000F0028", text_font: f_icon }
               - label: { id: lbl_notaus, text: "NOT-AUS", text_font: f32b }
-              - label: { id: lbl_notaus_unter, text: "alle Pumpen stoppen", text_font: f14 }
+              - label: { id: lbl_notaus_unter, text: "alle Pumpen stoppen", text_font: f18 }
         # Dosierung heute
         - obj:
             x: 298
@@ -408,13 +413,13 @@ lvgl:
             scrollable: false
             widgets:
               - label: { text: "DOSIERUNG HEUTE", styles: st_klein_grau, x: 4, y: 0 }
-              - label: { id: lbl_pumpe_status, text: "", text_font: f14, align: top_right, y: -2 }
+              - label: { id: lbl_pumpe_status, text: "", align: top_right, y: -4 }
               - obj:
                   id: mini_liste
                   x: 0
                   y: 26
                   width: 462
-                  height: 140
+                  height: 146
                   styles: st_leer
                   scrollable: false
                   layout: { type: flex, flex_flow: row, flex_align_main: space_between, flex_align_cross: center }
@@ -434,11 +439,11 @@ lvgl:
               - label:
                   id: lbl_licht_wetter
                   text: ""
-                  text_font: f14
                   text_color: 0x8BA1B0
                   x: 4
                   y: 72
-                  width: 210
+                  width: 236
+                  height: 22
                   long_mode: dot
               - label:
                   id: lbl_mond_symbol
@@ -446,28 +451,28 @@ lvgl:
                   text_font: f_mond
                   text_color: 0xF0E6B4
                   x: 0
-                  y: 88
+                  y: 94
               - label:
                   id: lbl_mond
                   text: ""
-                  text_font: f14
                   text_color: 0x8BA1B0
                   x: 32
-                  y: 94
-                  width: 182
+                  y: 98
+                  width: 208
+                  height: 22
                   long_mode: dot
               - obj:
                   id: kurve_flaeche
-                  x: 220
+                  x: 250
                   y: 0
-                  width: 236
+                  width: 206
                   height: 100
                   styles: st_leer
                   scrollable: false
                   widgets:
                     - line:
                         id: kurve
-                        points: ["0,96", "236,96"]
+                        points: ["0,96", "206,96"]
                         line_width: 3
                         line_color: 0x22C3B0
                         line_rounded: true
@@ -480,8 +485,8 @@ lvgl:
                         bg_opa: cover
                         border_width: 0
                         hidden: true
-              - label: { id: lbl_kurve_an, text: "", styles: st_klein_grau, text_letter_space: 0, x: 220, y: 102 }
-              - label: { id: lbl_kurve_aus, text: "", styles: st_klein_grau, text_letter_space: 0, x: 416, y: 102 }
+              - label: { id: lbl_kurve_an, text: "", text_color: 0x8BA1B0, x: 250, y: 100 }
+              - label: { id: lbl_kurve_aus, text: "", text_color: 0x8BA1B0, align: top_right, x: -6, y: 100 }
 
     # ---------------------------------------------------------- Dosierung
     # Vier Karten (Ring, Lösung, ml). Eine Karte antippen öffnet das Kanal-Menü.
@@ -513,19 +518,21 @@ lvgl:
       on_load:
         - script.execute: nav_aktualisieren
       widgets:
+        # Sechs Tasten in zwei Spalten (je 64 px hoch), "Zurück" unten links
+        # wie auf allen Unterseiten.
         - obj:
-            align: center
-            y: 30
-            width: 540
-            height: 384
+            x: 16
+            y: 60
+            width: 768
+            height: 288
             styles: st_karte
             scrollable: false
-            layout: { type: flex, flex_flow: column, flex_align_cross: center, pad_row: 8 }
+            layout: { type: flex, flex_flow: row_wrap, pad_row: 12, pad_column: 12 }
             widgets:
-              - label: { id: lbl_menue_titel, text: "Kanal", text_font: f22 }
+              - label: { id: lbl_menue_titel, text: "Kanal", text_font: f22, width: 100% }
               - button:
-                  width: 500
-                  height: 40
+                  width: 366
+                  height: 64
                   styles: st_taste_ok
                   on_click:
                     - lambda: |-
@@ -561,8 +568,8 @@ lvgl:
                   widgets:
                     - label: { text: "Dosierung einrichten", align: center }
               - button:
-                  width: 500
-                  height: 40
+                  width: 366
+                  height: 64
                   on_click:
                     - lambda: |-
                         const int k = id(menue_kanal) - 1;
@@ -574,8 +581,8 @@ lvgl:
               # Ein/Aus: Deaktivieren wirkt sofort, Aktivieren nur nach Rückfrage.
               - button:
                   id: bt_menue_aktiv
-                  width: 500
-                  height: 40
+                  width: 366
+                  height: 64
                   on_click:
                     - lambda: |-
                         using namespace bedienung;
@@ -593,8 +600,8 @@ lvgl:
                     - label: { id: lbl_menue_aktiv, text: "Kanal deaktivieren", align: center }
               # Geschwindigkeit und Kalibrieren (eigene Seite)
               - button:
-                  width: 500
-                  height: 40
+                  width: 366
+                  height: 64
                   on_click:
                     - lambda: bedienung::k_gemessen = 10.0f;
                     - lvgl.page.show: seite_kalibrieren
@@ -602,8 +609,8 @@ lvgl:
                     - label: { id: lbl_menue_tempo, text: "Geschwindigkeit", align: center }
               # Flasche wechseln und ansaugen (eigene Seite)
               - button:
-                  width: 500
-                  height: 40
+                  width: 366
+                  height: 64
                   on_click:
                     - lambda: |-
                         const int k = id(menue_kanal) - 1;
@@ -612,20 +619,22 @@ lvgl:
                   widgets:
                     - label: { text: "Flasche wechseln, ansaugen", align: center }
               - button:
-                  width: 500
-                  height: 40
+                  width: 366
+                  height: 64
                   on_click:
                     - lambda: id(tastatur_ziel) = id(menue_kanal);
                     - script.execute: tastatur_oeffnen
                   widgets:
                     - label: { text: "Lösung umbenennen", align: center }
-              - button:
-                  width: 500
-                  height: 40
-                  on_click:
-                    lvgl.page.show: seite_dosierung
-                  widgets:
-                    - label: { text: "Zurück", align: center }
+        - button:
+            x: 16
+            y: 360
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_dosierung
+            widgets:
+              - label: { text: "Zurück", align: center }
 
     # ---------------------------------------------------------- Flasche wechseln und ansaugen
     - id: seite_flasche
@@ -636,19 +645,19 @@ lvgl:
         - script.execute: flasche_aktualisieren
       widgets:
         - obj:
-            align: center
-            y: 30
-            width: 720
-            height: 392
+            x: 16
+            y: 60
+            width: 768
+            height: 290
             styles: st_karte
             scrollable: false
             widgets:
               - label: { id: lbl_fl_titel, text: "", text_font: f22, x: 8, y: 4 }
-              - label: { id: lbl_fl_rest, text: "", x: 8, y: 48, width: 680, long_mode: wrap }
-              - label: { text: "Neue Flasche:", text_color: 0x8BA1B0, x: 8, y: 100 }
+              - label: { id: lbl_fl_rest, text: "", x: 8, y: 40, width: 728, height: 22, long_mode: dot }
+              - label: { text: "Neue Flasche:", text_color: 0x8BA1B0, x: 8, y: 88 }
               - button:
-                  x: 150
-                  y: 84
+                  x: 174
+                  y: 72
                   width: 80
                   height: 52
                   on_click:
@@ -657,8 +666,8 @@ lvgl:
                   widgets:
                     - label: { text: "-100", text_font: f22, align: center }
               - button:
-                  x: 236
-                  y: 84
+                  x: 260
+                  y: 72
                   width: 80
                   height: 52
                   on_click:
@@ -666,10 +675,10 @@ lvgl:
                     - script.execute: flasche_aktualisieren
                   widgets:
                     - label: { text: "-10", text_font: f22, align: center }
-              - label: { id: lbl_fl_menge, text: "1000 ml", text_font: f32b, x: 322, y: 92, width: 184, text_align: center }
+              - label: { id: lbl_fl_menge, text: "1000 ml", text_font: f32b, x: 346, y: 80, width: 184, text_align: center }
               - button:
-                  x: 510
-                  y: 84
+                  x: 534
+                  y: 72
                   width: 80
                   height: 52
                   on_click:
@@ -678,8 +687,8 @@ lvgl:
                   widgets:
                     - label: { text: "+10", text_font: f22, align: center }
               - button:
-                  x: 596
-                  y: 84
+                  x: 620
+                  y: 72
                   width: 80
                   height: 52
                   on_click:
@@ -689,9 +698,9 @@ lvgl:
                     - label: { text: "+100", text_font: f22, align: center }
               - button:
                   x: 8
-                  y: 148
-                  width: 672
-                  height: 52
+                  y: 134
+                  width: 720
+                  height: 48
                   on_click:
                     - lambda: |-
                         if (!id(pumpe_verbunden).state) return;
@@ -700,13 +709,13 @@ lvgl:
                         id(kal_senden).execute(k + 1, 10, bedienung::f_menge);
                   widgets:
                     - label: { id: lbl_fl_wechsel, text: "Neue Flasche eingesetzt", align: center }
-              - label: { id: lbl_fl_status, text: "", text_color: 0x8BA1B0, x: 8, y: 214, width: 680, long_mode: wrap }
+              - label: { id: lbl_fl_status, text: "", text_color: 0x8BA1B0, x: 8, y: 190, width: 728, height: 22, long_mode: dot }
               - button:
                   id: bt_fl_start
                   x: 8
-                  y: 244
-                  width: 330
-                  height: 56
+                  y: 218
+                  width: 354
+                  height: 48
                   styles: st_taste_ok
                   on_click:
                     - lambda: |-
@@ -716,25 +725,25 @@ lvgl:
                     - label: { text: "Ansaugen starten", align: center }
               - button:
                   id: bt_fl_stopp
-                  x: 350
-                  y: 244
-                  width: 330
-                  height: 56
+                  x: 374
+                  y: 218
+                  width: 354
+                  height: 48
                   on_click:
                     - lambda: |-
                         if (!id(pumpe_verbunden).state) return;
                         id(kal_senden).execute(id(menue_kanal), 9, 0.0f);
                   widgets:
                     - label: { text: "Stopp", align: center }
-              - button:
-                  x: 8
-                  y: 316
-                  width: 672
-                  height: 56
-                  on_click:
-                    - script.execute: zeige_kanal_menue
-                  widgets:
-                    - label: { text: "Zurück", align: center }
+        - button:
+            x: 16
+            y: 360
+            width: 240
+            height: 52
+            on_click:
+              - script.execute: zeige_kanal_menue
+            widgets:
+              - label: { text: "Zurück", align: center }
 
     # ---------------------------------------------------------- Geschwindigkeit und Kalibrieren
     - id: seite_kalibrieren
@@ -745,10 +754,10 @@ lvgl:
         - script.execute: kal_aktualisieren
       widgets:
         - obj:
-            align: center
-            y: 30
-            width: 720
-            height: 392
+            x: 16
+            y: 60
+            width: 768
+            height: 290
             styles: st_karte
             scrollable: false
             widgets:
@@ -756,8 +765,8 @@ lvgl:
               - button:
                   id: bt_kal_tempo
                   x: 8
-                  y: 46
-                  width: 672
+                  y: 40
+                  width: 720
                   height: 52
                   on_click:
                     - lambda: |-
@@ -774,12 +783,12 @@ lvgl:
                     - script.execute: kal_aktualisieren
                   widgets:
                     - label: { id: lbl_kal_tempo, text: "Geschwindigkeit", align: center }
-              - label: { id: lbl_kal_status, text: "", text_color: 0x8BA1B0, x: 8, y: 110, width: 672, long_mode: wrap }
+              - label: { id: lbl_kal_status, text: "", text_color: 0x8BA1B0, x: 8, y: 102, width: 720, height: 22, long_mode: dot }
               - button:
                   id: bt_kal_lauf
                   x: 8
-                  y: 144
-                  width: 672
+                  y: 132
+                  width: 720
                   height: 52
                   styles: st_taste_ok
                   on_click:
@@ -790,10 +799,10 @@ lvgl:
                         id(kal_senden).execute(k + 1, 6, 0.0f);
                   widgets:
                     - label: { id: lbl_kal_lauf, text: "Kalibrierlauf starten (10 ml)", align: center }
-              - label: { text: "Gemessen:", text_color: 0x8BA1B0, x: 8, y: 228 }
+              - label: { text: "Gemessen:", text_color: 0x8BA1B0, x: 8, y: 216 }
               - button:
                   x: 140
-                  y: 212
+                  y: 200
                   width: 100
                   height: 56
                   on_click:
@@ -802,8 +811,8 @@ lvgl:
                   widgets:
                     - label: { text: "-1", text_font: f22, align: center }
               - button:
-                  x: 250
-                  y: 212
+                  x: 248
+                  y: 200
                   width: 100
                   height: 56
                   on_click:
@@ -811,10 +820,10 @@ lvgl:
                     - script.execute: kal_aktualisieren
                   widgets:
                     - label: { text: "-0,1", text_font: f22, align: center }
-              - label: { id: lbl_kal_wert, text: "10,0 ml", text_font: f32b, x: 366, y: 220 }
+              - label: { id: lbl_kal_wert, text: "10,0 ml", text_font: f32b, x: 360, y: 210, width: 128, text_align: center }
               - button:
-                  x: 470
-                  y: 212
+                  x: 496
+                  y: 200
                   width: 100
                   height: 56
                   on_click:
@@ -823,8 +832,8 @@ lvgl:
                   widgets:
                     - label: { text: "+0,1", text_font: f22, align: center }
               - button:
-                  x: 580
-                  y: 212
+                  x: 604
+                  y: 200
                   width: 100
                   height: 56
                   on_click:
@@ -832,27 +841,27 @@ lvgl:
                     - script.execute: kal_aktualisieren
                   widgets:
                     - label: { text: "+1", text_font: f22, align: center }
-              - button:
-                  x: 8
-                  y: 296
-                  width: 330
-                  height: 60
-                  on_click:
-                    - script.execute: zeige_kanal_menue
-                  widgets:
-                    - label: { text: "Zurück", align: center }
-              - button:
-                  id: bt_kal_ok
-                  x: 350
-                  y: 296
-                  width: 330
-                  height: 60
-                  on_click:
-                    - lambda: |-
-                        if (!id(pumpe_verbunden).state) return;
-                        id(kal_senden).execute(id(menue_kanal), 7, bedienung::k_gemessen);
-                  widgets:
-                    - label: { text: "Übernehmen", align: center }
+        - button:
+            x: 16
+            y: 360
+            width: 240
+            height: 52
+            on_click:
+              - script.execute: zeige_kanal_menue
+            widgets:
+              - label: { text: "Zurück", align: center }
+        - button:
+            id: bt_kal_ok
+            x: 544
+            y: 360
+            width: 240
+            height: 52
+            on_click:
+              - lambda: |-
+                  if (!id(pumpe_verbunden).state) return;
+                  id(kal_senden).execute(id(menue_kanal), 7, bedienung::k_gemessen);
+            widgets:
+              - label: { text: "Übernehmen", align: center }
 
     # ---------------------------------------------------------- Einrichtungs-Assistent
     # Links Frage, Eingabe und Hinweise, rechts das Zahlenfeld, unten die Tasten.
@@ -976,7 +985,7 @@ lvgl:
                     - lambda: bedienung::e_licht = !bedienung::e_licht;
                     - script.execute: assistent_aktualisieren
                   widgets:
-                    - label: { id: lbl_licht, text: "Statt dessen: vor Licht-an", align: center }
+                    - label: { id: lbl_licht, text: "Stattdessen: vor Licht-an", align: center }
               - button:
                   x: 180
                   y: 0
@@ -1043,6 +1052,7 @@ lvgl:
         - label: { id: lbl_e_fehler, text: "", text_color: 0xF2A93B, x: 24, y: 326 }
         - keyboard:
             id: kb_zahl
+            align: top_left
             x: 430
             y: 62
             width: 354
@@ -1058,14 +1068,14 @@ lvgl:
               border_width: 0
               checked:
                 bg_color: 0x223A4F
+                text_color: 0xE8F0F4
             on_ready:
               - script.execute: assistent_weiter
         - button:
-            x: 24
+            x: 16
             y: 360
             width: 240
             height: 52
-            styles: st_taste_abbruch
             on_click:
               lvgl.page.show: seite_dosierung
             widgets:
@@ -1085,9 +1095,9 @@ lvgl:
                   lv_textarea_set_text(id(ta_zahl), e_vorgabe().c_str());
               - script.execute: assistent_aktualisieren
             widgets:
-              - label: { text: "Zurück", align: center }
+              - label: { text: "Schritt zurück", align: center }
         - button:
-            x: 536
+            x: 544
             y: 360
             width: 240
             height: 52
@@ -1126,7 +1136,7 @@ lvgl:
                         if (bedienung::b_aktion == 2) id(zeige_kanal_menue).execute();
                         else id(zurueck_zum_assistenten).execute();
                   widgets:
-                    - label: { text: "Nein", align: center }
+                    - label: { text: "Abbrechen", align: center }
               - button:
                   align: top_right
                   x: -8
@@ -1196,14 +1206,15 @@ lvgl:
             text: ""
             text_color: 0x8BA1B0
             x: 24
-            y: 62
-            width: 590
+            y: 64
+            width: 570
+            height: 22
             long_mode: dot
         - button:
-            x: 624
+            x: 608
             y: 54
-            width: 160
-            height: 32
+            width: 176
+            height: 44
             on_click:
               - script.execute: mond_oeffnen
             widgets:
@@ -1211,9 +1222,9 @@ lvgl:
         - obj:
             id: licht_liste
             x: 16
-            y: 90
+            y: 106
             width: 768
-            height: 320
+            height: 304
             styles: st_leer
             scrollable: true
             scroll_dir: VER
@@ -1237,6 +1248,7 @@ lvgl:
             y: 156
             width: 440
             height: 14
+            ext_click_area: 20
             min_value: 0
             max_value: 100
             value: 50
@@ -1274,18 +1286,16 @@ lvgl:
         - label:
             id: lbl_lk_hinweis
             text: ""
-            text_font: f14
             text_color: 0x8BA1B0
             x: 24
-            y: 284
+            y: 280
             width: 752
             long_mode: wrap
         - button:
-            x: 24
+            x: 16
             y: 360
             width: 240
             height: 52
-            styles: st_taste_abbruch
             on_click:
               lvgl.page.show: seite_licht
             widgets:
@@ -1301,7 +1311,7 @@ lvgl:
             widgets:
               - label: { text: "Umbenennen", align: center }
         - button:
-            x: 536
+            x: 544
             y: 360
             width: 240
             height: 52
@@ -1362,6 +1372,7 @@ lvgl:
             y: 218
             width: 380
             height: 14
+            ext_click_area: 20
             min_value: 0
             max_value: 60
             value: 10
@@ -1379,6 +1390,7 @@ lvgl:
             y: 266
             width: 380
             height: 14
+            ext_click_area: 20
             min_value: 0
             max_value: 60
             value: 6
@@ -1402,24 +1414,22 @@ lvgl:
                 bg_color: 0x22C3B0
         - label:
             text: "an: läuft tagsüber normal mit"
-            text_font: f14
             text_color: 0x8BA1B0
             x: 352
-            y: 312
+            y: 310
         - button:
-            x: 24
+            x: 16
             y: 360
-            width: 360
+            width: 240
             height: 52
-            styles: st_taste_abbruch
             on_click:
               lvgl.page.show: seite_licht
             widgets:
               - label: { text: "Abbrechen", align: center }
         - button:
-            x: 416
+            x: 544
             y: 360
-            width: 360
+            width: 240
             height: 52
             styles: st_taste_ok
             on_click:
@@ -1458,8 +1468,9 @@ lvgl:
                   x: 4
                   y: 26
                   width: 560
+                  height: 28
                   long_mode: dot
-              - label: { id: lbl_ort_status, text: "", text_font: f14, x: 4, y: 62 }
+              - label: { id: lbl_ort_status, text: "", x: 4, y: 60 }
               - button:
                   align: right_mid
                   width: 150
@@ -1485,6 +1496,7 @@ lvgl:
                   y: 50
                   width: 400
                   height: 14
+                  ext_click_area: 20
                   min_value: 0
                   max_value: 30
                   value: 4
@@ -1574,9 +1586,9 @@ lvgl:
                   text_line_space: 8
         - button:
             x: 16
-            y: 352
+            y: 360
             width: 240
-            height: 56
+            height: 52
             on_click:
               lvgl.page.show: seite_optionen
             widgets:
@@ -1595,7 +1607,7 @@ lvgl:
             x: 16
             y: 60
             width: 250
-            height: 300
+            height: 288
             styles: st_karte
             scrollable: false
             widgets:
@@ -1603,21 +1615,20 @@ lvgl:
                   id: qr_hilfe
                   align: top_mid
                   y: 4
-                  size: 210
+                  size: 200
                   text: "${hilfe_url}"
                   light_color: 0xFFFFFF
                   dark_color: 0x000000
               - label:
                   align: bottom_mid
                   text: "Anleitung auf dem\nHandy öffnen"
-                  text_font: f14
                   text_color: 0x8BA1B0
                   text_align: center
         - obj:
             x: 278
             y: 60
             width: 506
-            height: 300
+            height: 288
             styles: st_karte
             scrollable: true
             scroll_dir: VER
@@ -1625,7 +1636,6 @@ lvgl:
               - label:
                   width: 470
                   long_mode: wrap
-                  text_font: f14
                   text_line_space: 4
                   text: |-
                     START
@@ -1647,9 +1657,9 @@ lvgl:
                     Die erste Berührung weckt nur. Ausnahme: ein Tipp auf die Stelle des Not-Aus löst ihn sofort aus.
         - button:
             x: 16
-            y: 368
+            y: 360
             width: 240
-            height: 44
+            height: 52
             on_click:
               - script.execute: hilfe_zurueck
             widgets:
@@ -1676,6 +1686,7 @@ lvgl:
             text: ""
         - keyboard:
             id: kb_text
+            align: top_left
             x: 0
             y: 168
             width: 800
@@ -1691,6 +1702,7 @@ lvgl:
               border_width: 0
               checked:
                 bg_color: 0x223A4F
+                text_color: 0xE8F0F4
             on_ready:
               - script.execute: tastatur_fertig
             on_cancel:
@@ -1706,14 +1718,21 @@ esphome:
       then:
         - lambda: |-
             using namespace bedienung;
-            // Symbole der Tastatur (Löschen, OK, Pfeile) aus der LVGL-Schrift
+            // Symbole der Tastatur (Löschen, OK, Pfeile) und der Auswahllisten (Pfeil)
+            // aus der LVGL-Schrift
             symbol_rueckfall(id(f22)->get_lv_font(), &lv_font_montserrat_22);
+            symbol_rueckfall(id(f18)->get_lv_font(), &lv_font_montserrat_22);
+            // Alle Seiten für seite_jetzt()
+            seiten = {id(seite_start), id(seite_dosierung), id(seite_kanal_menue), id(seite_flasche),
+                      id(seite_kalibrieren), id(seite_einrichten), id(seite_rueckfrage), id(seite_notaus_frage),
+                      id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_optionen),
+                      id(seite_geraete), id(seite_hilfe), id(seite_tastatur)};
             tastatur_deutsch(id(kb_text)->obj);
             tastatur_zahlen(id(kb_zahl)->obj);
             // Listen einmal erzeugen
-            mini_ringe_bauen(id(mini_liste), id(f14)->get_lv_font(), id(f14)->get_lv_font());
-            dosier_karten_bauen(id(dos_liste), id(f22)->get_lv_font(), id(f18)->get_lv_font(), id(f14)->get_lv_font());
-            licht_zeilen_bauen(id(licht_liste), id(f18)->get_lv_font(), id(f14)->get_lv_font());
+            mini_ringe_bauen(id(mini_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
+            dosier_karten_bauen(id(dos_liste), id(f22)->get_lv_font(), id(f22)->get_lv_font(), id(f18)->get_lv_font());
+            licht_zeilen_bauen(id(licht_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
             bei_dosier_klick = [](int k) {
               id(menue_kanal) = k;
               id(zeige_kanal_menue).execute();
@@ -1736,15 +1755,17 @@ script:
     then:
       - lambda: |-
           using namespace bedienung;
-          lv_obj_t *s = lv_screen_active();
+          // on_load kommt beim START des Seitenwechsels: lv_screen_active() ist dann
+          // noch die alte Seite. Deshalb die Seite nehmen, die gerade angezeigt wird.
+          lv_obj_t *s = seite_jetzt();
           int aktiv = -1;
           const char *titel = "Aquarium";
           bool nav_an = true;
           if (s == id(seite_start)->obj) { aktiv = 0; }
           else if (s == id(seite_dosierung)->obj) { aktiv = 1; titel = "Dosierung"; }
           else if (s == id(seite_kanal_menue)->obj) { aktiv = 1; titel = "Dosierung"; }
-          else if (s == id(seite_kalibrieren)->obj) { aktiv = 1; titel = "Kalibrieren"; }
-          else if (s == id(seite_flasche)->obj) { aktiv = 1; titel = "Flasche und Ansaugen"; }
+          else if (s == id(seite_kalibrieren)->obj) { titel = "Kalibrieren"; nav_an = false; }
+          else if (s == id(seite_flasche)->obj) { titel = "Flasche und Ansaugen"; nav_an = false; }
           else if (s == id(seite_einrichten)->obj || s == id(seite_rueckfrage)->obj) { titel = "Dosierung einrichten"; nav_an = false; }
           else if (s == id(seite_notaus_frage)->obj) { titel = "Not-Aus"; nav_an = false; }
           else if (s == id(seite_licht)->obj) { aktiv = 2; titel = "Licht"; }
@@ -1755,6 +1776,8 @@ script:
           else if (s == id(seite_tastatur)->obj) { titel = "Eingabe"; nav_an = false; }
           else if (s == id(seite_hilfe)->obj) { titel = "Hilfe"; nav_an = false; }
           sichtbar(id(btn_hilfe), s != id(seite_hilfe)->obj);
+          // Auf der Startseite steht die Uhrzeit groß in der Karte, oben nicht doppelt.
+          sichtbar(id(lbl_uhr), s != id(seite_start)->obj);
           setze_text(id(lbl_titel), titel);
           sichtbar(id(nav), nav_an);
           lv_obj_t *icons[4] = {id(nav_i0), id(nav_i1), id(nav_i2), id(nav_i3)};
@@ -1768,7 +1791,7 @@ script:
   - id: hilfe_oeffnen
     then:
       - lambda: |-
-          lv_obj_t *s = lv_screen_active();
+          lv_obj_t *s = bedienung::seite_jetzt();
           id(hilfe_von) = s == id(seite_dosierung)->obj ? 1 : s == id(seite_licht)->obj ? 2
                         : (s == id(seite_optionen)->obj || s == id(seite_geraete)->obj) ? 3 : 0;
       - lvgl.page.show: seite_hilfe
@@ -1936,7 +1959,7 @@ script:
           }
           setze_text(id(lbl_zeit_e_text), e_licht_aktiv() ? "Vor Licht-an" : (e_anzahl > 1 ? "Erste Gabe" : "Uhrzeit"));
           sichtbar(id(bt_licht), e_anzahl <= 1);
-          setze_text(id(lbl_licht), e_licht ? "Statt dessen: feste Uhrzeit" : "Statt dessen: vor Licht-an");
+          setze_text(id(lbl_licht), e_licht ? "Stattdessen: feste Uhrzeit" : "Stattdessen: vor Licht-an");
           setze_text(id(lbl_zeit_letzte), uhrzeit(e_letzte).c_str());
           const bool zwei = e_anzahl > 1;
           sichtbar(id(lbl_zeit_l_text), zwei);
@@ -2074,7 +2097,7 @@ script:
           char t[80];
           snprintf(t, sizeof(t), "Kanal %d · %s", k + 1, licht_name(k + 1, namen[k]).c_str());
           setze_text(id(lbl_lk_titel), t);
-          setze_textfarbe(id(lbl_lk_titel), f > 0 ? LICHT_FARBE_HEX[f] : TEXT);
+          setze_textfarbe(id(lbl_lk_titel), f > 0 ? lesbar(LICHT_FARBE_HEX[f], HINTERGRUND) : TEXT);
           lv_obj_set_style_bg_color(id(lk_farbfeld), farbe(f > 0 ? LICHT_FARBE_HEX[f] : LINIE), 0);
           if (!id(licht_verbunden).state) snprintf(t, sizeof(t), "Lichtsteuerung nicht verbunden");
           else if (std::isnan(stufe[k])) snprintf(t, sizeof(t), "Jetzt: --");
@@ -2224,7 +2247,7 @@ interval:
             setze_text(id(lbl_notaus), "GESENDET");
             setze_text(id(lbl_notaus_unter), pv ? "wartet auf die Pumpe" : "Pumpe nicht verbunden");
           } else {
-            lv_obj_set_style_bg_color(id(btn_notaus), farbe(ROT), 0);
+            lv_obj_set_style_bg_color(id(btn_notaus), farbe(NOTAUS_ROT), 0);
             setze_text(id(lbl_notaus), "NOT-AUS");
             setze_text(id(lbl_notaus_unter), pv ? "alle Pumpen stoppen" : "Pumpe nicht verbunden");
           }
@@ -2300,7 +2323,7 @@ interval:
             const float r = std::isnan(rampe) ? 60.0f : rampe;
             if (an != an_alt || aus != aus_alt || r != rampe_alt) {
               an_alt = an; aus_alt = aus; rampe_alt = r;
-              kurve_berechnen(an, aus, r, 236, 100);
+              kurve_berechnen(an, aus, r, 206, 100);
               lv_line_set_points(id(kurve)->obj, kurve_punkte, KURVE_PUNKTE);
               snprintf(t, sizeof(t), "%02d:%02d", an / 60, an % 60);
               setze_text(id(lbl_kurve_an), t);
@@ -2310,7 +2333,7 @@ interval:
             if (zeit.is_valid()) {
               const float jetzt = zeit.hour * 60.0f + zeit.minute;
               const float w = licht::tageskurve(jetzt, an, aus, r);
-              lv_obj_set_pos(id(kurve_punkt), (int32_t) (236.0f * jetzt / 1440.0f) - 6, (int32_t) (96 - w * 88) - 6);
+              lv_obj_set_pos(id(kurve_punkt), (int32_t) (206.0f * jetzt / 1440.0f) - 6, (int32_t) (96 - w * 88) - 6);
             }
           }
           sichtbar(id(kurve)->obj, kurve_ok);

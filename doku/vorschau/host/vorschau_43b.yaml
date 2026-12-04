@@ -1,0 +1,208 @@
+# Vorschau der 4.3B-Oberfläche auf dem PC (ESPHome host + SDL).
+# Gleiche Oberfläche wie die Firmware, Werte sind Beispiele.
+substitutions:
+  hilfe_url: "@HILFE_URL@"
+
+esphome:
+  name: vorschau-43b
+  includes:
+    - include/funk.h
+    - include/licht.h
+    - include/bedienung.h
+  on_boot:
+    - priority: -200
+      then:
+        - delay: 500ms
+        - script.execute: beispielwerte
+        - delay: 1500ms
+        - script.execute: rundgang
+
+host:
+
+logger:
+  level: INFO
+
+time:
+  - platform: host
+    id: ntp_zeit
+    timezone: Europe/Berlin
+
+sensor:
+  - platform: template
+    id: wlan_signal
+    lambda: return -55.0f;
+    update_interval: 1s
+
+switch:
+  - platform: template
+    id: hintergrund
+    optimistic: true
+
+display:
+  - platform: sdl
+    id: anzeige
+    update_interval: never
+    auto_clear_enabled: false
+    dimensions:
+      width: 800
+      height: 480
+
+touchscreen:
+  - platform: sdl
+    id: beruehrung
+    display: anzeige
+
+packages:
+  einstellungen: !include packages/einstellungen.yaml
+  funk: !include packages/funk.yaml
+  oberflaeche: !include packages/oberflaeche.yaml
+
+script:
+  - id: beispielwerte
+    then:
+      - lambda: |-
+          id(pumpe_verbunden).publish_state(true);
+          id(licht_verbunden).publish_state(true);
+          id(p_notaus).publish_state(false);
+          id(p_zeit_ok).publish_state(true);
+          id(p_treiber_fehler).publish_state(false);
+          const char *loes[4] = {"Eisen", "NPK", "Mangan", "Kalium"};
+          esphome::template_::TemplateText *lt[4] = {id(loesung_k1), id(loesung_k2), id(loesung_k3), id(loesung_k4)};
+          for (int i = 0; i < 4; i++) lt[i]->make_call().set_value(loes[i]).perform();
+          id(ort_gefunden).make_call().set_value("Recife, Brasilien").perform();
+          id(p_heute_k1).publish_state(1.2f); id(p_tagesmenge_k1).publish_state(2.0f); id(p_max_k1).publish_state(3.0f);
+          id(p_heute_k2).publish_state(3.0f); id(p_tagesmenge_k2).publish_state(3.0f); id(p_max_k2).publish_state(3.0f);
+          id(p_heute_k3).publish_state(0.4f); id(p_tagesmenge_k3).publish_state(1.0f); id(p_max_k3).publish_state(2.0f);
+          id(p_heute_k4).publish_state(0.0f); id(p_tagesmenge_k4).publish_state(1.5f); id(p_max_k4).publish_state(1.0f);
+          id(p_aktiv_k1).publish_state(true); id(p_aktiv_k2).publish_state(true);
+          id(p_aktiv_k3).publish_state(true); id(p_aktiv_k4).publish_state(true);
+          id(p_ueber_max_k1).publish_state(false); id(p_ueber_max_k2).publish_state(false);
+          id(p_ueber_max_k3).publish_state(false); id(p_ueber_max_k4).publish_state(true);
+          id(p_kal_fehlt_k1).publish_state(false); id(p_kal_fehlt_k2).publish_state(false);
+          id(p_kal_fehlt_k3).publish_state(false); id(p_kal_fehlt_k4).publish_state(false);
+          id(p_lauf).publish_state(3.0f);
+          id(p_kal_bereit).publish_state(0.0f);
+          id(p_tempo_k1).publish_state(2.0f); id(p_tempo_k2).publish_state(2.0f);
+          id(p_tempo_k3).publish_state(1.0f); id(p_tempo_k4).publish_state(2.0f);
+          id(p_rest_k1).publish_state(640.0f); id(p_rest_k2).publish_state(900.0f);
+          id(p_rest_k3).publish_state(120.0f); id(p_rest_k4).publish_state(500.0f);
+          id(p_erste_k1).publish_state(480.0f); id(p_letzte_k1).publish_state(1200.0f);
+          id(p_vorlauf_k1).publish_state(-1.0f);
+          // Licht
+          const char *ln[11] = {"Weiß kalt", "Warmweiß", "Blau", "Royalblau", "Rot", "Grün", "", "", "", "", ""};
+          const float lm[11] = {80, 60, 70, 50, 30, 25, 40, 0, 0, 0, 0};
+          esphome::template_::TemplateText *ltx[4] = {id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4)};
+          for (int i = 0; i < 4; i++) ltx[i]->make_call().set_value(ln[i]).perform();
+          id(licht_name_k5).make_call().set_value(ln[4]).perform();
+          id(licht_name_k6).make_call().set_value(ln[5]).perform();
+          id(licht_name_k7).make_call().set_value("Mond").perform();
+          esphome::sensor::Sensor *st[11] = {id(lp_stufe_k1), id(lp_stufe_k2), id(lp_stufe_k3), id(lp_stufe_k4),
+            id(lp_stufe_k5), id(lp_stufe_k6), id(lp_stufe_k7), id(lp_stufe_k8), id(lp_stufe_k9), id(lp_stufe_k10), id(lp_stufe_k11)};
+          esphome::sensor::Sensor *mx[11] = {id(lp_max_k1), id(lp_max_k2), id(lp_max_k3), id(lp_max_k4),
+            id(lp_max_k5), id(lp_max_k6), id(lp_max_k7), id(lp_max_k8), id(lp_max_k9), id(lp_max_k10), id(lp_max_k11)};
+          esphome::sensor::Sensor *kp[11] = {id(lp_koppel_k1), id(lp_koppel_k2), id(lp_koppel_k3), id(lp_koppel_k4),
+            id(lp_koppel_k5), id(lp_koppel_k6), id(lp_koppel_k7), id(lp_koppel_k8), id(lp_koppel_k9), id(lp_koppel_k10), id(lp_koppel_k11)};
+          for (int i = 0; i < 11; i++) {
+            st[i]->publish_state(lm[i] * 0.9f);
+            mx[i]->publish_state(lm[i]);
+            kp[i]->publish_state(0);
+          }
+          id(lp_gesamt).publish_state(72.0f);
+          id(lp_wolken).publish_state(38.0f);
+          id(lp_code).publish_state(2.0f);
+          id(lp_an).publish_state(660.0f);
+          id(lp_aus).publish_state(1200.0f);
+          id(lp_rampe).publish_state(90.0f);
+          id(lp_mond_kanal).publish_state(7.0f);
+          id(lp_mond_modus).publish_state(1.0f);
+          id(lp_mond_max).publish_state(5.0f);
+          id(lp_mond_fest).publish_state(3.0f);
+          id(lp_mond_tags).publish_state(0.0f);
+          id(lp_mond_alter).publish_state(20.0f);
+          id(lp_mond).publish_state(21.0f);
+          id(wetter_ort).make_call().set_value("Recife").perform();
+          id(lp_wetter).publish_state(true);
+          id(lp_zeit).publish_state(true);
+          id(lp_test).publish_state(false);
+          id(lp_ort).publish_state(true);
+
+  # Alle Seiten nacheinander. Jede Seite meldet sich im Log ("SEITE name"),
+  # danach wird ein Bildschirmfoto gemacht.
+  - id: rundgang
+    then:
+      - lvgl.page.show: seite_start
+      - delay: 2500ms
+      - logger.log: { format: "SEITE start", level: WARN }
+      - delay: 1500ms
+      - lvgl.page.show: seite_dosierung
+      - delay: 1500ms
+      - logger.log: { format: "SEITE dosierung", level: WARN }
+      - delay: 1500ms
+      - lambda: id(menue_kanal) = 1;
+      - script.execute: zeige_kanal_menue
+      - delay: 1500ms
+      - logger.log: { format: "SEITE kanalmenue", level: WARN }
+      - delay: 1500ms
+      - lambda: |-
+          bedienung::e_anzahl = 3;
+          bedienung::e_bezug = 2;
+          bedienung::e_wasser = 120;
+          bedienung::einrichten_start(1, 3.0f);
+      - script.execute: assistent_oeffnen
+      - delay: 500ms
+      - lambda: lv_textarea_set_text(id(ta_zahl), "120");
+      - script.execute: assistent_weiter
+      - delay: 500ms
+      - lambda: lv_textarea_set_text(id(ta_zahl), "2,5");
+      - delay: 1000ms
+      - logger.log: { format: "SEITE einrichten", level: WARN }
+      - delay: 1500ms
+      - lambda: bedienung::k_gemessen = 9.6f;
+      - lvgl.page.show: seite_kalibrieren
+      - delay: 1500ms
+      - logger.log: { format: "SEITE kalibrieren", level: WARN }
+      - delay: 1500ms
+      - lambda: bedienung::f_menge = 1000.0f;
+      - lvgl.page.show: seite_flasche
+      - delay: 1500ms
+      - logger.log: { format: "SEITE flasche", level: WARN }
+      - delay: 1500ms
+      - lvgl.page.show: seite_licht
+      - delay: 1500ms
+      - logger.log: { format: "SEITE licht", level: WARN }
+      - delay: 1500ms
+      - lambda: id(licht_kanal) = 4;
+      - script.execute: licht_kanal_oeffnen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE lichtkanal", level: WARN }
+      - delay: 1500ms
+      - script.execute: mond_oeffnen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE mond", level: WARN }
+      - delay: 1500ms
+      - lvgl.page.show: seite_optionen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE optionen", level: WARN }
+      - delay: 1500ms
+      - script.execute: hilfe_oeffnen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE hilfe", level: WARN }
+      - delay: 1500ms
+      - lambda: id(tastatur_ziel) = 0;
+      - script.execute: tastatur_oeffnen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE tastatur", level: WARN }
+      - delay: 1500ms
+      - lambda: bedienung::rueckfrage_aktivieren(4);
+      - script.execute: rueckfrage_fuellen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE rueckfrage", level: WARN }
+      - delay: 1500ms
+      - lambda: |-
+          id(p_aktiv_k4).publish_state(false);
+          id(p_notaus).publish_state(true);
+      - lvgl.page.show: seite_start
+      - delay: 2500ms
+      - logger.log: { format: "SEITE start_notaus", level: WARN }
+      - delay: 1500ms
+      - logger.log: { format: "SEITE ende", level: WARN }
