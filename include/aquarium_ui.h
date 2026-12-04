@@ -407,6 +407,8 @@ inline const char *kal_status(bool verbunden, bool laeuft, bool bereit, bool kal
 }
 
 
+inline std::string zahl_text(float v, int nachkomma);   // weiter unten definiert
+
 // ------------------------------------------------------------ Flasche und Ansaugen
 // Nach dem Flaschenwechsel: Füllmenge der neuen Flasche einstellen, "Flasche
 // gewechselt" tippen (Restmenge = Füllmenge), dann ansaugen, bis der Dünger am
