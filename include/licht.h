@@ -74,6 +74,21 @@ inline const char *mond_kurz(double alter) {
   return NAMEN[((int) (alter / MOND_ZYKLUS * 8.0 + 0.5)) % 8];
 }
 
+// Mondsymbol (Material Design Icons, UTF-8) passend zur Phase, für die Startseite.
+inline const char *mond_symbol(double alter) {
+  if (alter < 0 || std::isnan(alter)) return "\U000F0F64";
+  static const char *const SYM[8] = {
+      "\U000F0F64",  // moon-new
+      "\U000F0F67",  // moon-waxing-crescent
+      "\U000F0F61",  // moon-first-quarter
+      "\U000F0F68",  // moon-waxing-gibbous
+      "\U000F0F62",  // moon-full
+      "\U000F0F66",  // moon-waning-gibbous
+      "\U000F0F63",  // moon-last-quarter
+      "\U000F0F65"}; // moon-waning-crescent
+  return SYM[((int) (alter / MOND_ZYKLUS * 8.0 + 0.5)) % 8];
+}
+
 // ------------------------------------------------------------ Wetterort, zeitversetzt
 //
 // Der Tag am Wetterort wird auf die Uhr hier gelegt ("gleiche Uhrzeit"): Um

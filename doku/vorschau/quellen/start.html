@@ -84,7 +84,11 @@
       <div class="links">
         <div class="klein">Licht</div>
         <div class="gross2">72 %</div>
-        <div class="wetter">teils bewölkt · 38 % Wolken</div><div class="wetter">Mond: 56 %, abnehmend</div>
+        <div class="wetter">teils bewölkt · 38 % Wolken</div><div class="wetter" style="display:flex;align-items:center;gap:6px;margin-top:6px">
+          <!-- Mondsymbol (abnehmender Mond, links beleuchtet) -->
+          <svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#2a3a48"/>
+            <path d="M13 2 A11 11 0 0 0 13 24 A4 11 0 0 0 13 2Z" fill="#f0e6b4"/></svg>
+          abnehmender Mond, 56 %</div>
       </div>
       <svg width="250" height="120" viewBox="0 0 250 120">
         <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">

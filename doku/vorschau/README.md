@@ -18,6 +18,7 @@ Am echten Gerät kann das Bild leicht abweichen (z. B. Schriftbreite).
 | `display43b_kalibrieren.png` | Geschwindigkeit und Kalibrieren (Kanal-Menü) |
 | `display43b_flasche.png` | Flasche wechseln und ansaugen (Kanal-Menü) |
 | `e32r40t_start.png` | gleicher Stil auf dem bisherigen Display (480 × 320) |
+| `e32r40t_start_mond.png` | echte Startseite E32R40T mit Mondphase (Quelle `quellen/start_e32_mond.html`) |
 | `e32r40t_kalibrieren.png` | Geschwindigkeit und Kalibrieren auf dem E32R40T (480 × 320) |
 | `e32r40t_flasche.png` | Flasche wechseln und ansaugen auf dem E32R40T (480 × 320) |
 

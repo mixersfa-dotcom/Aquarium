@@ -72,6 +72,20 @@ font:
       - "\U000F0028"   # alert-octagon
       - "\U000F02D7"   # help-circle
       - "\U000F0594"   # weather-night
+  # Mondphasen-Symbole für die Startseite.
+  - file: fonts/materialdesignicons-webfont.ttf
+    id: f_mond
+    size: 26
+    bpp: 4
+    glyphs:
+      - "\U000F0F61"   # moon-first-quarter
+      - "\U000F0F62"   # moon-full
+      - "\U000F0F63"   # moon-last-quarter
+      - "\U000F0F64"   # moon-new
+      - "\U000F0F65"   # moon-waning-crescent
+      - "\U000F0F66"   # moon-waning-gibbous
+      - "\U000F0F67"   # moon-waxing-crescent
+      - "\U000F0F68"   # moon-waxing-gibbous
 
 # ---------------------------------------------------------------- LVGL
 
@@ -427,13 +441,20 @@ lvgl:
                   width: 210
                   long_mode: dot
               - label:
+                  id: lbl_mond_symbol
+                  text: ""
+                  text_font: f_mond
+                  text_color: 0xF0E6B4
+                  x: 0
+                  y: 88
+              - label:
                   id: lbl_mond
                   text: ""
                   text_font: f14
                   text_color: 0x8BA1B0
-                  x: 4
+                  x: 32
                   y: 94
-                  width: 210
+                  width: 182
                   long_mode: dot
               - obj:
                   id: kurve_flaeche
@@ -2249,15 +2270,20 @@ interval:
                         licht::wetter_text(std::isnan(id(lp_code).state) ? -1 : (int) id(lp_code).state),
                         id(lp_wolken).state);
           setze_text(id(lbl_licht_wetter), t);
+          // Mondphase aus dem Datum (gleiche Formel wie die Lichtsteuerung), damit sie
+          // auch ohne Verbindung zur Lichtsteuerung angezeigt wird.
           char m[64];
-          const float mb = id(lp_mond).state, ma = id(lp_mond_alter).state;
           char mk[48];
-          if (lv && !std::isnan(mb) && !std::isnan(ma)) {
+          if (zeit.is_valid()) {
+            const double ma = licht::mond_alter((double) zeit.timestamp);
+            const float mb = licht::mond_beleuchtung(ma) * 100.0f;
             snprintf(m, sizeof(m), "Mond: %s, %.0f %%", licht::mond_name(ma), mb);
-            snprintf(mk, sizeof(mk), "Mond: %.0f %%, %s", mb, licht::mond_kurz(ma));
+            snprintf(mk, sizeof(mk), "%s, %.0f %%", licht::mond_name(ma), mb);
+            setze_text(id(lbl_mond_symbol), licht::mond_symbol(ma));
           } else {
             snprintf(m, sizeof(m), "Mond: --");
             snprintf(mk, sizeof(mk), "Mond: --");
+            setze_text(id(lbl_mond_symbol), "");
           }
           setze_text(id(lbl_mond), mk);
           char kopf[200];

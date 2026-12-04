@@ -1612,6 +1612,19 @@ font:
     id: schrift_notaus
     size: 36
     glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ- "
+  # Mondphasen-Symbole für die Startseite (Material Design Icons, liegt im Projekt).
+  - file: fonts/materialdesignicons-webfont.ttf
+    id: schrift_mond
+    size: 26
+    glyphs:
+      - "󰽡"   # moon-first-quarter
+      - "󰽢"   # moon-full
+      - "󰽣"   # moon-last-quarter
+      - "󰽤"   # moon-new
+      - "󰽥"   # moon-waning-crescent
+      - "󰽦"   # moon-waning-gibbous
+      - "󰽧"   # moon-waxing-crescent
+      - "󰽨"   # moon-waxing-gibbous
 
 
 # Reset des Displays hängt am Reset des ESP32, daher kein reset_pin.
@@ -1649,11 +1662,21 @@ display:
           // Uhrzeit links, großer Not-Aus-Knopf rechts.
           const int ux = NOTAUS_X / 2;
           if (zeit.is_valid()) {
-            it.strftime(ux, 100, id(schrift_uhr), Color::WHITE, TextAlign::CENTER, "%H:%M", zeit);
+            it.strftime(ux, 92, id(schrift_uhr), Color::WHITE, TextAlign::CENTER, "%H:%M", zeit);
             char datum[40];
             snprintf(datum, sizeof(datum), "%s, %02d.%02d.%04d", wochentag(zeit),
                      zeit.day_of_month, zeit.month, zeit.year);
-            it.print(ux, 158, id(schrift_klein), FARBE_GRAU, TextAlign::CENTER, datum);
+            it.print(ux, 140, id(schrift_klein), FARBE_GRAU, TextAlign::CENTER, datum);
+            // Mondphase: aus dem Datum berechnet (wie in der Lichtsteuerung), Symbol + Text mittig
+            const double alter = licht::mond_alter((double) zeit.timestamp);
+            char mond[32];
+            snprintf(mond, sizeof(mond), "%s, %.0f %%", licht::mond_kurz(alter),
+                     licht::mond_beleuchtung(alter) * 100.0f);
+            int bx, by, bw, bh;
+            it.get_text_bounds(0, 0, mond, id(schrift_klein), TextAlign::TOP_LEFT, &bx, &by, &bw, &bh);
+            const int mx = ux - (bw + 32) / 2;
+            it.print(mx, 168, id(schrift_mond), Color(240, 230, 180), TextAlign::CENTER_LEFT, licht::mond_symbol(alter));
+            it.print(mx + 32, 168, id(schrift_klein), FARBE_GRAU, TextAlign::CENTER_LEFT, mond);
           } else {
             it.print(ux, 100, id(schrift_klein), FARBE_WARNUNG, TextAlign::CENTER, "Uhrzeit nicht");
             it.print(ux, 126, id(schrift_klein), FARBE_WARNUNG, TextAlign::CENTER, "synchronisiert");

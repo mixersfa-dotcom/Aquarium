@@ -26,8 +26,12 @@ ausfällt.
 - **Not-Aus** (großer roter Knopf).
 - **Dosierung heute**: ein Ring pro Kanal. Grün = Tagesmenge erreicht,
   gelb = berechnete Menge liegt über der Obergrenze.
-- **Licht**: aktuelle Helligkeit, Wetter, Mondphase und die Tageskurve mit
-  der aktuellen Uhrzeit.
+- **Licht**: aktuelle Helligkeit, Wetter und die Tageskurve mit der
+  aktuellen Uhrzeit.
+- **Mondphase**: Mondsymbol mit Phase und beleuchtetem Anteil (z. B.
+  „abnehmender Mond, 56 %“). Das Display berechnet sie selbst aus dem Datum,
+  sie erscheint also auch ohne Verbindung zur Lichtsteuerung. Auf dem
+  E32R40T steht sie unter dem Datum.
 - **Kopfzeile**: Punkte für Pumpe, Licht und WLAN. Grün = verbunden,
   grau = keine Verbindung, rot = Not-Aus aktiv.
 
