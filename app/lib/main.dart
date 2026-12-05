@@ -35,7 +35,7 @@ class AquariumApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(title: 'Aquarium', debugShowCheckedModeBanner: false, theme: thema(), home: const Start());
+    return MaterialApp(title: 'Lumidos', debugShowCheckedModeBanner: false, theme: thema(), home: const Start());
   }
 }
 
@@ -98,9 +98,9 @@ class _StartState extends State<Start> {
               padding: const EdgeInsets.all(24),
               child: Karte(
                 kinder: [
-                  const Center(child: Icon(Icons.water_drop, size: 56, color: akzent)),
+                  Center(child: ClipRRect(borderRadius: BorderRadius.circular(20), child: Image.asset('assets/logo.png', width: 96))),
                   const SizedBox(height: 16),
-                  const Center(child: Text('Aquarium', style: TextStyle(fontSize: 28))),
+                  const Center(child: Text('Lumidos', style: TextStyle(fontSize: 28))),
                   const SizedBox(height: 8),
                   const Center(child: Text('Noch kein Display verbunden.', style: klein)),
                   const SizedBox(height: 24),
@@ -132,7 +132,7 @@ class _HauptState extends State<Haupt> {
   int _seite = 0;
   late final Timer _uhr;
 
-  static const _titel = ['Aquarium', 'Dosierung', 'Licht', 'Optionen'];
+  static const _titel = ['Lumidos', 'Dosierung', 'Licht', 'Optionen'];
 
   @override
   void initState() {

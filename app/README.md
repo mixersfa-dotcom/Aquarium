@@ -1,4 +1,4 @@
-# Aquarium-App (Android)
+# Lumidos – Aquarium-App (Android)
 
 Flutter-App für die Aquarium-Steuerung. Sie spricht **nur mit dem Display** im
 Heimnetz (ESPHome-Web-Server, Anmeldung digest, Live-Werte über `/events`).
