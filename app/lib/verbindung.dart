@@ -163,11 +163,19 @@ class Verbindung extends ChangeNotifier {
     if (art != 'state' || daten.isEmpty) return;
     try {
       final j = jsonDecode(daten) as Map<String, dynamic>;
-      final name = (j['name'] ?? '') as String;
+      // Den vollen Namen schickt das Display nur beim Verbindungsaufbau.
+      // Aktualisierungen tragen nur die Kennung "domain/Name".
+      var name = (j['name'] ?? '') as String;
+      if (name.isEmpty) {
+        final id = (j['id'] ?? '') as String;
+        final i = id.indexOf('/');
+        name = i >= 0 ? id.substring(i + 1) : id;
+      }
       if (name.isEmpty) return;
-      werte[name] = j;
+      werte[name] = {...?werte[name], ...j};
+      if (j.containsKey('value') && !j.containsKey('state')) werte[name]!.remove('state');
       if (name == 'App Status Pumpe' || name == 'App Status Licht') {
-        final roh = j['state'] ?? j['value'];
+        final roh = j['value'] ?? j['state'];
         if (roh is String && roh.startsWith('{')) {
           final status = jsonDecode(roh) as Map<String, dynamic>;
           if (name == 'App Status Pumpe') {
