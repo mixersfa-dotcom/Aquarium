@@ -40,7 +40,7 @@ Sie entstehen aus dieser Datei: nach jeder Änderung hier
 |---|---|---|---|---|---|
 | ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4 (USB-C, Antenne) aus dem 3er-Pack, siehe Lichtsteuerung | Steuerung | bestellt (2026-12-01) |
 | ☐ | 4 | Schrittmotortreiber | BIGTREETECH TMC2209 V1.3 | Motoransteuerung per UART | vorhanden |
-| ☐ | 4 | Kühlkörper für TMC2209 | klein, selbstklebend (liegen oft bei) | Wärme | prüfen |
+| ☐ | 4 | Kühlkörper für TMC2209 | klein, selbstklebend (liegen oft bei) | Wärme | vorhanden (2026-12-05) |
 | ☐ | 1 | RTC-Modul | DS3231 (I2C), mit Halter für CR2032 | Uhrzeit ohne WLAN | bestellt (2026-11-30) |
 | ☐ | 1 | Knopfzelle | CR2032 | Pufferbatterie RTC | bestellt (2026-11-30) |
 | ☐ | 1 | OLED-Display | **QIQIAZI 0,96"** (Amazon B0F13SD2ZF, 3er-Pack), SSD1306, 128×64, I2C, 3,3–5 V, **zweifarbig: oben 16 Zeilen gelb, Rest blau**, Modul 28,7 × 27,8 × 4,1 mm, Adresse 0x3C | Statusanzeige | vorhanden (erhalten 2026-12-02) |
@@ -84,7 +84,7 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ☐ | 1 | Schraubklemme | 2-polig, Raster 5,08 mm | X1, 12 V Eingang | bestellt (2026-12-05) |
 | ☐ | 1 | Stiftleisten und JST-XH | 2 × Stiftleiste 4-polig (J2 OLED, J3 RTC), 1 × Stiftleiste 3-polig (J6 RS485), 3 × JST-XH 2-polig (J5, J7), 1 × JST-XH 3-polig (J4 LEDs), dazu Kabel. **J3: ZS-042 hat umgekehrte Pinfolge (SCL, SDA, VCC, GND), mit Multimeter prüfen** | J2–J7 | bestellt (2026-12-05) |
 | ☐ | 4 | Steckverbinder 4-polig | JST-XH (Platinenseite stehend) mit passenden Kabeln | Motoranschluss M1–M4 | bestellt (2026-12-05) |
-| ☐ | 1 | Schaltlitze | 0,25 mm² (Signale) und 0,5 mm² (12 V zu den Treibern, 5 V und GND des ESP32) | Verdrahtung | prüfen |
+| ☐ | 1 | Schaltlitze | 0,25 mm² (Signale) und 0,5 mm² (12 V zu den Treibern, 5 V und GND des ESP32) | Verdrahtung | vorhanden (2026-12-05) |
 | ☐ | 1 | Gehäuse | spritzwassergeschützt (IP54), mit Kabelverschraubungen | Schutz vor Feuchtigkeit | bestellt (2026-12-05) |
 
 
@@ -95,10 +95,10 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ☐ | 4 | Schrittmotor | NEMA 17 flach, 42 × 23 mm, 1,0 A | Antrieb | vorhanden |
 | ☐ | 4 | Schlauchpumpenkopf | **C90A** (Mini-Peristaltikkopf für NEMA 17, AliExpress 1005009088289897): 57 × 57 × 23 mm, Befestigung 4 × Ø 3 mm im Lochbild 31 mm (Motor), Schlauchtüllen ragen 10 mm unten heraus, Deckel mit Klappbügel, 0–160 ml/min | Fördern | bestellt (2026-11-29) |
 | ☐ | – | ~~Distanzplatte (Druckteil)~~ | entfällt im Pumpengehäuse: die 6,5 mm dicke Frontplatte übernimmt den Abstand. `cad/stl/pumpe-distanzplatte.stl` nur für den Aufbau ohne Gehäuse | – | optional |
-| ☐ | 16 | Schraube | M3, Pumpenkopf durch Frontplatte (6,5 mm) in den Motor; Länge je nach Kopfflansch, am Teil messen | Pumpenkopf und Motor an der Front | prüfen |
-| ☐ | 1 | Pumpenschlauch | Silikon oder chemikalienbeständig (z. B. PharMed), passend zum Pumpenkopf | Förderschlauch | prüfen |
+| ☐ | 16 | Schraube | M3, Pumpenkopf durch Frontplatte (6,5 mm) in den Motor; Länge je nach Kopfflansch, am Teil messen | Pumpenkopf und Motor an der Front | vorhanden (2026-12-05) |
+| ☐ | 1 | Pumpenschlauch | Silikon oder chemikalienbeständig (z. B. PharMed), passend zum Pumpenkopf | Förderschlauch | vorhanden (2026-12-05) |
 | ☐ | 1 | Ersatzschlauch | wie oben | Schlauchwechsel (Erinnerung nach 90 Tagen) | bestellt (2026-12-05) |
-| ☐ | 1 | Zuleitungsschlauch | z. B. 4/6 mm, säurebeständig | Vorratsbehälter → Pumpe → Aquarium | prüfen |
+| ☐ | 1 | Zuleitungsschlauch | z. B. 4/6 mm, säurebeständig | Vorratsbehälter → Pumpe → Aquarium | vorhanden (2026-12-05) |
 | ☐ | 4 | Vorratsbehälter | Originalflaschen der Dünger; Schlauch von oben durch den Deckel, kleine Belüftungsöffnung im Deckel (Entscheidung 2026-12-03) | Düngerlösungen | vorhanden (Dünger), Deckel bohren |
 | ☐ | 4 | Schlauchgewicht | klein, chemikalienbeständig (z. B. Edelstahl oder Glas), passend zum Schlauch 6×4 mm | hält das Schlauchende am Flaschenboden | bestellt (2026-12-05) |
 | ☐ | 1 | Luft-im-Schlauch-Sensor (Test) | DFRobot SEN0370 (XKC-Y26A-V), kapazitive Klemme, Schlauch 6–10 mm außen, digital, 3,3 V | erst ein Stück testen, bei Erfolg 4 Stück (einer pro Kanal) | bestellt (2026-12-05) |
@@ -119,7 +119,7 @@ breit, passt auf jedes Druckbett ab 150 mm). Dateien in `cad/stl/`.
 | ☐ | 6 | Schraube + Mutter | M3 × 12 mit Mutter | Gehäusehälften am Mittelflansch verbinden | bestellt (2026-12-05) |
 | ☐ | 6 | Schraube | M3 × 10, Linsenkopf, für Kunststoff (selbstschneidend) | Deckel | bestellt (2026-12-05) |
 | ☐ | 4 | Schraube | M3 × 6, für Kunststoff (selbstschneidend) | Lochrasterplatine an der Rückwand | bestellt (2026-12-05) |
-| ☐ | 1 | Antennen-Pigtail | U.FL (IPEX) auf SMA-Buchse, Einbau Ø 6,5 mm | Antenne außen an der Rückwand | prüfen |
+| ☐ | 1 | Antennen-Pigtail | U.FL (IPEX) auf SMA-Buchse, Einbau Ø 6,5 mm | Antenne außen an der Rückwand | vorhanden (2026-12-05) |
 | ☐ | 4 | Gummifüße | selbstklebend, ca. 10 mm | rutschfest | bestellt (2026-12-05) |
 
 ## Lichtsteuerung
