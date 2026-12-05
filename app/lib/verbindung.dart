@@ -220,6 +220,16 @@ class Verbindung extends ChangeNotifier {
 
   // ------------------------------------------------------------ Lesen
 
+  /// Neues Maximum eines Lichtkanals sofort anzeigen, bis die Lichtsteuerung
+  /// es bestätigt (kommt mit dem nächsten Status vom Display).
+  void lichtMaxLokal(int index, double wert) {
+    final k = licht['k'];
+    if (k is List && index < k.length && k[index] is Map) {
+      (k[index] as Map)['max'] = wert;
+      notifyListeners();
+    }
+  }
+
   String text(String name) {
     final w = werte[name];
     if (w == null) return '';

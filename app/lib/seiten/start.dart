@@ -135,6 +135,19 @@ class StartSeite extends StatelessWidget {
                   ],
                 ),
               ),
+            // Tageskurve wie am Display: Licht-an bis Licht-aus, gelber Punkt = jetzt
+            if (zahl(l['an']) != null && zahl(l['aus']) != null && zahl(l['an'])! >= 0 && zahl(l['aus'])! >= 0) ...[
+              const SizedBox(height: 14),
+              Lichtkurve(an: zahl(l['an'])!.round(), aus: zahl(l['aus'])!.round(), rampe: zahl(l['rampe']) ?? 60),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Text(uhr(zahl(l['an'])!.round()), style: klein),
+                  const Spacer(),
+                  Text(uhr(zahl(l['aus'])!.round()), style: klein),
+                ],
+              ),
+            ],
           ],
         ),
       ],

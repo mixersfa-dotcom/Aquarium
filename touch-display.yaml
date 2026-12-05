@@ -1115,6 +1115,19 @@ sensor:
     id: lp_code
     provider: aquarium-licht
     remote_id: wetter_code
+  # Tageskurve für die App (Licht-an, Licht-aus, Rampe in Minuten), wie beim 4.3B
+  - platform: packet_transport
+    id: lp_an
+    provider: aquarium-licht
+    remote_id: an_min
+  - platform: packet_transport
+    id: lp_aus
+    provider: aquarium-licht
+    remote_id: aus_min
+  - platform: packet_transport
+    id: lp_rampe
+    provider: aquarium-licht
+    remote_id: rampe_min
 
 binary_sensor:
   # Verbindung zur Lichtsteuerung

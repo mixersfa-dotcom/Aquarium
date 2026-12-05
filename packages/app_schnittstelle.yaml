@@ -302,14 +302,15 @@ button:
                    id(l_kanal).state, id(l_max).state);
 
 text_sensor:
-  # Alles, was die App von der Pumpe anzeigt, alle 2 s als JSON.
+  # Alles, was die App von der Pumpe anzeigt, als JSON. Jede Sekunde neu
+  # zusammengestellt, an die App geht es nur bei einer Änderung.
   # Fehlende Werte (noch nichts empfangen) sind null.
   - platform: template
     name: "App Status Pumpe"
     icon: mdi:code-json
     disabled_by_default: true
     entity_category: diagnostic
-    update_interval: 2s
+    update_interval: 1s
     lambda: |-
       std::string j = "{";
       auto zahl = [&](const char *n, float v) {
@@ -352,15 +353,18 @@ text_sensor:
         j += i < 3 ? "," : "";
       }
       j += "]}";
+      static std::string alt;
+      if (j == alt) return {};
+      alt = j;
       return j;
 
-  # Alles, was die App von der Lichtsteuerung anzeigt, alle 2 s als JSON.
+  # Alles, was die App von der Lichtsteuerung anzeigt (wie oben).
   - platform: template
     name: "App Status Licht"
     icon: mdi:code-json
     disabled_by_default: true
     entity_category: diagnostic
-    update_interval: 2s
+    update_interval: 1s
     lambda: |-
       std::string j = "{";
       auto zahl = [&](const char *n, float v) {
@@ -385,6 +389,10 @@ text_sensor:
       zahl("mond_alter", id(lp_mond_alter).state);
       zahl("mond_kanal", id(lp_mond_kanal).state);
       zahl("mond_modus", id(lp_mond_modus).state);
+      // Tageskurve: Licht-an, Licht-aus, Rampe (Minuten)
+      zahl("an", id(lp_an).state);
+      zahl("aus", id(lp_aus).state);
+      zahl("rampe", id(lp_rampe).state);
       sensor::Sensor *stufe[11] = {id(lp_stufe_k1), id(lp_stufe_k2), id(lp_stufe_k3), id(lp_stufe_k4), id(lp_stufe_k5), id(lp_stufe_k6),
                                    id(lp_stufe_k7), id(lp_stufe_k8), id(lp_stufe_k9), id(lp_stufe_k10), id(lp_stufe_k11)};
       sensor::Sensor *maxi[11] = {id(lp_max_k1), id(lp_max_k2), id(lp_max_k3), id(lp_max_k4), id(lp_max_k5), id(lp_max_k6),
@@ -399,4 +407,7 @@ text_sensor:
         j += i < 10 ? "," : "";
       }
       j += "]}";
+      static std::string alt;
+      if (j == alt) return {};
+      alt = j;
       return j;

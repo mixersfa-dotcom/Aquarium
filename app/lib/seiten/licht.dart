@@ -39,11 +39,12 @@ class LichtSeite extends StatelessWidget {
       ),
     );
     if (ok != true || !context.mounted) return;
-    await ausfuehren(context, () async {
+    final gesendet = await ausfuehren(context, () async {
       await v.zahlSetzen('App Lichtkanal', i + 1);
       await v.zahlSetzen('App Lichtmaximum', wert.round());
       await v.taste('App Lichtkanal senden');
     }, erfolg: '$name: Maximum ${wert.round()} % gesendet');
+    if (gesendet) v.lichtMaxLokal(i, wert.roundToDouble());
   }
 
   @override

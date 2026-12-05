@@ -294,3 +294,71 @@ class Punkt extends StatelessWidget {
     );
   }
 }
+
+/// Tageskurve wie licht::tageskurve (0..1): weicher Anstieg über die Rampe.
+double tageskurve(double jetzt, int an, int aus, double rampe) {
+  double weich(double x) => x <= 0 ? 0 : (x >= 1 ? 1 : 0.5 - 0.5 * cos(pi * x));
+  final dauer = ((aus - an) + 1440) % 1440;
+  if (dauer < 1) return 0;
+  final t = (jetzt - an + 1440) % 1440;
+  if (t >= dauer) return 0;
+  final r = rampe.clamp(0, dauer / 2).toDouble();
+  if (r <= 0) return 1;
+  if (t < r) return weich(t / r);
+  if (t > dauer - r) return weich((dauer - t) / r);
+  return 1;
+}
+
+/// Lichtdiagramm der Startseite: Kurve über 24 h in Türkis, gelber Punkt = jetzt.
+class Lichtkurve extends StatelessWidget {
+  const Lichtkurve({super.key, required this.an, required this.aus, required this.rampe, this.hoehe = 100});
+  final int an;
+  final int aus;
+  final double rampe;
+  final double hoehe;
+
+  @override
+  Widget build(BuildContext context) {
+    final j = DateTime.now();
+    return SizedBox(
+      height: hoehe,
+      width: double.infinity,
+      child: CustomPaint(painter: _KurvenMaler(an, aus, rampe, j.hour * 60.0 + j.minute)),
+    );
+  }
+}
+
+class _KurvenMaler extends CustomPainter {
+  _KurvenMaler(this.an, this.aus, this.rampe, this.jetzt);
+  final int an, aus;
+  final double rampe, jetzt;
+
+  double _y(Size s, double w) => s.height - 4 - w * (s.height - 12);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pfad = Path();
+    const punkte = 145;
+    for (var i = 0; i < punkte; i++) {
+      final m = 1440.0 * i / (punkte - 1);
+      final x = size.width * i / (punkte - 1);
+      final y = _y(size, tageskurve(m, an, aus, rampe));
+      i == 0 ? pfad.moveTo(x, y) : pfad.lineTo(x, y);
+    }
+    canvas.drawPath(
+      pfad,
+      Paint()
+        ..color = akzent
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    final px = size.width * jetzt / 1440;
+    final py = _y(size, tageskurve(jetzt, an, aus, rampe));
+    canvas.drawCircle(Offset(px, py), 6, Paint()..color = const Color(0xFFF2C94C));
+  }
+
+  @override
+  bool shouldRepaint(_KurvenMaler alt) => alt.an != an || alt.aus != aus || alt.rampe != rampe || alt.jetzt != jetzt;
+}

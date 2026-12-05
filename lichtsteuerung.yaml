@@ -650,7 +650,7 @@ sensor:
     icon: mdi:white-balance-sunny
     unit_of_measurement: "%"
     accuracy_decimals: 0
-    update_interval: 5s
+    update_interval: 1s
     lambda: |-
       const float f = id(hand_an).state ? 1.0f : id(faktor_g);
       return id(kurve_g) * f * 100.0f;
