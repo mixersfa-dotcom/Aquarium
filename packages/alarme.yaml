@@ -1,0 +1,114 @@
+# Push-Meldungen über ntfy (Package für alle Geräte).
+#
+# Jedes Gerät sendet seine Alarme selbst per HTTPS an ntfy, damit sie auch
+# ankommen, wenn das Display ausfällt. Welche Ereignisse eine Meldung auslösen,
+# steht im jeweiligen Gerät (meldung::melden(...)). Hier nur der Versand.
+#
+# Erwartet diese Substitutionen im Geräte-YAML:
+#   alarm_name  Anzeigename im Titel, z. B. "Dosierpumpe"
+#   alarm_frei  C++-Ausdruck: darf jetzt gesendet werden? (Pumpe: kein Motor läuft)
+#
+# Aus secrets.yaml:
+#   ntfy_server  z. B. https://ntfy.sh
+#   ntfy_thema   langer, zufälliger Themenname (wer ihn kennt, liest mit)
+#
+# Der Versand hält die Hauptschleife bis zu 8 s auf. Deshalb nur, wenn
+# alarm_frei gilt. Ohne WLAN bleiben bis zu 10 Meldungen in der Warteschlange.
+
+esphome:
+  includes:
+    - include/meldung.h
+  on_boot:
+    - priority: 900
+      then:
+        - lambda: |-
+            meldung::geraet = "${alarm_name}";
+
+http_request:
+  id: web
+  timeout: 10s
+  verify_ssl: true
+
+text:
+  # Themenname aus secrets.yaml, nur intern (nicht in Home Assistant sichtbar)
+  - platform: template
+    id: ntfy_thema
+    internal: true
+    mode: text
+    optimistic: true
+    initial_value: !secret ntfy_thema
+
+switch:
+  - platform: template
+    id: push_an
+    name: "Push-Meldungen"
+    icon: mdi:bell-ring-outline
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+    on_turn_off:
+      - lambda: |-
+          meldung::warteschlange.clear();
+
+button:
+  - platform: template
+    name: "Test-Push senden"
+    icon: mdi:bell-check-outline
+    entity_category: config
+    on_press:
+      - lambda: |-
+          meldung::melden("Test", "Push-Meldungen funktionieren.", meldung::NORMAL, "white_check_mark");
+
+sensor:
+  - platform: template
+    name: "Push wartend"
+    icon: mdi:bell-badge-outline
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: return (float) meldung::warteschlange.size();
+
+interval:
+  - interval: 5s
+    then:
+      - if:
+          condition:
+            lambda: |-
+              if (meldung::warteschlange.empty()) return false;
+              if (!id(push_an).state) { meldung::warteschlange.clear(); return false; }
+              if (id(ntfy_thema).state.size() < 16) {
+                ESP_LOGW("meldung", "Kein gültiges ntfy_thema in secrets.yaml, Meldungen verworfen");
+                meldung::warteschlange.clear();
+                return false;
+              }
+              return wifi::global_wifi_component->is_connected() && (${alarm_frei});
+          then:
+            - http_request.post:
+                url: !secret ntfy_server
+                capture_response: false
+                request_headers:
+                  Content-Type: application/json
+                json: |-
+                  const auto &m = meldung::warteschlange.front();
+                  root["topic"] = id(ntfy_thema).state;
+                  root["title"] = m.titel;
+                  root["message"] = m.text;
+                  root["priority"] = m.prio;
+                  if (!m.tags.empty()) {
+                    JsonArray tags = root["tags"].to<JsonArray>();
+                    size_t a = 0;
+                    while (a <= m.tags.size()) {
+                      size_t b = m.tags.find(',', a);
+                      if (b == std::string::npos) b = m.tags.size();
+                      if (b > a) tags.add(m.tags.substr(a, b - a));
+                      a = b + 1;
+                    }
+                  }
+                on_response:
+                  then:
+                    - lambda: |-
+                        meldung::gesendet(response->status_code == 200, response->status_code);
+                on_error:
+                  then:
+                    - lambda: |-
+                        meldung::gesendet(false, -1);

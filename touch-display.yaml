@@ -20,11 +20,17 @@ substitutions:
   zeitzone: Europe/Berlin
   # Ziel des QR-Codes auf der Hilfeseite (gleich wie beim Display 4.3B).
   hilfe_url: "https://github.com/mixersfa-dotcom/Aquarium/blob/main/doku/anleitung.md"
+  # Push-Meldungen: nicht senden, während jemand das Display bedient
+  # (der Versand hält die Anzeige einige Sekunden an).
+  alarm_name: "Display"
+  alarm_frei: "millis() - id(letzte_beruehrung) > 30000"
+  ui_ns: aquarium_ui
 
 esphome:
   name: ${geraetename}
   friendly_name: ${freundlicher_name}
   includes:
+    - include/duenger.h
     - include/aquarium_ui.h
     - include/funk.h
     - include/licht.h
@@ -41,6 +47,9 @@ esp32:
 packages:
   basis: !include packages/basis.yaml
   speicher_diagnose: !include packages/speicher_diagnose.yaml
+  alarme: !include packages/alarme.yaml
+  alarme_display: !include packages/alarme_display.yaml
+  app: !include packages/app_schnittstelle.yaml
 
 globals:
   # Zeitpunkt der letzten Berührung (millis), für das Dimmen.
@@ -2306,6 +2315,20 @@ touchscreen:
               id(anzeige).show_page(id(seite_dosierung));
             }
             neu_zeichnen = wahl != 0;
+          } else if (seite == id(seite_einrichten) && e_liste) {
+            // Dünger-Liste: Eintrag übernehmen oder zurück
+            const int d = duenger_liste_treffer(x, y);
+            if (d == -2) {
+              e_liste = false;
+            } else if (d >= 0) {
+              duenger_waehlen(d);
+              e_liste = false;
+              // Lösungsnamen übernehmen (nur Anzeige auf dem Display)
+              esphome::template_::TemplateText *namen[4] = {id(loesung_k1), id(loesung_k2), id(loesung_k3), id(loesung_k4)};
+              namen[(e_kanal - 1) & 3]->make_call().set_value(duenger::LISTE[d].loesung).perform();
+              ESP_LOGI("eingabe", "Kanal %d: Dünger-Vorschlag %s", e_kanal, duenger::LISTE[d].name);
+            }
+            neu_zeichnen = true;
           } else if (seite == id(seite_einrichten)) {
             const int unten = einrichten_unten(x, y);
             if (unten == 1) {
@@ -2322,7 +2345,7 @@ touchscreen:
                 id(anzeige).show_page(id(seite_rueckfrage));
               }
             } else if (e_modus == 1 || (e_modus == 2 && e_schritt == 1) || (e_modus == 0 && e_schritt <= 2)) {
-              if (!zahlenfeld_taste(x, y)) bezug_taste(x, y);
+              if (!zahlenfeld_taste(x, y) && !bezug_taste(x, y)) duenger_taste(x, y);
             } else if (e_modus != 1 && e_schritt == schritt_zeit()) {
               zeit_taste(x, y);
             } else if (e_schritt == schritt_anzahl() && y >= 110 && y < 166) {

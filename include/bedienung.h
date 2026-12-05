@@ -238,6 +238,8 @@ inline bool e_licht_aktiv() { return e_licht && e_anzahl <= 1; }
 inline void vorlauf_aendern(int r) { e_vorlauf = std::max(5, std::min(240, e_vorlauf + r * 5)); }
 inline std::string e_fehler;
 inline std::string b_titel, b_zeile1, b_zeile2, b_zeile3, b_ja;
+// Dünger-Vorschlag aus include/duenger.h (Süßwasser-Assistent, Schritt 1)
+inline int e_duenger = -1;         // gewählter Eintrag, -1 = keiner
 
 static const int ZEIT_SCHRITT = 30;  // Minuten
 
@@ -264,7 +266,7 @@ inline bool e_letzter_schritt() { return e_schritt == schritt_letzter(); }
 
 inline void einrichten_start(int kanal, float max_alt) {
   e_modus = 0; e_kanal = kanal; e_schritt = 1; e_max_alt = max_alt; e_max_neu = -1.0f;
-  e_bezug_eingabe = false; e_fehler.clear();
+  e_bezug_eingabe = false; e_fehler.clear(); e_duenger = -1;
 }
 inline void obergrenze_start(int kanal, float max_alt) {
   e_modus = 1; e_kanal = kanal; e_schritt = 1; e_max_alt = max_alt; e_max_neu = -1.0f; e_fehler.clear();
@@ -357,6 +359,12 @@ inline std::string e_info() {
     return t;
   }
   const float x = e_modus == 2 ? e_menge : e_tagesmenge();
+  if (e_modus == 0 && e_schritt == 1 && e_duenger >= 0) {
+    const auto &d = duenger::LISTE[e_duenger];
+    snprintf(t, sizeof(t), "Vorschlag: %s%s%s\n%s (laut Hersteller)", d.name, d.variante[0] ? ", " : "",
+             d.variante, duenger::empfehlung_text(d).c_str());
+    return t;
+  }
   if (e_ist_anzahl()) {
     snprintf(t, sizeof(t), "Je Gabe ca. %s ml", zahl_text(x / e_anzahl, 2).c_str());
     return t;
@@ -391,6 +399,34 @@ inline std::string bezug_waehlen(int i, const std::string &eingabe) {
   e_bezug_eingabe = (i == 1);
   e_fehler.clear();
   return e_vorgabe();
+}
+
+// ------------------------------------------------------------ Dünger aus Liste
+// Vorschlag übernehmen: Empfehlung, Bezug, ggf. Einzelgabe vor Licht-an.
+// Alle Werte bestätigt der Nutzer danach im Assistenten.
+inline void duenger_waehlen(int i) {
+  if (i < 0 || i >= duenger::ANZAHL) return;
+  const auto &d = duenger::LISTE[i];
+  e_duenger = i;
+  e_empf = d.ml;
+  e_bezug = duenger::bezug_index(d);
+  if (e_bezug == 1) e_bezug_eigen = d.liter;
+  e_bezug_eingabe = false;
+  if (d.vorlauf > 0) {
+    e_anzahl = 1;
+    e_licht = true;
+    e_vorlauf = d.vorlauf;
+  } else {
+    e_licht = false;
+  }
+  e_fehler.clear();
+}
+// Text einer Zeile in der Auswahlliste
+inline std::string duenger_zeile(int i) {
+  const auto &d = duenger::LISTE[i];
+  std::string t = d.name;
+  if (d.variante[0]) t += std::string(" · ") + d.variante;
+  return t + "\n" + duenger::empfehlung_text(d);
 }
 
 // ------------------------------------------------------------ Kalibrieren

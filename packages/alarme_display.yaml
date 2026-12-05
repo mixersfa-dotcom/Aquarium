@@ -1,0 +1,33 @@
+# Alarme des Displays (beide Varianten). Versand über packages/alarme.yaml.
+#
+# Das Display meldet, was nur es selbst sehen kann: Fällt die Pumpe oder die
+# Lichtsteuerung ganz aus, kann sie selbst keine Meldung mehr schicken.
+
+binary_sensor:
+  # Seit 5 Minuten keine Funkverbindung zur Pumpe
+  - platform: template
+    id: pumpe_weg_alarm
+    internal: true
+    lambda: return !id(pumpe_verbunden).state;
+    filters:
+      - delayed_on: 5min
+    on_press:
+      - lambda: |-
+          meldung::melden("Pumpe nicht erreichbar", "Seit 5 Minuten keine Funkverbindung zur Dosierpumpe. Strom und Antenne der Pumpe prüfen.", meldung::HOCH, "satellite,warning");
+    on_release:
+      - lambda: |-
+          if (millis() > 60000) meldung::melden("Pumpe wieder erreichbar", "Die Funkverbindung zur Dosierpumpe steht wieder.", meldung::NIEDRIG, "white_check_mark");
+
+  # Seit 5 Minuten keine Funkverbindung zur Lichtsteuerung
+  - platform: template
+    id: licht_weg_alarm
+    internal: true
+    lambda: return !id(licht_verbunden).state;
+    filters:
+      - delayed_on: 5min
+    on_press:
+      - lambda: |-
+          meldung::melden("Lichtsteuerung nicht erreichbar", "Seit 5 Minuten keine Funkverbindung zur Lichtsteuerung. Strom und Antenne prüfen.", meldung::HOCH, "satellite,warning");
+    on_release:
+      - lambda: |-
+          if (millis() > 60000) meldung::melden("Lichtsteuerung wieder erreichbar", "Die Funkverbindung zur Lichtsteuerung steht wieder.", meldung::NIEDRIG, "white_check_mark");

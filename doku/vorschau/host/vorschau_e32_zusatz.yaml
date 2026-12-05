@@ -41,6 +41,17 @@
       - delay: 1500ms
       - logger.log: { format: "SEITE kanalmenue", level: WARN }
       - delay: 1s
+      - lambda: |-
+          aquarium_ui::einrichten_start(1, 3.0f);
+          aquarium_ui::e_duenger = 0;
+          aquarium_ui::e_liste = true;
+          id(anzeige).show_page(id(seite_einrichten));
+          id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE duenger", level: WARN }
+      - delay: 1s
+      - lambda: |-
+          aquarium_ui::e_liste = false;
       - lambda: aquarium_ui::f_menge = 1000.0f; id(p_lauf).publish_state(0.0f); id(anzeige).show_page(id(seite_flasche)); id(anzeige).update();
       - delay: 1500ms
       - logger.log: { format: "SEITE flasche", level: WARN }

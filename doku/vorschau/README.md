@@ -19,6 +19,7 @@ ausgeschaltet (beim E32R40T).
 | `display43b_dosierung.png` | Dosierung |
 | `display43b_kanalmenue.png` | Kanal-Menü |
 | `display43b_einrichten.png` | Einrichtungs-Assistent, Schritt 2 |
+| `display43b_duenger.png` | Dünger aus Liste (Entwurf als HTML, beim nächsten Lauf von `erzeugen.sh` aus der Firmware) |
 | `display43b_rueckfrage.png` | Rückfrage „Kanal aktivieren?“ |
 | `display43b_kalibrieren.png` | Geschwindigkeit und Kalibrieren |
 | `display43b_flasche.png` | Flasche wechseln und ansaugen |
@@ -40,6 +41,7 @@ ausgeschaltet (beim E32R40T).
 | `e32r40t_kalibrieren.png` | Geschwindigkeit und Kalibrieren |
 | `e32r40t_flasche.png` | Flasche wechseln und ansaugen |
 | `e32r40t_hilfe.png` | Hilfe mit QR-Code |
+| `e32r40t_duenger.png` | Dünger aus Liste (Entwurf als HTML, beim nächsten Lauf von `erzeugen.sh` aus der Firmware) |
 
 ## OLED der Dosierpumpe (128 × 64, zweifarbig gelb/blau)
 

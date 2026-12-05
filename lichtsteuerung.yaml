@@ -29,6 +29,9 @@ substitutions:
   geraetename: aquarium-licht
   freundlicher_name: "Aquarium Licht"
   zeitzone: Europe/Berlin
+  # Push-Meldungen (packages/alarme.yaml)
+  alarm_name: "Lichtsteuerung"
+  alarm_frei: "true"
   # Pins festgelegt 2026-12-01: reine Ausgänge, keine Strapping-Pins.
   # Kanal 8 bis 11 sind Reserve.
   pin_k1: GPIO16
@@ -60,6 +63,7 @@ esp32:
 
 packages:
   basis: !include packages/basis.yaml
+  alarme: !include packages/alarme.yaml
   kanal1: !include { file: packages/lichtkanal.yaml, vars: { k: "1", pin: "${pin_k1}" } }
   kanal2: !include { file: packages/lichtkanal.yaml, vars: { k: "2", pin: "${pin_k2}" } }
   kanal3: !include { file: packages/lichtkanal.yaml, vars: { k: "3", pin: "${pin_k3}" } }
@@ -868,12 +872,29 @@ binary_sensor:
     icon: mdi:cloud-check-outline
     entity_category: diagnostic
     lambda: return id(wetter_ms) != 0 && millis() - id(wetter_ms) < licht::WETTER_GUELTIG_MS;
+    on_release:
+      - lambda: |-
+          if (millis() > 60000 && id(ort_gesetzt_g))
+            meldung::melden("Keine Wetterdaten", "Seit 6 Stunden keine Wetterdaten, das Licht läuft im Standardverlauf.", meldung::NIEDRIG, "cloud");
   - platform: template
     id: zeit_ok
     name: "Uhrzeit gültig"
     icon: mdi:clock-check-outline
     entity_category: diagnostic
     lambda: return licht::zeit_gueltig(id(ntp_zeit).now());
+  # Alarm: seit 10 Minuten keine gültige Uhrzeit
+  - platform: template
+    id: zeit_alarm
+    internal: true
+    lambda: return !licht::zeit_gueltig(id(ntp_zeit).now());
+    filters:
+      - delayed_on: 10min
+    on_press:
+      - lambda: |-
+          meldung::melden("Keine Uhrzeit", "Keine gültige Uhrzeit, der Tagesverlauf läuft nicht nach Plan. WLAN prüfen.", meldung::HOCH, "alarm_clock,warning");
+    on_release:
+      - lambda: |-
+          if (millis() > 60000) meldung::melden("Uhrzeit wieder gültig", "Das Licht läuft wieder nach Plan.", meldung::NIEDRIG, "white_check_mark");
   - platform: template
     id: testlicht
     internal: true

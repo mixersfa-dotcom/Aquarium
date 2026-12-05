@@ -579,6 +579,9 @@ inline int e_vorlauf = 10;         // Minuten vor Licht-an
 inline bool e_licht_aktiv() { return e_licht && e_anzahl <= 1; }
 inline void vorlauf_aendern(int r) { e_vorlauf = std::max(5, std::min(240, e_vorlauf + r * 5)); }
 inline std::string e_fehler;       // Hinweis bei ungültiger Eingabe
+// Dünger-Vorschlag aus include/duenger.h (Süßwasser-Assistent, Schritt 1)
+inline int e_duenger = -1;         // gewählter Eintrag, -1 = keiner
+inline bool e_liste = false;       // Auswahlliste wird gerade gezeigt
 
 // Bezugsmenge in Litern für die aktuelle Auswahl
 inline float bezug_l() { return e_bezug == 0 ? 1.0f : (e_bezug == 1 ? e_bezug_eigen : 100.0f); }
@@ -643,6 +646,8 @@ inline void einrichten_start(int kanal, float max_alt) {
   e_modus = 0;
   e_kanal = kanal;
   e_schritt = 1;
+  e_duenger = -1;
+  e_liste = false;
   e_max_alt = max_alt;
   e_max_neu = -1.0f;
   e_fehler.clear();
@@ -736,6 +741,68 @@ inline bool bezug_taste(int x, int y) {
 }
 
 inline float e_tagesmenge() { return e_wasser * e_empf / bezug_l(); }
+
+// ------------------------------------------------------------ Dünger aus Liste
+// Taste in Schritt 1 links unter dem Feld, Liste als eigene Ansicht.
+static const int DL_TASTE_Y = BZ_Y;
+static const int DL_TASTE_B = 230;
+static const int DL_Y0 = 46;
+static const int DL_H = 32;
+
+// Vorschlag übernehmen: Empfehlung, Bezug, ggf. Einzelgabe vor Licht-an.
+// Alle Werte bestätigt der Nutzer danach im Assistenten.
+inline void duenger_waehlen(int i) {
+  if (i < 0 || i >= duenger::ANZAHL) return;
+  const auto &d = duenger::LISTE[i];
+  e_duenger = i;
+  e_empf = d.ml;
+  e_bezug = duenger::bezug_index(d);
+  if (e_bezug == 1) e_bezug_eigen = d.liter;
+  e_bezug_eingabe = false;
+  if (d.vorlauf > 0) {
+    e_anzahl = 1;
+    e_licht = true;
+    e_vorlauf = d.vorlauf;
+  } else {
+    e_licht = false;
+  }
+  e_fehler.clear();
+}
+
+inline void duenger_liste_zeichnen(Display &it, BaseFont *schrift) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, "Dünger wählen (Süßwasser)");
+  for (int i = 0; i < duenger::ANZAHL; i++) {
+    const auto &d = duenger::LISTE[i];
+    const int y = DL_Y0 + i * (DL_H + 4);
+    it.filled_rectangle(RAND, y, BREITE - 2 * RAND, DL_H, i == e_duenger ? FARBE_AKTIV : FARBE_TASTE);
+    char t[72];
+    snprintf(t, sizeof(t), "%s%s%s", d.loesung, d.variante[0] ? ", " : "", d.variante);
+    it.print(RAND + 8, y + DL_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, t);
+  }
+  it.print(RAND, 240, schrift, FARBE_GRAU, TextAlign::CENTER_LEFT, "Werte laut Hersteller, mit Etikett vergleichen");
+  // Zurück unten links, wie auf allen Unterseiten
+  it.filled_rectangle(8, EU_Y, EU_B, EU_H, FARBE_TASTE);
+  it.print(8 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
+}
+
+// Liste offen: -2 = Zurück, -1 = daneben, sonst gewählter Eintrag.
+inline int duenger_liste_treffer(int x, int y) {
+  if (y >= EU_Y && y < EU_Y + EU_H && x >= 8 && x < 8 + EU_B) return -2;
+  if (y < DL_Y0 || x < RAND || x >= BREITE - RAND) return -1;
+  const int i = (y - DL_Y0) / (DL_H + 4);
+  if (i >= duenger::ANZAHL || (y - DL_Y0) % (DL_H + 4) >= DL_H) return -1;
+  return i;
+}
+
+// Taste "Dünger aus Liste" in Schritt 1 des Süßwasser-Assistenten
+inline bool duenger_taste(int x, int y) {
+  if (e_modus != 0 || e_schritt != 1) return false;
+  if (x < RAND || x >= RAND + DL_TASTE_B || y < DL_TASTE_Y || y >= DL_TASTE_Y + BZ_H) return false;
+  e_liste = true;
+  return true;
+}
 
 // Zeitfenster-Schritt: Plus/Minus in 30-Minuten-Schritten.
 inline bool zeit_taste(int x, int y) {
@@ -929,6 +996,10 @@ inline void zeitfenster_zeichnen(Display &it, BaseFont *schrift) {
 }
 
 inline void einrichten_zeichnen(Display &it, BaseFont *schrift, const std::string &loesung) {
+  if (e_liste) {
+    duenger_liste_zeichnen(it, schrift);
+    return;
+  }
   it.fill(Color::BLACK);
   char zusatz[24];
   if (e_modus == 1) snprintf(zusatz, sizeof(zusatz), " - Obergrenze");
@@ -984,6 +1055,13 @@ inline void einrichten_zeichnen(Display &it, BaseFont *schrift, const std::strin
     it.print(RAND, 146, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, text);
   } else if (e_schritt == 1) {
     feld("Netto-Wassermenge", "l");
+    if (e_duenger >= 0) {
+      std::string v = std::string("Vorschlag: ") + duenger::LISTE[e_duenger].loesung;
+      it.print(RAND, 146, schrift, FARBE_OK, TextAlign::TOP_LEFT, v.c_str());
+    }
+    it.filled_rectangle(RAND, DL_TASTE_Y, DL_TASTE_B, BZ_H, FARBE_TASTE);
+    it.print(RAND + DL_TASTE_B / 2, DL_TASTE_Y + BZ_H / 2, schrift, Color::WHITE, TextAlign::CENTER,
+             "Dünger aus Liste");
   } else if (e_schritt == 2) {
     if (e_bezug_eingabe) {
       feld("Bezugsmenge laut Flasche", "l");

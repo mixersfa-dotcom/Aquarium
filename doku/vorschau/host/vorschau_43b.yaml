@@ -157,6 +157,13 @@ script:
       - delay: 1000ms
       - logger.log: { format: "SEITE einrichten", level: WARN }
       - delay: 1500ms
+      - lambda: |-
+          bedienung::e_duenger = 0;
+      - script.execute: duenger_liste_aktualisieren
+      - lvgl.page.show: seite_duenger
+      - delay: 1500ms
+      - logger.log: { format: "SEITE duenger", level: WARN }
+      - delay: 1500ms
       - lambda: bedienung::k_gemessen = 9.6f;
       - lvgl.page.show: seite_kalibrieren
       - delay: 1500ms

@@ -69,6 +69,12 @@ Eine Kanal-Karte antippen öffnet das Menü:
      Anzahl der Gaben pro Tag, Zeitfenster. Zum Schluss zeigt das Display
      die Tagesmenge. Liegt sie über der Obergrenze, fragt es ausdrücklich
      nach („Ja, anheben“).
+   - **Dünger aus Liste** (Süßwasser, erster Schritt): Für bekannte Dünger
+     (z. B. Aqua Rebell Makro Basic NPK, Mikro Basic Eisen, MasterLine
+     Carbo) trägt das Display die Empfehlung laut Hersteller ein, dazu
+     Bezugsmenge, Name der Lösung und bei Carbo „10 min vor Licht-an“.
+     Das sind nur Vorschläge: Werte mit dem Etikett vergleichen, jede Zahl
+     im Assistenten bestätigen. Die Obergrenze gilt immer.
    - **Seewasser**: Tagesmenge direkt in ml, Gaben pro Tag, Zeitfenster.
      Die Obergrenze wird automatisch auf die Tagesmenge gesetzt. Deshalb
      fragt die Zusammenfassung: „Ist die Menge richtig?“
@@ -157,6 +163,35 @@ Mondlicht.
   („nie“ möglich). „Jetzt aus“ schaltet sofort ab.
 - **Geräte und Funk**: MAC-Adressen und Verbindung von Pumpe und
   Lichtsteuerung, für Nachbau und Fehlersuche.
+
+## Push-Meldungen (ntfy)
+
+Jedes Gerät schickt seine Meldungen selbst ans Handy, auch wenn das Display
+ausfällt. Dafür die App **ntfy** installieren und das Thema abonnieren, das
+in `secrets.yaml` unter `ntfy_thema` steht (wer den Namen kennt, liest mit).
+Meldungen gibt es z. B. für Not-Aus, Treiberfehler, keine gültige Uhrzeit,
+Flasche bald leer, Schlauchwechsel fällig, keine Wetterdaten und wenn Pumpe
+oder Lichtsteuerung nicht mehr erreichbar sind. Ohne WLAN warten bis zu
+10 Meldungen. In Home Assistant: „Push-Meldungen“ (an/aus) und „Test-Push
+senden“. Die Pumpe sendet nur, wenn gerade kein Motor läuft, das Display
+nur, wenn es 30 s nicht berührt wurde.
+
+## App (Android)
+
+Die App spricht nur mit dem Display im Heimnetz. Beim ersten Start
+„Display einrichten“: „Suchen“ findet `aquarium-display.local`, sonst die
+Adresse aus dem Router eintragen. Benutzer und Passwort stehen in
+`secrets.yaml` (`web_benutzer`, `web_passwort`).
+
+- **Übersicht**: Not-Aus (sofort), Not-Aus aufheben (mit Rückfrage),
+  Verbindung von Pumpe und Licht, Dosierung heute, Warnungen.
+- **Dosierung**: Kanal einrichten wie am Display (Süßwasser oder Seewasser,
+  je nach Wassertyp am Display), Obergrenze, Kanal an/aus. Eine höhere
+  Obergrenze gibt es nur nach „Obergrenze anheben? … Ist die Menge
+  richtig?“.
+- **Licht**: Wetterort suchen, Maximum je Kanal.
+
+Die App kann keine Sicherheitsgrenze umgehen, die Pumpe prüft alles selbst.
 
 ## Bildschirm aus
 

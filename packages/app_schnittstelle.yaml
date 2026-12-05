@@ -1,0 +1,402 @@
+# Schnittstelle für die Android-App (beide Display-Varianten).
+#
+# Die App spricht nur mit dem Display (Zentrale), über den ESPHome-Web-Server
+# (Version 3, Anmeldung digest, Live-Werte über /events). Die Werte, die das
+# Display von Pumpe und Lichtsteuerung empfängt, haben keine Namen. Sie gehen
+# deshalb gesammelt als JSON in "App Status Pumpe" und "App Status Licht" an
+# die App. Interne Entitäten bleiben verborgen (auch das ntfy-Thema).
+# Schreiben geht nur über die Entitäten hier: Werte
+# setzen (App ...), dann die passende Taste drücken. Die Tasten nutzen
+# dieselben Sende-Wege wie das Display selbst.
+#
+# Sicherheit: Alle Zahlen haben Mindest- und Höchstwerte. Die harten Grenzen
+# (Obergrenze, heute gedosiert, Not-Aus-Taster) setzt immer die Pumpe selbst
+# durch. Eine höhere Obergrenze fragt die App vorher ausdrücklich ab.
+#
+# Erwartet die Substitution ui_ns: Namespace der Bedienlogik
+# (aquarium_ui beim E32R40T, bedienung beim 4.3B).
+#
+# Aus secrets.yaml: web_benutzer, web_passwort
+
+web_server:
+  port: 80
+  version: 3
+  include_internal: false
+  ota: false
+  log: false
+  auth:
+    type: digest
+    username: !secret web_benutzer
+    password: !secret web_passwort
+
+number:
+  - platform: template
+    id: app_kanal
+    name: "App Kanal"
+    min_value: 1
+    max_value: 4
+    step: 1
+    initial_value: 1
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_wasser
+    name: "App Wassermenge"
+    unit_of_measurement: l
+    min_value: 1
+    max_value: 5000
+    step: 1
+    initial_value: 100
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_empf
+    name: "App Empfehlung"
+    unit_of_measurement: ml
+    min_value: 0.01
+    max_value: 100
+    step: 0.01
+    initial_value: 1
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_bezug
+    name: "App Bezugsmenge"
+    unit_of_measurement: l
+    min_value: 1
+    max_value: 1000
+    step: 1
+    initial_value: 100
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_menge
+    name: "App Tagesmenge"
+    unit_of_measurement: ml
+    min_value: 0.1
+    max_value: 1000
+    step: 0.01
+    initial_value: 1
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_anzahl
+    name: "App Gaben"
+    min_value: 1
+    max_value: 12
+    step: 1
+    initial_value: 1
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  # Zeitfenster in Minuten des Tages (30-Minuten-Schritte)
+  - platform: template
+    id: app_erste
+    name: "App Erste Gabe"
+    unit_of_measurement: min
+    min_value: 0
+    max_value: 1410
+    step: 30
+    initial_value: 480
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_letzte
+    name: "App Letzte Gabe"
+    unit_of_measurement: min
+    min_value: 0
+    max_value: 1410
+    step: 30
+    initial_value: 1200
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  # 0 = feste Uhrzeit, 5 bis 240 = Minuten vor Licht-an (nur bei 1 Gabe)
+  - platform: template
+    id: app_vorlauf
+    name: "App Vor Licht-an"
+    unit_of_measurement: min
+    min_value: 0
+    max_value: 240
+    step: 5
+    initial_value: 0
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_max
+    name: "App Obergrenze"
+    unit_of_measurement: ml
+    min_value: 0.5
+    max_value: 1000
+    step: 0.1
+    initial_value: 10
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  # Neue Obergrenze für "App Dosierung Suesswasser", nur nach Rückfrage in der
+  # App gesetzt. -1 = unverändert. Wird nach dem Senden auf -1 zurückgestellt.
+  - platform: template
+    id: app_max_neu
+    name: "App Neue Obergrenze"
+    unit_of_measurement: ml
+    min_value: -1
+    max_value: 1000
+    step: 0.1
+    initial_value: -1
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_licht_kanal
+    name: "App Lichtkanal"
+    min_value: 1
+    max_value: 11
+    step: 1
+    initial_value: 1
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_licht_max
+    name: "App Lichtmaximum"
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 100
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+
+button:
+  # Süßwasser: Wassermenge, Empfehlung pro Bezugsmenge, Gaben, Zeitfenster.
+  # Die Obergrenze bleibt, wie sie ist, außer "App Neue Obergrenze" ist gesetzt
+  # (die App fragt vorher "Obergrenze anheben? Ist die Menge richtig?").
+  - platform: template
+    name: "App Dosierung Suesswasser"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - lambda: |-
+          using namespace ${ui_ns};
+          e_modus = 0;
+          e_kanal = (int) id(app_kanal).state;
+          e_wasser = roundf(id(app_wasser).state);
+          e_empf = roundf(id(app_empf).state * 100.0f) / 100.0f;
+          const float b = roundf(id(app_bezug).state);
+          if (b == 1.0f) e_bezug = 0;
+          else if (b == 100.0f) e_bezug = 2;
+          else { e_bezug = 1; e_bezug_eigen = b; }
+          e_anzahl = (int) id(app_anzahl).state;
+          e_erste = (int) id(app_erste).state;
+          e_letzte = e_anzahl <= 1 ? e_erste : std::max(e_erste, (int) id(app_letzte).state);
+          e_licht = id(app_vorlauf).state >= 5.0f && e_anzahl <= 1;
+          if (e_licht) e_vorlauf = (int) id(app_vorlauf).state;
+          e_max_neu = id(app_max_neu).state > 0.0f ? roundf(id(app_max_neu).state * 10.0f) / 10.0f : -1.0f;
+          auto rueck = id(app_max_neu).make_call();
+          rueck.set_value(-1.0f);
+          rueck.perform();
+          ESP_LOGW("app", "Kanal %d: Süßwasser-Einrichtung von der App", e_kanal);
+      - script.execute: einrichtung_senden
+  # Seewasser: Tagesmenge direkt, die Obergrenze zieht auf die Tagesmenge mit
+  # (wie am Display).
+  - platform: template
+    name: "App Dosierung Seewasser"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - lambda: |-
+          using namespace ${ui_ns};
+          e_modus = 2;
+          e_kanal = (int) id(app_kanal).state;
+          e_menge = roundf(id(app_menge).state * 100.0f) / 100.0f;
+          e_anzahl = (int) id(app_anzahl).state;
+          e_erste = (int) id(app_erste).state;
+          e_letzte = e_anzahl <= 1 ? e_erste : std::max(e_erste, (int) id(app_letzte).state);
+          e_licht = id(app_vorlauf).state >= 5.0f && e_anzahl <= 1;
+          if (e_licht) e_vorlauf = (int) id(app_vorlauf).state;
+          e_max_neu = e_menge;
+          ESP_LOGW("app", "Kanal %d: Seewasser-Einrichtung von der App", e_kanal);
+      - script.execute: einrichtung_senden
+  - platform: template
+    name: "App Obergrenze setzen"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - lambda: |-
+          using namespace ${ui_ns};
+          e_modus = 1;
+          e_kanal = (int) id(app_kanal).state;
+          e_max_neu = roundf(id(app_max).state * 10.0f) / 10.0f;
+          ESP_LOGW("app", "Kanal %d: Obergrenze %.1f ml von der App", e_kanal, e_max_neu);
+      - script.execute: einrichtung_senden
+  - platform: template
+    name: "App Kanal aktivieren"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute: { id: kanal_schalten, kanal: !lambda "return (int) id(app_kanal).state;", aktiv: true }
+  - platform: template
+    name: "App Kanal deaktivieren"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute: { id: kanal_schalten, kanal: !lambda "return (int) id(app_kanal).state;", aktiv: false }
+  - platform: template
+    name: "App Not-Aus"
+    icon: mdi:alert-octagon
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - lambda: |-
+          ESP_LOGW("app", "Not-Aus von der App");
+      - script.execute: notaus_senden
+  - platform: template
+    name: "App Not-Aus aufheben"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - lambda: |-
+          ESP_LOGW("app", "Freigabe von der App");
+      - script.execute: freigabe_senden
+  # Wetterort: erst den Text "Wetterort" setzen, dann suchen lassen
+  - platform: template
+    name: "App Wetterort suchen"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute: ort_suchen
+  - platform: template
+    name: "App Lichtkanal senden"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(l_kanal).publish_state(roundf(id(app_licht_kanal).state));
+          id(l_max).publish_state(roundf(id(app_licht_max).state));
+      - delay: 1s
+      - lambda: |-
+          id(licht_zaehler_g) += 1.0f;
+          id(l_kanal_zaehler).publish_state(id(licht_zaehler_g));
+          ESP_LOGI("app", "Kanal %.0f Maximum %.0f %% von der App an die Lichtsteuerung",
+                   id(l_kanal).state, id(l_max).state);
+
+text_sensor:
+  # Alles, was die App von der Pumpe anzeigt, alle 2 s als JSON.
+  # Fehlende Werte (noch nichts empfangen) sind null.
+  - platform: template
+    name: "App Status Pumpe"
+    icon: mdi:code-json
+    disabled_by_default: true
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: |-
+      std::string j = "{";
+      auto zahl = [&](const char *n, float v) {
+        char t[40];
+        if (std::isnan(v)) snprintf(t, sizeof(t), "\"%s\":null,", n);
+        else snprintf(t, sizeof(t), "\"%s\":%.2f,", n, v);
+        j += t;
+      };
+      auto jn = [&](const char *n, binary_sensor::BinarySensor *b) {
+        j += "\""; j += n; j += "\":";
+        j += !b->has_state() ? "null," : (b->state ? "true," : "false,");
+      };
+      jn("verbunden", id(pumpe_verbunden));
+      jn("notaus", id(p_notaus));
+      jn("treiber_fehler", id(p_treiber_fehler));
+      jn("zeit_ok", id(p_zeit_ok));
+      zahl("lauf", id(p_lauf).state);
+      binary_sensor::BinarySensor *aktiv[4] = {id(p_aktiv_k1), id(p_aktiv_k2), id(p_aktiv_k3), id(p_aktiv_k4)};
+      binary_sensor::BinarySensor *kal[4] = {id(p_kal_fehlt_k1), id(p_kal_fehlt_k2), id(p_kal_fehlt_k3), id(p_kal_fehlt_k4)};
+      binary_sensor::BinarySensor *ueber[4] = {id(p_ueber_max_k1), id(p_ueber_max_k2), id(p_ueber_max_k3), id(p_ueber_max_k4)};
+      sensor::Sensor *heute[4] = {id(p_heute_k1), id(p_heute_k2), id(p_heute_k3), id(p_heute_k4)};
+      sensor::Sensor *menge[4] = {id(p_tagesmenge_k1), id(p_tagesmenge_k2), id(p_tagesmenge_k3), id(p_tagesmenge_k4)};
+      sensor::Sensor *maxi[4] = {id(p_max_k1), id(p_max_k2), id(p_max_k3), id(p_max_k4)};
+      sensor::Sensor *rest[4] = {id(p_rest_k1), id(p_rest_k2), id(p_rest_k3), id(p_rest_k4)};
+      sensor::Sensor *tempo[4] = {id(p_tempo_k1), id(p_tempo_k2), id(p_tempo_k3), id(p_tempo_k4)};
+      sensor::Sensor *vorlauf[4] = {id(p_vorlauf_k1), id(p_vorlauf_k2), id(p_vorlauf_k3), id(p_vorlauf_k4)};
+      sensor::Sensor *erste[4] = {id(p_erste_k1), id(p_erste_k2), id(p_erste_k3), id(p_erste_k4)};
+      sensor::Sensor *letzte[4] = {id(p_letzte_k1), id(p_letzte_k2), id(p_letzte_k3), id(p_letzte_k4)};
+      esphome::template_::TemplateText *namen[4] = {id(loesung_k1), id(loesung_k2), id(loesung_k3), id(loesung_k4)};
+      j += "\"k\":[";
+      for (int i = 0; i < 4; i++) {
+        j += "{\"name\":\"";
+        for (char c : namen[i]->state) if (c != '"' && c != '\\' &&(unsigned char) c >= 0x20) j += c;
+        j += "\",";
+        jn("aktiv", aktiv[i]); jn("kal_fehlt", kal[i]); jn("ueber_max", ueber[i]);
+        zahl("heute", heute[i]->state); zahl("menge", menge[i]->state); zahl("max", maxi[i]->state);
+        zahl("rest", rest[i]->state); zahl("tempo", tempo[i]->state); zahl("vorlauf", vorlauf[i]->state);
+        zahl("erste", erste[i]->state); zahl("letzte", letzte[i]->state);
+        j.back() = '}';
+        j += i < 3 ? "," : "";
+      }
+      j += "]}";
+      return j;
+
+  # Alles, was die App von der Lichtsteuerung anzeigt, alle 2 s als JSON.
+  - platform: template
+    name: "App Status Licht"
+    icon: mdi:code-json
+    disabled_by_default: true
+    entity_category: diagnostic
+    update_interval: 2s
+    lambda: |-
+      std::string j = "{";
+      auto zahl = [&](const char *n, float v) {
+        char t[40];
+        if (std::isnan(v)) snprintf(t, sizeof(t), "\"%s\":null,", n);
+        else snprintf(t, sizeof(t), "\"%s\":%.2f,", n, v);
+        j += t;
+      };
+      auto jn = [&](const char *n, binary_sensor::BinarySensor *b) {
+        j += "\""; j += n; j += "\":";
+        j += !b->has_state() ? "null," : (b->state ? "true," : "false,");
+      };
+      jn("verbunden", id(licht_verbunden));
+      jn("wetter_ok", id(lp_wetter));
+      jn("zeit_ok", id(lp_zeit));
+      jn("testlicht", id(lp_test));
+      jn("ort_ok", id(lp_ort));
+      zahl("tageslicht", id(lp_gesamt).state);
+      zahl("wolken", id(lp_wolken).state);
+      zahl("wetter_code", id(lp_code).state);
+      zahl("mond", id(lp_mond).state);
+      zahl("mond_alter", id(lp_mond_alter).state);
+      zahl("mond_kanal", id(lp_mond_kanal).state);
+      zahl("mond_modus", id(lp_mond_modus).state);
+      sensor::Sensor *stufe[11] = {id(lp_stufe_k1), id(lp_stufe_k2), id(lp_stufe_k3), id(lp_stufe_k4), id(lp_stufe_k5), id(lp_stufe_k6),
+                                   id(lp_stufe_k7), id(lp_stufe_k8), id(lp_stufe_k9), id(lp_stufe_k10), id(lp_stufe_k11)};
+      sensor::Sensor *maxi[11] = {id(lp_max_k1), id(lp_max_k2), id(lp_max_k3), id(lp_max_k4), id(lp_max_k5), id(lp_max_k6),
+                                  id(lp_max_k7), id(lp_max_k8), id(lp_max_k9), id(lp_max_k10), id(lp_max_k11)};
+      sensor::Sensor *koppel[11] = {id(lp_koppel_k1), id(lp_koppel_k2), id(lp_koppel_k3), id(lp_koppel_k4), id(lp_koppel_k5), id(lp_koppel_k6),
+                                    id(lp_koppel_k7), id(lp_koppel_k8), id(lp_koppel_k9), id(lp_koppel_k10), id(lp_koppel_k11)};
+      j += "\"k\":[";
+      for (int i = 0; i < 11; i++) {
+        j += "{";
+        zahl("jetzt", stufe[i]->state); zahl("max", maxi[i]->state); zahl("koppel", koppel[i]->state);
+        j.back() = '}';
+        j += i < 10 ? "," : "";
+      }
+      j += "]}";
+      return j;

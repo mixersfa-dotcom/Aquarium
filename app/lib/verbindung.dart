@@ -1,0 +1,230 @@
+// Verbindung zum Display (Zentrale) über den ESPHome-Web-Server, Version 3.
+//
+// - Anmeldung: HTTP-Digest (Benutzer und Passwort wie in secrets.yaml am Display).
+// - Live-Werte: Server-Sent Events unter /events.
+// - Befehle: POST auf /<domain>/<Name der Entität>/<aktion>.
+//
+// Die App spricht nur mit dem Display, nie direkt mit Pumpe oder Lichtsteuerung.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+class Verbindung extends ChangeNotifier {
+  Verbindung({required this.adresse, required this.benutzer, required this.passwort});
+
+  final String adresse; // z. B. aquarium-display.local oder 192.168.1.50
+  final String benutzer;
+  final String passwort;
+
+  /// Letzter Stand jeder Entität, Schlüssel = Name (wie am Display).
+  final Map<String, Map<String, dynamic>> werte = {};
+
+  /// Status von Pumpe und Licht (JSON aus "App Status Pumpe/Licht").
+  Map<String, dynamic> pumpe = {};
+  Map<String, dynamic> licht = {};
+
+  bool verbunden = false;
+  String? fehler;
+
+  final _zufall = Random.secure();
+  Map<String, String>? _anfrage; // letzte Digest-Aufforderung des Servers
+  int _nc = 0;
+  http.Client? _ereignisClient;
+  bool _beendet = false;
+
+  Uri _uri(String pfad, [Map<String, String>? abfrage]) {
+    final basis = Uri.parse('http://$adresse');
+    return Uri(
+      scheme: 'http',
+      host: basis.host,
+      port: basis.hasPort ? basis.port : 80,
+      path: pfad,
+      queryParameters: (abfrage == null || abfrage.isEmpty) ? null : abfrage,
+    );
+  }
+
+  // ------------------------------------------------------------ Digest
+
+  static String _md5(String s) => md5.convert(utf8.encode(s)).toString();
+
+  static Map<String, String> _lesen(String kopf) {
+    final erg = <String, String>{};
+    final re = RegExp(r'(\w+)=(?:"([^"]*)"|([^,\s]*))');
+    for (final m in re.allMatches(kopf)) {
+      erg[m.group(1)!.toLowerCase()] = m.group(2) ?? m.group(3) ?? '';
+    }
+    return erg;
+  }
+
+  String? _kopf(String methode, Uri uri) {
+    final a = _anfrage;
+    if (a == null) return null;
+    final pfad = uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+    final realm = a['realm'] ?? '';
+    final nonce = a['nonce'] ?? '';
+    final ha1 = _md5('$benutzer:$realm:$passwort');
+    final ha2 = _md5('$methode:$pfad');
+    final opaque = a['opaque'] != null ? ', opaque="${a['opaque']}"' : '';
+    final qop = (a['qop'] ?? '').split(',').map((e) => e.trim()).toList();
+    if (qop.contains('auth')) {
+      _nc++;
+      final nc = _nc.toRadixString(16).padLeft(8, '0');
+      final cnonce = List.generate(16, (_) => _zufall.nextInt(16).toRadixString(16)).join();
+      final antwort = _md5('$ha1:$nonce:$nc:$cnonce:auth:$ha2');
+      return 'Digest username="$benutzer", realm="$realm", nonce="$nonce", uri="$pfad", '
+          'algorithm=MD5, qop=auth, nc=$nc, cnonce="$cnonce", response="$antwort"$opaque';
+    }
+    final antwort = _md5('$ha1:$nonce:$ha2');
+    return 'Digest username="$benutzer", realm="$realm", nonce="$nonce", uri="$pfad", '
+        'algorithm=MD5, response="$antwort"$opaque';
+  }
+
+  /// Sendet eine Anfrage; bei 401 einmal mit neuer Digest-Aufforderung wiederholen.
+  Future<http.StreamedResponse> _senden(http.Client client, String methode, Uri uri) async {
+    for (var versuch = 0; versuch < 2; versuch++) {
+      final req = http.Request(methode, uri);
+      final k = _kopf(methode, uri);
+      if (k != null) req.headers['Authorization'] = k;
+      final antwort = await client.send(req).timeout(const Duration(seconds: 10));
+      if (antwort.statusCode != 401 || versuch == 1) return antwort;
+      final aufforderung = antwort.headers['www-authenticate'] ?? '';
+      await antwort.stream.drain<void>();
+      if (!aufforderung.toLowerCase().startsWith('digest')) return antwort;
+      _anfrage = _lesen(aufforderung);
+      _nc = 0;
+    }
+    throw StateError('unerreichbar');
+  }
+
+  // ------------------------------------------------------------ Live-Werte
+
+  void starten() {
+    _beendet = false;
+    unawaited(_ereignisSchleife());
+  }
+
+  Future<void> _ereignisSchleife() async {
+    while (!_beendet) {
+      final client = http.Client();
+      _ereignisClient = client;
+      try {
+        final antwort = await _senden(client, 'GET', _uri('/events'));
+        if (antwort.statusCode == 401) {
+          fehler = 'Benutzer oder Passwort falsch';
+          verbunden = false;
+          notifyListeners();
+          await antwort.stream.drain<void>();
+          await Future<void>.delayed(const Duration(seconds: 15));
+          continue;
+        }
+        if (antwort.statusCode != 200) {
+          throw http.ClientException('Antwort ${antwort.statusCode}');
+        }
+        verbunden = true;
+        fehler = null;
+        notifyListeners();
+        String ereignis = '';
+        final daten = StringBuffer();
+        await for (final zeile in antwort.stream
+            .transform(utf8.decoder)
+            .transform(const LineSplitter())
+            .timeout(const Duration(seconds: 40))) {
+          if (zeile.isEmpty) {
+            _ereignis(ereignis, daten.toString());
+            ereignis = '';
+            daten.clear();
+          } else if (zeile.startsWith('event:')) {
+            ereignis = zeile.substring(6).trim();
+          } else if (zeile.startsWith('data:')) {
+            if (daten.isNotEmpty) daten.write('\n');
+            daten.write(zeile.substring(5).trimLeft());
+          }
+        }
+        throw http.ClientException('Verbindung beendet');
+      } catch (e) {
+        if (_beendet) break;
+        verbunden = false;
+        fehler ??= 'Display nicht erreichbar';
+        notifyListeners();
+      } finally {
+        client.close();
+      }
+      await Future<void>.delayed(const Duration(seconds: 3));
+    }
+  }
+
+  void _ereignis(String art, String daten) {
+    if (art != 'state' || daten.isEmpty) return;
+    try {
+      final j = jsonDecode(daten) as Map<String, dynamic>;
+      final name = (j['name'] ?? '') as String;
+      if (name.isEmpty) return;
+      werte[name] = j;
+      if (name == 'App Status Pumpe' || name == 'App Status Licht') {
+        final roh = j['state'] ?? j['value'];
+        if (roh is String && roh.startsWith('{')) {
+          final status = jsonDecode(roh) as Map<String, dynamic>;
+          if (name == 'App Status Pumpe') {
+            pumpe = status;
+          } else {
+            licht = status;
+          }
+        }
+      }
+      notifyListeners();
+    } catch (_) {
+      // Unlesbares Ereignis überspringen
+    }
+  }
+
+  void beenden() {
+    _beendet = true;
+    _ereignisClient?.close();
+  }
+
+  @override
+  void dispose() {
+    beenden();
+    super.dispose();
+  }
+
+  // ------------------------------------------------------------ Befehle
+
+  Future<void> _befehl(String domain, String name, String aktion, [Map<String, String>? abfrage]) async {
+    final client = http.Client();
+    try {
+      final antwort = await _senden(client, 'POST', _uri('/$domain/$name/$aktion', abfrage));
+      await antwort.stream.drain<void>();
+      if (antwort.statusCode == 401) throw Exception('Benutzer oder Passwort falsch');
+      if (antwort.statusCode != 200) {
+        throw Exception('Display antwortet mit ${antwort.statusCode} ($name)');
+      }
+    } finally {
+      client.close();
+    }
+  }
+
+  Future<void> zahlSetzen(String name, num wert) =>
+      _befehl('number', name, 'set', {'value': wert.toString()});
+
+  Future<void> textSetzen(String name, String wert) =>
+      _befehl('text', name, 'set', {'value': wert});
+
+  Future<void> taste(String name) => _befehl('button', name, 'press');
+
+  Future<void> auswahl(String name, String option) =>
+      _befehl('select', name, 'set', {'option': option});
+
+  // ------------------------------------------------------------ Lesen
+
+  String text(String name) {
+    final w = werte[name];
+    if (w == null) return '';
+    return (w['state'] ?? w['value'] ?? '').toString();
+  }
+}

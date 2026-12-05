@@ -891,6 +891,18 @@ lvgl:
             accepted_chars: "0123456789,"
             text: ""
         - label: { id: lbl_e_einheit, text: "", text_color: 0x8BA1B0, x: 336, y: 168 }
+        # Dünger aus der Liste wählen (Süßwasser, Schritt 1)
+        - button:
+            id: bt_duenger
+            x: 24
+            y: 228
+            width: 380
+            height: 52
+            hidden: true
+            on_click:
+              - lvgl.page.show: seite_duenger
+            widgets:
+              - label: { text: "Dünger aus Liste", align: center }
         # Bezug der Empfehlung (Schritt 2)
         - button:
             id: bz0
@@ -1106,6 +1118,107 @@ lvgl:
               - script.execute: assistent_weiter
             widgets:
               - label: { id: lbl_weiter, text: "Weiter", align: center }
+
+    # ---------------------------------------------------------- Dünger aus Liste (include/duenger.h)
+    - id: seite_duenger
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+        - script.execute: duenger_liste_aktualisieren
+      widgets:
+        - obj:
+            x: 16
+            y: 60
+            width: 768
+            height: 352
+            styles: st_karte
+            scrollable: false
+            widgets:
+              - label: { text: "DÜNGER WÄHLEN (SÜSSWASSER)", styles: st_klein_grau, x: 8, y: 4 }
+              - button:
+                  id: dl0
+                  x: 8
+                  y: 40
+                  width: 720
+                  height: 52
+                  hidden: true
+                  on_click:
+                    - script.execute: { id: duenger_nehmen, i: 0 }
+                  widgets:
+                    - label: { id: lbl_dl0, text: "", x: 4, align: left_mid, text_line_space: 2 }
+              - button:
+                  id: dl1
+                  x: 8
+                  y: 98
+                  width: 720
+                  height: 52
+                  hidden: true
+                  on_click:
+                    - script.execute: { id: duenger_nehmen, i: 1 }
+                  widgets:
+                    - label: { id: lbl_dl1, text: "", x: 4, align: left_mid, text_line_space: 2 }
+              - button:
+                  id: dl2
+                  x: 8
+                  y: 156
+                  width: 720
+                  height: 52
+                  hidden: true
+                  on_click:
+                    - script.execute: { id: duenger_nehmen, i: 2 }
+                  widgets:
+                    - label: { id: lbl_dl2, text: "", x: 4, align: left_mid, text_line_space: 2 }
+              - button:
+                  id: dl3
+                  x: 8
+                  y: 214
+                  width: 720
+                  height: 52
+                  hidden: true
+                  on_click:
+                    - script.execute: { id: duenger_nehmen, i: 3 }
+                  widgets:
+                    - label: { id: lbl_dl3, text: "", x: 4, align: left_mid, text_line_space: 2 }
+              - button:
+                  id: dl4
+                  x: 8
+                  y: 272
+                  width: 720
+                  height: 52
+                  hidden: true
+                  on_click:
+                    - script.execute: { id: duenger_nehmen, i: 4 }
+                  widgets:
+                    - label: { id: lbl_dl4, text: "", x: 4, align: left_mid, text_line_space: 2 }
+              - button:
+                  id: dl5
+                  x: 8
+                  y: 330
+                  width: 720
+                  height: 52
+                  hidden: true
+                  on_click:
+                    - script.execute: { id: duenger_nehmen, i: 5 }
+                  widgets:
+                    - label: { id: lbl_dl5, text: "", x: 4, align: left_mid, text_line_space: 2 }
+        - label:
+            text: "Werte laut Hersteller. Bitte mit dem Etikett vergleichen, jede Zahl wird danach bestätigt."
+            text_color: 0x8BA1B0
+            x: 300
+            y: 428
+            width: 480
+            long_mode: wrap
+        - button:
+            x: 16
+            y: 420
+            width: 264
+            height: 52
+            on_click:
+              - lvgl.page.show: seite_einrichten
+              - script.execute: assistent_aktualisieren
+            widgets:
+              - label: { text: "Zurück", align: center }
 
     # ---------------------------------------------------------- Rückfrage (Obergrenze, Kanal aktivieren)
     - id: seite_rueckfrage
@@ -1724,7 +1837,7 @@ esphome:
             symbol_rueckfall(id(f18)->get_lv_font(), &lv_font_montserrat_22);
             // Alle Seiten für seite_jetzt()
             seiten = {id(seite_start), id(seite_dosierung), id(seite_kanal_menue), id(seite_flasche),
-                      id(seite_kalibrieren), id(seite_einrichten), id(seite_rueckfrage), id(seite_notaus_frage),
+                      id(seite_kalibrieren), id(seite_einrichten), id(seite_duenger), id(seite_rueckfrage), id(seite_notaus_frage),
                       id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_optionen),
                       id(seite_geraete), id(seite_hilfe), id(seite_tastatur)};
             tastatur_deutsch(id(kb_text)->obj);
@@ -1750,6 +1863,34 @@ esphome:
 # ---------------------------------------------------------------- Skripte
 
 script:
+  # Dünger-Liste füllen: Name, Bedingung, Empfehlung; gewählter Eintrag hervorgehoben
+  - id: duenger_liste_aktualisieren
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          lv_obj_t *bt[6] = {id(dl0), id(dl1), id(dl2), id(dl3), id(dl4), id(dl5)};
+          lv_obj_t *lb[6] = {id(lbl_dl0), id(lbl_dl1), id(lbl_dl2), id(lbl_dl3), id(lbl_dl4), id(lbl_dl5)};
+          for (int i = 0; i < 6; i++) {
+            const bool da = i < duenger::ANZAHL;
+            sichtbar(bt[i], da);
+            if (!da) continue;
+            setze_text(lb[i], duenger_zeile(i).c_str());
+            lv_obj_set_style_bg_color(bt[i], farbe(i == e_duenger ? AKZENT : KARTE2), 0);
+          }
+  # Eintrag i übernehmen, Lösungsnamen setzen, zurück in den Assistenten
+  - id: duenger_nehmen
+    parameters:
+      i: int
+    then:
+      - lambda: |-
+          bedienung::duenger_waehlen(i);
+          if (i >= 0 && i < duenger::ANZAHL) {
+            esphome::template_::TemplateText *namen[4] = {id(loesung_k1), id(loesung_k2), id(loesung_k3), id(loesung_k4)};
+            namen[(bedienung::e_kanal - 1) & 3]->make_call().set_value(duenger::LISTE[i].loesung).perform();
+            ESP_LOGI("eingabe", "Kanal %d: Dünger-Vorschlag %s", bedienung::e_kanal, duenger::LISTE[i].name);
+          }
+      - lvgl.page.show: seite_einrichten
+      - script.execute: assistent_aktualisieren
   # Kopfzeile und Navigation an die aktive Seite anpassen.
   - id: nav_aktualisieren
     then:
@@ -1767,6 +1908,7 @@ script:
           else if (s == id(seite_kalibrieren)->obj) { titel = "Kalibrieren"; nav_an = false; }
           else if (s == id(seite_flasche)->obj) { titel = "Flasche und Ansaugen"; nav_an = false; }
           else if (s == id(seite_einrichten)->obj || s == id(seite_rueckfrage)->obj) { titel = "Dosierung einrichten"; nav_an = false; }
+          else if (s == id(seite_duenger)->obj) { titel = "Dünger wählen"; nav_an = false; }
           else if (s == id(seite_notaus_frage)->obj) { titel = "Not-Aus"; nav_an = false; }
           else if (s == id(seite_licht)->obj) { aktiv = 2; titel = "Licht"; }
           else if (s == id(seite_licht_kanal)->obj) { titel = "Licht"; nav_an = false; }
@@ -1943,6 +2085,7 @@ script:
             lv_obj_set_style_bg_color(bzt[i], farbe(i == e_bezug ? AKZENT : KARTE2), 0);
           }
           setze_text(id(lbl_bz1), ("pro " + bezug_text(1)).c_str());
+          sichtbar(id(bt_duenger), e_modus == 0 && e_schritt == 1);
           const bool an = e_ist_anzahl();
           sichtbar(id(zeile_anzahl), an);
           char t[8];

@@ -580,6 +580,12 @@ binary_sensor:
     lambda: |-
       const float tage = id(rest_tage_k${k}).state;
       return id(aktiv_k${k}).state && !std::isnan(tage) && tage < 10.0f;
+    on_press:
+      - lambda: |-
+          char t[96];
+          snprintf(t, sizeof(t), "Kanal ${k}: Flasche reicht noch %.0f Tage. Neue Flasche bereitstellen.",
+                   id(rest_tage_k${k}).state);
+          meldung::melden("Flasche bald leer", t, meldung::NORMAL, "droplet");
   # Gewählte Geschwindigkeit hat noch keine Kalibrierung (auch für das Display).
   - platform: template
     id: kal_fehlt_bs_k${k}
@@ -598,6 +604,9 @@ binary_sensor:
     icon: mdi:alert
     device_class: problem
     lambda: return id(ueber_max_g_k${k});
+    on_press:
+      - lambda: |-
+          meldung::melden("Über Obergrenze", "Kanal ${k}: Die Tagesmenge liegt über der Obergrenze. Es wird höchstens die Obergrenze dosiert.", meldung::NORMAL, "warning");
   - platform: template
     name: "Kanal ${k} Schlauchwechsel fällig"
     icon: mdi:alert-circle-outline
@@ -605,3 +614,6 @@ binary_sensor:
     lambda: |-
       const float tage = id(schlauch_tage_k${k}).state;
       return !std::isnan(tage) && tage >= id(schlauch_intervall).state;
+    on_press:
+      - lambda: |-
+          meldung::melden("Schlauchwechsel fällig", "Kanal ${k}: Der Pumpenschlauch sollte gewechselt werden.", meldung::NIEDRIG, "wrench");

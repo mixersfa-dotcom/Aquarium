@@ -19,6 +19,9 @@ substitutions:
   zeitzone: Europe/Berlin
   geschwindigkeit: "2000"   # Schritte pro Sekunde
   beschleunigung: "1000"    # Schritte pro Sekunde²
+  # Push-Meldungen (packages/alarme.yaml): nur senden, wenn kein Motor läuft
+  alarm_name: "Dosierpumpe"
+  alarm_frei: "dosierung::lauf.kanal < 0"
 
 esphome:
   name: ${geraetename}
@@ -80,6 +83,7 @@ preferences:
 
 packages:
   basis: !include packages/basis.yaml
+  alarme: !include packages/alarme.yaml
   kanal1: !include
     file: packages/dosierkanal.yaml
     vars:
@@ -350,6 +354,12 @@ binary_sensor:
     id: notaus_status
     internal: true
     lambda: return id(not_aus_g);
+    on_press:
+      - lambda: |-
+          meldung::melden("Not-Aus", "Not-Aus ausgelöst, alle Pumpen stehen.", meldung::DRINGEND, "rotating_light");
+    on_release:
+      - lambda: |-
+          if (millis() > 60000) meldung::melden("Not-Aus aufgehoben", "Die Pumpe dosiert wieder nach Plan.", meldung::NORMAL, "white_check_mark");
 
   - platform: template
     id: treiber_fehler
@@ -357,6 +367,12 @@ binary_sensor:
     icon: mdi:chip
     device_class: problem
     lambda: return id(treiber_fehler_g);
+    on_press:
+      - lambda: |-
+          meldung::melden("Treiberfehler", "Ein Motortreiber antwortet nicht, es wird nicht gepumpt. Verkabelung prüfen.", meldung::HOCH, "warning");
+    on_release:
+      - lambda: |-
+          if (millis() > 60000) meldung::melden("Treiber wieder in Ordnung", "Die Motortreiber antworten wieder.", meldung::NIEDRIG, "white_check_mark");
 
   - platform: template
     id: zeit_ok
@@ -364,6 +380,20 @@ binary_sensor:
     icon: mdi:clock-check-outline
     entity_category: diagnostic
     lambda: return dosierung::zeit_gueltig(id(ntp_zeit).now());
+
+  # Alarm: seit 10 Minuten keine gültige Uhrzeit, es wird nicht dosiert.
+  - platform: template
+    id: zeit_alarm
+    internal: true
+    lambda: return !dosierung::zeit_gueltig(id(ntp_zeit).now());
+    filters:
+      - delayed_on: 10min
+    on_press:
+      - lambda: |-
+          meldung::melden("Keine Uhrzeit", "Keine gültige Uhrzeit (WLAN und Uhrenmodul), es wird nicht dosiert.", meldung::HOCH, "alarm_clock,warning");
+    on_release:
+      - lambda: |-
+          if (millis() > 60000) meldung::melden("Uhrzeit wieder gültig", "Die Pumpe dosiert wieder nach Plan.", meldung::NIEDRIG, "white_check_mark");
 
 script:
   - id: alles_stoppen

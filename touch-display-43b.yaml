@@ -23,6 +23,11 @@ substitutions:
   # Ziel des QR-Codes auf der Hilfeseite: die Anleitung im Repository.
   # Liegt sie woanders (z. B. eigene Webseite), hier ändern.
   hilfe_url: "https://github.com/mixersfa-dotcom/Aquarium/blob/main/doku/anleitung.md"
+  # Push-Meldungen: nicht senden, während jemand das Display bedient
+  # (der Versand hält die Anzeige einige Sekunden an).
+  alarm_name: "Display"
+  alarm_frei: "lv_display_get_inactive_time(nullptr) > 30000"
+  ui_ns: bedienung
 
 esphome:
   name: ${geraetename}
@@ -30,6 +35,7 @@ esphome:
   includes:
     - include/funk.h
     - include/licht.h
+    - include/duenger.h
     - include/bedienung.h
   on_boot:
     # Uhrzeit aus der eingebauten RTC, bis NTP da ist.
@@ -53,3 +59,6 @@ packages:
   funk: !include packages/display43b/funk.yaml
   oberflaeche: !include packages/display43b/oberflaeche.yaml
   speicher_diagnose: !include packages/speicher_diagnose.yaml
+  alarme: !include packages/alarme.yaml
+  alarme_display: !include packages/alarme_display.yaml
+  app: !include packages/app_schnittstelle.yaml
