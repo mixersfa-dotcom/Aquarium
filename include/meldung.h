@@ -35,7 +35,6 @@ struct Meldung {
 };
 
 inline std::deque<Meldung> warteschlange;
-inline std::string geraet;  // Anzeigename des Geräts, z. B. "Dosierpumpe"
 
 // Uhrzeit "HH:MM" anhängen, wenn sie gültig ist (TZ setzt die sntp-Komponente).
 inline std::string mit_uhrzeit(const std::string &text) {
@@ -48,12 +47,13 @@ inline std::string mit_uhrzeit(const std::string &text) {
   return text + z;
 }
 
-// Meldung einreihen. titel ohne Gerätenamen, der kommt automatisch davor.
+// Meldung einreihen. titel ohne Gerätenamen, den setzt der Versand davor
+// (packages/alarme.yaml, Substitution alarm_name).
 inline void melden(const std::string &titel, const std::string &text, int prio = NORMAL,
                    const std::string &tags = "") {
   if (warteschlange.size() >= MAX_WARTEND) warteschlange.pop_front();
   Meldung m;
-  m.titel = geraet.empty() ? titel : geraet + ": " + titel;
+  m.titel = titel;
   m.text = mit_uhrzeit(text);
   m.tags = tags;
   m.prio = prio;

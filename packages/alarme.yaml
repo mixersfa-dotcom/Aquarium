@@ -15,14 +15,11 @@
 # Der Versand hält die Hauptschleife bis zu 8 s auf. Deshalb nur, wenn
 # alarm_frei gilt. Ohne WLAN bleiben bis zu 10 Meldungen in der Warteschlange.
 
+# Der Gerätename kommt erst beim Versand in den Titel. Ein on_boot hier würde
+# beim Display vom on_boot des Geräte-YAML verdrängt.
 esphome:
   includes:
     - include/meldung.h
-  on_boot:
-    - priority: 900
-      then:
-        - lambda: |-
-            meldung::geraet = "${alarm_name}";
 
 http_request:
   id: web
@@ -91,7 +88,7 @@ interval:
                 json: |-
                   const auto &m = meldung::warteschlange.front();
                   root["topic"] = id(ntfy_thema).state;
-                  root["title"] = m.titel;
+                  root["title"] = std::string("${alarm_name}: ") + m.titel;
                   root["message"] = m.text;
                   root["priority"] = m.prio;
                   if (!m.tags.empty()) {
