@@ -18,6 +18,32 @@
 #
 # Aus secrets.yaml: web_benutzer, web_passwort
 
+# Echter Lichtverlauf des Tages für das Diagramm der App: alle 5 Minuten
+# der Wert "Tageslicht" der Lichtsteuerung (Tagesverlauf × Wetter, %).
+# Im Flash gesichert, damit die Kurve einen Neustart übersteht. Ein neuer Tag beginnt leer.
+globals:
+  - id: app_verlauf
+    type: std::array<int8_t, 288>
+    restore_value: true
+  - id: app_verlauf_tag
+    type: int
+    restore_value: true
+    initial_value: "-1"
+
+interval:
+  - interval: 1min
+    then:
+      - lambda: |-
+          auto t = id(ntp_zeit).now();
+          if (!t.is_valid() || t.year < 2026) return;
+          if (t.day_of_year != id(app_verlauf_tag)) {
+            id(app_verlauf).fill(-1);
+            id(app_verlauf_tag) = t.day_of_year;
+          }
+          const float g = id(lp_gesamt).state;
+          if (std::isnan(g)) return;
+          id(app_verlauf)[(t.hour * 60 + t.minute) / 5] = (int8_t) std::max(0, std::min(100, (int) lroundf(g)));
+
 web_server:
   port: 80
   version: 3
@@ -407,6 +433,29 @@ text_sensor:
         j += i < 10 ? "," : "";
       }
       j += "]}";
+      static std::string alt;
+      if (j == alt) return {};
+      alt = j;
+      return j;
+
+  # Lichtverlauf heute: 288 Werte (je 5 Minuten ab 0:00), durch Komma getrennt,
+  # leer = kein Wert. An die App nur bei Änderung.
+  - platform: template
+    name: "App Lichtverlauf"
+    icon: mdi:chart-bell-curve
+    disabled_by_default: true
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      if (id(app_verlauf_tag) < 0) return {};
+      std::string j;
+      j.reserve(1200);
+      char t[6];
+      for (int i = 0; i < 288; i++) {
+        if (i) j += ',';
+        const int v = id(app_verlauf)[i];
+        if (v >= 0) { snprintf(t, sizeof(t), "%d", v); j += t; }
+      }
       static std::string alt;
       if (j == alt) return {};
       alt = j;

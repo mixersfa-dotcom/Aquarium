@@ -311,10 +311,24 @@ double tageskurve(double jetzt, int an, int aus, double rampe) {
 
 /// Lichtdiagramm der Startseite: Kurve über 24 h in Türkis, gelber Punkt = jetzt.
 class Lichtkurve extends StatelessWidget {
-  const Lichtkurve({super.key, required this.an, required this.aus, required this.rampe, this.hoehe = 100});
+  const Lichtkurve({
+    super.key,
+    required this.an,
+    required this.aus,
+    required this.rampe,
+    this.verlauf = const [],
+    this.jetztWert,
+    this.hoehe = 100,
+  });
   final int an;
   final int aus;
   final double rampe;
+
+  /// Echter Verlauf heute (je 5 Minuten, Prozent), null = kein Wert.
+  final List<int?> verlauf;
+
+  /// Aktuelle echte Helligkeit in Prozent (Tageslicht der Lichtsteuerung).
+  final double? jetztWert;
   final double hoehe;
 
   @override
@@ -323,30 +337,92 @@ class Lichtkurve extends StatelessWidget {
     return SizedBox(
       height: hoehe,
       width: double.infinity,
-      child: CustomPaint(painter: _KurvenMaler(an, aus, rampe, j.hour * 60.0 + j.minute)),
+      child: CustomPaint(painter: _KurvenMaler(an, aus, rampe, j.hour * 60.0 + j.minute + j.second / 60, verlauf, jetztWert)),
     );
   }
 }
 
+/// Zeichnet den geplanten Tagesverlauf blass, darüber den echten Verlauf
+/// bis jetzt (Türkis) und einen gelben Punkt auf dem aktuellen echten Wert.
 class _KurvenMaler extends CustomPainter {
-  _KurvenMaler(this.an, this.aus, this.rampe, this.jetzt);
+  _KurvenMaler(this.an, this.aus, this.rampe, this.jetzt, this.verlauf, this.jetztWert);
   final int an, aus;
   final double rampe, jetzt;
+  final List<int?> verlauf;
+  final double? jetztWert;
 
-  double _y(Size s, double w) => s.height - 4 - w * (s.height - 12);
+  double _y(Size s, double w) => s.height - 4 - w.clamp(0.0, 1.0) * (s.height - 12);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final pfad = Path();
+    // Geplanter Verlauf (ohne Wetter), blass
+    final plan = Path();
     const punkte = 145;
     for (var i = 0; i < punkte; i++) {
       final m = 1440.0 * i / (punkte - 1);
       final x = size.width * i / (punkte - 1);
       final y = _y(size, tageskurve(m, an, aus, rampe));
-      i == 0 ? pfad.moveTo(x, y) : pfad.lineTo(x, y);
+      i == 0 ? plan.moveTo(x, y) : plan.lineTo(x, y);
     }
     canvas.drawPath(
-      pfad,
+      plan,
+      Paint()
+        ..color = grau.withValues(alpha: 0.45)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Echter Verlauf bis jetzt; Lücken unterbrechen die Linie
+    final px = size.width * jetzt / 1440;
+    final echt = Path();
+    final flaeche = Path();
+    var offen = false;
+    double startX = 0, letztX = 0;
+    void schliessen() {
+      if (!offen) return;
+      flaeche
+        ..lineTo(letztX, size.height)
+        ..lineTo(startX, size.height)
+        ..close();
+      offen = false;
+    }
+
+    final n = verlauf.length;
+    for (var i = 0; i < n; i++) {
+      final m = i * 5.0 + 2.5;
+      if (m > jetzt) break;
+      final w = verlauf[i];
+      if (w == null) {
+        schliessen();
+        continue;
+      }
+      final x = size.width * m / 1440;
+      final y = _y(size, w / 100);
+      if (!offen) {
+        echt.moveTo(x, y);
+        flaeche
+          ..moveTo(x, size.height)
+          ..lineTo(x, y);
+        startX = x;
+        offen = true;
+      } else {
+        echt.lineTo(x, y);
+        flaeche.lineTo(x, y);
+      }
+      letztX = x;
+    }
+    // Bis zum aktuellen Wert weiterziehen
+    if (offen && jetztWert != null) {
+      final y = _y(size, jetztWert! / 100);
+      echt.lineTo(px, y);
+      flaeche.lineTo(px, y);
+      letztX = px;
+    }
+    schliessen();
+    canvas.drawPath(flaeche, Paint()..color = akzent.withValues(alpha: 0.15));
+    canvas.drawPath(
+      echt,
       Paint()
         ..color = akzent
         ..style = PaintingStyle.stroke
@@ -354,11 +430,18 @@ class _KurvenMaler extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
-    final px = size.width * jetzt / 1440;
-    final py = _y(size, tageskurve(jetzt, an, aus, rampe));
+
+    // Gelber Punkt: echter Wert jetzt (sonst der geplante)
+    final py = _y(size, jetztWert != null ? jetztWert! / 100 : tageskurve(jetzt, an, aus, rampe));
     canvas.drawCircle(Offset(px, py), 6, Paint()..color = const Color(0xFFF2C94C));
   }
 
   @override
-  bool shouldRepaint(_KurvenMaler alt) => alt.an != an || alt.aus != aus || alt.rampe != rampe || alt.jetzt != jetzt;
+  bool shouldRepaint(_KurvenMaler alt) =>
+      alt.an != an ||
+      alt.aus != aus ||
+      alt.rampe != rampe ||
+      alt.jetzt != jetzt ||
+      alt.jetztWert != jetztWert ||
+      !identical(alt.verlauf, verlauf);
 }

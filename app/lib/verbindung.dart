@@ -28,6 +28,9 @@ class Verbindung extends ChangeNotifier {
   Map<String, dynamic> pumpe = {};
   Map<String, dynamic> licht = {};
 
+  /// Echter Lichtverlauf heute: 288 Werte (je 5 Minuten ab 0:00), null = kein Wert.
+  List<int?> lichtVerlauf = const [];
+
   bool verbunden = false;
   String? fehler;
 
@@ -174,6 +177,12 @@ class Verbindung extends ChangeNotifier {
       if (name.isEmpty) return;
       werte[name] = {...?werte[name], ...j};
       if (j.containsKey('value') && !j.containsKey('state')) werte[name]!.remove('state');
+      if (name == 'App Lichtverlauf') {
+        final roh = j['value'] ?? j['state'];
+        if (roh is String && roh.contains(',')) {
+          lichtVerlauf = roh.split(',').map((e) => int.tryParse(e)).toList();
+        }
+      }
       if (name == 'App Status Pumpe' || name == 'App Status Licht') {
         final roh = j['value'] ?? j['state'];
         if (roh is String && roh.startsWith('{')) {

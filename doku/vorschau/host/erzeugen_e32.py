@@ -85,6 +85,17 @@ t = re.sub(r"\n    calibration:\n(      [^\n]*\n)+", "\n", t)
 t = t.replace("platform: xpt2046", "platform: sdl", 1)
 y = y[:a] + t + y[b:]
 
+# Aufzeichnung des Lichtverlaufs (sonst aus packages/app_schnittstelle.yaml)
+y = y.replace("
+globals:
+", "
+globals:
+  - id: app_verlauf
+    type: std::array<int8_t, 288>
+"
+              "    restore_value: false
+", 1)
+
 zusatz = (Path(__file__).parent / "vorschau_e32_zusatz.yaml").read_text()
 y = y.replace("\nscript:\n", "\nscript:\n" + zusatz, 1)
 y = y.replace("      - script.execute: helligkeit_setzen\n",

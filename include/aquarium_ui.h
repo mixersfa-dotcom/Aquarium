@@ -105,6 +105,38 @@ inline void statuskachel(Display &it, BaseFont *schrift, int x, int y, int b, in
   it.print(x + b / 2, y + (2 * h) / 3, schrift, wert_farbe, TextAlign::CENTER, wert);
 }
 
+// Kleine Tageskurve des Lichts: geplanter Verlauf blass, echter Verlauf
+// (je 5 Minuten, -1 = kein Wert) türkis bis jetzt, gelber Punkt = echter Wert jetzt.
+// plan(minute) liefert den geplanten Wert 0..1 oder NAN.
+template<typename PLAN>
+inline void lichtkurve(Display &it, int x, int y, int b, int h, const int8_t *verlauf, int n, float jetzt,
+                       float wert, PLAN plan) {
+  auto py = [&](float w) { return y + h - 3 - (int) (std::min(std::max(w, 0.0f), 1.0f) * (h - 6)); };
+  const Color blass(70, 95, 110), tuerkis(34, 195, 176), gelb(242, 201, 76);
+  int lx = 0, ly = 0;
+  bool offen = false;
+  for (int i = 0; i <= 48; i++) {
+    const float w = plan(1440.0f * i / 48);
+    if (std::isnan(w)) { offen = false; continue; }
+    const int xx = x + b * i / 48, yy = py(w);
+    if (offen) it.line(lx, ly, xx, yy, blass);
+    lx = xx; ly = yy; offen = true;
+  }
+  offen = false;
+  for (int i = 0; i < n; i++) {
+    const float m = i * 5.0f + 2.5f;
+    if (m > jetzt) break;
+    if (verlauf[i] < 0) { offen = false; continue; }
+    const int xx = x + (int) (b * m / 1440.0f), yy = py(verlauf[i] / 100.0f);
+    if (offen) { it.line(lx, ly, xx, yy, tuerkis); it.line(lx, ly - 1, xx, yy - 1, tuerkis); }
+    lx = xx; ly = yy; offen = true;
+  }
+  if (std::isnan(wert)) return;
+  const int px = x + (int) (b * jetzt / 1440.0f), pyy = py(wert / 100.0f);
+  if (offen) { it.line(lx, ly, px, pyy, tuerkis); it.line(lx, ly - 1, px, pyy - 1, tuerkis); }
+  it.filled_circle(px, pyy, 3, gelb);
+}
+
 // Balken mit Rahmen. anteil von 0.0 bis 1.0, NAN = kein Wert (nur Rahmen).
 inline void balken(Display &it, int x, int y, int b, int h, float anteil, Color farbe) {
   it.rectangle(x, y, b, h, FARBE_RAHMEN);

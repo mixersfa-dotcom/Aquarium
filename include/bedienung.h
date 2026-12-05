@@ -964,4 +964,30 @@ inline void kurve_berechnen(int an, int aus, float rampe, int b, int h) {
   }
 }
 
+// Echter Verlauf heute (Aufzeichnung "app_verlauf": je 5 Minuten ein Wert in %,
+// -1 = kein Wert) bis jetzt, dazu der aktuelle Wert als letzter Punkt.
+// Lücken werden überbrückt (eine LVGL-Linie lässt sich nicht unterbrechen).
+static const int ECHT_MAX = 290;
+inline lv_point_precise_t echt_punkte[ECHT_MAX];
+
+// Liefert die Anzahl der Punkte. jetzt in Minuten, wert in % (NAN = keiner).
+inline int echt_berechnen(const int8_t *verlauf, int n, float jetzt, float wert, int b, int h) {
+  int z = 0;
+  for (int i = 0; i < n && z < ECHT_MAX - 1; i++) {
+    const float m = i * 5.0f + 2.5f;
+    if (m > jetzt) break;
+    if (verlauf[i] < 0) continue;
+    echt_punkte[z].x = (lv_value_precise_t) (b * m / 1440.0f);
+    echt_punkte[z].y = (lv_value_precise_t) (h - 4 - verlauf[i] / 100.0f * (h - 12));
+    z++;
+  }
+  if (!std::isnan(wert) && z > 0) {
+    const float w = std::min(std::max(wert, 0.0f), 100.0f) / 100.0f;
+    echt_punkte[z].x = (lv_value_precise_t) (b * jetzt / 1440.0f);
+    echt_punkte[z].y = (lv_value_precise_t) (h - 4 - w * (h - 12));
+    z++;
+  }
+  return z;
+}
+
 }  // namespace bedienung

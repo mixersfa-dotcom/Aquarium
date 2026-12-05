@@ -52,6 +52,11 @@ touchscreen:
     id: beruehrung
     display: anzeige
 
+globals:
+  - id: app_verlauf
+    type: std::array<int8_t, 288>
+    restore_value: false
+
 packages:
   einstellungen: !include packages/einstellungen.yaml
   funk: !include packages/funk.yaml
@@ -125,6 +130,11 @@ script:
           id(lp_zeit).publish_state(true);
           id(lp_test).publish_state(false);
           id(lp_ort).publish_state(true);
+          // Beispiel für den echten Lichtverlauf (Tageskurve mit wechselnden Wolken)
+          for (int i = 0; i < 288; i++) {
+            const float w = licht::tageskurve(i * 5.0f + 2.5f, 660, 1200, 90.0f);
+            id(app_verlauf)[i] = (int8_t) lroundf(w * 100.0f * (0.75f + 0.2f * sinf(i * 0.21f)));
+          }
 
   # Alle Seiten nacheinander. Jede Seite meldet sich im Log ("SEITE name"),
   # danach wird ein Bildschirmfoto gemacht.

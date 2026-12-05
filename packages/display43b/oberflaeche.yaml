@@ -470,12 +470,20 @@ lvgl:
                   styles: st_leer
                   scrollable: false
                   widgets:
+                    # Geplanter Verlauf (ohne Wetter) blass, echter Verlauf türkis
                     - line:
                         id: kurve
                         points: ["0,96", "206,96"]
+                        line_width: 2
+                        line_color: 0x46606E
+                        line_rounded: true
+                    - line:
+                        id: kurve_echt
+                        points: ["0,96", "1,96"]
                         line_width: 3
                         line_color: 0x22C3B0
                         line_rounded: true
+                        hidden: true
                     - obj:
                         id: kurve_punkt
                         width: 12
@@ -2473,14 +2481,31 @@ interval:
               snprintf(t, sizeof(t), "%02d:%02d", aus / 60, aus % 60);
               setze_text(id(lbl_kurve_aus), t);
             }
-            if (zeit.is_valid()) {
-              const float jetzt = zeit.hour * 60.0f + zeit.minute;
-              const float w = licht::tageskurve(jetzt, an, aus, r);
-              lv_obj_set_pos(id(kurve_punkt), (int32_t) (206.0f * jetzt / 1440.0f) - 6, (int32_t) (96 - w * 88) - 6);
+          }
+          // Echter Verlauf und gelber Punkt auf dem echten Wert (Tageslicht der Lichtsteuerung)
+          static int echt_n = 0;
+          if (lv && zeit.is_valid()) {
+            const float jetzt = zeit.hour * 60.0f + zeit.minute + zeit.second / 60.0f;
+            const float g = id(lp_gesamt).state;
+            static int min_alt = -1;
+            static float g_alt = -1.0f;
+            const int min_jetzt = zeit.hour * 60 + zeit.minute;
+            if (min_jetzt != min_alt || std::isnan(g) != std::isnan(g_alt) || fabsf(g - g_alt) >= 0.5f) {
+              min_alt = min_jetzt; g_alt = g;
+              echt_n = echt_berechnen(id(app_verlauf).data(), 288, jetzt, g, 206, 100);
+              if (echt_n >= 2) lv_line_set_points(id(kurve_echt)->obj, echt_punkte, echt_n);
             }
+            float w = NAN;
+            if (!std::isnan(g)) w = std::min(std::max(g, 0.0f), 100.0f) / 100.0f;
+            else if (kurve_ok) w = licht::tageskurve(jetzt, (int) an_f, (int) aus_f, std::isnan(rampe) ? 60.0f : rampe);
+            if (!std::isnan(w))
+              lv_obj_set_pos(id(kurve_punkt), (int32_t) (206.0f * jetzt / 1440.0f) - 6, (int32_t) (96 - w * 88) - 6);
+            sichtbar(id(kurve_punkt), !std::isnan(w));
+          } else {
+            sichtbar(id(kurve_punkt), false);
           }
           sichtbar(id(kurve)->obj, kurve_ok);
-          sichtbar(id(kurve_punkt), kurve_ok && zeit.is_valid());
+          sichtbar(id(kurve_echt)->obj, lv && zeit.is_valid() && echt_n >= 2);
 
           // ------------------------------------------ Licht: Zeilen
           const std::string namen[11] = {

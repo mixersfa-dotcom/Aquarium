@@ -1748,10 +1748,24 @@ display:
           } else if (id(lp_gesamt).state < 0.5f) {
             snprintf(licht, sizeof(licht), "Nacht");
           } else {
-            snprintf(licht, sizeof(licht), "an, %.0f %%", id(lp_gesamt).state);
+            snprintf(licht, sizeof(licht), "%.0f %%", id(lp_gesamt).state);
             licht_farbe = FARBE_OK;
           }
-          statuskachel(it, id(schrift_klein), 16 + kb, ky, kb, kh, "Licht", licht, licht_farbe);
+          if (id(licht_verbunden).state && !id(lp_test).state && id(lp_zeit).state && zeit.is_valid()) {
+            // Kachel mit Tageskurve: geplant blass, echter Verlauf türkis, gelber Punkt = jetzt
+            const int lx = 16 + kb;
+            it.rectangle(lx, ky, kb, kh, FARBE_RAHMEN);
+            it.print(lx + 6, ky + 3, id(schrift_klein), FARBE_GRAU, TextAlign::TOP_LEFT, "Licht");
+            it.print(lx + kb - 6, ky + 3, id(schrift_klein), licht_farbe, TextAlign::TOP_RIGHT, licht);
+            const float an_f = id(lp_an).state, aus_f = id(lp_aus).state, rampe = id(lp_rampe).state;
+            const bool plan_ok = !std::isnan(an_f) && !std::isnan(aus_f) && an_f >= 0 && aus_f >= 0;
+            const float r = std::isnan(rampe) ? 60.0f : rampe;
+            lichtkurve(it, lx + 4, ky + 28, kb - 8, kh - 31, id(app_verlauf).data(), 288,
+                       zeit.hour * 60.0f + zeit.minute + zeit.second / 60.0f, id(lp_gesamt).state,
+                       [&](float m) { return plan_ok ? licht::tageskurve(m, (int) an_f, (int) aus_f, r) : NAN; });
+          } else {
+            statuskachel(it, id(schrift_klein), 16 + kb, ky, kb, kh, "Licht", licht, licht_farbe);
+          }
 
           char wlan[24];
           Color wlan_farbe = FARBE_GRAU;
