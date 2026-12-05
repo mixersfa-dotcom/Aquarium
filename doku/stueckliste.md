@@ -54,38 +54,38 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 1 | Netzteil | 12 V, mind. 2 A (3 A mit Reserve) | Motoren | kaufen |
-| ☐ | 1 | DC-Einbaubuchse | passend zum Netzteilstecker (meist 5,5/2,1 mm) | Anschluss | kaufen |
-| ☐ | 1 | Sicherung mit Halter | Feinsicherung 3 A träge, 5×20 mm | Schutz der 12-V-Leitung | kaufen |
-| ☐ | 1 | Step-down-Wandler | **THT-Platine:** Modul 12 V → 5 V, mind. 1 A (MP1584 oder LM2596), auf 5,3 V stellen, Poti mit Lack sichern, Anschluss über 4 Drähte (U6: IN+, IN−, OUT+, OUT−). **SMD-Platine:** diskret mit TPS54202 (kein Modul nötig) | Versorgung ESP32 und LEDs | kaufen |
-| ☐ | 1 | Schottky-Diode | SB560 (5 A, 60 V), SMD: SS54 | D1, Verpolschutz in der 12-V-Zuleitung | kaufen |
-| ☐ | 1 | Schottky-Diode | 1N5822 (3 A, 40 V), SMD: SS34 | D2, Step-down → ESP32 5V (kein Rückspeisen beim Flashen) | kaufen |
-| ☐ | 1 | Suppressordiode | P6KE15A, SMD: SMBJ15A | D3, Überspannungsschutz an X1 | kaufen |
-| ☐ | 1 | Elko | 470 µF, **35 V** (TVS klemmt bis ca. 22–24 V) | Sammel-Elko C5 an X1 | kaufen |
+| ☐ | 1 | Netzteil | 12 V, mind. 2 A (3 A mit Reserve) | Motoren | vorhanden (2026-12-05) |
+| ☐ | 1 | DC-Einbaubuchse | passend zum Netzteilstecker (meist 5,5/2,1 mm) | Anschluss | bestellt (2026-12-05) |
+| ☐ | 1 | Sicherung mit Halter | Feinsicherung 3 A träge, 5×20 mm | Schutz der 12-V-Leitung | bestellt (2026-12-05) |
+| ☐ | 1 | Step-down-Wandler | **THT-Platine:** Modul 12 V → 5 V, mind. 1 A (MP1584 oder LM2596), auf 5,3 V stellen, Poti mit Lack sichern, Anschluss über 4 Drähte (U6: IN+, IN−, OUT+, OUT−). **SMD-Platine:** diskret mit TPS54202 (kein Modul nötig) | Versorgung ESP32 und LEDs | bestellt (2026-12-05) |
+| ☐ | 1 | Schottky-Diode | SB560 (5 A, 60 V), SMD: SS54 | D1, Verpolschutz in der 12-V-Zuleitung | bestellt (2026-12-05) |
+| ☐ | 1 | Schottky-Diode | 1N5822 (3 A, 40 V), SMD: SS34 | D2, Step-down → ESP32 5V (kein Rückspeisen beim Flashen) | bestellt (2026-12-05) |
+| ☐ | 1 | Suppressordiode | P6KE15A, SMD: SMBJ15A | D3, Überspannungsschutz an X1 | bestellt (2026-12-05) |
+| ☐ | 1 | Elko | 470 µF, **35 V** (TVS klemmt bis ca. 22–24 V) | Sammel-Elko C5 an X1 | bestellt (2026-12-05) |
 
 ## Dosierpumpe: Kleinteile
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 4 | Elko | 100 µF, mind. 35 V | je einer an VM/GND jedes Treibers | kaufen |
-| ☐ | 2 | Widerstand | 10 kΩ | Pull-up EN (GPIO 13) und Not-Aus (GPIO 34) | kaufen |
-| ☐ | 1 | Widerstand | 4,7 kΩ | Ersatz für den EN-Pull-up, falls EN unter 3,0 V liegt | kaufen |
-| ☐ | 2 | Widerstand | 1 kΩ | UART-TX zu den Treibern, Not-Aus-Eingang | kaufen |
-| ☐ | 3 | Kondensator | 100 nF (Keramik) | C7 Not-Aus-Eingang, C8 am ESP32-5V, C15 am Pegelwandler | kaufen |
-| ☐ | 1 | Elko | 22 µF, 16 V | C9 am 5-V-Pin des ESP32 | kaufen |
-| ☐ | 1 | Widerstand | 100 kΩ | R14, Pull-down am Pegelwandler-Eingang (WS2812 ruhig beim Reset) | kaufen |
-| ☐ | 1 | Widerstand | 0 Ω | R13 (JP10): GPIO 13 mit EN-Leitung. Für Hardware-Not-Aus entfernen | kaufen |
-| ☐ | 1 | Elko | 220 µF, mind. 10 V | an J4, Versorgung der WS2812 | kaufen |
-| ☐ | 1 | Pegelwandler | 74AHCT125 (DIP-14, THT) bzw. 74AHCT1G125 (SOT-23-5, SMD) | WS2812-Daten auf 5 V (U7). Ohne U7 Lötbrücke JP1 schließen | kaufen |
-| ☐ | 1 | Widerstand | 330 Ω | Datenleitung WS2812 | kaufen |
+| ☐ | 4 | Elko | 100 µF, mind. 35 V | je einer an VM/GND jedes Treibers | bestellt (2026-12-05) |
+| ☐ | 2 | Widerstand | 10 kΩ | Pull-up EN (GPIO 13) und Not-Aus (GPIO 34) | bestellt (2026-12-05) |
+| ☐ | 1 | Widerstand | 4,7 kΩ | Ersatz für den EN-Pull-up, falls EN unter 3,0 V liegt | bestellt (2026-12-05) |
+| ☐ | 2 | Widerstand | 1 kΩ | UART-TX zu den Treibern, Not-Aus-Eingang | bestellt (2026-12-05) |
+| ☐ | 3 | Kondensator | 100 nF (Keramik) | C7 Not-Aus-Eingang, C8 am ESP32-5V, C15 am Pegelwandler | bestellt (2026-12-05) |
+| ☐ | 1 | Elko | 22 µF, 16 V | C9 am 5-V-Pin des ESP32 | bestellt (2026-12-05) |
+| ☐ | 1 | Widerstand | 100 kΩ | R14, Pull-down am Pegelwandler-Eingang (WS2812 ruhig beim Reset) | bestellt (2026-12-05) |
+| ☐ | 1 | Widerstand | 0 Ω | R13 (JP10): GPIO 13 mit EN-Leitung. Für Hardware-Not-Aus entfernen | bestellt (2026-12-05) |
+| ☐ | 1 | Elko | 220 µF, mind. 10 V | an J4, Versorgung der WS2812 | bestellt (2026-12-05) |
+| ☐ | 1 | Pegelwandler | 74AHCT125 (DIP-14, THT) bzw. 74AHCT1G125 (SOT-23-5, SMD) | WS2812-Daten auf 5 V (U7). Ohne U7 Lötbrücke JP1 schließen | bestellt (2026-12-05) |
+| ☐ | 1 | Widerstand | 330 Ω | Datenleitung WS2812 | bestellt (2026-12-05) |
 | ☐ | 1 | **Platine Dosierpumpe** | geroutet, 150 × 100 mm, 2 Lagen, 1 oz: `pcb/pumpe/fertigung/pumpe_gerber.zip` (THT) oder `pcb/pumpe_smd/fertigung/pumpe_smd_gerber.zip` (SMD, bestückt). Ersetzt das Lochraster-Layout. Siehe `pcb/README.md` | Aufbau | bestellen |
-| ☐ | 4 × 2 | Buchsenleiste | 1×8, Raster 2,54 mm (Reihenabstand 12,7 mm) | Steckplätze für die TMC2209 | kaufen |
-| ☐ | 2 | Buchsenleiste | 1×19, Raster 2,54 mm (DevKitC V4, Abstand 25,4 mm) | Steckplatz ESP32 | kaufen |
-| ☐ | 1 | Schraubklemme | 2-polig, Raster 5,08 mm | X1, 12 V Eingang | kaufen |
-| ☐ | 1 | Stiftleisten und JST-XH | 2 × Stiftleiste 4-polig (J2 OLED, J3 RTC), 1 × Stiftleiste 3-polig (J6 RS485), 3 × JST-XH 2-polig (J5, J7), 1 × JST-XH 3-polig (J4 LEDs), dazu Kabel. **J3: ZS-042 hat umgekehrte Pinfolge (SCL, SDA, VCC, GND), mit Multimeter prüfen** | J2–J7 | kaufen |
-| ☐ | 4 | Steckverbinder 4-polig | JST-XH (Platinenseite stehend) mit passenden Kabeln | Motoranschluss M1–M4 | kaufen |
+| ☐ | 4 × 2 | Buchsenleiste | 1×8, Raster 2,54 mm (Reihenabstand 12,7 mm) | Steckplätze für die TMC2209 | bestellt (2026-12-05) |
+| ☐ | 2 | Buchsenleiste | 1×19, Raster 2,54 mm (DevKitC V4, Abstand 25,4 mm) | Steckplatz ESP32 | bestellt (2026-12-05) |
+| ☐ | 1 | Schraubklemme | 2-polig, Raster 5,08 mm | X1, 12 V Eingang | bestellt (2026-12-05) |
+| ☐ | 1 | Stiftleisten und JST-XH | 2 × Stiftleiste 4-polig (J2 OLED, J3 RTC), 1 × Stiftleiste 3-polig (J6 RS485), 3 × JST-XH 2-polig (J5, J7), 1 × JST-XH 3-polig (J4 LEDs), dazu Kabel. **J3: ZS-042 hat umgekehrte Pinfolge (SCL, SDA, VCC, GND), mit Multimeter prüfen** | J2–J7 | bestellt (2026-12-05) |
+| ☐ | 4 | Steckverbinder 4-polig | JST-XH (Platinenseite stehend) mit passenden Kabeln | Motoranschluss M1–M4 | bestellt (2026-12-05) |
 | ☐ | 1 | Schaltlitze | 0,25 mm² (Signale) und 0,5 mm² (12 V zu den Treibern, 5 V und GND des ESP32) | Verdrahtung | prüfen |
-| ☐ | 1 | Gehäuse | spritzwassergeschützt (IP54), mit Kabelverschraubungen | Schutz vor Feuchtigkeit | kaufen |
+| ☐ | 1 | Gehäuse | spritzwassergeschützt (IP54), mit Kabelverschraubungen | Schutz vor Feuchtigkeit | bestellt (2026-12-05) |
 
 
 ## Dosierpumpe: Mechanik und Dosierung
@@ -97,13 +97,13 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ☐ | – | ~~Distanzplatte (Druckteil)~~ | entfällt im Pumpengehäuse: die 6,5 mm dicke Frontplatte übernimmt den Abstand. `cad/stl/pumpe-distanzplatte.stl` nur für den Aufbau ohne Gehäuse | – | optional |
 | ☐ | 16 | Schraube | M3, Pumpenkopf durch Frontplatte (6,5 mm) in den Motor; Länge je nach Kopfflansch, am Teil messen | Pumpenkopf und Motor an der Front | prüfen |
 | ☐ | 1 | Pumpenschlauch | Silikon oder chemikalienbeständig (z. B. PharMed), passend zum Pumpenkopf | Förderschlauch | prüfen |
-| ☐ | 1 | Ersatzschlauch | wie oben | Schlauchwechsel (Erinnerung nach 90 Tagen) | kaufen |
+| ☐ | 1 | Ersatzschlauch | wie oben | Schlauchwechsel (Erinnerung nach 90 Tagen) | bestellt (2026-12-05) |
 | ☐ | 1 | Zuleitungsschlauch | z. B. 4/6 mm, säurebeständig | Vorratsbehälter → Pumpe → Aquarium | prüfen |
 | ☐ | 4 | Vorratsbehälter | Originalflaschen der Dünger; Schlauch von oben durch den Deckel, kleine Belüftungsöffnung im Deckel (Entscheidung 2026-12-03) | Düngerlösungen | vorhanden (Dünger), Deckel bohren |
-| ☐ | 4 | Schlauchgewicht | klein, chemikalienbeständig (z. B. Edelstahl oder Glas), passend zum Schlauch 6×4 mm | hält das Schlauchende am Flaschenboden | kaufen |
-| ☐ | 1 | Luft-im-Schlauch-Sensor (Test) | DFRobot SEN0370 (XKC-Y26A-V), kapazitive Klemme, Schlauch 6–10 mm außen, digital, 3,3 V | erst ein Stück testen, bei Erfolg 4 Stück (einer pro Kanal) | kaufen |
-| ☐ | 1 | Halter für die Schlauchenden | am Beckenrand, über dem Wasser | kein Zurücklaufen | kaufen |
-| ☐ | 1 | Messzylinder | 10 ml oder 25 ml, mit 0,1-ml-Teilung | Kalibrierung | kaufen |
+| ☐ | 4 | Schlauchgewicht | klein, chemikalienbeständig (z. B. Edelstahl oder Glas), passend zum Schlauch 6×4 mm | hält das Schlauchende am Flaschenboden | bestellt (2026-12-05) |
+| ☐ | 1 | Luft-im-Schlauch-Sensor (Test) | DFRobot SEN0370 (XKC-Y26A-V), kapazitive Klemme, Schlauch 6–10 mm außen, digital, 3,3 V | erst ein Stück testen, bei Erfolg 4 Stück (einer pro Kanal) | bestellt (2026-12-05) |
+| ☐ | 1 | Halter für die Schlauchenden | am Beckenrand, über dem Wasser | kein Zurücklaufen | bestellt (2026-12-05) |
+| ☐ | 1 | Messzylinder | 10 ml oder 25 ml, mit 0,1-ml-Teilung | Kalibrierung | bestellt (2026-12-05) |
 
 ## Dosierpumpe: Gehäuse (Druckteile und Schrauben)
 
@@ -116,11 +116,11 @@ breit, passt auf jedes Druckbett ab 150 mm). Dateien in `cad/stl/`.
 | ☐ | 1 | Gehäuse links (Druckteil) | `pumpe-gehaeuse-links.stl`: Kanal 1 und 2, Not-Aus (16 mm, Front dort 4 mm), DC-Buchse hinten | Gehäuse | drucken |
 | ☐ | 1 | Gehäuse rechts (Druckteil) | `pumpe-gehaeuse-rechts.stl`: Kanal 3 und 4, OLED-Fenster, Antennenbohrung hinten | Gehäuse | drucken |
 | ☐ | 2 | Deckel (Druckteil) | `pumpe-deckel-links.stl`, `pumpe-deckel-rechts.stl` | Deckel mit Lüftung | drucken |
-| ☐ | 6 | Schraube + Mutter | M3 × 12 mit Mutter | Gehäusehälften am Mittelflansch verbinden | kaufen |
-| ☐ | 6 | Schraube | M3 × 10, Linsenkopf, für Kunststoff (selbstschneidend) | Deckel | kaufen |
-| ☐ | 4 | Schraube | M3 × 6, für Kunststoff (selbstschneidend) | Lochrasterplatine an der Rückwand | kaufen |
+| ☐ | 6 | Schraube + Mutter | M3 × 12 mit Mutter | Gehäusehälften am Mittelflansch verbinden | bestellt (2026-12-05) |
+| ☐ | 6 | Schraube | M3 × 10, Linsenkopf, für Kunststoff (selbstschneidend) | Deckel | bestellt (2026-12-05) |
+| ☐ | 4 | Schraube | M3 × 6, für Kunststoff (selbstschneidend) | Lochrasterplatine an der Rückwand | bestellt (2026-12-05) |
 | ☐ | 1 | Antennen-Pigtail | U.FL (IPEX) auf SMA-Buchse, Einbau Ø 6,5 mm | Antenne außen an der Rückwand | prüfen |
-| ☐ | 4 | Gummifüße | selbstklebend, ca. 10 mm | rutschfest | kaufen |
+| ☐ | 4 | Gummifüße | selbstklebend, ca. 10 mm | rutschfest | bestellt (2026-12-05) |
 
 ## Lichtsteuerung
 
