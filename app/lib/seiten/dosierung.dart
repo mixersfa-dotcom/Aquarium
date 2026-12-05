@@ -1,4 +1,4 @@
-// Dosierkanal einrichten, wie der Assistent am Display.
+// Dosierung wie am 4.3B: vier Kanal-Karten, Antippen öffnet das Kanal-Menü.
 //
 // Sicherheit: Die App prüft die Grenzen, die Display und Pumpe ohnehin
 // durchsetzen. Eine höhere Obergrenze gibt es nur nach ausdrücklicher
@@ -6,25 +6,352 @@
 
 import 'package:flutter/material.dart';
 
+import '../stil.dart';
 import '../verbindung.dart';
 import 'hilfen.dart';
 
-class DosierungSeite extends StatefulWidget {
+Map<String, dynamic> kanalDaten(Verbindung v, int kanal) {
+  final l = (v.pumpe['k'] as List?) ?? const [];
+  return l.length >= kanal ? l[kanal - 1] as Map<String, dynamic> : const {};
+}
+
+class DosierungSeite extends StatelessWidget {
   const DosierungSeite({super.key, required this.v});
   final Verbindung v;
 
   @override
-  State<DosierungSeite> createState() => _DosierungSeiteState();
+  Widget build(BuildContext context) {
+    final kanaele = (v.pumpe['k'] as List?) ?? const [];
+    if (kanaele.isEmpty) {
+      return ListView(
+        children: const [
+          Karte(kinder: [Text('Noch keine Werte von der Pumpe.', style: klein)]),
+        ],
+      );
+    }
+    final lauf = (zahl(v.pumpe['lauf']) ?? 0).round();
+    return GridView.count(
+      padding: const EdgeInsets.all(12),
+      crossAxisCount: 2,
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 0.66,
+      children: [
+        for (var i = 0; i < kanaele.length && i < 4; i++)
+          _karte(context, i, kanaele[i] as Map<String, dynamic>, lauf == i + 1),
+      ],
+    );
+  }
+
+  Widget _karte(BuildContext context, int i, Map<String, dynamic> k, bool laeuft) {
+    final aktiv = k['aktiv'] != false;
+    final heute = zahl(k['heute']) ?? 0;
+    final menge = zahl(k['menge']) ?? 0;
+    final anteil = menge > 0 ? heute / menge : 0.0;
+    final fertig = menge > 0 && heute >= menge - 0.005;
+    final farbe = kanalFarben[i];
+    final (String status, Color sf) = !aktiv
+        ? ('deaktiviert', grau)
+        : k['ueber_max'] == true
+        ? ('über Obergrenze!', warnung)
+        : k['kal_fehlt'] == true
+        ? ('Kalibrierung fehlt', warnung)
+        : laeuft
+        ? ('dosiert gerade', lesbar(akzent, karte))
+        : fertig
+        ? ('Tagesmenge erreicht', lesbar(gut, karte))
+        : ('', grau);
+    return Material(
+      color: karte,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => KanalMenue(v: v, kanal: i + 1),
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(height: 4, color: aktiv ? farbe : grau),
+            const SizedBox(height: 12),
+            Text('Kanal ${i + 1}', style: TextStyle(fontSize: 18, color: aktiv ? lesbar(farbe, karte) : grau)),
+            const SizedBox(height: 10),
+            Ring(
+              anteil: aktiv ? anteil : 0,
+              farbe: fertig ? gut : farbe,
+              groesse: 112,
+              mitte: Text(aktiv ? '${(anteil * 100).round()} %' : 'aus', style: const TextStyle(fontSize: 20)),
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                kanalName(k, i),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 21, fontWeight: FontWeight.w600, color: aktiv ? textFarbe : grau),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text('${ml(heute)} / ${ml(menge)} ml', style: klein),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                status,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18, color: sf),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _DosierungSeiteState extends State<DosierungSeite> {
-  int _kanal = 1;
+/// Unterseite mit Kopfzeile wie am Display und „Zurück“ unten links.
+class Unterseite extends StatelessWidget {
+  const Unterseite({super.key, required this.titel, required this.kinder, this.unten});
+  final String titel;
+  final List<Widget> kinder;
+  final Widget? unten;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+              child: Row(
+                children: [Expanded(child: Text(titel, style: const TextStyle(fontSize: 22)))],
+              ),
+            ),
+            Expanded(
+              child: ListView(padding: const EdgeInsets.only(top: 4), children: kinder),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+              child:
+                  unten ??
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Zurück')),
+                      ),
+                      const Spacer(),
+                    ],
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kanal-Menü wie am Display.
+class KanalMenue extends StatelessWidget {
+  const KanalMenue({super.key, required this.v, required this.kanal});
+  final Verbindung v;
+  final int kanal;
+
+  Future<void> _schalten(BuildContext context, bool aktiv) async {
+    if (aktiv &&
+        !await rueckfrage(
+          context,
+          'Kanal $kanal aktivieren?',
+          'Der Kanal dosiert danach wieder nach seinem Zeitplan.',
+          'Aktivieren',
+        )) {
+      return;
+    }
+    if (!context.mounted) return;
+    await ausfuehren(context, () async {
+      await v.zahlSetzen('App Kanal', kanal);
+      await v.taste(aktiv ? 'App Kanal aktivieren' : 'App Kanal deaktivieren');
+    }, erfolg: aktiv ? 'Kanal $kanal aktiviert' : 'Kanal $kanal deaktiviert');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: v,
+      builder: (context, _) {
+        final k = kanalDaten(v, kanal);
+        final aktiv = k['aktiv'] != false;
+        final vl = zahl(k['vorlauf']) ?? -1;
+        final e = zahl(k['erste']), l = zahl(k['letzte']);
+        final zeit = vl >= 5
+            ? '${vl.round()} min vor Licht-an'
+            : (e == null || e < 0)
+            ? '–'
+            : (l == null || l <= e)
+            ? 'um ${uhr(e.round())}'
+            : '${uhr(e.round())} bis ${uhr(l.round())}';
+        return Unterseite(
+          titel: 'Kanal $kanal · ${kanalName(k, kanal - 1)}',
+          kinder: [
+            Karte(
+              titel: 'Jetzt',
+              kinder: [
+                _zeile('Tagesmenge', '${ml(k['menge'])} ml'),
+                _zeile('Obergrenze', '${ml(k['max'])} ml'),
+                _zeile('Heute gedosiert', '${ml(k['heute'])} ml'),
+                _zeile('Dosierzeit', zeit),
+                _zeile('Rest in der Flasche', '${zt(k['rest'], 0)} ml'),
+                Zustand(text: aktiv ? 'Kanal aktiv' : 'Kanal deaktiviert', ok: aktiv),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: !v.verbunden
+                          ? null
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => EinrichtenSeite(v: v, kanal: kanal),
+                              ),
+                            ),
+                      child: const Text('Dosierung einrichten'),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  MenueTaste(
+                    text: 'Obergrenze ändern',
+                    onTap: !v.verbunden
+                        ? null
+                        : () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => ObergrenzeSeite(v: v, kanal: kanal),
+                            ),
+                          ),
+                  ),
+                  MenueTaste(
+                    text: aktiv ? 'Kanal deaktivieren' : 'Kanal aktivieren',
+                    onTap: !v.verbunden ? null : () => _schalten(context, !aktiv),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _zeile(String a, String b) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      children: [
+        Expanded(child: Text(a, style: klein)),
+        Text(b, style: normal),
+      ],
+    ),
+  );
+}
+
+/// Obergrenze ändern. Anheben nur nach Rückfrage.
+class ObergrenzeSeite extends StatefulWidget {
+  const ObergrenzeSeite({super.key, required this.v, required this.kanal});
+  final Verbindung v;
+  final int kanal;
+
+  @override
+  State<ObergrenzeSeite> createState() => _ObergrenzeSeiteState();
+}
+
+class _ObergrenzeSeiteState extends State<ObergrenzeSeite> {
+  late final _max = TextEditingController(text: ml(kanalDaten(widget.v, widget.kanal)['max']).replaceAll('–', ''));
+
+  Future<void> _setzen() async {
+    final v = widget.v, kanal = widget.kanal;
+    final neu = lesen(_max.text);
+    if (neu == null || neu < 0.5 || neu > 1000) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Obergrenze: 0,5 bis 1000 ml.')));
+      return;
+    }
+    final alt = zahl(kanalDaten(v, kanal)['max']);
+    if (alt == null || neu > alt) {
+      if (!await rueckfrage(
+        context,
+        'Obergrenze anheben?',
+        'Kanal $kanal: von ${alt == null ? '(unbekannt)' : '${ml(alt)} ml'} auf ${zt(neu, 1)} ml.\n\n'
+            'Ist die Menge richtig?',
+        'Ja, anheben',
+      )) {
+        return;
+      }
+    }
+    if (!mounted) return;
+    final ok = await ausfuehren(context, () async {
+      await v.zahlSetzen('App Kanal', kanal);
+      await v.zahlSetzen('App Obergrenze', neu);
+      await v.taste('App Obergrenze setzen');
+    }, erfolg: 'Obergrenze gesendet');
+    if (ok && mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Unterseite(
+      titel: 'Kanal ${widget.kanal} · Obergrenze',
+      kinder: [
+        Karte(
+          titel: 'Obergrenze',
+          kinder: [
+            const Text(
+              'Höchstens so viel dosiert die Pumpe an einem Tag, auch bei einem Fehler im Zeitplan.',
+              style: klein,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _max,
+              style: const TextStyle(fontSize: 22),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Obergrenze', suffixText: 'ml'),
+            ),
+          ],
+        ),
+      ],
+      unten: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: FilledButton(onPressed: _setzen, child: const Text('Setzen')),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Dosierung einrichten, wie der Assistent am Display.
+class EinrichtenSeite extends StatefulWidget {
+  const EinrichtenSeite({super.key, required this.v, required this.kanal});
+  final Verbindung v;
+  final int kanal;
+
+  @override
+  State<EinrichtenSeite> createState() => _EinrichtenSeiteState();
+}
+
+class _EinrichtenSeiteState extends State<EinrichtenSeite> {
   final _wasser = TextEditingController(text: '100');
   final _empf = TextEditingController(text: '1');
   int _bezugArt = 2; // 0 = 1 l, 1 = eigene Menge, 2 = 100 l
   final _bezugEigen = TextEditingController(text: '10');
   final _menge = TextEditingController(text: '1');
-  final _max = TextEditingController();
   int _anzahl = 1;
   int _erste = 8 * 60;
   int _letzte = 20 * 60;
@@ -33,41 +360,35 @@ class _DosierungSeiteState extends State<DosierungSeite> {
   bool _sendet = false;
 
   Verbindung get v => widget.v;
+  int get _kanal => widget.kanal;
   bool get _see => v.text('Wassertyp') == 'Seewasser';
-  Map<String, dynamic> get _k {
-    final l = (v.pumpe['k'] as List?) ?? const [];
-    return l.length >= _kanal ? l[_kanal - 1] as Map<String, dynamic> : const {};
+  Map<String, dynamic> get _k => kanalDaten(v, _kanal);
+
+  @override
+  void initState() {
+    super.initState();
+    final d = _k;
+    final m = zahl(d['menge']);
+    if (m != null && m > 0) _menge.text = zt(m, 2);
+    final e = zahl(d['erste']), l = zahl(d['letzte']);
+    if (e != null && e >= 0) _erste = (e ~/ 30) * 30;
+    if (l != null && l >= 0) _letzte = (l ~/ 30) * 30;
+    final vl = zahl(d['vorlauf']);
+    _vorLicht = vl != null && vl >= 5;
+    if (_vorLicht) _vorlauf = ((vl! ~/ 5) * 5).clamp(5, 240);
   }
 
-  double? get _bezug => switch (_bezugArt) { 0 => 1, 2 => 100, _ => lesen(_bezugEigen.text) };
+  double? get _bezug => switch (_bezugArt) {
+    0 => 1,
+    2 => 100,
+    _ => lesen(_bezugEigen.text),
+  };
 
   double? get _tagesmenge {
     if (_see) return lesen(_menge.text);
     final w = lesen(_wasser.text), e = lesen(_empf.text), b = _bezug;
     if (w == null || e == null || b == null || b <= 0) return null;
     return (w * e / b * 100).round() / 100;
-  }
-
-  void _kanalWaehlen(int k) {
-    setState(() {
-      _kanal = k;
-      final d = _k;
-      final m = zahl(d['menge']);
-      if (m != null && m > 0) _menge.text = zt(m, 2);
-      final e = zahl(d['erste']), l = zahl(d['letzte']);
-      if (e != null && e >= 0) _erste = (e ~/ 30) * 30;
-      if (l != null && l >= 0) _letzte = (l ~/ 30) * 30;
-      final vl = zahl(d['vorlauf']);
-      _vorLicht = vl != null && vl >= 5;
-      if (_vorLicht) _vorlauf = ((vl! ~/ 5) * 5).clamp(5, 240);
-      _max.text = zt(d['max'], 1) == '–' ? '' : zt(d['max'], 1);
-    });
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _kanalWaehlen(1));
   }
 
   String? _pruefen() {
@@ -96,38 +417,46 @@ class _DosierungSeiteState extends State<DosierungSeite> {
     final zeit = _anzahl == 1
         ? (_vorLicht ? '$_vorlauf min vor Licht-an' : 'um ${uhr(_erste)}')
         : 'von ${uhr(_erste)} bis ${uhr(_letzte)}';
+    final gaben = '$_anzahl ${_anzahl == 1 ? 'Gabe' : 'Gaben'}';
     double maxNeu = -1;
 
     if (_see) {
       // Seewasser: Obergrenze = Tagesmenge (wie am Display)
       if (!await rueckfrage(
-          context,
-          'Ist die Menge richtig?',
-          'Kanal $_kanal: ${zt(t, 2)} ml pro Tag in $_anzahl ${_anzahl == 1 ? 'Gabe' : 'Gaben'} $zeit.\n\n'
-              'Die Obergrenze wird auf ${zt(t, 2)} ml gesetzt. Sie schützt vor Fehlern im Zeitplan, '
-              'nicht vor einer falsch eingegebenen Tagesmenge.',
-          'Übernehmen')) return;
+        context,
+        'Ist die Menge richtig?',
+        'Kanal $_kanal: ${zt(t, 2)} ml pro Tag in $gaben $zeit.\n\n'
+            'Die Obergrenze wird auf ${zt(t, 2)} ml gesetzt. Sie schützt vor Fehlern im Zeitplan, '
+            'nicht vor einer falsch eingegebenen Tagesmenge.',
+        'Übernehmen',
+      )) {
+        return;
+      }
+    } else if (maxAlt == null || t > maxAlt) {
+      maxNeu = t.ceilToDouble();
+      if (!await rueckfrage(
+        context,
+        'Obergrenze anheben?',
+        'Die Tagesmenge ${zt(t, 2)} ml liegt über der Obergrenze '
+            '${maxAlt == null ? '(unbekannt)' : '${ml(maxAlt)} ml'}.\n'
+            'Neue Obergrenze: ${zt(maxNeu, 1)} ml.\n\nIst die Menge richtig?',
+        'Ja, anheben',
+      )) {
+        return;
+      }
     } else {
-      if (maxAlt == null || t > maxAlt) {
-        maxNeu = t.ceilToDouble();
-        if (!mounted) return;
-        if (!await rueckfrage(
-            context,
-            'Obergrenze anheben?',
-            'Die Tagesmenge ${zt(t, 2)} ml liegt über der Obergrenze '
-                '${maxAlt == null ? '(unbekannt)' : '${zt(maxAlt, 1)} ml'}.\n'
-                'Neue Obergrenze: ${zt(maxNeu, 1)} ml.\n\nIst die Menge richtig?',
-            'Ja, anheben')) return;
-      } else {
-        if (!mounted) return;
-        if (!await rueckfrage(context, 'Übernehmen?',
-            'Kanal $_kanal: ${zt(t, 2)} ml pro Tag in $_anzahl ${_anzahl == 1 ? 'Gabe' : 'Gaben'} $zeit.',
-            'Übernehmen')) return;
+      if (!await rueckfrage(
+        context,
+        'Übernehmen?',
+        'Kanal $_kanal: ${zt(t, 2)} ml pro Tag in $gaben $zeit.',
+        'Übernehmen',
+      )) {
+        return;
       }
     }
     if (!mounted) return;
     setState(() => _sendet = true);
-    await ausfuehren(context, () async {
+    final ok = await ausfuehren(context, () async {
       await v.zahlSetzen('App Kanal', _kanal);
       await v.zahlSetzen('App Gaben', _anzahl);
       await v.zahlSetzen('App Erste Gabe', _erste);
@@ -144,167 +473,126 @@ class _DosierungSeiteState extends State<DosierungSeite> {
         await v.taste('App Dosierung Suesswasser');
       }
     }, erfolg: 'Kanal $_kanal an die Pumpe gesendet');
-    if (mounted) setState(() => _sendet = false);
-  }
-
-  Future<void> _obergrenze() async {
-    final neu = lesen(_max.text);
-    if (neu == null || neu < 0.5 || neu > 1000) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Obergrenze: 0,5 bis 1000 ml.')));
-      return;
-    }
-    final alt = zahl(_k['max']);
-    if (alt == null || neu > alt) {
-      if (!await rueckfrage(
-          context,
-          'Obergrenze anheben?',
-          'Kanal $_kanal: von ${alt == null ? '(unbekannt)' : '${zt(alt, 1)} ml'} auf ${zt(neu, 1)} ml.\n\n'
-              'Ist die Menge richtig?',
-          'Ja, anheben')) return;
-    }
     if (!mounted) return;
-    await ausfuehren(context, () async {
-      await v.zahlSetzen('App Kanal', _kanal);
-      await v.zahlSetzen('App Obergrenze', neu);
-      await v.taste('App Obergrenze setzen');
-    }, erfolg: 'Obergrenze gesendet');
-  }
-
-  Future<void> _schalten(bool aktiv) async {
-    if (aktiv &&
-        !await rueckfrage(context, 'Kanal $_kanal aktivieren?',
-            'Der Kanal dosiert danach wieder nach seinem Zeitplan.', 'Aktivieren')) return;
-    if (!mounted) return;
-    await ausfuehren(context, () async {
-      await v.zahlSetzen('App Kanal', _kanal);
-      await v.taste(aktiv ? 'App Kanal aktivieren' : 'App Kanal deaktivieren');
-    }, erfolg: aktiv ? 'Kanal $_kanal aktiviert' : 'Kanal $_kanal deaktiviert');
+    setState(() => _sendet = false);
+    if (ok) Navigator.pop(context);
   }
 
   Widget _zahlFeld(TextEditingController c, String label, String einheit) => TextField(
-        controller: c,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(labelText: label, suffixText: einheit, border: const OutlineInputBorder()),
-        onChanged: (_) => setState(() {}),
-      );
+    controller: c,
+    style: normal,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    decoration: InputDecoration(labelText: label, suffixText: einheit),
+    onChanged: (_) => setState(() {}),
+  );
 
   Widget _zeitWahl(String label, int wert, ValueChanged<int> neu) => DropdownButtonFormField<int>(
-        initialValue: wert,
-        decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
-        items: [for (var m = 0; m < 1440; m += 30) DropdownMenuItem(value: m, child: Text(uhr(m)))],
-        onChanged: (m) => setState(() => neu(m!)),
-      );
+    initialValue: wert,
+    style: normal,
+    dropdownColor: karte2,
+    decoration: InputDecoration(labelText: label),
+    items: [for (var m = 0; m < 1440; m += 30) DropdownMenuItem(value: m, child: Text(uhr(m)))],
+    onChanged: (m) => setState(() => neu(m!)),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final k = _k;
-    final name = (k['name'] as String?)?.isNotEmpty == true ? k['name'] as String : 'Kanal $_kanal';
-    final aktiv = k['aktiv'] != false;
     const abstand = SizedBox(height: 12);
-    return ListView(padding: const EdgeInsets.all(8), children: [
-      Padding(
-        padding: const EdgeInsets.all(8),
-        child: SegmentedButton<int>(
-          segments: [for (var i = 1; i <= 4; i++) ButtonSegment(value: i, label: Text('Kanal $i'))],
-          selected: {_kanal},
-          onSelectionChanged: (s) => _kanalWaehlen(s.first),
-        ),
-      ),
-      Karte(titel: 'Jetzt', kinder: [
-        Text(name, style: TextStyle(fontSize: 18, color: kanalFarben[_kanal - 1], fontWeight: FontWeight.w600)),
-        const SizedBox(height: 4),
-        Text('Tagesmenge ${zt(k['menge'], 2)} ml  ·  Obergrenze ${zt(k['max'], 1)} ml',
-            style: const TextStyle(fontSize: 16)),
-        Text('Heute gedosiert ${zt(k['heute'], 2)} ml  ·  Rest in der Flasche ${zt(k['rest'], 0)} ml',
-            style: const TextStyle(color: Colors.white70)),
-        Zustand(text: aktiv ? 'Kanal aktiv' : 'Kanal deaktiviert', ok: aktiv),
-        const SizedBox(height: 8),
-        Row(children: [
-          OutlinedButton(
-            onPressed: () => _schalten(!aktiv),
-            child: Text(aktiv ? 'Kanal deaktivieren' : 'Kanal aktivieren'),
-          ),
-        ]),
-      ]),
-      Karte(titel: _see ? 'Einrichten (Seewasser)' : 'Einrichten (Süßwasser)', kinder: [
-        if (_see) ...[
-          _zahlFeld(_menge, 'Tagesmenge', 'ml'),
-        ] else ...[
-          _zahlFeld(_wasser, 'Netto-Wassermenge', 'l'),
-          abstand,
-          _zahlFeld(_empf, 'Empfehlung laut Etikett', 'ml'),
-          abstand,
-          SegmentedButton<int>(
-            segments: const [
-              ButtonSegment(value: 0, label: Text('pro 1 l')),
-              ButtonSegment(value: 1, label: Text('eigene')),
-              ButtonSegment(value: 2, label: Text('pro 100 l')),
+    final t = _tagesmenge;
+    return Unterseite(
+      titel: 'Kanal $_kanal · ${kanalName(_k, _kanal - 1)}',
+      kinder: [
+        Karte(
+          titel: _see ? 'Menge (Seewasser)' : 'Menge (Süßwasser)',
+          kinder: [
+            if (_see) ...[
+              _zahlFeld(_menge, 'Tagesmenge', 'ml'),
+            ] else ...[
+              _zahlFeld(_wasser, 'Netto-Wassermenge', 'l'),
+              abstand,
+              _zahlFeld(_empf, 'Empfehlung (steht auf der Flasche)', 'ml'),
+              abstand,
+              SegmentedButton<int>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: 0, label: Text('pro 1 l')),
+                  ButtonSegment(value: 1, label: Text('eigene')),
+                  ButtonSegment(value: 2, label: Text('pro 100 l')),
+                ],
+                selected: {_bezugArt},
+                onSelectionChanged: (s) => setState(() => _bezugArt = s.first),
+              ),
+              if (_bezugArt == 1) ...[abstand, _zahlFeld(_bezugEigen, 'Empfehlung gilt pro', 'l')],
             ],
-            selected: {_bezugArt},
-            onSelectionChanged: (s) => setState(() => _bezugArt = s.first),
-          ),
-          if (_bezugArt == 1) ...[abstand, _zahlFeld(_bezugEigen, 'Empfehlung gilt pro', 'l')],
-        ],
-        abstand,
-        DropdownButtonFormField<int>(
-          initialValue: _anzahl,
-          decoration: const InputDecoration(labelText: 'Gaben pro Tag', border: OutlineInputBorder()),
-          items: [for (var i = 1; i <= 12; i++) DropdownMenuItem(value: i, child: Text('$i'))],
-          onChanged: (i) => setState(() => _anzahl = i!),
+          ],
         ),
-        abstand,
-        if (_anzahl == 1) ...[
-          SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text('feste Uhrzeit')),
-              ButtonSegment(value: true, label: Text('vor Licht-an')),
-            ],
-            selected: {_vorLicht},
-            onSelectionChanged: (s) => setState(() => _vorLicht = s.first),
-          ),
-          abstand,
-          if (_vorLicht)
+        Karte(
+          titel: 'Gaben und Zeit',
+          kinder: [
             DropdownButtonFormField<int>(
-              initialValue: _vorlauf,
-              decoration: const InputDecoration(labelText: 'Minuten vor Licht-an', border: OutlineInputBorder()),
-              items: [for (var m = 5; m <= 240; m += 5) DropdownMenuItem(value: m, child: Text('$m min'))],
-              onChanged: (m) => setState(() => _vorlauf = m!),
-            )
-          else
-            _zeitWahl('Uhrzeit', _erste, (m) => _erste = m),
-        ] else
-          Row(children: [
-            Expanded(child: _zeitWahl('Erste Gabe', _erste, (m) => _erste = m)),
-            const SizedBox(width: 8),
-            Expanded(child: _zeitWahl('Letzte Gabe', _letzte, (m) => _letzte = m)),
-          ]),
-        abstand,
-        Text(
-          _tagesmenge == null
-              ? 'Tagesmenge: –'
-              : 'Tagesmenge ${zt(_tagesmenge, 2)} ml, je Gabe ca. ${zt(_tagesmenge! / _anzahl, 2)} ml',
-          style: const TextStyle(fontSize: 16),
+              initialValue: _anzahl,
+              style: normal,
+              dropdownColor: karte2,
+              decoration: const InputDecoration(labelText: 'Gaben pro Tag'),
+              items: [for (var i = 1; i <= 12; i++) DropdownMenuItem(value: i, child: Text('$i'))],
+              onChanged: (i) => setState(() => _anzahl = i!),
+            ),
+            abstand,
+            if (_anzahl == 1) ...[
+              SegmentedButton<bool>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: false, label: Text('feste Uhrzeit')),
+                  ButtonSegment(value: true, label: Text('vor Licht-an')),
+                ],
+                selected: {_vorLicht},
+                onSelectionChanged: (s) => setState(() => _vorLicht = s.first),
+              ),
+              abstand,
+              if (_vorLicht)
+                DropdownButtonFormField<int>(
+                  initialValue: _vorlauf,
+                  style: normal,
+                  dropdownColor: karte2,
+                  decoration: const InputDecoration(labelText: 'Minuten vor Licht-an'),
+                  items: [for (var m = 5; m <= 240; m += 5) DropdownMenuItem(value: m, child: Text('$m min'))],
+                  onChanged: (m) => setState(() => _vorlauf = m!),
+                )
+              else
+                _zeitWahl('Uhrzeit', _erste, (m) => _erste = m),
+            ] else
+              Row(
+                children: [
+                  Expanded(child: _zeitWahl('Erste Gabe', _erste, (m) => _erste = m)),
+                  const SizedBox(width: 8),
+                  Expanded(child: _zeitWahl('Letzte Gabe', _letzte, (m) => _letzte = m)),
+                ],
+              ),
+          ],
         ),
-        abstand,
-        Align(
-          alignment: Alignment.centerRight,
-          child: FilledButton(
-            onPressed: _sendet || !v.verbunden ? null : _uebernehmen,
-            child: const Text('An die Pumpe senden'),
+        Karte(
+          titel: 'Zusammenfassung',
+          kinder: [
+            Text(t == null ? 'Tagesmenge: –' : 'Tagesmenge ${zt(t, 2)} ml', style: const TextStyle(fontSize: 22)),
+            if (t != null) Text('je Gabe ca. ${zt(t / _anzahl, 2)} ml', style: klein),
+            Text('Obergrenze jetzt: ${ml(_k['max'])} ml', style: klein),
+          ],
+        ),
+      ],
+      unten: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
           ),
-        ),
-      ]),
-      Karte(titel: 'Obergrenze', kinder: [
-        const Text('Höchstens so viel dosiert die Pumpe an einem Tag, auch bei einem Fehler im Zeitplan.',
-            style: TextStyle(color: Colors.white70)),
-        abstand,
-        Row(children: [
-          Expanded(child: _zahlFeld(_max, 'Obergrenze', 'ml')),
-          const SizedBox(width: 8),
-          FilledButton(onPressed: v.verbunden ? _obergrenze : null, child: const Text('Setzen')),
-        ]),
-      ]),
-    ]);
+          const SizedBox(width: 12),
+          Expanded(
+            child: FilledButton(
+              onPressed: _sendet || !v.verbunden ? null : _uebernehmen,
+              child: const Text('Übernehmen'),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

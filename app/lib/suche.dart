@@ -20,9 +20,10 @@ Future<String?> displaySuchen() async {
   final client = MDnsClient();
   try {
     await client.start();
-    await for (final IPAddressResourceRecord rec in client
-        .lookup<IPAddressResourceRecord>(ResourceRecordQuery.addressIPv4(displayName))
-        .timeout(const Duration(seconds: 5), onTimeout: (s) => s.close())) {
+    await for (final IPAddressResourceRecord rec
+        in client
+            .lookup<IPAddressResourceRecord>(ResourceRecordQuery.addressIPv4(displayName))
+            .timeout(const Duration(seconds: 5), onTimeout: (s) => s.close())) {
       return rec.address.address;
     }
   } catch (_) {

@@ -1,49 +1,35 @@
-// Licht: Wetterort und Maximum je Kanal.
+// Licht wie am 4.3B: Wetter und Mond oben, je Kanal eine Zeile mit Balken
+// in der Kanalfarbe („jetzt / Maximum %“). Antippen ändert das Maximum.
 
 import 'package:flutter/material.dart';
 
+import '../stil.dart';
 import '../verbindung.dart';
 import 'hilfen.dart';
 
-class LichtSeite extends StatefulWidget {
+class LichtSeite extends StatelessWidget {
   const LichtSeite({super.key, required this.v});
   final Verbindung v;
 
-  @override
-  State<LichtSeite> createState() => _LichtSeiteState();
-}
-
-class _LichtSeiteState extends State<LichtSeite> {
-  final _ort = TextEditingController();
-  Verbindung get v => widget.v;
-
-  @override
-  void initState() {
-    super.initState();
-    _ort.text = v.text('Wetterort');
-  }
-
-  Future<void> _ortSuchen() async {
-    final ort = _ort.text.trim();
-    if (ort.isEmpty) return;
-    await ausfuehren(context, () async {
-      await v.textSetzen('Wetterort', ort);
-      await v.taste('App Wetterort suchen');
-    }, erfolg: 'Display sucht „$ort“');
-  }
-
-  Future<void> _kanal(int i, String name, double max) async {
+  Future<void> _kanal(BuildContext context, int i, String name, Color farbe, double max) async {
     var wert = max.clamp(0, 100).toDouble();
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, setze) => AlertDialog(
-          title: Text('$name: Maximum'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('${wert.round()} %', style: const TextStyle(fontSize: 28)),
-            Slider(value: wert, min: 0, max: 100, divisions: 100, onChanged: (w) => setze(() => wert = w)),
-            const Text('Höchste Helligkeit des Kanals im Tagesverlauf.', style: TextStyle(color: Colors.white70)),
-          ]),
+          title: Text(name, style: TextStyle(fontSize: 22, color: lesbar(farbe, karte))),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('MAXIMUM', style: ueberschrift),
+              Text('${wert.round()} %', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w300)),
+              SliderTheme(
+                data: SliderThemeData(activeTrackColor: farbe, inactiveTrackColor: linie, thumbColor: textFarbe),
+                child: Slider(value: wert, min: 0, max: 100, divisions: 100, onChanged: (w) => setze(() => wert = w)),
+              ),
+              const Text('Maximum = Helligkeit bei vollem Tag ohne Wolken.', style: klein),
+            ],
+          ),
           actionsAlignment: MainAxisAlignment.spaceBetween,
           actions: [
             OutlinedButton(onPressed: () => Navigator.pop(c, false), child: const Text('Abbrechen')),
@@ -52,7 +38,7 @@ class _LichtSeiteState extends State<LichtSeite> {
         ),
       ),
     );
-    if (ok != true || !mounted) return;
+    if (ok != true || !context.mounted) return;
     await ausfuehren(context, () async {
       await v.zahlSetzen('App Lichtkanal', i + 1);
       await v.zahlSetzen('App Lichtmaximum', wert.round());
@@ -64,60 +50,61 @@ class _LichtSeiteState extends State<LichtSeite> {
   Widget build(BuildContext context) {
     final l = v.licht;
     final kanaele = (l['k'] as List?) ?? const [];
-    final gefunden = v.text('Wetterort gefunden');
-    return ListView(padding: const EdgeInsets.all(8), children: [
-      Karte(titel: 'Wetter', kinder: [
-        Row(children: [
-          Expanded(
-            child: TextField(
-              controller: _ort,
-              decoration: const InputDecoration(labelText: 'Wetterort', border: OutlineInputBorder()),
-              onSubmitted: (_) => _ortSuchen(),
-            ),
-          ),
-          const SizedBox(width: 8),
-          FilledButton(onPressed: v.verbunden ? _ortSuchen : null, child: const Text('Suchen')),
-        ]),
-        if (gefunden.isNotEmpty)
-          Padding(padding: const EdgeInsets.only(top: 8), child: Text(gefunden)),
-        const SizedBox(height: 8),
-        Zustand(
-          text: l['wetter_ok'] == true
-              ? 'Bewölkung ${zt(l['wolken'], 0)} %, Tageslicht ${zt(l['tageslicht'], 0)} %'
-              : 'Keine Wetterdaten (Standard-Tagesverlauf)',
-          ok: l['wetter_ok'] as bool?,
+    final mond = mondZeile(l);
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 12),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
+          child: Text([wetterZeile(l), if (mond != null) 'Mond: $mond'].join('  ·  '), style: klein),
         ),
-        if (zahl(l['mond_alter']) != null && zahl(l['mond_alter'])! >= 0)
-          Text('Mond: ${zt(l['mond'], 0)} % beleuchtet, ${zt(l['mond_alter'], 0)} Tage seit Neumond',
-              style: const TextStyle(color: Colors.white70)),
-      ]),
-      Karte(titel: 'Kanäle', kinder: [
-        if (kanaele.isEmpty) const Text('Noch keine Werte von der Lichtsteuerung.'),
-        for (var i = 0; i < kanaele.length; i++) _zeile(i, kanaele[i] as Map<String, dynamic>),
-      ]),
-    ]);
+        if (kanaele.isEmpty) const Karte(kinder: [Text('Noch keine Werte von der Lichtsteuerung.', style: klein)]),
+        for (var i = 0; i < kanaele.length; i++) _zeile(context, i, kanaele[i] as Map<String, dynamic>),
+      ],
+    );
   }
 
-  Widget _zeile(int i, Map<String, dynamic> k) {
+  Widget _zeile(BuildContext context, int i, Map<String, dynamic> k) {
     final eigen = v.text('Licht Kanal ${i + 1} Name');
     final name = eigen.isNotEmpty ? eigen : 'Kanal ${i + 1}';
+    final farbe = lichtFarbe(v, i + 1, name);
     final jetzt = zahl(k['jetzt']) ?? 0;
     final max = zahl(k['max']) ?? 100;
-    final koppel = zahl(k['koppel']) ?? 0;
+    final koppel = (zahl(k['koppel']) ?? 0).round();
     final gekoppelt = koppel >= 1;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(name, style: const TextStyle(fontSize: 16)),
-      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: 4),
-        LinearProgressIndicator(value: (jetzt / 100).clamp(0, 1), backgroundColor: Colors.white12),
-        const SizedBox(height: 2),
-        Text(gekoppelt
-            ? 'jetzt ${zt(jetzt, 0)} %  ·  läuft wie Kanal ${koppel.round()}'
-            : 'jetzt ${zt(jetzt, 0)} %  ·  Maximum ${zt(max, 0)} %'),
-      ]),
-      trailing: gekoppelt ? null : const Icon(Icons.chevron_right),
-      onTap: gekoppelt || !v.verbunden ? null : () => _kanal(i, name, max),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+      child: Material(
+        color: karte,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: gekoppelt || !v.verbunden ? null : () => _kanal(context, i, name, farbe, max),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 18, color: lesbar(farbe, karte)),
+                      ),
+                    ),
+                    Text(gekoppelt ? 'wie Kanal $koppel' : '${zt(jetzt, 0)} / ${zt(max, 0)} %', style: normal),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Balken(anteil: jetzt / 100, farbe: farbe),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

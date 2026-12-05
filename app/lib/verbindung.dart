@@ -130,10 +130,11 @@ class Verbindung extends ChangeNotifier {
         notifyListeners();
         String ereignis = '';
         final daten = StringBuffer();
-        await for (final zeile in antwort.stream
-            .transform(utf8.decoder)
-            .transform(const LineSplitter())
-            .timeout(const Duration(seconds: 40))) {
+        await for (final zeile
+            in antwort.stream
+                .transform(utf8.decoder)
+                .transform(const LineSplitter())
+                .timeout(const Duration(seconds: 40))) {
           if (zeile.isEmpty) {
             _ereignis(ereignis, daten.toString());
             ereignis = '';
@@ -209,16 +210,13 @@ class Verbindung extends ChangeNotifier {
     }
   }
 
-  Future<void> zahlSetzen(String name, num wert) =>
-      _befehl('number', name, 'set', {'value': wert.toString()});
+  Future<void> zahlSetzen(String name, num wert) => _befehl('number', name, 'set', {'value': wert.toString()});
 
-  Future<void> textSetzen(String name, String wert) =>
-      _befehl('text', name, 'set', {'value': wert});
+  Future<void> textSetzen(String name, String wert) => _befehl('text', name, 'set', {'value': wert});
 
   Future<void> taste(String name) => _befehl('button', name, 'press');
 
-  Future<void> auswahl(String name, String option) =>
-      _befehl('select', name, 'set', {'option': option});
+  Future<void> auswahl(String name, String option) => _befehl('select', name, 'set', {'option': option});
 
   // ------------------------------------------------------------ Lesen
 

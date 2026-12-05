@@ -1,40 +1,41 @@
 // Aquarium-App (Android). Spricht nur mit dem Display im Heimnetz.
+// Aussehen wie das Display 4.3B (siehe stil.dart).
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'seiten/dosierung.dart';
+import 'seiten/hilfen.dart';
 import 'seiten/licht.dart';
-import 'seiten/uebersicht.dart';
+import 'seiten/optionen.dart';
+import 'seiten/start.dart';
+import 'stil.dart';
 import 'suche.dart';
 import 'verbindung.dart';
 
-const akzent = Color(0xFF13706A);
+const hilfeUrl = 'https://github.com/mixersfa-dotcom/Aquarium/blob/main/doku/anleitung.md';
 
-void main() => runApp(const AquariumApp());
+void main() {
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: hintergrund,
+      systemNavigationBarColor: hintergrund,
+      statusBarIconBrightness: Brightness.light,
+    ),
+  );
+  runApp(const AquariumApp());
+}
 
 class AquariumApp extends StatelessWidget {
   const AquariumApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final schema = ColorScheme.fromSeed(
-      seedColor: akzent,
-      brightness: Brightness.dark,
-      primary: const Color(0xFF4FD1C5),
-    );
-    return MaterialApp(
-      title: 'Aquarium',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: schema,
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF0E1416),
-        cardTheme: const CardThemeData(color: Color(0xFF182124), margin: EdgeInsets.all(8)),
-      ),
-      home: const Start(),
-    );
+    return MaterialApp(title: 'Aquarium', debugShowCheckedModeBanner: false, theme: thema(), home: const Start());
   }
 }
 
@@ -74,9 +75,9 @@ class _StartState extends State<Start> {
   }
 
   Future<void> _einrichten() async {
-    final erg = await Navigator.of(context).push<List<String>>(
-      MaterialPageRoute(builder: (_) => EinrichtenSeite(alt: _v)),
-    );
+    final erg = await Navigator.of(
+      context,
+    ).push<List<String>>(MaterialPageRoute(builder: (_) => EinrichtenSeite(alt: _v)));
     if (erg == null) return;
     final p = await SharedPreferences.getInstance();
     await p.setString('adresse', erg[0]);
@@ -91,16 +92,25 @@ class _StartState extends State<Start> {
     final v = _v;
     if (v == null) {
       return Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.water, size: 64),
-              const SizedBox(height: 16),
-              const Text('Noch kein Display verbunden.', style: TextStyle(fontSize: 18)),
-              const SizedBox(height: 24),
-              FilledButton(onPressed: _einrichten, child: const Text('Display einrichten')),
-            ]),
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Karte(
+                kinder: [
+                  const Center(child: Icon(Icons.water_drop, size: 56, color: akzent)),
+                  const SizedBox(height: 16),
+                  const Center(child: Text('Aquarium', style: TextStyle(fontSize: 28))),
+                  const SizedBox(height: 8),
+                  const Center(child: Text('Noch kein Display verbunden.', style: klein)),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(onPressed: _einrichten, child: const Text('Display einrichten')),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       );
@@ -120,6 +130,41 @@ class Haupt extends StatefulWidget {
 
 class _HauptState extends State<Haupt> {
   int _seite = 0;
+  late final Timer _uhr;
+
+  static const _titel = ['Aquarium', 'Dosierung', 'Licht', 'Optionen'];
+
+  @override
+  void initState() {
+    super.initState();
+    _uhr = Timer.periodic(const Duration(seconds: 15), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _uhr.cancel();
+    super.dispose();
+  }
+
+  void _hilfe() {
+    showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Hilfe', style: TextStyle(fontSize: 22)),
+        content: const SingleChildScrollView(
+          child: Text(
+            'Start: Uhrzeit, Not-Aus, Dosierung heute, Licht.\n\n'
+            'Dosierung: Kanal antippen für Einrichten, Obergrenze und An/Aus.\n\n'
+            'Licht: Kanal antippen für das Maximum.\n\n'
+            'Optionen: Wetterort und Verbindung zum Display.\n\n'
+            'Ausführliche Anleitung:\n$hilfeUrl',
+            style: normal,
+          ),
+        ),
+        actions: [OutlinedButton(onPressed: () => Navigator.pop(c), child: const Text('Zurück'))],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,34 +172,106 @@ class _HauptState extends State<Haupt> {
       listenable: widget.v,
       builder: (context, _) {
         final v = widget.v;
-        final seiten = [UebersichtSeite(v: v), DosierungSeite(v: v), LichtSeite(v: v)];
+        final seiten = [
+          StartSeite(v: v),
+          DosierungSeite(v: v),
+          LichtSeite(v: v),
+          OptionenSeite(v: v, einrichten: widget.einrichten),
+        ];
+        final jetzt = DateTime.now();
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Aquarium'),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: Chip(
-                  avatar: Icon(v.verbunden ? Icons.wifi : Icons.wifi_off, size: 18),
-                  label: Text(v.verbunden ? 'Display verbunden' : (v.fehler ?? 'Verbinde …')),
+          body: SafeArea(
+            child: Column(
+              children: [
+                // Kopfzeile wie am Display: Titel, Uhrzeit, Hilfe; darunter der Zustand der Geräte.
+                // Bei Not-Aus dunkelrot hinterlegt.
+                Container(
+                  color: v.pumpe['notaus'] == true ? const Color(0xFF5A1A1D) : hintergrund,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(_titel[_seite], style: const TextStyle(fontSize: 22))),
+                            if (_seite != 0)
+                              Text(uhr(jetzt.hour * 60 + jetzt.minute), style: const TextStyle(fontSize: 22)),
+                            IconButton(
+                              tooltip: 'Hilfe',
+                              onPressed: _hilfe,
+                              icon: const CircleAvatar(
+                                radius: 13,
+                                backgroundColor: akzent,
+                                child: Text(
+                                  '?',
+                                  style: TextStyle(color: hintergrund, fontWeight: FontWeight.bold, fontSize: 17),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                        child: Row(
+                          children: [
+                            Punkt(text: 'Pumpe', ok: v.pumpe['verbunden'] as bool?),
+                            const SizedBox(width: 8),
+                            Punkt(text: 'Licht', ok: v.licht['verbunden'] as bool?),
+                            const SizedBox(width: 8),
+                            Punkt(text: 'Display', ok: v.verbunden ? true : (v.fehler == null ? null : false)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Verbindung',
-                icon: const Icon(Icons.settings),
-                onPressed: widget.einrichten,
-              ),
-            ],
+                if (!v.verbunden && v.fehler != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+                    child: Text(v.fehler!, style: const TextStyle(fontSize: 16, color: warnung)),
+                  ),
+                Expanded(child: seiten[_seite]),
+              ],
+            ),
           ),
-          body: SafeArea(child: seiten[_seite]),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _seite,
-            onDestinationSelected: (i) => setState(() => _seite = i),
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Übersicht'),
-              NavigationDestination(icon: Icon(Icons.science_outlined), label: 'Dosierung'),
-              NavigationDestination(icon: Icon(Icons.light_mode_outlined), label: 'Licht'),
-            ],
+          bottomNavigationBar: Container(
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: linie)),
+            ),
+            child: NavigationBar(
+              backgroundColor: hintergrund,
+              indicatorColor: Colors.transparent,
+              surfaceTintColor: Colors.transparent,
+              height: 68,
+              selectedIndex: _seite,
+              labelTextStyle: WidgetStateProperty.resolveWith(
+                (s) => TextStyle(fontSize: 16, color: s.contains(WidgetState.selected) ? akzent : grau),
+              ),
+              onDestinationSelected: (i) => setState(() => _seite = i),
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home, color: grau),
+                  selectedIcon: Icon(Icons.home, color: akzent),
+                  label: 'Start',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.water_drop, color: grau),
+                  selectedIcon: Icon(Icons.water_drop, color: akzent),
+                  label: 'Dosierung',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.wb_sunny, color: grau),
+                  selectedIcon: Icon(Icons.wb_sunny, color: akzent),
+                  label: 'Licht',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.settings, color: grau),
+                  selectedIcon: Icon(Icons.settings, color: akzent),
+                  label: 'Optionen',
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -198,52 +315,78 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Display verbinden')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('Die App spricht nur mit dem Display im Heimnetz. '
-            'Benutzer und Passwort stehen in secrets.yaml (web_benutzer, web_passwort).'),
-        const SizedBox(height: 16),
-        Row(children: [
-          Expanded(
-            child: TextField(
-              controller: _adresse,
-              decoration: const InputDecoration(labelText: 'Adresse', border: OutlineInputBorder()),
+      appBar: AppBar(title: const Text('Display verbinden', style: TextStyle(fontSize: 22))),
+      body: ListView(
+        children: [
+          Karte(
+            titel: 'Verbindung',
+            kinder: [
+              const Text(
+                'Die App spricht nur mit dem Display im Heimnetz. Benutzer und Passwort stehen in '
+                'secrets.yaml (web_benutzer, web_passwort).',
+                style: klein,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _adresse,
+                      style: normal,
+                      decoration: const InputDecoration(labelText: 'Adresse'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton(
+                    onPressed: _sucht ? null : _suchen,
+                    child: _sucht
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Text('Suchen'),
+                  ),
+                ],
+              ),
+              if (_hinweis != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(_hinweis!, style: klein),
+                ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _benutzer,
+                style: normal,
+                decoration: const InputDecoration(labelText: 'Benutzer'),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _passwort,
+                style: normal,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Passwort'),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () {
+                      if (_adresse.text.trim().isEmpty || _passwort.text.isEmpty) return;
+                      Navigator.pop(context, [_adresse.text.trim(), _benutzer.text.trim(), _passwort.text]);
+                    },
+                    child: const Text('Verbinden'),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 8),
-          OutlinedButton.icon(
-            onPressed: _sucht ? null : _suchen,
-            icon: _sucht
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.search),
-            label: const Text('Suchen'),
-          ),
-        ]),
-        if (_hinweis != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_hinweis!)),
-        const SizedBox(height: 16),
-        TextField(
-          controller: _benutzer,
-          decoration: const InputDecoration(labelText: 'Benutzer', border: OutlineInputBorder()),
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: _passwort,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'Passwort', border: OutlineInputBorder()),
-        ),
-        const SizedBox(height: 24),
-        Row(children: [
-          OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
-          const Spacer(),
-          FilledButton(
-            onPressed: () {
-              if (_adresse.text.trim().isEmpty || _passwort.text.isEmpty) return;
-              Navigator.pop(context, [_adresse.text.trim(), _benutzer.text.trim(), _passwort.text]);
-            },
-            child: const Text('Verbinden'),
-          ),
-        ]),
-      ]),
+        ],
+      ),
     );
   }
 }
