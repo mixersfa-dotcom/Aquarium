@@ -23,7 +23,8 @@ Teile:
   Wandhalter    Keil mit 5° Neigung nach unten (Wand oder Schrank), Schiene und
                 Rastbuckel. Nicht drehen; für Neigung nach oben NEIGUNG_WAND = -5.
   Tischstaender 65° zur Tischfläche, gleiche Schiene und Rastbuckel,
-                Vertiefungen für 4 Gummifüße Ø 10 mm.
+                geschwungener Mittelsteg, runde Fußplatte hinter dem Display
+                (von vorn kaum zu sehen), Kabelkerbe, 4 Gummifüße Ø 10 mm.
 
 Schnellaufnahme: Gehäuse von oben auf die Schiene schieben, bis es am Anschlag
 hörbar in zwei Rastbuckel klickt. Es hält durch Nut und Gewicht. Abnehmen:
@@ -77,11 +78,16 @@ RAST_D, RAST_H = 3.0, 0.4        # Buckel (Spiel der Schiene in z ca. 0,5 mm)
 MULDE_D, MULDE_T = 3.6, 0.6
 WANDSCHRAUBE_X, WANDSCHRAUBE_Y = 37.0, 10.0
 WANDSCHRAUBE_D, WANDSCHRAUBE_SENK = 4.5, 9.0
-# Tischständer
+# Tischständer: schmale Schienenplatte, geschwungener Mittelsteg, runde Fußplatte
 NEIGUNG_TISCH = 65.0              # Display zur Tischfläche
-FUSS_T = 4.0
-FUSS_VORN, FUSS_HINTEN = -22.0, 62.0             # entlang der Tischfläche
-WANGE_T = 5.0
+TISCH_PLATTE_B = 56.0             # so breit wie der Steg (trägt Schiene und Rastbuckel)
+STEG_OBEN_Y = 34.0                # Steg endet unter der Plattenoberkante
+STEG_KANTE_R = 4.0
+FUSS_T = 5.0
+FUSS_B, FUSS_R = 96.0, 24.0
+FUSS_VORN, FUSS_HINTEN = -4.0, 72.0              # entlang der Tischfläche, vorn hinter dem Display
+FUSS_KANTE_R = 2.0
+KABEL_X, KABEL_B, KABEL_T = -34.0, 4.5, 12.0     # Kabelkerbe hinten im Fuß (USB-Seite)
 GUMMIFUSS_D, GUMMIFUSS_T = 10.5, 1.0
 
 befehle = []
@@ -196,11 +202,11 @@ zylinder("Gehaeuse", 0, 0, INNEN_HINTEN - 0.5, M3_DURCH, SOCKEL_Z - NUT_T - INNE
 
 
 # ------------------------------------------------ Schiene mit Rastbuckeln
-def schienenplatte(koerper, dicke_unten, dicke_oben):
+def schienenplatte(koerper, dicke_unten, dicke_oben, breite=PLATTE_B):
     """Platte hinter dem Gehäuse mit Schiene, Rastbuckeln und Sicherungsmutter."""
     hoehe = PLATTE_OBEN - PLATTE_UNTEN
     dy = (PLATTE_OBEN + PLATTE_UNTEN) / 2
-    platte(SOCKEL_Z, PLATTE_B, hoehe, 4.0, max(dicke_unten, dicke_oben), "new", koerper, dy=dy, name=koerper)
+    platte(SOCKEL_Z, breite, hoehe, 4.0, max(dicke_unten, dicke_oben), "new", koerper, dy=dy, name=koerper)
     if dicke_oben != dicke_unten:
         # Keil: Rückseite schräg (unten dicke_unten, oben dicke_oben)
         winkel = math.degrees(math.atan((dicke_oben - dicke_unten) / hoehe))
@@ -247,48 +253,72 @@ def u_v(y, z):
 
 
 T_DICKE = PLATTE_MIN
-schienenplatte("Tischstaender", T_DICKE, T_DICKE)
+schienenplatte("Tischstaender", T_DICKE, T_DICKE, breite=TISCH_PLATTE_B)
+ck, sk = math.cos(k), math.sin(k)
+
+
+def y_z(u, v):
+    """Tisch-Achsen (u nach oben, v nach hinten) in Gehäuse-Achsen (y, z)."""
+    return u * ck + v * sk, -u * sk + v * ck
+
+
 # Tischhöhe: tiefster Punkt von Gehäuse und Platte, darunter der Fuß
 tief = min(u_v(y, z)[0] for y, z in [(-AUSSEN_H / 2, 0), (-AUSSEN_H / 2, HINTEN), (PLATTE_UNTEN, SOCKEL_Z),
                                       (PLATTE_UNTEN, SOCKEL_Z + T_DICKE)])
 fuss_oben = tief - 1.0
 tisch = fuss_oben - FUSS_T
 
+# Mittelsteg: vorn an der Rückseite der Platte (2 mm darin), unten auf dem Fuß,
+# hinten eine nach innen geschwungene Kurve
+z_p = SOCKEL_Z + T_DICKE - 2.0
+A = u_v(STEG_OBEN_Y, z_p)
+B = u_v(PLATTE_UNTEN, z_p)
+C = (fuss_oben - 0.5, B[1] + 8.0)
+D = (fuss_oben - 0.5, FUSS_HINTEN - 14.0)
+kurve = []
+for i in range(0, 9):
+    t = i / 8
+    # quadratische Bezier-Kurve von D nach A, Kontrollpunkt unten vorn: hohler Schwung
+    q = (D[0] + 0.18 * (A[0] - D[0]), A[1] + 0.12 * (D[1] - A[1]))
+    u = (1 - t) ** 2 * D[0] + 2 * (1 - t) * t * q[0] + t * t * A[0]
+    v = (1 - t) ** 2 * D[1] + 2 * (1 - t) * t * q[1] + t * t * A[1]
+    kurve.append(y_z(u, v))
+s_steg = skizze(plane="YZ")
+ecken_steg = [y_z(*A), y_z(*B), y_z(*C), y_z(*D)]
+b("sketch.line", points=[list(p) for p in ecken_steg])
+b("sketch.spline.fit_point", points=[list(p) for p in kurve])
+b("sketch.finish")
+b("solid.extrude", sketch=s_steg, distance=TISCH_PLATTE_B, direction="symmetric", operation="new",
+  body_name="Steg")
+# Rückenkante des Stegs runden (Punkt auf der Kurve, je Seite)
+mitte = kurve[4]
+b("solid.fillet", body="Steg", edges=[[TISCH_PLATTE_B / 2, mitte[0], mitte[1]], [-TISCH_PLATTE_B / 2, mitte[0], mitte[1]]],
+  radius=STEG_KANTE_R)
+b("solid.combine", target="Tischstaender", tools=["Steg"], operation="join")
 
-def kasten_tisch(koerper, x0, x1, u0, u1, v0, v1, op, name):
-    """Kasten in Tisch-Achsen: erst achsparallel, dann um x gekippt."""
-    b("solid.box", corner=[x0, u0, v0], length=x1 - x0, width=u1 - u0, height=v1 - v0,
-      operation="new", body_name=name)
-    b("solid.move", bodies=[name], axis=[1, 0, 0], angle=f"{-(90 - NEIGUNG_TISCH)} deg", origin=[0, 0, 0])
-    b("solid.combine", target=koerper, tools=[name], operation=op)
-
-
-hw = PLATTE_B / 2
-kasten_tisch("Tischstaender", -hw, hw, tisch, fuss_oben, FUSS_VORN, FUSS_HINTEN, "join", "Fuss")
-# Seitenwangen: vom Fuß bis zur Plattenoberkante, vorn schräg an der Platte
-oben_u = u_v(PLATTE_OBEN, SOCKEL_Z + T_DICKE)[0]
-for sx in (-1, 1):
-    x0, x1 = (hw - WANGE_T, hw) if sx > 0 else (-hw, -hw + WANGE_T)
-    name = f"Wange{'R' if sx > 0 else 'L'}"
-    b("solid.box", corner=[x0, fuss_oben - 0.5, FUSS_VORN], length=WANGE_T, width=oben_u - fuss_oben + 0.5,
-      height=FUSS_HINTEN - FUSS_VORN, operation="new", body_name=name)
-    b("solid.move", bodies=[name], axis=[1, 0, 0], angle=f"{-(90 - NEIGUNG_TISCH)} deg", origin=[0, 0, 0])
-    # vorn alles vor der Platte weg (die Wange überlappt die Platte 2 mm)
-    b("solid.box", corner=[x0 - 1, -200, -100], length=WANGE_T + 2, width=400, height=100 + SOCKEL_Z + T_DICKE - 2,
-      operation="new", body_name=f"{name}_vorn")
-    b("solid.combine", target=name, tools=[f"{name}_vorn"], operation="cut")
-    # oberhalb der Platte nichts
-    b("solid.box", corner=[x0 - 1, PLATTE_OBEN, -100], length=WANGE_T + 2, width=200, height=300,
-      operation="new", body_name=f"{name}_oben")
-    b("solid.combine", target=name, tools=[f"{name}_oben"], operation="cut")
-    b("solid.combine", target="Tischstaender", tools=[name], operation="join")
+# Fußplatte: abgerundet, vorn hinter dem Display zurückversetzt
+oben = [0.0, ck, -sk]
+hinten = [0.0, sk, ck]
+s_fuss = skizze(plane={"origin": [0.0, tisch * ck, -tisch * sk], "x_dir": [1, 0, 0],
+                       "y_dir": [0.0, -sk, -ck]})              # Skizze: y = -v, Normale nach oben
+b("sketch.rectangle.rounded", p0=[-FUSS_B / 2, -FUSS_HINTEN], p1=[FUSS_B / 2, -FUSS_VORN], radius=FUSS_R)
+b("sketch.finish")
+b("solid.extrude", sketch=s_fuss, distance=FUSS_T, operation="new", body_name="Fuss")
+# obere Kante rund (Punkt vorn in der Mitte der Oberkante)
+fy, fz = y_z(fuss_oben, FUSS_VORN)
+b("solid.fillet", body="Fuss", edges=[[0.0, fy, fz]], radius=FUSS_KANTE_R)
+# Kabelkerbe hinten (USB-Kabel nach hinten führen)
+ky, kz = y_z(tisch - 1, FUSS_HINTEN - KABEL_T)
+b("solid.box", corner=[KABEL_X - KABEL_B / 2, tisch - 1, FUSS_HINTEN - KABEL_T], length=KABEL_B,
+  width=FUSS_T + 2, height=KABEL_T + 5, operation="new", body_name="Kerbe")
+b("solid.move", bodies=["Kerbe"], axis=[1, 0, 0], angle=f"{-(90 - NEIGUNG_TISCH)} deg", origin=[0, 0, 0])
+b("solid.combine", target="Fuss", tools=["Kerbe"], operation="cut")
+b("solid.combine", target="Tischstaender", tools=["Fuss"], operation="join")
 # Vertiefungen für Gummifüße
-for x in (-hw + 8, hw - 8):
-    for v in (FUSS_VORN + 8, FUSS_HINTEN - 8):
-        bx = x
-        by = tisch * OBEN[1] + v * HINTENW[1]
-        bz = tisch * OBEN[2] + v * HINTENW[2]
-        b("solid.cylinder", diameter=GUMMIFUSS_D, height=GUMMIFUSS_T, base=[bx, by, bz], axis=list(OBEN),
+for x in (-FUSS_B / 2 + 14, FUSS_B / 2 - 14):
+    for v in (FUSS_VORN + 12, FUSS_HINTEN - 12):
+        by, bz = y_z(tisch, v)
+        b("solid.cylinder", diameter=GUMMIFUSS_D, height=GUMMIFUSS_T, base=[x, by, bz], axis=oben,
           operation="cut", targets=["Tischstaender"])
 
 hier = Path(__file__).parent

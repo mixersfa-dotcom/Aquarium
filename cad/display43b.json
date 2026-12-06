@@ -1137,11 +1137,11 @@
    "command": "sketch.rectangle.rounded",
    "params": {
     "p0": [
-     -45.0,
+     -28.0,
      -35.0
     ],
     "p1": [
-     45.0,
+     28.0,
      42.0
     ],
     "radius": 4.0
@@ -1264,25 +1264,205 @@
    }
   },
   {
-   "command": "solid.box",
+   "command": "sketch.create",
    "params": {
-    "corner": [
-     -45.0,
-     -57.786209050085105,
-     -22.0
+    "name": "s13",
+    "plane": "YZ"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      34.0,
+      38.39999999999999
+     ],
+     [
+      -35.0,
+      38.39999999999999
+     ],
+     [
+      -37.36223141946718,
+      48.32854995293182
+     ],
+     [
+      -24.688154809831023,
+      75.50819495336489
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      -24.688154809831023,
+      75.50819495336489
+     ],
+     [
+      -22.03164556607038,
+      72.24200321078308
+     ],
+     [
+      -18.038133434461674,
+      68.58371643203306
+     ],
+     [
+      -12.707618415004895,
+      64.53333461711479
+     ],
+     [
+      -6.04010050770005,
+      60.09085776602829
+     ],
+     [
+      1.9644202874528602,
+      55.25628587877356
+     ],
+     [
+      11.305943970453836,
+      50.02961895535061
+     ],
+     [
+      21.984470541302883,
+      44.41085699575942
+     ],
+     [
+      34.0,
+      38.39999999999999
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s13",
+    "distance": 56.0,
+    "direction": "symmetric",
+    "operation": "new",
+    "body_name": "Steg"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Steg",
+    "edges": [
+     [
+      28.0,
+      -6.04010050770005,
+      60.09085776602829
+     ],
+     [
+      -28.0,
+      -6.04010050770005,
+      60.09085776602829
+     ]
     ],
-    "length": 90.0,
-    "width": 4.0,
-    "height": 84.0,
+    "radius": 4.0
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Tischstaender",
+    "tools": [
+     "Steg"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s14",
+    "plane": {
+     "origin": [
+      0.0,
+      -53.27839903245651,
+      24.844125483072343
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0.0,
+      -0.42261826174069944,
+      -0.9063077870366499
+     ]
+    }
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -48.0,
+     -72.0
+    ],
+    "p1": [
+     48.0,
+     4.0
+    ],
+    "radius": 24.0
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s14",
+    "distance": 5.0,
     "operation": "new",
     "body_name": "Fuss"
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Fuss",
+    "edges": [
+     [
+      0.0,
+      -50.437333144236064,
+      19.105803026222244
+     ]
+    ],
+    "radius": 2.0
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -36.25,
+     -59.786209050085105,
+     60.0
+    ],
+    "length": 4.5,
+    "width": 7.0,
+    "height": 17.0,
+    "operation": "new",
+    "body_name": "Kerbe"
+   }
+  },
+  {
    "command": "solid.move",
    "params": {
     "bodies": [
-     "Fuss"
+     "Kerbe"
     ],
     "axis": [
      1,
@@ -1295,6 +1475,16 @@
      0,
      0
     ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Fuss",
+    "tools": [
+     "Kerbe"
+    ],
+    "operation": "cut"
    }
   },
   {
@@ -1308,202 +1498,14 @@
    }
   },
   {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     -45.0,
-     -54.286209050085105,
-     -22.0
-    ],
-    "length": 5.0,
-    "width": 75.27735833130015,
-    "height": 84.0,
-    "operation": "new",
-    "body_name": "WangeL"
-   }
-  },
-  {
-   "command": "solid.move",
-   "params": {
-    "bodies": [
-     "WangeL"
-    ],
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "angle": "-25.0 deg",
-    "origin": [
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     -46.0,
-     -200,
-     -100
-    ],
-    "length": 7.0,
-    "width": 400,
-    "height": 138.4,
-    "operation": "new",
-    "body_name": "WangeL_vorn"
-   }
-  },
-  {
-   "command": "solid.combine",
-   "params": {
-    "target": "WangeL",
-    "tools": [
-     "WangeL_vorn"
-    ],
-    "operation": "cut"
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     -46.0,
-     42.0,
-     -100
-    ],
-    "length": 7.0,
-    "width": 200,
-    "height": 300,
-    "operation": "new",
-    "body_name": "WangeL_oben"
-   }
-  },
-  {
-   "command": "solid.combine",
-   "params": {
-    "target": "WangeL",
-    "tools": [
-     "WangeL_oben"
-    ],
-    "operation": "cut"
-   }
-  },
-  {
-   "command": "solid.combine",
-   "params": {
-    "target": "Tischstaender",
-    "tools": [
-     "WangeL"
-    ],
-    "operation": "join"
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     40.0,
-     -54.286209050085105,
-     -22.0
-    ],
-    "length": 5.0,
-    "width": 75.27735833130015,
-    "height": 84.0,
-    "operation": "new",
-    "body_name": "WangeR"
-   }
-  },
-  {
-   "command": "solid.move",
-   "params": {
-    "bodies": [
-     "WangeR"
-    ],
-    "axis": [
-     1,
-     0,
-     0
-    ],
-    "angle": "-25.0 deg",
-    "origin": [
-     0,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     39.0,
-     -200,
-     -100
-    ],
-    "length": 7.0,
-    "width": 400,
-    "height": 138.4,
-    "operation": "new",
-    "body_name": "WangeR_vorn"
-   }
-  },
-  {
-   "command": "solid.combine",
-   "params": {
-    "target": "WangeR",
-    "tools": [
-     "WangeR_vorn"
-    ],
-    "operation": "cut"
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     39.0,
-     42.0,
-     -100
-    ],
-    "length": 7.0,
-    "width": 200,
-    "height": 300,
-    "operation": "new",
-    "body_name": "WangeR_oben"
-   }
-  },
-  {
-   "command": "solid.combine",
-   "params": {
-    "target": "WangeR",
-    "tools": [
-     "WangeR_oben"
-    ],
-    "operation": "cut"
-   }
-  },
-  {
-   "command": "solid.combine",
-   "params": {
-    "target": "Tischstaender",
-    "tools": [
-     "WangeR"
-    ],
-    "operation": "join"
-   }
-  },
-  {
    "command": "solid.cylinder",
    "params": {
     "diameter": 10.5,
     "height": 1.0,
     "base": [
-     -37.0,
-     -58.28874690978966,
-     11.733198202818542
+     -34.0,
+     -49.89745293853092,
+     32.09458777936554
     ],
     "axis": [
      0.0,
@@ -1522,9 +1524,9 @@
     "diameter": 10.5,
     "height": 1.0,
     "base": [
-     -37.0,
-     -29.550705111422097,
-     73.36212772131074
+     -34.0,
+     -27.921303328014545,
+     79.22259270527134
     ],
     "axis": [
      0.0,
@@ -1543,9 +1545,9 @@
     "diameter": 10.5,
     "height": 1.0,
     "base": [
-     37.0,
-     -58.28874690978966,
-     11.733198202818542
+     34.0,
+     -49.89745293853092,
+     32.09458777936554
     ],
     "axis": [
      0.0,
@@ -1564,9 +1566,9 @@
     "diameter": 10.5,
     "height": 1.0,
     "base": [
-     37.0,
-     -29.550705111422097,
-     73.36212772131074
+     34.0,
+     -27.921303328014545,
+     79.22259270527134
     ],
     "axis": [
      0.0,

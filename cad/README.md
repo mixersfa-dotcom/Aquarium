@@ -22,7 +22,7 @@ eigene STL-Dateien in `stl/`.
 | `stl/display43b-rahmen.stl` | 4.3B: Rahmen vorn, hält das Glas |
 | `stl/display43b-gehaeuse.stl` | 4.3B: Gehäuse hinten mit Schwalbenschwanz-Nut und USB-C-Öffnung |
 | `stl/display43b-wandhalter.stl` | 4.3B: Wandhalter (Wand oder Schrank), 5° Neigung, Schnellaufnahme |
-| `stl/display43b-tischstaender.stl` | 4.3B: Tischständer 65°, Schnellaufnahme |
+| `stl/display43b-tischstaender.stl` | 4.3B: Tischständer 65°, geschwungener Mittelsteg, runde Fußplatte, Schnellaufnahme |
 | `bilder/` | Vorschaubilder |
 
 ## Neu bauen nach Änderungen
@@ -101,7 +101,7 @@ vom Händler, aus Fotos abgeschätzt), Bohrungen in der Lochrasterplatine.
 
 Maße aus der offiziellen Maßzeichnung von Waveshare. Außenmaß 128 × 90 mm,
 28,4 mm tief plus 6 mm Sockel. Bilder: `bilder/display43b-*.png`
-(`-wand`, `-tisch`, `-schnitt`, `-tisch-schnitt`, `-innen`).
+(`-wand`, `-tisch`, `-tisch-hinten`, `-tisch-seite`, `-schnitt`, `-tisch-schnitt`, `-innen`).
 
 Versorgung vorerst nur über USB-C. Die Öffnung sitzt **von vorn gesehen
 rechts** (die Maßzeichnung zeigt die Rückseite, dort ist sie links).
@@ -121,7 +121,8 @@ Einschmelzmutter der Schiene schrauben.
 - Gehäuse: mit dem Sockel aufs Druckbett. Andruckrand (45°-Fase) und
   Nut (60°) drucken ohne Stützen.
 - Wandhalter: mit der schrägen Rückseite (zur Wand) aufs Druckbett.
-- Tischständer: auf der Seite liegend.
+- Tischständer: mit der Fußplatte aufs Druckbett. Platte und Steg lehnen
+  25° nach hinten und drucken ohne Stützen.
 - Rastet es zu fest oder zu locker: `RAST_H` (Höhe der Buckel, 0,4 mm)
   anpassen und neu erzeugen.
 
