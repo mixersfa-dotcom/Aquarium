@@ -132,7 +132,9 @@ Tagesmenge wird nie überschritten.
   Farbverhältnis bleibt. Wie stark, steht unter „Tageslicht“. Ohne
   Wetterdaten läuft der feste Tagesverlauf.
 - **Andere Zeitzone**: Liegt der Wetterort in einer anderen Zeitzone, gilt
-  die gleiche Uhrzeit: Um 10:00 hier kommt das Wetter von 10:00 Uhr dort.
+  die gleiche Uhrzeit: Um 10:00 hier kommt das Wetter von 10:00 Uhr dort,
+  bei einer Zeitverschiebung von +3:00 h das Wetter von 07:00 Uhr dort.
+  Die Dosierung „vor Licht-an“ folgt der verschobenen Licht-an-Zeit.
   Die Lichtsteuerung holt die Werte alle 15 Minuten.
 
 ### Tageslicht
@@ -141,11 +143,12 @@ Am Display: auf der Licht-Seite oben **„Tageslicht“** tippen, Werte
 einstellen und mit „Übernehmen“ an die Lichtsteuerung senden. Die gleichen
 Einstellungen gibt es in der App (Licht → Karte „Tageslicht“) und in Home
 Assistant. Oben steht, was gerade gilt, z. B. „Jetzt: Sonne am Wetterort,
-05:40 bis 18:00“.
+08:42 bis 21:00“.
 
 | Einstellung | Bedeutung |
 |---|---|
-| Tagesverlauf | **Feste Zeiten** oder **Wie am Wetterort**: Sonnenaufgang und -untergang des Wetterorts, zur gleichen Uhrzeit hier (Sonnenaufgang 05:40 in Manaus = Licht-an 05:40 hier) |
+| Tagesverlauf | **Feste Zeiten** oder **Wie am Wetterort**: Sonnenaufgang und -untergang des Wetterorts, zur gleichen Uhrzeit hier plus Zeitverschiebung |
+| Zeitverschiebung | nur bei „Wie am Wetterort“: der ganze Tag des Wetterorts (Sonne und Wetter) kommt so viel später (+) oder früher (−), Tageslänge und Wetterverlauf bleiben. Start +3:00 h: Sonnenaufgang 05:42 in Manaus = Licht-an 08:42 hier, Untergang 18:00 = Licht-aus 21:00. 15-Minuten-Schritte, −12 bis +12 h |
 | Licht-an / Licht-aus (fest) | Beginn des Sonnenaufgangs und Ende des Sonnenuntergangs, in 30-Minuten-Schritten. Bei „Wie am Wetterort“ grau: Sie gelten dann nur, wenn keine Wetterdaten da sind |
 | Dauer Auf- und Untergang | so lange dauert das Hell- und Dunkelwerden |
 | Wolken dimmen um bis zu | bei voller Bewölkung so viel dunkler (Start 60 %: es bleiben 40 %, bei halber Bewölkung 70 %) |

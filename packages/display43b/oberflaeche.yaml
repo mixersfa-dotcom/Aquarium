@@ -1575,22 +1575,23 @@ lvgl:
               - label: { text: "Übernehmen", align: center }
 
     # ---------------------------------------------------------- Tageslicht
-    # Tagesverlauf (feste Zeiten oder Sonne am Wetterort), feste Zeiten,
-    # Dauer von Auf- und Untergang und Wolkendimmung. Gesendet mit "Übernehmen".
+    # Tagesverlauf (feste Zeiten oder Sonne am Wetterort), Zeitverschiebung,
+    # feste Zeiten, Dauer von Auf- und Untergang und Wolkendimmung.
+    # Gesendet mit "Übernehmen".
     - id: seite_tageslicht
       styles: st_seite
       scrollable: false
       on_load:
         - script.execute: nav_aktualisieren
       widgets:
-        - label: { id: lbl_tl_jetzt, text: "", text_color: 0x8BA1B0, x: 24, y: 60, width: 760, height: 22, long_mode: dot }
-        - label: { text: "Tagesverlauf", x: 24, y: 108 }
+        - label: { id: lbl_tl_jetzt, text: "", text_color: 0x8BA1B0, x: 24, y: 58, width: 760, height: 22, long_mode: dot }
+        - label: { text: "Tagesverlauf", x: 24, y: 104 }
         - dropdown:
             id: dd_tl_verlauf
             x: 260
-            y: 94
+            y: 90
             width: 340
-            height: 48
+            height: 46
             options: ["Feste Zeiten", "Wie am Wetterort"]
             dropdown_list:
               text_font: f18
@@ -1598,16 +1599,34 @@ lvgl:
               text_color: 0xE8F0F4
             on_value:
               - lambda: |-
-                  bedienung::tl_feste_stil(x == 1, id(lbl_tl_an_t), id(lbl_tl_aus_t), id(lbl_tl_an), id(lbl_tl_aus),
-                                           id(sl_tl_an), id(sl_tl_aus));
-        - label: { id: lbl_tl_an_t, text: "Licht-an (fest)", x: 24, y: 160 }
+                  bedienung::tl_stil(x == 1, id(lbl_tl_vs_t), id(lbl_tl_an_t), id(lbl_tl_aus_t), id(lbl_tl_vs),
+                                     id(lbl_tl_an), id(lbl_tl_aus), id(sl_tl_vs), id(sl_tl_an), id(sl_tl_aus));
+        - label: { id: lbl_tl_vs_t, text: "Zeitverschiebung", x: 24, y: 150 }
+        - slider:
+            id: sl_tl_vs
+            x: 260
+            y: 156
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: -48
+            max_value: 48
+            value: 12
+            on_value:
+              - lambda: |-
+                  char t[16];
+                  const int m = (int) x * 15;
+                  snprintf(t, sizeof(t), "%s%d:%02d h", m < 0 ? "-" : "+", abs(m) / 60, abs(m) % 60);
+                  bedienung::setze_text(id(lbl_tl_vs), t);
+        - label: { id: lbl_tl_vs, text: "", text_font: f22, x: 660, y: 144 }
+        - label: { id: lbl_tl_an_t, text: "Licht-an (fest)", x: 24, y: 196 }
         - slider:
             id: sl_tl_an
             x: 260
-            y: 166
+            y: 202
             width: 380
             height: 14
-            ext_click_area: 20
+            ext_click_area: 16
             min_value: 0
             max_value: 47
             value: 22
@@ -1616,15 +1635,15 @@ lvgl:
                   char t[8];
                   snprintf(t, sizeof(t), "%02d:%02d", (int) x / 2, ((int) x % 2) * 30);
                   bedienung::setze_text(id(lbl_tl_an), t);
-        - label: { id: lbl_tl_an, text: "", text_font: f22, x: 660, y: 154 }
-        - label: { id: lbl_tl_aus_t, text: "Licht-aus (fest)", x: 24, y: 212 }
+        - label: { id: lbl_tl_an, text: "", text_font: f22, x: 660, y: 190 }
+        - label: { id: lbl_tl_aus_t, text: "Licht-aus (fest)", x: 24, y: 242 }
         - slider:
             id: sl_tl_aus
             x: 260
-            y: 218
+            y: 248
             width: 380
             height: 14
-            ext_click_area: 20
+            ext_click_area: 16
             min_value: 0
             max_value: 47
             value: 40
@@ -1633,15 +1652,15 @@ lvgl:
                   char t[8];
                   snprintf(t, sizeof(t), "%02d:%02d", (int) x / 2, ((int) x % 2) * 30);
                   bedienung::setze_text(id(lbl_tl_aus), t);
-        - label: { id: lbl_tl_aus, text: "", text_font: f22, x: 660, y: 206 }
-        - label: { text: "Auf-/Untergang", x: 24, y: 264 }
+        - label: { id: lbl_tl_aus, text: "", text_font: f22, x: 660, y: 236 }
+        - label: { text: "Auf-/Untergang", x: 24, y: 288 }
         - slider:
             id: sl_tl_rampe
             x: 260
-            y: 270
+            y: 294
             width: 380
             height: 14
-            ext_click_area: 20
+            ext_click_area: 16
             min_value: 0
             max_value: 48
             value: 12
@@ -1650,15 +1669,15 @@ lvgl:
                   char t[12];
                   snprintf(t, sizeof(t), "%d min", (int) x * 5);
                   bedienung::setze_text(id(lbl_tl_rampe), t);
-        - label: { id: lbl_tl_rampe, text: "", text_font: f22, x: 660, y: 258 }
-        - label: { text: "Wolken dimmen um", x: 24, y: 316 }
+        - label: { id: lbl_tl_rampe, text: "", text_font: f22, x: 660, y: 282 }
+        - label: { text: "Wolken dimmen um", x: 24, y: 334 }
         - slider:
             id: sl_tl_dimm
             x: 260
-            y: 322
+            y: 340
             width: 380
             height: 14
-            ext_click_area: 20
+            ext_click_area: 16
             min_value: 0
             max_value: 18
             value: 12
@@ -1669,11 +1688,11 @@ lvgl:
                   bedienung::setze_text(id(lbl_tl_dimm), t);
                   snprintf(t, sizeof(t), "bei voller Bewölkung bleiben %d %%", 100 - (int) x * 5);
                   bedienung::setze_text(id(lbl_tl_rest), t);
-        - label: { id: lbl_tl_dimm, text: "", text_font: f22, x: 660, y: 310 }
-        - label: { id: lbl_tl_rest, text: "", text_color: 0x8BA1B0, x: 260, y: 348 }
+        - label: { id: lbl_tl_dimm, text: "", text_font: f22, x: 660, y: 328 }
+        - label: { id: lbl_tl_rest, text: "", text_color: 0x8BA1B0, x: 260, y: 362 }
         - button:
             x: 16
-            y: 396
+            y: 408
             width: 240
             height: 52
             on_click:
@@ -1682,7 +1701,7 @@ lvgl:
               - label: { text: "Abbrechen", align: center }
         - button:
             x: 544
-            y: 396
+            y: 408
             width: 240
             height: 52
             styles: st_taste_ok
@@ -1694,6 +1713,7 @@ lvgl:
                   aus: !lambda return lv_slider_get_value(id(sl_tl_aus)) * 30;
                   rampe: !lambda return lv_slider_get_value(id(sl_tl_rampe)) * 5;
                   dimm: !lambda return lv_slider_get_value(id(sl_tl_dimm)) * 5;
+                  versatz: !lambda return lv_slider_get_value(id(sl_tl_vs)) * 15;
               - lvgl.page.show: seite_licht
             widgets:
               - label: { text: "Übernehmen", align: center }
@@ -2333,6 +2353,8 @@ script:
           const bool lv = id(licht_verbunden).state;
           auto wert = [&](float v, float ersatz) { return (lv && !std::isnan(v)) ? v : ersatz; };
           id(dd_tl_verlauf)->set_selected_index((size_t) (wert(id(lp_tl_verlauf).state, 1) > 0.5f ? 1 : 0), LV_ANIM_OFF);
+          lv_slider_set_value(id(sl_tl_vs), (int32_t) lroundf(wert(id(lp_tl_versatz).state, 180) / 15.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_tl_vs), LV_EVENT_VALUE_CHANGED, nullptr);
           lv_slider_set_value(id(sl_tl_an), (int32_t) lroundf(wert(id(lp_tl_an).state, 660) / 30.0f), LV_ANIM_OFF);
           lv_obj_send_event(id(sl_tl_an), LV_EVENT_VALUE_CHANGED, nullptr);
           lv_slider_set_value(id(sl_tl_aus), (int32_t) lroundf(wert(id(lp_tl_aus).state, 1200) / 30.0f), LV_ANIM_OFF);
@@ -2344,8 +2366,8 @@ script:
           char t[96];
           tageslicht_jetzt(t, sizeof(t), lv, id(lp_tl_verlauf).state, id(lp_tl_sonne).state, id(lp_an).state, id(lp_aus).state);
           setze_text(id(lbl_tl_jetzt), t);
-          tl_feste_stil(id(dd_tl_verlauf)->get_selected_index() == 1, id(lbl_tl_an_t), id(lbl_tl_aus_t), id(lbl_tl_an),
-                        id(lbl_tl_aus), id(sl_tl_an), id(sl_tl_aus));
+          tl_stil(id(dd_tl_verlauf)->get_selected_index() == 1, id(lbl_tl_vs_t), id(lbl_tl_an_t), id(lbl_tl_aus_t),
+                  id(lbl_tl_vs), id(lbl_tl_an), id(lbl_tl_aus), id(sl_tl_vs), id(sl_tl_an), id(sl_tl_aus));
       - lvgl.page.show: seite_tageslicht
 
   - id: mond_oeffnen

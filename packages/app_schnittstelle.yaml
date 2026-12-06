@@ -273,6 +273,18 @@ number:
     mode: box
     disabled_by_default: true
     entity_category: config
+  - platform: template
+    id: app_tl_versatz
+    name: "App Zeitverschiebung"
+    unit_of_measurement: "min"
+    min_value: -720
+    max_value: 720
+    step: 15
+    initial_value: 180
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
 
 button:
   # Süßwasser: Wassermenge, Empfehlung pro Bezugsmenge, Gaben, Zeitfenster.
@@ -398,6 +410,7 @@ button:
           aus: !lambda return (int) lroundf(id(app_tl_aus).state);
           rampe: !lambda return (int) lroundf(id(app_tl_rampe).state);
           dimm: !lambda return (int) lroundf(id(app_tl_dimm).state);
+          versatz: !lambda return (int) lroundf(id(app_tl_versatz).state);
 
 text_sensor:
   # Alles, was die App von der Pumpe anzeigt, als JSON. Jede Sekunde neu
@@ -498,6 +511,7 @@ text_sensor:
       zahl("fest_aus", id(lp_tl_aus).state);
       zahl("dimm", id(lp_tl_dimm).state);
       zahl("sonne", id(lp_tl_sonne).state);
+      zahl("versatz", id(lp_tl_versatz).state);
       sensor::Sensor *stufe[11] = {id(lp_stufe_k1), id(lp_stufe_k2), id(lp_stufe_k3), id(lp_stufe_k4), id(lp_stufe_k5), id(lp_stufe_k6),
                                    id(lp_stufe_k7), id(lp_stufe_k8), id(lp_stufe_k9), id(lp_stufe_k10), id(lp_stufe_k11)};
       sensor::Sensor *maxi[11] = {id(lp_max_k1), id(lp_max_k2), id(lp_max_k3), id(lp_max_k4), id(lp_max_k5), id(lp_max_k6),

@@ -1,5 +1,5 @@
 // Tageslicht wie am Display: Tagesverlauf (feste Zeiten oder Sonne am
-// Wetterort), feste Zeiten, Dauer von Auf- und Untergang, Wolkendimmung.
+// Wetterort), Zeitverschiebung, feste Zeiten, Dauer von Auf- und Untergang, Wolkendimmung.
 // Gesendet wird erst mit „Übernehmen“ (Display → Lichtsteuerung).
 
 import 'package:flutter/material.dart';
@@ -56,13 +56,14 @@ class TageslichtSeite extends StatefulWidget {
 
 class _TageslichtSeiteState extends State<TageslichtSeite> {
   late int verlauf; // 0 = feste Zeiten, 1 = wie am Wetterort
-  late double an, aus, rampe, dimm; // Minuten bzw. Prozent
+  late double versatz, an, aus, rampe, dimm; // Minuten bzw. Prozent
 
   @override
   void initState() {
     super.initState();
     final l = widget.v.licht;
     verlauf = (zahl(l['verlauf']) ?? 1) > 0.5 ? 1 : 0;
+    versatz = ((zahl(l['versatz']) ?? 180) / 15).round().clamp(-48, 48) * 15.0;
     an = ((zahl(l['fest_an']) ?? 660) / 30).round().clamp(0, 47) * 30.0;
     aus = ((zahl(l['fest_aus']) ?? 1200) / 30).round().clamp(0, 47) * 30.0;
     rampe = ((zahl(l['rampe']) ?? 60) / 5).round().clamp(0, 48) * 5.0;
@@ -77,6 +78,7 @@ class _TageslichtSeiteState extends State<TageslichtSeite> {
       await v.zahlSetzen('App Licht-aus', aus.round());
       await v.zahlSetzen('App Dauer Auf- und Untergang', rampe.round());
       await v.zahlSetzen('App Wolken dimmen', dimm.round());
+      await v.zahlSetzen('App Zeitverschiebung', versatz.round());
       await v.taste('App Tageslicht senden');
     }, erfolg: 'Tageslicht an die Lichtsteuerung gesendet');
     if (ok && mounted) Navigator.pop(context);
@@ -84,7 +86,7 @@ class _TageslichtSeiteState extends State<TageslichtSeite> {
 
   /// blass = Wert gilt gerade nicht (graue Schrift und Regler), bleibt aber einstellbar.
   Widget _regler(String titel, String wert, double w, double max, int teile, ValueChanged<double> neu,
-      {String? hinweis, bool blass = false}) {
+      {String? hinweis, bool blass = false, double min = 0}) {
     return Karte(
       titel: titel,
       rechts: Text(wert, style: TextStyle(fontSize: 22, color: blass ? grau : textFarbe)),
@@ -95,12 +97,15 @@ class _TageslichtSeiteState extends State<TageslichtSeite> {
             inactiveTrackColor: linie,
             thumbColor: blass ? grau : textFarbe,
           ),
-          child: Slider(value: w, min: 0, max: max, divisions: teile, onChanged: (x) => setState(() => neu(x))),
+          child: Slider(value: w, min: min, max: max, divisions: teile, onChanged: (x) => setState(() => neu(x))),
         ),
         if (hinweis != null) Text(hinweis, style: klein),
       ],
     );
   }
+
+  static String _versatzText(int m) =>
+      '${m < 0 ? '-' : '+'}${m.abs() ~/ 60}:${(m.abs() % 60).toString().padLeft(2, '0')} h';
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +142,14 @@ class _TageslichtSeiteState extends State<TageslichtSeite> {
             ),
           ],
         ),
+        // Zeitverschiebung gilt nur bei „Wie am Wetterort“: der ganze Tag (Sonne und
+        // Wetter) kommt so viel später oder früher, die Dauer bleibt.
+        _regler('Zeitverschiebung', _versatzText(versatz.round()), versatz, 720, 96, (x) => versatz = x,
+            min: -720,
+            blass: fest,
+            hinweis: fest
+                ? 'Gilt nur bei „Wie am Wetterort“.'
+                : 'Der Tag am Wetterort kommt so viel später, Dauer und Wetter bleiben.'),
         // Bei „Wie am Wetterort“ gelten die festen Zeiten nur ohne Wetterdaten.
         _regler(fest ? 'Licht-an (fest)' : 'Licht-an (ohne Wetterdaten)', uhr(an.round()), an, 1410, 47, (x) => an = x,
             blass: !fest, hinweis: fest ? null : 'Gilt nur, wenn keine Wetterdaten da sind.'),

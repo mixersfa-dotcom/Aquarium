@@ -131,6 +131,7 @@ script:
           id(lp_tl_aus).publish_state(1200.0f);
           id(lp_tl_dimm).publish_state(60.0f);
           id(lp_tl_sonne).publish_state(1.0f);
+          id(lp_tl_versatz).publish_state(180.0f);
           id(wetter_ort).make_call().set_value("Recife").perform();
           id(lp_wetter).publish_state(true);
           id(lp_zeit).publish_state(true);

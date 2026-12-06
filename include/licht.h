@@ -148,6 +148,23 @@ inline int iso_viertel(const char *s, const char *datum) {
   return (h * 60 + mi) / 15;
 }
 
+// "2026-12-05T10:15" -> Minute relativ zu 0:00 des Tages "heute" (gestern
+// negativ, morgen ab 1440). INT32_MIN bei Fehler oder anderem Tag.
+inline int iso_minute_rel(const char *s, const char *gestern, const char *heute, const char *morgen) {
+  if (s == nullptr || strlen(s) < 16 || s[10] != 'T') return INT32_MIN;
+  int tag;
+  if (strncmp(s, heute, 10) == 0) tag = 0;
+  else if (strncmp(s, gestern, 10) == 0) tag = -1;
+  else if (strncmp(s, morgen, 10) == 0) tag = 1;
+  else return INT32_MIN;
+  const int h = atoi(s + 11), mi = atoi(s + 14);
+  if (h < 0 || h > 23 || mi < 0 || mi > 59) return INT32_MIN;
+  return tag * 1440 + h * 60 + mi;
+}
+
+// Minute auf 0..1439 bringen.
+inline int minute_wrap(int m) { return ((m % 1440) + 1440) % 1440; }
+
 // Weicher Übergang 0..1 (Kosinus), damit Auf- und Untergang nicht ruckeln.
 inline float weich(float x) {
   if (x <= 0.0f) return 0.0f;

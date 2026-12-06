@@ -155,6 +155,9 @@ globals:
     type: float
     restore_value: true
     initial_value: "-1"
+  - id: sonne_aktiv_g        # true = gerade gelten die (verschobenen) Sonnenzeiten
+    type: bool
+    initial_value: "false"
   - id: tl_gesehen           # zuletzt gesehener Tageslicht-Zähler vom Display
     type: float
     restore_value: true
@@ -208,6 +211,24 @@ number:
     restore_value: true
     mode: box
     entity_category: config
+  # Zeitverschiebung bei "Wie am Wetterort": der ganze Tag des Wetterorts
+  # (Sonne und Wetter) kommt so viel später (+) oder früher (-). Dauer bleibt.
+  # Beispiel +180: Sonnenaufgang 05:42 dort = Licht-an 08:42 hier.
+  - platform: template
+    id: verschiebung
+    name: "Zeitverschiebung Wetterort"
+    icon: mdi:clock-fast
+    unit_of_measurement: min
+    min_value: -720
+    max_value: 720
+    step: 15
+    initial_value: 180
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+    on_value:
+      - script.execute: wetter_holen
   # Mondlicht bei Vollmond (Modus "nach Mondphase"). Bei Neumond 0.
   - platform: template
     id: mond_max
@@ -321,6 +342,8 @@ select:
     optimistic: true
     restore_value: true
     entity_category: config
+    on_value:
+      - script.execute: wetter_holen
 
 switch:
   # Mondkanal tagsüber im normalen Tagesverlauf mitlaufen lassen (mit seinem
@@ -408,8 +431,14 @@ script:
                               // Ohne gültige Uhrzeit hier ist unklar, welcher Tag gilt.
                               auto hier = id(ntp_zeit).now();
                               if (!licht::zeit_gueltig(hier)) { ESP_LOGW("wetter", "Keine gültige Uhrzeit, Wetter nicht übernommen"); return; }
-                              char datum[11];
+                              char datum[11], gestern[11], morgen[11];
                               licht::datum_text(hier, datum);
+                              licht::datum_text(ESPTime::from_epoch_local(hier.timestamp - 86400), gestern);
+                              licht::datum_text(ESPTime::from_epoch_local(hier.timestamp + 86400), morgen);
+                              // Zeitverschiebung (nur bei "Wie am Wetterort"): Wetter von dort um
+                              // (Uhrzeit hier minus Verschiebung), dafür auch gestern und morgen.
+                              const int vs = (id(verlauf).active_index() == 1 && !std::isnan(id(verschiebung).state))
+                                             ? (int) id(verschiebung).state : 0;
                               int anzahl = 0, auf = -1, unter = -1, versatz_s = 0;
                               std::string zone;
                               const bool ok = json::parse_json(body, [&](JsonObject root) -> bool {
@@ -418,8 +447,11 @@ script:
                                 if (zeit.isNull() || wolken.isNull()) return false;
                                 licht::aufzeichnung_leeren();
                                 for (size_t i = 0; i < zeit.size(); i++) {
-                                  const int v = licht::iso_viertel(zeit[i] | "", datum);
-                                  if (v < 0 || !wolken[i].is<float>()) continue;
+                                  const int m = licht::iso_minute_rel(zeit[i] | "", gestern, datum, morgen);
+                                  if (m == INT32_MIN || !wolken[i].is<float>()) continue;
+                                  const int hier_m = m + vs;
+                                  if (hier_m < 0 || hier_m >= 1440) continue;
+                                  const int v = hier_m / 15;
                                   licht::wolken15[v] = wolken[i].as<float>();
                                   licht::code15[v] = (int8_t) (code[i] | -1);
                                   anzahl++;
@@ -450,9 +482,9 @@ script:
                               if (hier_versatz < -720) hier_versatz += 1440;
                               licht::versatz_min = versatz_s / 60 - hier_versatz;
                               const float w = licht::wolken_zeitversetzt(hier);
-                              ESP_LOGI("wetter", "Aufgezeichnet: %d Viertelstunden für %s (%s, %+.1f h zu hier). "
+                              ESP_LOGI("wetter", "Aufgezeichnet: %d Viertelstunden für %s (%s, %+.1f h zu hier, verschoben %+d min). "
                                        "Jetzt %.0f %% Bewölkung (Wert von %02d:%02d Ortszeit dort), Sonne %02d:%02d bis %02d:%02d",
-                                       anzahl, datum, zone.c_str(), licht::versatz_min / 60.0f, w, hier.hour, hier.minute,
+                                       anzahl, datum, zone.c_str(), licht::versatz_min / 60.0f, vs, w, hier.hour, hier.minute,
                                        auf / 60, auf % 60, unter / 60, unter % 60);
                       on_error:
                         then:
@@ -506,10 +538,15 @@ interval:
           } else {
             int an = id(licht_an).hour * 60 + id(licht_an).minute;
             int ende = id(licht_aus).hour * 60 + id(licht_aus).minute;
+            bool sonne = false;
             if (id(verlauf).active_index() == 1 && wetter_ok && id(sonne_auf_g) >= 0 && id(sonne_unter_g) >= 0) {
-              an = id(sonne_auf_g);
-              ende = id(sonne_unter_g);
+              // Sonnenzeiten des Wetterorts, um die Zeitverschiebung versetzt (Dauer bleibt)
+              const int vs = std::isnan(id(verschiebung).state) ? 0 : (int) id(verschiebung).state;
+              an = minute_wrap(id(sonne_auf_g) + vs);
+              ende = minute_wrap(id(sonne_unter_g) + vs);
+              sonne = true;
             }
+            id(sonne_aktiv_g) = sonne;
             id(an_wirksam_g) = an;
             id(aus_wirksam_g) = ende;
             const float jetzt = t.hour * 60.0f + t.minute + t.second / 60.0f;
@@ -635,6 +672,7 @@ packet_transport:
       - tl_aus_s
       - tl_dimm_s
       - tl_sonne_s
+      - tl_versatz_s
     binary_sensors:
       - wetter_aktuell
       - zeit_ok
@@ -804,8 +842,12 @@ sensor:
     internal: true
     update_interval: 10s
     lambda: |-
-      return (id(verlauf).active_index() == 1 && id(sonne_auf_g) >= 0 && id(sonne_unter_g) >= 0 &&
-              id(an_wirksam_g) == id(sonne_auf_g)) ? 1.0f : 0.0f;
+      return id(sonne_aktiv_g) ? 1.0f : 0.0f;
+  - platform: template
+    id: tl_versatz_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(verschiebung).state;
 
   # Vom Display: Tageslicht-Einstellungen. Übernommen erst, wenn der Zähler
   # steigt (wie beim Mond). Jeder Wert wird begrenzt.
@@ -835,6 +877,11 @@ sensor:
     remote_id: tl_dimm
     internal: true
   - platform: packet_transport
+    id: d_tl_versatz
+    provider: aquarium-display
+    remote_id: tl_versatz
+    internal: true
+  - platform: packet_transport
     id: d_tl_zaehler
     provider: aquarium-display
     remote_id: tl_zaehler
@@ -846,8 +893,8 @@ sensor:
           if (x <= id(tl_gesehen)) return;
           id(tl_gesehen) = x;
           const float ve = id(d_tl_verlauf).state, an = id(d_tl_an).state, au = id(d_tl_aus).state,
-                      ra = id(d_tl_rampe).state, di = id(d_tl_dimm).state;
-          if (std::isnan(ve) || std::isnan(an) || std::isnan(au) || std::isnan(ra) || std::isnan(di)) {
+                      ra = id(d_tl_rampe).state, di = id(d_tl_dimm).state, vs = id(d_tl_versatz).state;
+          if (std::isnan(ve) || std::isnan(an) || std::isnan(au) || std::isnan(ra) || std::isnan(di) || std::isnan(vs)) {
             ESP_LOGW("licht", "Tageslicht-Einstellung vom Display unvollständig, nicht übernommen");
             return;
           }
@@ -861,8 +908,10 @@ sensor:
           ce.set_hour(e / 60); ce.set_minute(e % 60); ce.set_second(0); ce.perform();
           id(rampe).make_call().set_value(std::min(std::max(roundf(ra / 5.0f) * 5.0f, 0.0f), 240.0f)).perform();
           id(wolken_dimmung).make_call().set_value(std::min(std::max(roundf(di / 5.0f) * 5.0f, 0.0f), 90.0f)).perform();
-          ESP_LOGI("licht", "Vom Display: Tagesverlauf %s, fest %02d:%02d bis %02d:%02d, Dauer %.0f min, Wolken bis %.0f %%",
-                   vi ? "wie am Wetterort" : "feste Zeiten", a / 60, a % 60, e / 60, e % 60, ra, di);
+          const float vsg = std::min(std::max(roundf(vs / 15.0f) * 15.0f, -720.0f), 720.0f);
+          if (vsg != id(verschiebung).state) id(verschiebung).make_call().set_value(vsg).perform();
+          ESP_LOGI("licht", "Vom Display: Tagesverlauf %s, fest %02d:%02d bis %02d:%02d, Dauer %.0f min, Wolken bis %.0f %%, "
+                   "verschoben %+.0f min", vi ? "wie am Wetterort" : "feste Zeiten", a / 60, a % 60, e / 60, e % 60, ra, di, vsg);
   # Wirksame Zeiten des Tagesverlaufs, für die Kurve auf dem Display.
   - platform: template
     id: an_min

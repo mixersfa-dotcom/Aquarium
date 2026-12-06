@@ -1005,16 +1005,23 @@ inline void tageslicht_jetzt(char *t, size_t n, bool verbunden, float verlauf, f
     snprintf(t, n, "Jetzt: feste Zeiten");
 }
 
-// Feste Zeiten auf der Seite Tageslicht: Bei "Wie am Wetterort" gelten sie nur
-// ohne Wetterdaten, darum grau (Titel, Wert, Regler), aber weiter einstellbar.
-inline void tl_feste_stil(bool blass, lv_obj_t *titel_an, lv_obj_t *titel_aus, lv_obj_t *wert_an, lv_obj_t *wert_aus,
-                          lv_obj_t *regler_an, lv_obj_t *regler_aus) {
+// Seite Tageslicht: Bei "Wie am Wetterort" gelten die festen Zeiten nur ohne
+// Wetterdaten, bei "Feste Zeiten" gilt die Zeitverschiebung nicht. Was gerade
+// nicht gilt, ist grau (Titel, Wert, Regler), bleibt aber einstellbar.
+inline void tl_zeile_stil(bool blass, lv_obj_t *titel, lv_obj_t *wert, lv_obj_t *regler) {
   const lv_color_t tf = lv_color_hex(blass ? 0x8BA1B0 : 0xE8F0F4);
-  setze_text(titel_an, blass ? "Licht-an (ohne Wetter)" : "Licht-an (fest)");
-  setze_text(titel_aus, blass ? "Licht-aus (ohne Wetter)" : "Licht-aus (fest)");
-  for (lv_obj_t *o : {titel_an, titel_aus, wert_an, wert_aus}) lv_obj_set_style_text_color(o, tf, 0);
-  const lv_color_t rf = lv_color_hex(blass ? 0x46606E : 0x22C3B0);
-  for (lv_obj_t *o : {regler_an, regler_aus}) lv_obj_set_style_bg_color(o, rf, LV_PART_INDICATOR);
+  lv_obj_set_style_text_color(titel, tf, 0);
+  lv_obj_set_style_text_color(wert, tf, 0);
+  lv_obj_set_style_bg_color(regler, lv_color_hex(blass ? 0x46606E : 0x22C3B0), LV_PART_INDICATOR);
+}
+inline void tl_stil(bool wetterort, lv_obj_t *titel_vs, lv_obj_t *titel_an, lv_obj_t *titel_aus, lv_obj_t *wert_vs,
+                    lv_obj_t *wert_an, lv_obj_t *wert_aus, lv_obj_t *regler_vs, lv_obj_t *regler_an,
+                    lv_obj_t *regler_aus) {
+  setze_text(titel_an, wetterort ? "Licht-an (ohne Wetter)" : "Licht-an (fest)");
+  setze_text(titel_aus, wetterort ? "Licht-aus (ohne Wetter)" : "Licht-aus (fest)");
+  tl_zeile_stil(!wetterort, titel_vs, wert_vs, regler_vs);
+  tl_zeile_stil(wetterort, titel_an, wert_an, regler_an);
+  tl_zeile_stil(wetterort, titel_aus, wert_aus, regler_aus);
 }
 
 }  // namespace bedienung

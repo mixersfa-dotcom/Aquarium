@@ -685,6 +685,7 @@ packet_transport:
       - tl_aus
       - tl_rampe
       - tl_dimm
+      - tl_versatz
       - tl_zaehler
 
 sensor:
@@ -2255,10 +2256,11 @@ touchscreen:
             if (unten == 1) {
               id(anzeige).show_page(id(seite_licht));
             } else if (unten == 3) {
-              id(tageslicht_senden).execute(tl_verlauf_w, tl_an_halb * 30, tl_aus_halb * 30, tl_rampe_5 * 5, tl_dimm_5 * 5);
+              id(tageslicht_senden).execute(tl_verlauf_w, tl_an_halb * 30, tl_aus_halb * 30, tl_rampe_5 * 5, tl_dimm_5 * 5,
+                                            tl_versatz_q * 15);
               id(anzeige).show_page(id(seite_licht));
             } else {
-              const int z = mond_zeile(y);
+              const int z = tl_zeile(y);
               const int r = plusminus_richtung(x);
               if (z >= 0 && r != 0) tageslicht_schritt(z, r);
             }
@@ -2438,7 +2440,8 @@ touchscreen:
               const int reiter = licht_reiter_treffer(x, y);
               if (reiter == 2) {
                 const bool lv = id(licht_verbunden).state;
-                tageslicht_start(lv ? id(lp_tl_verlauf).state : NAN, lv ? id(lp_tl_an).state : NAN,
+                tageslicht_start(lv ? id(lp_tl_verlauf).state : NAN, lv ? id(lp_tl_versatz).state : NAN,
+                                 lv ? id(lp_tl_an).state : NAN,
                                  lv ? id(lp_tl_aus).state : NAN, lv ? id(lp_rampe).state : NAN,
                                  lv ? id(lp_tl_dimm).state : NAN);
                 id(anzeige).show_page(id(seite_tageslicht));

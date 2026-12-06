@@ -33,6 +33,7 @@
           id(lp_tl_aus).publish_state(1200.0f);
           id(lp_tl_dimm).publish_state(60.0f);
           id(lp_tl_sonne).publish_state(1.0f);
+          id(lp_tl_versatz).publish_state(180.0f);
           // Beispiel für den echten Lichtverlauf (Tageskurve mit wechselnden Wolken)
           for (int i = 0; i < 288; i++) {
             const float w = licht::tageskurve(i * 5.0f + 2.5f, 660, 1200, 90.0f);
@@ -75,7 +76,7 @@
       - logger.log: { format: "SEITE rueckfrage", level: WARN }
       - delay: 1s
       - lambda: |-
-          aquarium_ui::tageslicht_start(1, 660, 1200, 60, 60);
+          aquarium_ui::tageslicht_start(1, 180, 660, 1200, 60, 60);
           id(anzeige).show_page(id(seite_tageslicht));
           id(anzeige).update();
       - delay: 1500ms

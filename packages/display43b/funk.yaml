@@ -66,6 +66,7 @@ packet_transport:
       - tl_aus
       - tl_rampe
       - tl_dimm
+      - tl_versatz
       - tl_zaehler
 
 http_request:
