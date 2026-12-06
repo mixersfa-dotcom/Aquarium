@@ -27,7 +27,7 @@ Voraussetzung: Visual Studio 2022 mit „Desktopentwicklung mit C++“ und der
 Windows-Entwicklermodus (Einstellungen > Für Entwickler).
 
 ```powershell
-$env:Path = "$HOME\devlutterin;$env:Path"
+$env:Path = "$HOME\dev\flutter\bin;$env:Path"
 flutter build windows --release
 Copy-Item build\windows\x64\runner\Release\* "$env:LOCALAPPDATA\Lumidos" -Recurse -Force
 ```
