@@ -29,9 +29,9 @@ Windows-Entwicklermodus (Einstellungen > Für Entwickler).
 ```powershell
 $env:Path = "$HOME\dev\flutter\bin;$env:Path"
 flutter build windows --release
-Copy-Item build\windows\x64\runner\Release\* "$env:LOCALAPPDATA\Lumidos" -Recurse -Force
+Copy-Item build\windows\x64\runner\Release\* "$env:USERPROFILE\Apps\Lumidos" -Recurse -Force
 ```
 
-Gestartet wird `Lumidos.exe` aus `%LOCALAPPDATA%\Lumidos` (Verknüpfung auf dem
+Gestartet wird `Lumidos.exe` aus `%USERPROFILE%\Apps\Lumidos` (Verknüpfung auf dem
 Desktop). Das Programm braucht die Dateien daneben (`data`, DLLs), nur die EXE
 allein läuft nicht. Das Passwort liegt verschlüsselt in der Windows-Anmeldeverwaltung.
