@@ -30,8 +30,8 @@ Sie entstehen aus dieser Datei: nach jeder Änderung hier
 | ☐ | 1 | Gehäuse | `display43b-gehaeuse.stl` | mit dem Sockel aufs Druckbett, ohne Stützen |
 | ☐ | 1 | Wandhalter | `display43b-wandhalter.stl` | Wand oder Schrank, 5° Neigung, Schnellaufnahme |
 | ☐ | 1 | Tischständer | `display43b-tischstaender.stl` | 65°, Mittelsteg und runde Fußplatte, mit dem Fuß aufs Druckbett |
-| ☐ | 6 | Einschmelzmutter | M3x4x5 (M3, 4 mm lang, Ø 5 mm) | 4 im Gehäuse, je 1 in Wandhalter und Tischständer | kaufen |
-| ☐ | 4 | Schraube | M3 × 12, Senkkopf DIN 7991 | Rahmen an Gehäuse (von vorn) | kaufen |
+| ☐ | 6 | Einschmelzmutter | M3x4x5 (M3, 4 mm lang, Ø 5 mm) | 4 im Rahmen, je 1 in Wandhalter und Tischständer | kaufen |
+| ☐ | 4 | Schraube | M3 × 8, Zylinderkopf ISO 4762 | Gehäuse an Rahmen (von hinten, Front ohne Schrauben) | kaufen |
 | ☐ | 1 | Schraube | M3 × 10, Zylinderkopf ISO 4762 | Sicherung Gehäuse auf der Schiene (wahlweise) | kaufen |
 | ☐ | 2 | Senkschraube + Dübel | Ø 4 mm (für den Schrank Holzschraube) | Wandhalter an Wand oder Schrank | kaufen |
 | ☐ | 4 | Gummifuß | Ø 10 mm, max. 1 mm eingelassen, selbstklebend | Tischständer | kaufen |

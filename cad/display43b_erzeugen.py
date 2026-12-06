@@ -16,8 +16,10 @@ der Schiene eingerastet). Der Tischständer ist um 25° nach hinten gekippt
 gebaut, seine Standfläche ist also schräg zu den Achsen.
 
 Teile:
-  Rahmen        vorne, hält das Glas; 4 Senkschrauben M3 x 12 (DIN 7991)
-  Gehaeuse      hinten, 4 Einschmelzmuttern M3x4x5 in den Ecksäulen,
+  Rahmen        vorne, hält das Glas; Front ohne Schrauben, 4 Einschmelzmuttern
+                M3x4x5 von hinten in den Ecken, gerundete Vorderkante, Fensterfase
+  Gehaeuse      hinten, mit 4 x M3 x 8 (ISO 4762) von hinten durch die Ecksäulen
+                am Rahmen verschraubt, Schattenfuge, hintere Kante gerundet,
                 USB-C (von hinten gesehen links), Versorgung vorerst nur über USB,
                 hinten ein Sockel mit Schwalbenschwanz-Nut (Schnellaufnahme)
   Wandhalter    Keil mit 5° Neigung nach unten (Wand oder Schrank), Schiene und
@@ -58,7 +60,12 @@ ECKE_X, ECKE_Y = 58.5, 39.5
 SAEULE_D = 9.0
 MUTTER_LOCH_D, MUTTER_LOCH_T = 4.2, 5.5          # Einschmelzmutter M3x4x5
 M3_DURCH = 3.4
-SENK_D = 6.6
+KOPF_D = 6.2                      # Bohrung für den Kopf M3 x 8 (ISO 4762, dk 5,5)
+SCHRAUBE_GRIFF = 4.0              # so viel der Schraube steckt in der Säule
+FRONT_R = 2.0                     # Vorderkante des Rahmens
+HINTEN_R = 3.0                    # hintere Gehäusekante (mehr bricht durch die Wand)
+FUGE = 1.0                        # Schattenfuge an der Teilung
+FENSTER_FASE = 1.5                # 45°-Fase am Fenster
 
 # Schnellaufnahme (Schwalbenschwanz 60°)
 SOCKEL_B, SOCKEL_H, SOCKEL_T = 60.0, 56.0, 6.0
@@ -164,30 +171,50 @@ SOCKEL_OBEN = SOCKEL_H / 2
 
 # --------------------------------------------------------------- Rahmen
 platte(0, AUSSEN_B, AUSSEN_H, AUSSEN_R, RAHMEN_T, "new", "Rahmen", name="Rahmen")
-platte(0, VA_B + 2 * FENSTER_RAND, VA_H + 2 * FENSTER_RAND, 1.5, LIPPE, "cut", "Rahmen", dy=VA_DY, name="Fenster")
+b("solid.fillet", body="Rahmen", edges=[[0.0, AUSSEN_H / 2, 0.0]], radius=FRONT_R)
+# Fenster: hinten (am Glas) so groß wie die Sichtfläche + Rand, nach vorn 45° breiter
+fb, fh = VA_B + 2 * FENSTER_RAND, VA_H + 2 * FENSTER_RAND
+platte(FENSTER_FASE, fb, fh, 1.5, LIPPE - FENSTER_FASE, "cut", "Rahmen", dy=VA_DY, name="Fenster")
+s_f = skizze(plane="XY", offset=FENSTER_FASE)
+b("sketch.rectangle.rounded", p0=[-fb / 2, VA_DY - fh / 2], p1=[fb / 2, VA_DY + fh / 2], radius=1.5)
+b("sketch.finish")
+b("solid.extrude", sketch=s_f, distance=FENSTER_FASE + 0.01, direction="negative", taper=45, operation="cut",
+  targets=["Rahmen"], name="Fensterfase")
 platte(LIPPE, TASCHE_B, TASCHE_H, TASCHE_R, GLAS_DICK + DICHTUNG, "cut", "Rahmen", name="Glastasche")
+# Einschmelzmuttern von hinten in die Ecken: vorn bleibt die Fläche glatt
 for x, y in ecken:
-    zylinder("Rahmen", x, y, 0, M3_DURCH, RAHMEN_T)
-    b("solid.cone", diameter=SENK_D, top_diameter=M3_DURCH, height=(SENK_D - M3_DURCH) / 2,
-      base=[x, y, 0], operation="cut", targets=["Rahmen"])
+    zylinder("Rahmen", x, y, RAHMEN_T - MUTTER_LOCH_T, MUTTER_LOCH_D, MUTTER_LOCH_T + 0.1)
 
 # -------------------------------------------------------------- Gehäuse
 platte(RAHMEN_T, AUSSEN_B, AUSSEN_H, AUSSEN_R, HINTEN - RAHMEN_T, "new", "Gehaeuse", name="Gehaeuse")
+b("solid.fillet", body="Gehaeuse", edges=[[0.0, AUSSEN_H / 2, HINTEN]], radius=HINTEN_R)
+# Schattenfuge rundum an der Teilung zum Rahmen
+s_fuge = skizze(plane="XY", offset=RAHMEN_T)
+b("sketch.rectangle.rounded", p0=[-AUSSEN_B / 2 - 1, -AUSSEN_H / 2 - 1], p1=[AUSSEN_B / 2 + 1, AUSSEN_H / 2 + 1],
+  radius=AUSSEN_R + 1)
+b("sketch.rectangle.rounded", p0=[-AUSSEN_B / 2 + FUGE, -AUSSEN_H / 2 + FUGE],
+  p1=[AUSSEN_B / 2 - FUGE, AUSSEN_H / 2 - FUGE], radius=AUSSEN_R - FUGE)
+b("sketch.finish")
+b("solid.extrude", sketch=s_fuge, distance=FUGE, operation="cut", targets=["Gehaeuse"], name="Schattenfuge")
 platte(RAHMEN_T, ANDRUCK_B, ANDRUCK_H, 2.0, FASE, "cut", "Gehaeuse", taper=45, name="Andruckrand")
 platte(RAHMEN_T + FASE, AUSSEN_B - 2 * WAND, AUSSEN_H - 2 * WAND, AUSSEN_R - WAND,
        INNEN_HINTEN - RAHMEN_T - FASE, "cut", "Gehaeuse", name="Innenraum")
+# Ecksäulen: Schraube M3 x 8 von hinten, Kopf tief in der Säule
 for x, y in ecken:
     zylinder("Gehaeuse", x, y, RAHMEN_T, SAEULE_D, INNEN_HINTEN - RAHMEN_T, op="join")
-    zylinder("Gehaeuse", x, y, RAHMEN_T, MUTTER_LOCH_D, MUTTER_LOCH_T)
-# USB-C links (Lage laut Zeichnung nur ungefähr: großzügig)
-kasten("Gehaeuse", -AUSSEN_B / 2 - 1, -53, -4.5, 8.5, 9.0, 17.0)
-# Lüftung: Schlitze unten und seitlich oben (oben keine, wegen Spritzwasser)
+    zylinder("Gehaeuse", x, y, RAHMEN_T - 0.1, M3_DURCH, SCHRAUBE_GRIFF + 0.2)
+    zylinder("Gehaeuse", x, y, RAHMEN_T + SCHRAUBE_GRIFF, KOPF_D, HINTEN - RAHMEN_T - SCHRAUBE_GRIFF + 1)
+# USB-C (von hinten gesehen links), Öffnung mit runden Ecken
+s_usb = skizze(plane="YZ", offset=-AUSSEN_B / 2 - 1)     # Skizze: x = +Y, y = +Z, Normale +X
+b("sketch.rectangle.rounded", p0=[-4.5, 9.0], p1=[8.5, 17.0], radius=2.0)
+b("sketch.finish")
+b("solid.extrude", sketch=s_usb, distance=AUSSEN_B / 2 + 1 - 53, operation="cut", targets=["Gehaeuse"], name="USB")
+# Lüftung dezent: schmale Schlitze unten und hinten oben, von vorn unsichtbar
 innen_unten = -AUSSEN_H / 2 + WAND
-for x in (-24, -16, -8, 0, 8, 16, 24):
-    kasten("Gehaeuse", x - 1, x + 1, -AUSSEN_H / 2 - 1, innen_unten + 0.5, 14, 24)
-for sx in (-1, 1):
-    for z in (16, 19.5, 23):
-        kasten("Gehaeuse", sx * (AUSSEN_B / 2 + 1), sx * (AUSSEN_B / 2 - WAND - 0.5), 24, 36, z - 1, z + 1)
+for x in range(-36, 37, 8):
+    kasten("Gehaeuse", x - 0.75, x + 0.75, -AUSSEN_H / 2 - 1, innen_unten + 0.5, 15, 23)
+for x in range(-40, 41, 8):
+    kasten("Gehaeuse", x - 0.75, x + 0.75, 30, 38, INNEN_HINTEN - 0.5, HINTEN + 1)
 # Sockel mit Schwalbenschwanz-Nut, unten offen, oben Anschlag
 platte(HINTEN, SOCKEL_B, SOCKEL_H, 3.0, SOCKEL_T, "join", "Gehaeuse", name="Sockel")
 nb, nt = NUT_B / 2, NUT_B / 2 + NUT_T * SCHWALBE

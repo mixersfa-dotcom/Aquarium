@@ -37,11 +37,25 @@
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Rahmen",
+    "edges": [
+     [
+      0.0,
+      45.0,
+      0.0
+     ]
+    ],
+    "radius": 2.0
+   }
+  },
+  {
    "command": "sketch.create",
    "params": {
     "name": "s2",
     "plane": "XY",
-    "offset": 0
+    "offset": 1.5
    }
   },
   {
@@ -66,7 +80,7 @@
    "command": "solid.extrude",
    "params": {
     "sketch": "s2",
-    "distance": 2.0,
+    "distance": 0.5,
     "operation": "cut",
     "targets": [
      "Rahmen"
@@ -78,6 +92,46 @@
    "command": "sketch.create",
    "params": {
     "name": "s3",
+    "plane": "XY",
+    "offset": 1.5
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -48.77,
+     -26.24
+    ],
+    "p1": [
+     48.77,
+     30.12
+    ],
+    "radius": 1.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s3",
+    "distance": 1.51,
+    "direction": "negative",
+    "taper": 45,
+    "operation": "cut",
+    "targets": [
+     "Rahmen"
+    ],
+    "name": "Fensterfase"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s4",
     "plane": "XY",
     "offset": 2.0
    }
@@ -103,7 +157,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s3",
+    "sketch": "s4",
     "distance": 5.3,
     "operation": "cut",
     "targets": [
@@ -115,31 +169,14 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "diameter": 3.4,
-    "height": 7.3,
+    "diameter": 4.2,
+    "height": 5.6,
     "base": [
      -58.5,
      -39.5,
-     0
+     1.7999999999999998
     ],
     "axis": "Z",
-    "operation": "cut",
-    "targets": [
-     "Rahmen"
-    ]
-   }
-  },
-  {
-   "command": "solid.cone",
-   "params": {
-    "diameter": 6.6,
-    "top_diameter": 3.4,
-    "height": 1.5999999999999999,
-    "base": [
-     -58.5,
-     -39.5,
-     0
-    ],
     "operation": "cut",
     "targets": [
      "Rahmen"
@@ -149,31 +186,14 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "diameter": 3.4,
-    "height": 7.3,
+    "diameter": 4.2,
+    "height": 5.6,
     "base": [
      -58.5,
      39.5,
-     0
+     1.7999999999999998
     ],
     "axis": "Z",
-    "operation": "cut",
-    "targets": [
-     "Rahmen"
-    ]
-   }
-  },
-  {
-   "command": "solid.cone",
-   "params": {
-    "diameter": 6.6,
-    "top_diameter": 3.4,
-    "height": 1.5999999999999999,
-    "base": [
-     -58.5,
-     39.5,
-     0
-    ],
     "operation": "cut",
     "targets": [
      "Rahmen"
@@ -183,31 +203,14 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "diameter": 3.4,
-    "height": 7.3,
+    "diameter": 4.2,
+    "height": 5.6,
     "base": [
      58.5,
      -39.5,
-     0
+     1.7999999999999998
     ],
     "axis": "Z",
-    "operation": "cut",
-    "targets": [
-     "Rahmen"
-    ]
-   }
-  },
-  {
-   "command": "solid.cone",
-   "params": {
-    "diameter": 6.6,
-    "top_diameter": 3.4,
-    "height": 1.5999999999999999,
-    "base": [
-     58.5,
-     -39.5,
-     0
-    ],
     "operation": "cut",
     "targets": [
      "Rahmen"
@@ -217,31 +220,14 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "diameter": 3.4,
-    "height": 7.3,
+    "diameter": 4.2,
+    "height": 5.6,
     "base": [
      58.5,
      39.5,
-     0
+     1.7999999999999998
     ],
     "axis": "Z",
-    "operation": "cut",
-    "targets": [
-     "Rahmen"
-    ]
-   }
-  },
-  {
-   "command": "solid.cone",
-   "params": {
-    "diameter": 6.6,
-    "top_diameter": 3.4,
-    "height": 1.5999999999999999,
-    "base": [
-     58.5,
-     39.5,
-     0
-    ],
     "operation": "cut",
     "targets": [
      "Rahmen"
@@ -251,7 +237,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s4",
+    "name": "s5",
     "plane": "XY",
     "offset": 7.3
    }
@@ -277,7 +263,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s4",
+    "sketch": "s5",
     "distance": 21.099999999999998,
     "operation": "new",
     "body_name": "Gehaeuse",
@@ -285,9 +271,75 @@
    }
   },
   {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Gehaeuse",
+    "edges": [
+     [
+      0.0,
+      45.0,
+      28.4
+     ]
+    ],
+    "radius": 3.0
+   }
+  },
+  {
    "command": "sketch.create",
    "params": {
-    "name": "s5",
+    "name": "s6",
+    "plane": "XY",
+    "offset": 7.3
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -65.0,
+     -46.0
+    ],
+    "p1": [
+     65.0,
+     46.0
+    ],
+    "radius": 7.0
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -63.0,
+     -44.0
+    ],
+    "p1": [
+     63.0,
+     44.0
+    ],
+    "radius": 5.0
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s6",
+    "distance": 1.0,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ],
+    "name": "Schattenfuge"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s7",
     "plane": "XY",
     "offset": 7.3
    }
@@ -313,7 +365,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s5",
+    "sketch": "s7",
     "distance": 7.6,
     "operation": "cut",
     "taper": 45,
@@ -326,7 +378,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s6",
+    "name": "s8",
     "plane": "XY",
     "offset": 14.899999999999999
    }
@@ -352,7 +404,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s6",
+    "sketch": "s8",
     "distance": 10.499999999999998,
     "operation": "cut",
     "targets": [
@@ -381,12 +433,29 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "diameter": 4.2,
-    "height": 5.5,
+    "diameter": 3.4,
+    "height": 4.2,
     "base": [
      -58.5,
      -39.5,
-     7.3
+     7.2
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.2,
+    "height": 18.099999999999998,
+    "base": [
+     -58.5,
+     -39.5,
+     11.3
     ],
     "axis": "Z",
     "operation": "cut",
@@ -415,12 +484,29 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "diameter": 4.2,
-    "height": 5.5,
+    "diameter": 3.4,
+    "height": 4.2,
     "base": [
      -58.5,
      39.5,
-     7.3
+     7.2
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.2,
+    "height": 18.099999999999998,
+    "base": [
+     -58.5,
+     39.5,
+     11.3
     ],
     "axis": "Z",
     "operation": "cut",
@@ -449,12 +535,29 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "diameter": 4.2,
-    "height": 5.5,
+    "diameter": 3.4,
+    "height": 4.2,
     "base": [
      58.5,
      -39.5,
-     7.3
+     7.2
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.2,
+    "height": 18.099999999999998,
+    "base": [
+     58.5,
+     -39.5,
+     11.3
     ],
     "axis": "Z",
     "operation": "cut",
@@ -483,12 +586,12 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "diameter": 4.2,
-    "height": 5.5,
+    "diameter": 3.4,
+    "height": 4.2,
     "base": [
      58.5,
      39.5,
-     7.3
+     7.2
     ],
     "axis": "Z",
     "operation": "cut",
@@ -498,237 +601,16 @@
    }
   },
   {
-   "command": "solid.box",
+   "command": "solid.cylinder",
    "params": {
-    "corner": [
-     -65.0,
-     -4.5,
-     9.0
+    "diameter": 6.2,
+    "height": 18.099999999999998,
+    "base": [
+     58.5,
+     39.5,
+     11.3
     ],
-    "length": 12.0,
-    "width": 13.0,
-    "height": 8.0,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     -25,
-     -46.0,
-     14
-    ],
-    "length": 2,
-    "width": 3.8999999999999986,
-    "height": 10,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     -17,
-     -46.0,
-     14
-    ],
-    "length": 2,
-    "width": 3.8999999999999986,
-    "height": 10,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     -9,
-     -46.0,
-     14
-    ],
-    "length": 2,
-    "width": 3.8999999999999986,
-    "height": 10,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     -1,
-     -46.0,
-     14
-    ],
-    "length": 2,
-    "width": 3.8999999999999986,
-    "height": 10,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     7,
-     -46.0,
-     14
-    ],
-    "length": 2,
-    "width": 3.8999999999999986,
-    "height": 10,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     15,
-     -46.0,
-     14
-    ],
-    "length": 2,
-    "width": 3.8999999999999986,
-    "height": 10,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     23,
-     -46.0,
-     14
-    ],
-    "length": 2,
-    "width": 3.8999999999999986,
-    "height": 10,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     -65.0,
-     24,
-     15
-    ],
-    "length": 3.8999999999999986,
-    "width": 12,
-    "height": 2,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     -65.0,
-     24,
-     18.5
-    ],
-    "length": 3.8999999999999986,
-    "width": 12,
-    "height": 2.0,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     -65.0,
-     24,
-     22
-    ],
-    "length": 3.8999999999999986,
-    "width": 12,
-    "height": 2,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     65.0,
-     24,
-     15
-    ],
-    "length": -3.8999999999999986,
-    "width": 12,
-    "height": 2,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     65.0,
-     24,
-     18.5
-    ],
-    "length": -3.8999999999999986,
-    "width": 12,
-    "height": 2.0,
-    "operation": "cut",
-    "targets": [
-     "Gehaeuse"
-    ]
-   }
-  },
-  {
-   "command": "solid.box",
-   "params": {
-    "corner": [
-     65.0,
-     24,
-     22
-    ],
-    "length": -3.8999999999999986,
-    "width": 12,
-    "height": 2,
+    "axis": "Z",
     "operation": "cut",
     "targets": [
      "Gehaeuse"
@@ -738,7 +620,402 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s7",
+    "name": "s9",
+    "plane": "YZ",
+    "offset": -65.0
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -4.5,
+     9.0
+    ],
+    "p1": [
+     8.5,
+     17.0
+    ],
+    "radius": 2.0
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s9",
+    "distance": 12.0,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ],
+    "name": "USB"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -36.75,
+     -46.0,
+     15
+    ],
+    "length": 1.5,
+    "width": 3.8999999999999986,
+    "height": 8,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -28.75,
+     -46.0,
+     15
+    ],
+    "length": 1.5,
+    "width": 3.8999999999999986,
+    "height": 8,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -20.75,
+     -46.0,
+     15
+    ],
+    "length": 1.5,
+    "width": 3.8999999999999986,
+    "height": 8,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -12.75,
+     -46.0,
+     15
+    ],
+    "length": 1.5,
+    "width": 3.8999999999999986,
+    "height": 8,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -4.75,
+     -46.0,
+     15
+    ],
+    "length": 1.5,
+    "width": 3.8999999999999986,
+    "height": 8,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     3.25,
+     -46.0,
+     15
+    ],
+    "length": 1.5,
+    "width": 3.8999999999999986,
+    "height": 8,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     11.25,
+     -46.0,
+     15
+    ],
+    "length": 1.5,
+    "width": 3.8999999999999986,
+    "height": 8,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     19.25,
+     -46.0,
+     15
+    ],
+    "length": 1.5,
+    "width": 3.8999999999999986,
+    "height": 8,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     27.25,
+     -46.0,
+     15
+    ],
+    "length": 1.5,
+    "width": 3.8999999999999986,
+    "height": 8,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     35.25,
+     -46.0,
+     15
+    ],
+    "length": 1.5,
+    "width": 3.8999999999999986,
+    "height": 8,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -40.75,
+     30,
+     24.9
+    ],
+    "length": 1.5,
+    "width": 8,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -32.75,
+     30,
+     24.9
+    ],
+    "length": 1.5,
+    "width": 8,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -24.75,
+     30,
+     24.9
+    ],
+    "length": 1.5,
+    "width": 8,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -16.75,
+     30,
+     24.9
+    ],
+    "length": 1.5,
+    "width": 8,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -8.75,
+     30,
+     24.9
+    ],
+    "length": 1.5,
+    "width": 8,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -0.75,
+     30,
+     24.9
+    ],
+    "length": 1.5,
+    "width": 8,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     7.25,
+     30,
+     24.9
+    ],
+    "length": 1.5,
+    "width": 8,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     15.25,
+     30,
+     24.9
+    ],
+    "length": 1.5,
+    "width": 8,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     23.25,
+     30,
+     24.9
+    ],
+    "length": 1.5,
+    "width": 8,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     31.25,
+     30,
+     24.9
+    ],
+    "length": 1.5,
+    "width": 8,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     39.25,
+     30,
+     24.9
+    ],
+    "length": 1.5,
+    "width": 8,
+    "height": 4.5,
+    "operation": "cut",
+    "targets": [
+     "Gehaeuse"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s10",
     "plane": "XY",
     "offset": 28.4
    }
@@ -764,7 +1041,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s7",
+    "sketch": "s10",
     "distance": 6.0,
     "operation": "join",
     "targets": [
@@ -776,7 +1053,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s8",
+    "name": "s11",
     "plane": "XZ",
     "offset": -29.0
    }
@@ -815,7 +1092,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s8",
+    "sketch": "s11",
     "distance": 51.0,
     "operation": "cut",
     "targets": [
@@ -878,7 +1155,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s9",
+    "name": "s12",
     "plane": "XY",
     "offset": 34.4
    }
@@ -904,7 +1181,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s9",
+    "sketch": "s12",
     "distance": 12.73662709149615,
     "operation": "new",
     "body_name": "Wandhalter",
@@ -958,7 +1235,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s10",
+    "name": "s13",
     "plane": "XZ",
     "offset": -28.0
    }
@@ -997,7 +1274,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s10",
+    "sketch": "s13",
     "distance": 49.7,
     "operation": "join",
     "targets": [
@@ -1128,7 +1405,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s11",
+    "name": "s14",
     "plane": "XY",
     "offset": 34.4
    }
@@ -1154,7 +1431,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s11",
+    "sketch": "s14",
     "distance": 6.0,
     "operation": "new",
     "body_name": "Tischstaender",
@@ -1164,7 +1441,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s12",
+    "name": "s15",
     "plane": "XZ",
     "offset": -28.0
    }
@@ -1203,7 +1480,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s12",
+    "sketch": "s15",
     "distance": 49.7,
     "operation": "join",
     "targets": [
@@ -1266,7 +1543,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s13",
+    "name": "s16",
     "plane": "YZ"
    }
   },
@@ -1343,7 +1620,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s13",
+    "sketch": "s16",
     "distance": 56.0,
     "direction": "symmetric",
     "operation": "new",
@@ -1382,7 +1659,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s14",
+    "name": "s17",
     "plane": {
      "origin": [
       0.0,
@@ -1423,7 +1700,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s14",
+    "sketch": "s17",
     "distance": 5.0,
     "operation": "new",
     "body_name": "Fuss"

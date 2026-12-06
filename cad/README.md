@@ -106,6 +106,11 @@ Maße aus der offiziellen Maßzeichnung von Waveshare. Außenmaß 128 × 90 mm,
 Versorgung vorerst nur über USB-C. Die Öffnung sitzt **von vorn gesehen
 rechts** (die Maßzeichnung zeigt die Rückseite, dort ist sie links).
 
+**Gestaltung:** Front ohne sichtbare Schrauben, Vorderkante des Rahmens
+R 2, Fenster mit 45°-Fase, 1 mm Schattenfuge an der Teilung, hintere Kante
+R 3. Lüftung nur als schmale Schlitze unten und hinten oben, USB-C-Öffnung
+mit runden Ecken.
+
 **Schnellaufnahme:** Hinten am Gehäuse sitzt ein Sockel mit
 Schwalbenschwanz-Nut (60°, unten offen, oben Anschlag). Wandhalter und
 Tischständer haben dieselbe Schiene und enden 3 mm unter der
@@ -117,7 +122,7 @@ zusätzlich eine M3 × 10 von innen durch die Rückwand in die
 Einschmelzmutter der Schiene schrauben.
 
 **Drucken** (erst PLA, später PETG oder ASA):
-- Rahmen: mit der Front aufs Druckbett.
+- Rahmen: mit der Front aufs Druckbett (Mutterlöcher zeigen nach oben).
 - Gehäuse: mit dem Sockel aufs Druckbett. Andruckrand (45°-Fase) und
   Nut (60°) drucken ohne Stützen.
 - Wandhalter: mit der schrägen Rückseite (zur Wand) aufs Druckbett.
@@ -127,11 +132,12 @@ Einschmelzmutter der Schiene schrauben.
   anpassen und neu erzeugen.
 
 **Zusammenbau:**
-1. 4 Einschmelzmuttern M3x4x5 in die Ecksäulen des Gehäuses, je 1 in die
-   Schiene von Wandhalter und Tischständer (Loch 4,2 mm).
-2. Moosgummi-Streifen (0,5 mm) auf den Andruckrand, Display mit dem Glas
-   nach vorn in den Rahmen legen, Rahmen aufsetzen und mit
-   4 × M3 × 12 Senkkopf (DIN 7991) von vorn verschrauben.
+1. 4 Einschmelzmuttern M3x4x5 von hinten in die Ecken des Rahmens, je 1 in
+   die Schiene von Wandhalter und Tischständer (Loch 4,2 mm).
+2. Display mit dem Glas nach vorn in den Rahmen legen, Moosgummi-Streifen
+   (0,5 mm) auf den Andruckrand des Gehäuses, Gehäuse aufsetzen und mit
+   4 × M3 × 8 Zylinderkopf (ISO 4762) von hinten durch die Ecksäulen
+   verschrauben.
 3. Wandhalter mit 2 Senkschrauben Ø 4 mm an Wand oder Schrank schrauben.
    Das dicke Ende gehört nach oben, das Display neigt sich 5° nach unten.
    Nicht um 180° drehen (die Nut wäre dann unten zu, das Gehäuse fiele
