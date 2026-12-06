@@ -20,8 +20,8 @@ Teile:
   Gehaeuse      hinten, 4 Einschmelzmuttern M3x4x5 in den Ecksäulen,
                 USB-C links, DC-Einbaubuchse 5,5 x 2,1 rechts unten,
                 hinten ein Sockel mit Schwalbenschwanz-Nut (Schnellaufnahme)
-  Wandhalter    Keil mit 5° Neigung (Wand oder Schrank), Schiene und Rastnase.
-                Um 180° gedreht neigt sich das Display nach oben.
+  Wandhalter    Keil mit 5° Neigung nach unten (Wand oder Schrank), Schiene und
+                Rastnase. Nicht drehen; für Neigung nach oben NEIGUNG_WAND = -5.
   Tischstaender 65° zur Tischfläche, gleiche Schiene und Rastnase,
                 Vertiefungen für 4 Gummifüße Ø 10 mm.
 
@@ -224,11 +224,12 @@ def schienenplatte(koerper, dicke_unten, dicke_oben):
 
 
 # ------------------------------------------------------------ Wandhalter
-dicke_oben = PLATTE_MIN + (PLATTE_OBEN - PLATTE_UNTEN) * math.tan(math.radians(NEIGUNG_WAND))
-schienenplatte("Wandhalter", PLATTE_MIN, dicke_oben)
+keil = (PLATTE_OBEN - PLATTE_UNTEN) * math.tan(math.radians(abs(NEIGUNG_WAND)))
+dicke_unten, dicke_oben = (PLATTE_MIN, PLATTE_MIN + keil) if NEIGUNG_WAND >= 0 else (PLATTE_MIN + keil, PLATTE_MIN)
+schienenplatte("Wandhalter", dicke_unten, dicke_oben)
 for sx in (-1, 1):
     x = sx * WANDSCHRAUBE_X
-    zylinder("Wandhalter", x, WANDSCHRAUBE_Y, SOCKEL_Z - 1, WANDSCHRAUBE_D, dicke_oben + 2)
+    zylinder("Wandhalter", x, WANDSCHRAUBE_Y, SOCKEL_Z - 1, WANDSCHRAUBE_D, max(dicke_unten, dicke_oben) + 2)
     b("solid.cone", diameter=WANDSCHRAUBE_SENK, top_diameter=WANDSCHRAUBE_D,
       height=(WANDSCHRAUBE_SENK - WANDSCHRAUBE_D) / 2, base=[x, WANDSCHRAUBE_Y, SOCKEL_Z], operation="cut",
       targets=["Wandhalter"])
@@ -293,4 +294,4 @@ for x in (-hw + 8, hw - 8):
 hier = Path(__file__).parent
 (hier / "display43b.json").write_text(json.dumps({"commands": befehle}, indent=1), encoding="utf-8")
 print(f"{len(befehle)} Befehle, Gehäuse {HINTEN:.1f} mm + Sockel {SOCKEL_T:.0f} mm, "
-      f"Wandhalter {PLATTE_MIN:.1f}-{dicke_oben:.2f} mm, Tisch bei u = {tisch:.1f}")
+      f"Wandhalter {dicke_unten:.1f}-{dicke_oben:.2f} mm, Tisch bei u = {tisch:.1f}")

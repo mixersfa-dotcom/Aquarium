@@ -132,9 +132,10 @@ Einschmelzmutter der Schiene schrauben.
    nach vorn in den Rahmen legen, Rahmen aufsetzen und mit
    4 × M3 × 12 Senkkopf (DIN 7991) von vorn verschrauben.
 4. Wandhalter mit 2 Senkschrauben Ø 4 mm an Wand oder Schrank schrauben.
-   Dickes Ende oben: Display neigt sich 5° nach unten; um 180° gedreht
-   nach oben (dann sitzt die Zunge unten, das Gehäuse wird von unten
-   aufgeschoben).
+   Die Zunge zeigt nach oben. Das Display neigt sich 5° nach unten. Nicht
+   um 180° drehen (die Nut wäre dann unten zu, das Gehäuse hinge nur an
+   der Zunge). Für eine Neigung nach oben `NEIGUNG_WAND = -5.0` setzen und
+   neu erzeugen.
 5. Gehäuse einhängen, Netzteil an die DC-Buchse.
 
 **Vor dem ersten Druck am echten Gerät prüfen:** Lage von USB-C und
