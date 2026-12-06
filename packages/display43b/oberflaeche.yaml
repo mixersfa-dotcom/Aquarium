@@ -1462,6 +1462,91 @@ lvgl:
             widgets:
               - label: { text: "Übernehmen", align: center }
 
+    # ------------------------------------------------- Netto-Wassermenge
+    # Gilt für alle Kanäle, die nach Wassermenge eingerichtet sind. Vor dem
+    # Senden zeigt die Seite die Wirkung je Kanal (Obergrenzen bleiben).
+    - id: seite_wasser
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label:
+            text: "Gilt für alle Kanäle, die nach Wassermenge eingerichtet sind. Obergrenzen bleiben."
+            text_color: 0x8BA1B0
+            x: 24
+            y: 60
+            width: 390
+            long_mode: wrap
+        - textarea:
+            id: ta_wasser
+            x: 24
+            y: 124
+            width: 200
+            height: 60
+            one_line: true
+            max_length: 4
+            accepted_chars: "0123456789"
+            text: ""
+            text_line_space: 6
+            on_value:
+              - script.execute: wasser_wirkung_zeigen
+        - label: { text: "Liter", text_font: f22, x: 240, y: 140 }
+        - label:
+            id: lbl_wasser_wirkung
+            text: ""
+            text_font: f18
+            x: 24
+            y: 200
+            width: 400
+            long_mode: wrap
+        - keyboard:
+            id: kb_wasser
+            align: top_left
+            x: 430
+            y: 62
+            width: 354
+            height: 280
+            textarea: ta_wasser
+            mode: NUMBER
+            bg_color: 0x0A141C
+            items:
+              bg_color: 0x17293A
+              text_color: 0xE8F0F4
+              text_font: f22
+              radius: 10
+              border_width: 0
+              checked:
+                bg_color: 0x223A4F
+                text_color: 0xE8F0F4
+        - button:
+            x: 16
+            y: 360
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_optionen
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            id: bt_wasser_ja
+            x: 544
+            y: 360
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - lambda: |-
+                  const int w = atoi(lv_textarea_get_text(id(ta_wasser)));
+                  if (w < 1 || w > 5000) return;
+                  // Netto-Wassermenge an die Pumpe (Art 11), gilt für alle Kanäle
+                  id(kal_senden).execute(1, 11, (float) w);
+                  id(ew_wasser) = (float) w;
+                  ESP_LOGW("dosierung", "Netto-Wassermenge %d l an die Pumpe gesendet (am Display bestätigt)", w);
+              - lvgl.page.show: seite_optionen
+            widgets:
+              - label: { text: "Ja, ändern", align: center }
+
     # ---------------------------------------------------------- Mondlicht
     - id: seite_mond
       styles: st_seite
@@ -1804,9 +1889,9 @@ lvgl:
               - label: { text: "AQUARIUM", styles: st_klein_grau, x: 4, y: 0 }
               - button:
                   id: bt_suess
-                  x: 120
+                  x: 96
                   y: 4
-                  width: 170
+                  width: 128
                   height: 52
                   on_click:
                     - lambda: id(wassertyp).make_call().set_index(0).perform();
@@ -1815,15 +1900,26 @@ lvgl:
                     - label: { text: "Süßwasser", align: center }
               - button:
                   id: bt_see
-                  x: 300
+                  x: 230
                   y: 4
-                  width: 170
+                  width: 128
                   height: 52
                   on_click:
                     - lambda: id(wassertyp).make_call().set_index(1).perform();
                     - script.execute: wassertyp_zeigen
                   widgets:
                     - label: { text: "Seewasser", align: center }
+              # Netto-Wassermenge (nur Süßwasser), gilt für alle Kanäle
+              - button:
+                  id: bt_wasser
+                  x: 364
+                  y: 4
+                  width: 116
+                  height: 52
+                  on_click:
+                    - script.execute: wasser_oeffnen
+                  widgets:
+                    - label: { id: lbl_bt_wasser, text: "Wasser", text_font: f18, align: center, text_align: center }
         - button:
             x: 528
             y: 308
@@ -1999,10 +2095,11 @@ esphome:
             // Alle Seiten für seite_jetzt()
             seiten = {id(seite_start), id(seite_dosierung), id(seite_kanal_menue), id(seite_flasche),
                       id(seite_kalibrieren), id(seite_einrichten), id(seite_duenger), id(seite_rueckfrage), id(seite_notaus_frage),
-                      id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_optionen),
+                      id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_wasser), id(seite_optionen),
                       id(seite_geraete), id(seite_hilfe), id(seite_tastatur)};
             tastatur_deutsch(id(kb_text)->obj);
             tastatur_zahlen(id(kb_zahl)->obj);
+            tastatur_zahlen(id(kb_wasser)->obj);
             // Listen einmal erzeugen
             mini_ringe_bauen(id(mini_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
             dosier_karten_bauen(id(dos_liste), id(f22)->get_lv_font(), id(f22)->get_lv_font(), id(f18)->get_lv_font());
@@ -2075,6 +2172,7 @@ script:
           else if (s == id(seite_licht_kanal)->obj) { titel = "Licht"; nav_an = false; }
           else if (s == id(seite_mond)->obj) { titel = "Mondlicht"; nav_an = false; }
           else if (s == id(seite_tageslicht)->obj) { titel = "Tageslicht"; nav_an = false; }
+          else if (s == id(seite_wasser)->obj) { titel = "Netto-Wassermenge"; nav_an = false; }
           else if (s == id(seite_optionen)->obj) { aktiv = 3; titel = "Optionen"; }
           else if (s == id(seite_geraete)->obj) { aktiv = 3; titel = "Geräte und Funk"; }
           else if (s == id(seite_tastatur)->obj) { titel = "Eingabe"; nav_an = false; }
@@ -2319,6 +2417,47 @@ script:
           const bool see = wt.has_value() && *wt == 1;
           lv_obj_set_style_bg_color(id(bt_suess), farbe(see ? KARTE2 : AKZENT), 0);
           lv_obj_set_style_bg_color(id(bt_see), farbe(see ? AKZENT : KARTE2), 0);
+          // Wassermenge nur bei Süßwasser, Wert wie von der Pumpe gemeldet
+          sichtbar(id(bt_wasser), !see);
+          const float w = id(p_wasser).state;
+          char t[24];
+          if (id(pumpe_verbunden).state && !std::isnan(w) && w >= 1.0f) snprintf(t, sizeof(t), "Wasser\n%.0f l", w);
+          else snprintf(t, sizeof(t), "Wasser\n? l");
+          setze_text(id(lbl_bt_wasser), t);
+  # Seite Netto-Wassermenge öffnen, vorbelegt mit dem Wert der Pumpe
+  - id: wasser_oeffnen
+    then:
+      - lambda: |-
+          const float w = id(p_wasser).state;
+          const int v = (id(pumpe_verbunden).state && !std::isnan(w) && w >= 1.0f) ? (int) lroundf(w)
+                        : (int) lroundf(id(ew_wasser) >= 1.0f ? id(ew_wasser) : 100.0f);
+          lv_textarea_set_text(id(ta_wasser), std::to_string(v).c_str());
+      - script.execute: wasser_wirkung_zeigen
+      - lvgl.page.show: seite_wasser
+  # Wirkung der neuen Wassermenge je Kanal
+  - id: wasser_wirkung_zeigen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const int w = atoi(lv_textarea_get_text(id(ta_wasser)));
+          std::string t;
+          if (w < 1 || w > 5000) {
+            t = "Bitte 1 bis 5000 l eingeben.";
+          } else {
+            const std::string loes[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state,
+                                         id(loesung_k4).state};
+            const float mpl[4] = {id(p_mpl_k1).state, id(p_mpl_k2).state, id(p_mpl_k3).state, id(p_mpl_k4).state};
+            const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state,
+                                    id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+            const float maxi[4] = {id(p_max_k1).state, id(p_max_k2).state, id(p_max_k3).state, id(p_max_k4).state};
+            const bool v = id(pumpe_verbunden).state;
+            for (int k = 0; k < 4; k++)
+              t += wasser::wirkung(k + 1, loes[k], v ? mpl[k] : NAN, menge[k], maxi[k], (float) w, false) + "\n";
+            t += "Ist die Menge richtig?";
+          }
+          setze_text(id(lbl_wasser_wirkung), t.c_str());
+          if (w >= 1 && w <= 5000) lv_obj_clear_state(id(bt_wasser_ja), LV_STATE_DISABLED);
+          else lv_obj_add_state(id(bt_wasser_ja), LV_STATE_DISABLED);
   - id: zurueck_zur_dosierung
     then:
       - lvgl.page.show: seite_dosierung

@@ -510,6 +510,18 @@ sensor:
         return m < 0 ? NAN : (float) m;
       }
       return (float) (id(letzte_k${k}).hour * 60 + id(letzte_k${k}).minute);
+  # Für das Display: ml pro Liter Wasser, wenn der Kanal "nach Wassermenge"
+  # eingerichtet ist (sonst -1). Damit zeigt das Display vor einer Änderung
+  # der Wassermenge, wie sich die Tagesmenge ändert.
+  - platform: template
+    id: mpl_s_k${k}
+    internal: true
+    accuracy_decimals: 5
+    update_interval: 10s
+    lambda: |-
+      if (id(eingabe_k${k}).active_index() != 1) return -1.0f;
+      const float bezug = id(bezug_l_g_k${k}) >= 1.0f ? id(bezug_l_g_k${k}) : 100.0f;
+      return id(empf_g_k${k}) / bezug;
   # Restmenge für das Display (-1 = unbekannt)
   - platform: template
     id: rest_s_k${k}

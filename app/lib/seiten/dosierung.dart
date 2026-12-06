@@ -347,7 +347,8 @@ class EinrichtenSeite extends StatefulWidget {
 }
 
 class _EinrichtenSeiteState extends State<EinrichtenSeite> {
-  final _wasser = TextEditingController(text: '100');
+  // Vorschlag: Netto-Wassermenge der Pumpe (gilt für alle Kanäle)
+  late final _wasser = TextEditingController(text: '${zahl(widget.v.pumpe['wasser'])?.round() ?? 100}');
   final _empf = TextEditingController(text: '1');
   int _bezugArt = 2; // 0 = 1 l, 1 = eigene Menge, 2 = 100 l
   final _bezugEigen = TextEditingController(text: '10');
@@ -508,7 +509,7 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
             if (_see) ...[
               _zahlFeld(_menge, 'Tagesmenge', 'ml'),
             ] else ...[
-              _zahlFeld(_wasser, 'Netto-Wassermenge', 'l'),
+              _zahlFeld(_wasser, 'Netto-Wassermenge (gilt für alle Kanäle)', 'l'),
               abstand,
               _zahlFeld(_empf, 'Empfehlung (steht auf der Flasche)', 'ml'),
               abstand,

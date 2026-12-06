@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../stil.dart';
 import '../verbindung.dart';
+import 'dosierung.dart' show kanalDaten;
 import 'hilfen.dart';
 
 class OptionenSeite extends StatefulWidget {
@@ -27,6 +28,69 @@ class _OptionenSeiteState extends State<OptionenSeite> {
       await v.textSetzen('Wetterort', ort);
       await v.taste('App Wetterort suchen');
     }, erfolg: 'Display sucht „$ort“');
+  }
+
+  // Netto-Wassermenge ändern: Wirkung je Kanal zeigen, dann senden.
+  Future<void> _wasserAendern() async {
+    final alt = zahl(v.pumpe['wasser']);
+    final feld = TextEditingController(text: alt == null ? '100' : '${alt.round()}');
+    final eingabe = await showDialog<int>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Netto-Wassermenge', style: TextStyle(fontSize: 22, color: textFarbe)),
+        content: TextField(
+          controller: feld,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          style: normal,
+          decoration: const InputDecoration(labelText: 'Liter (gilt für alle Kanäle)', suffixText: 'l'),
+        ),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actions: [
+          OutlinedButton(onPressed: () => Navigator.pop(c), child: const Text('Abbrechen')),
+          FilledButton(onPressed: () => Navigator.pop(c, lesen(feld.text)?.round()), child: const Text('Weiter')),
+        ],
+      ),
+    );
+    if (eingabe == null || !mounted) return;
+    if (eingabe < 1 || eingabe > 5000) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Wassermenge: 1 bis 5000 l.')));
+      return;
+    }
+    final zeilen = <String>[];
+    for (var k = 1; k <= 4; k++) {
+      final d = kanalDaten(v, k);
+      final kopf = 'K$k ${kanalName(d, k - 1)}: ';
+      final mpl = zahl(d['mpl']), menge = zahl(d['menge']), max = zahl(d['max']);
+      if (mpl == null) {
+        zeilen.add('${kopf}unbekannt');
+      } else if (mpl < 0) {
+        zeilen.add('${kopf}nicht betroffen');
+      } else {
+        final x = (eingabe * mpl * 100).round() / 100;
+        if (max != null && x > max) {
+          zeilen.add('$kopf${zt(x, 2)} ml über Grenze, bleibt ${zt(menge ?? 0, 2)} ml');
+        } else if (menge != null && (x - menge).abs() < 0.005) {
+          zeilen.add('$kopf${zt(x, 2)} ml (gleich)');
+        } else {
+          zeilen.add('$kopf${menge == null ? 'neu' : '${zt(menge, 2)} auf'} ${zt(x, 2)} ml');
+        }
+      }
+    }
+    if (!mounted) return;
+    if (!await rueckfrage(
+      context,
+      'Wassermenge ${alt == null ? '' : '${alt.round()} '}auf $eingabe l?',
+      '${zeilen.join('\n')}\n\nObergrenzen bleiben. Ist die Menge richtig?',
+      'Ja, ändern',
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    await ausfuehren(context, () async {
+      await v.zahlSetzen('App Wassermenge', eingabe);
+      await v.taste('App Wassermenge senden');
+    }, erfolg: 'Wassermenge gesendet');
   }
 
   @override
@@ -65,6 +129,22 @@ class _OptionenSeiteState extends State<OptionenSeite> {
             Text(wasser.isEmpty ? 'Wassertyp: –' : 'Wassertyp: $wasser', style: normal),
             const SizedBox(height: 4),
             const Text('Umschalten am Display unter Optionen > Aquarium.', style: klein),
+            if (wasser != 'Seewasser') ...[
+              const SizedBox(height: 12),
+              Text(
+                'Netto-Wassermenge: ${zahl(v.pumpe['wasser']) == null ? '–' : '${zahl(v.pumpe['wasser'])!.round()} l'}',
+                style: normal,
+              ),
+              const Text('Gilt für alle Kanäle, die nach Wassermenge eingerichtet sind.', style: klein),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: v.verbunden ? _wasserAendern : null,
+                  child: const Text('Wassermenge ändern'),
+                ),
+              ),
+            ],
           ],
         ),
         Karte(

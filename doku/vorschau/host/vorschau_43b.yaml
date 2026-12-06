@@ -8,6 +8,7 @@ esphome:
   includes:
     - include/funk.h
     - include/licht.h
+    - include/wasser.h
     - include/bedienung.h
   on_boot:
     - priority: -200
@@ -62,6 +63,7 @@ packages:
   funk: !include packages/funk.yaml
   oberflaeche: !include packages/oberflaeche.yaml
   tageslicht: !include packages/tageslicht.yaml
+  wasser: !include packages/wasser.yaml
 
 script:
   - id: beispielwerte

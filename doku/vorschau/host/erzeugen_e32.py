@@ -12,7 +12,7 @@ projekt = Path(sys.argv[1]).resolve()
 ziel = Path(sys.argv[2]).resolve()
 (ziel / "include").mkdir(parents=True, exist_ok=True)
 shutil.copytree(projekt / "fonts", ziel / "fonts", dirs_exist_ok=True)
-for h in ("licht.h", "aquarium_ui.h"):
+for h in ("licht.h", "aquarium_ui.h", "wasser.h"):
     shutil.copy(projekt / "include" / h, ziel / "include" / h)
 shutil.copy(Path(__file__).parent / "funk_mock.h", ziel / "include" / "funk.h")
 
@@ -37,6 +37,7 @@ def ersetzen(name, neu):
 ersetzen("esp32", "host:\n\n")
 ersetzen("packages", """packages:
   tageslicht: !include packages/tageslicht.yaml
+  wasser: !include packages/wasser.yaml
 
 logger:
   level: INFO
@@ -104,4 +105,9 @@ tl = tl.replace("platform: packet_transport", "platform: template")
 tl = re.sub(r"\n\s+(provider|remote_id): [^\n]*", "", tl)
 (ziel / "packages").mkdir(parents=True, exist_ok=True)
 (ziel / "packages" / "tageslicht.yaml").write_text(tl)
+# Wassermenge-Funk (packages/wasser_funk.yaml) ohne packet_transport
+wf = (projekt / "packages" / "wasser_funk.yaml").read_text()
+wf = wf.replace("platform: packet_transport", "platform: template")
+wf = re.sub(r"\n\s+(provider|remote_id): [^\n]*", "", wf)
+(ziel / "packages" / "wasser.yaml").write_text(wf)
 print("fertig:", ziel)

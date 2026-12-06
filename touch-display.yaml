@@ -34,6 +34,7 @@ esphome:
     - include/aquarium_ui.h
     - include/funk.h
     - include/licht.h
+    - include/wasser.h
   on_boot:
     priority: -100
     then:
@@ -50,6 +51,7 @@ packages:
   alarme: !include packages/alarme.yaml
   alarme_display: !include packages/alarme_display.yaml
   tageslicht: !include packages/tageslicht_funk.yaml
+  wasser: !include packages/wasser_funk.yaml
   app: !include packages/app_schnittstelle.yaml
 
 globals:
@@ -2055,6 +2057,20 @@ display:
           aquarium_seite(it, id(schrift_klein), idx.has_value() ? (int) *idx : 0);
           navigation(it, id(schrift_klein), 3);
 
+      # ---------------------------------------- Rückfrage Wassermenge
+      - id: seite_wasser_frage
+        lambda: |-
+          const std::string loes[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const float mpl[4] = {id(p_mpl_k1).state, id(p_mpl_k2).state, id(p_mpl_k3).state, id(p_mpl_k4).state};
+          const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state, id(p_tagesmenge_k3).state,
+                                  id(p_tagesmenge_k4).state};
+          const float maxi[4] = {id(p_max_k1).state, id(p_max_k2).state, id(p_max_k3).state, id(p_max_k4).state};
+          const bool v = id(pumpe_verbunden).state;
+          std::string z[4];
+          for (int k = 0; k < 4; k++)
+            z[k] = wasser::wirkung(k + 1, loes[k], v ? mpl[k] : NAN, menge[k], maxi[k], (float) aquarium_ui::wa_wert, false);
+          aquarium_ui::wasser_frage(it, id(schrift_klein), z);
+
       # ---------------------------------------- Einrichtungs-Assistent
       - id: seite_einrichten
         lambda: |-
@@ -2167,6 +2183,19 @@ touchscreen:
             if (antwort == 2) id(freigabe_senden).execute();
             if (antwort != 0) {
               id(anzeige).show_page(id(seite_start));
+              neu_zeichnen = true;
+            }
+          } else if (seite == id(seite_wasser_frage)) {
+            const int antwort = frage_treffer(x, y);
+            if (antwort == 2) {
+              // Netto-Wassermenge an die Pumpe (Art 11), gilt für alle Kanäle
+              id(kal_senden).execute(1, 11, (float) wa_wert);
+              id(ew_wasser) = (float) wa_wert;
+              wa_pumpe = wa_wert;
+              ESP_LOGW("dosierung", "Netto-Wassermenge %d l an die Pumpe gesendet (am Display bestätigt)", wa_wert);
+            }
+            if (antwort != 0) {
+              id(anzeige).show_page(id(seite_aquarium));
               neu_zeichnen = true;
             }
           } else if (seite == id(seite_tastatur)) {
@@ -2420,7 +2449,15 @@ touchscreen:
               neu_zeichnen = true;
             } else if (seite == id(seite_aquarium)) {
               const int wahl = aquarium_treffer(x, y);
-              if (wahl >= 0) {
+              bool uebernehmen = false;
+              const auto wt = id(wassertyp).active_index();
+              const bool suess = !wt.has_value() || *wt == 0;
+              if (suess && wasser_treffer(x, y, &uebernehmen)) {
+                neu_zeichnen = true;
+              } else if (suess && uebernehmen) {
+                id(anzeige).show_page(id(seite_wasser_frage));
+                neu_zeichnen = true;
+              } else if (wahl >= 0) {
                 id(wassertyp).make_call().set_index(wahl).perform();
                 ESP_LOGI("eingabe", "Wassertyp: %s", wahl == 1 ? "Seewasser" : "Süßwasser");
                 neu_zeichnen = true;
@@ -2481,6 +2518,7 @@ touchscreen:
                 neu_zeichnen = true;
               } else if (geraete_treffer(x, y) != 0) {
                 const int t = geraete_treffer(x, y);
+                if (t == 1) wasser_start(id(pumpe_verbunden).state ? id(p_wasser).state : NAN);
                 id(anzeige).show_page(t == 1 ? id(seite_aquarium) : (t == 2 ? id(seite_geraete) : id(seite_hilfe)));
                 neu_zeichnen = true;
               } else {

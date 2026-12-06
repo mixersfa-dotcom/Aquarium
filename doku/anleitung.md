@@ -64,7 +64,8 @@ Jede Kanal-Karte hat ihre feste Farbe: Kanal 1 Hellblau, 2 Violett,
 Eine Kanal-Karte antippen öffnet das Menü:
 
 1. **Dosierung einrichten**, je nach Wassertyp (siehe Optionen):
-   - **Süßwasser**: Netto-Wassermenge, Empfehlung von der Düngerflasche
+   - **Süßwasser**: Netto-Wassermenge (vorausgefüllt, gilt für alle Kanäle),
+     Empfehlung von der Düngerflasche
      (ml pro **1 l**, pro **eigener Menge** wie 33 l oder pro **100 l**),
      Anzahl der Gaben pro Tag, Zeitfenster. Zum Schluss zeigt das Display
      die Tagesmenge. Liegt sie über der Obergrenze, fragt es ausdrücklich
@@ -175,6 +176,15 @@ Mondlicht.
 
 - **Aquarium**: Wassertyp **Süßwasser** oder **Seewasser**. Er bestimmt,
   wie „Dosierung einrichten“ fragt (siehe oben).
+- **Netto-Wassermenge** (nur Süßwasser, gilt für **alle Kanäle**): Am
+  4.3B die Taste „Wasser … l“, am 4,0"-Display −10/−1/+1/+10 und
+  „Übernehmen“, in der App „Wassermenge ändern“. Vorher zeigt eine
+  Rückfrage, was sich je Kanal ändert („K1 Eisen: 2,00 auf 2,40 ml“).
+  Betroffen sind nur Kanäle, die nach Wassermenge eingerichtet sind; ihre
+  Tagesmenge ändert sich im gleichen Verhältnis. Die **Obergrenze wird nie
+  angehoben**: Läge die neue Tagesmenge darüber, bleibt die alte („über
+  Grenze, bleibt …“). Die Pumpe speichert den Wert, Display, App und
+  Home Assistant zeigen denselben.
 - **Wetterort**: „Ändern“ tippen, Ort eingeben (z. B. „Recife“). Das
   Display sucht den Ort und zeigt „gefunden“ mit Land. Danach holt die
   Lichtsteuerung das Wetter dort.

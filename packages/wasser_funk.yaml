@@ -1,0 +1,31 @@
+# Netto-Wassermenge (gilt für alle Kanäle) zwischen Display und Pumpe,
+# beide Displays. Die Pumpe meldet ihren Wert (wasser_s) und je Kanal
+# "ml pro Liter" (mpl_s_k, -1 = nicht nach Wassermenge). Geändert wird mit
+# kal_senden(1, 11, Liter): Die Pumpe rechnet dann alle Kanäle "nach
+# Wassermenge" neu, die Obergrenzen bleiben.
+
+sensor:
+  - platform: packet_transport
+    id: p_wasser
+    provider: aquarium-dosierpumpe
+    remote_id: wasser_s
+    on_value:
+      # Vorschlag im Assistenten = Wert der Pumpe (auch wenn in Home Assistant geändert)
+      - lambda: |-
+          if (!std::isnan(x) && x >= 1.0f) id(ew_wasser) = x;
+  - platform: packet_transport
+    id: p_mpl_k1
+    provider: aquarium-dosierpumpe
+    remote_id: mpl_s_k1
+  - platform: packet_transport
+    id: p_mpl_k2
+    provider: aquarium-dosierpumpe
+    remote_id: mpl_s_k2
+  - platform: packet_transport
+    id: p_mpl_k3
+    provider: aquarium-dosierpumpe
+    remote_id: mpl_s_k3
+  - platform: packet_transport
+    id: p_mpl_k4
+    provider: aquarium-dosierpumpe
+    remote_id: mpl_s_k4

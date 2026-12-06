@@ -35,6 +35,7 @@ esphome:
   includes:
     - include/funk.h
     - include/licht.h
+    - include/wasser.h
     - include/duenger.h
     - include/bedienung.h
   on_boot:
@@ -62,4 +63,5 @@ packages:
   alarme: !include packages/alarme.yaml
   alarme_display: !include packages/alarme_display.yaml
   tageslicht: !include packages/tageslicht_funk.yaml
+  wasser: !include packages/wasser_funk.yaml
   app: !include packages/app_schnittstelle.yaml

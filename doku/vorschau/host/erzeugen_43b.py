@@ -15,7 +15,7 @@ ziel = Path(sys.argv[2]).resolve()
 
 # Schriften und gemeinsame Header
 shutil.copytree(projekt / "fonts", ziel / "fonts", dirs_exist_ok=True)
-for h in ("licht.h", "bedienung.h"):
+for h in ("licht.h", "bedienung.h", "wasser.h"):
     shutil.copy(projekt / "include" / h, ziel / "include" / h)
 # funk.h braucht die ESP-NOW-Komponente, die es auf dem PC nicht gibt.
 shutil.copy(Path(__file__).parent / "funk_mock.h", ziel / "include" / "funk.h")
@@ -50,4 +50,9 @@ tl = tl.replace("platform: packet_transport", "platform: template")
 tl = re.sub(r"\n\s+(provider|remote_id): [^\n]*", "", tl)
 (ziel / "packages").mkdir(parents=True, exist_ok=True)
 (ziel / "packages" / "tageslicht.yaml").write_text(tl)
+# Wassermenge-Funk (packages/wasser_funk.yaml) ohne packet_transport
+wf = (projekt / "packages" / "wasser_funk.yaml").read_text()
+wf = wf.replace("platform: packet_transport", "platform: template")
+wf = re.sub(r"\n\s+(provider|remote_id): [^\n]*", "", wf)
+(ziel / "packages" / "wasser.yaml").write_text(wf)
 print("fertig:", ziel)

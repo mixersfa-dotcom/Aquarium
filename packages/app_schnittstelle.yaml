@@ -398,6 +398,19 @@ button:
           id(l_kanal_zaehler).publish_state(id(licht_zaehler_g));
           ESP_LOGI("app", "Kanal %.0f Maximum %.0f %% von der App an die Lichtsteuerung",
                    id(l_kanal).state, id(l_max).state);
+  # Netto-Wassermenge für alle Kanäle (App Wassermenge) an die Pumpe.
+  # Die App fragt vorher mit der Wirkung je Kanal nach.
+  - platform: template
+    name: "App Wassermenge senden"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - lambda: |-
+          const float w = roundf(id(app_wasser).state);
+          if (std::isnan(w) || w < 1.0f || w > 5000.0f) return;
+          id(kal_senden).execute(1, 11, w);
+          id(ew_wasser) = w;
+          ESP_LOGW("app", "Netto-Wassermenge %.0f l von der App an die Pumpe", w);
   - platform: template
     name: "App Tageslicht senden"
     disabled_by_default: true
@@ -439,6 +452,7 @@ text_sensor:
       jn("treiber_fehler", id(p_treiber_fehler));
       jn("zeit_ok", id(p_zeit_ok));
       zahl("lauf", id(p_lauf).state);
+      zahl("wasser", id(p_wasser).state);
       binary_sensor::BinarySensor *aktiv[4] = {id(p_aktiv_k1), id(p_aktiv_k2), id(p_aktiv_k3), id(p_aktiv_k4)};
       binary_sensor::BinarySensor *kal[4] = {id(p_kal_fehlt_k1), id(p_kal_fehlt_k2), id(p_kal_fehlt_k3), id(p_kal_fehlt_k4)};
       binary_sensor::BinarySensor *ueber[4] = {id(p_ueber_max_k1), id(p_ueber_max_k2), id(p_ueber_max_k3), id(p_ueber_max_k4)};
@@ -450,6 +464,7 @@ text_sensor:
       sensor::Sensor *vorlauf[4] = {id(p_vorlauf_k1), id(p_vorlauf_k2), id(p_vorlauf_k3), id(p_vorlauf_k4)};
       sensor::Sensor *erste[4] = {id(p_erste_k1), id(p_erste_k2), id(p_erste_k3), id(p_erste_k4)};
       sensor::Sensor *letzte[4] = {id(p_letzte_k1), id(p_letzte_k2), id(p_letzte_k3), id(p_letzte_k4)};
+      sensor::Sensor *mpl[4] = {id(p_mpl_k1), id(p_mpl_k2), id(p_mpl_k3), id(p_mpl_k4)};
       esphome::template_::TemplateText *namen[4] = {id(loesung_k1), id(loesung_k2), id(loesung_k3), id(loesung_k4)};
       j += "\"k\":[";
       for (int i = 0; i < 4; i++) {
@@ -460,6 +475,14 @@ text_sensor:
         zahl("heute", heute[i]->state); zahl("menge", menge[i]->state); zahl("max", maxi[i]->state);
         zahl("rest", rest[i]->state); zahl("tempo", tempo[i]->state); zahl("vorlauf", vorlauf[i]->state);
         zahl("erste", erste[i]->state); zahl("letzte", letzte[i]->state);
+        {
+          // ml pro Liter (nach Wassermenge eingerichtet), sonst -1
+          char t[32];
+          const float m = mpl[i]->state;
+          if (std::isnan(m)) snprintf(t, sizeof(t), "\"mpl\":null,");
+          else snprintf(t, sizeof(t), "\"mpl\":%.6f,", m);
+          j += t;
+        }
         j.back() = '}';
         j += i < 3 ? "," : "";
       }

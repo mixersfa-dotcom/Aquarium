@@ -254,6 +254,11 @@ packet_transport:
       - vorlauf_s_k2
       - vorlauf_s_k3
       - vorlauf_s_k4
+      - wasser_s
+      - mpl_s_k1
+      - mpl_s_k2
+      - mpl_s_k3
+      - mpl_s_k4
     binary_sensors:
       - notaus_status
       - aktiv_bs_k1
@@ -693,6 +698,13 @@ sensor:
   # für einen Kanal. Übernommen wird erst, wenn der Übernahme-Zähler steigt
   # (gleiche Regeln wie beim Not-Aus). Jeder Wert läuft durch dieselben
   # Prüfungen wie eine Eingabe in Home Assistant.
+  # Netto-Wassermenge für das Display (gilt für alle Kanäle)
+  - platform: template
+    id: wasser_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: return id(wasser_g);
   - platform: packet_transport
     id: d_wasser
     provider: aquarium-display
@@ -803,6 +815,16 @@ sensor:
           }
           if (art == 9) {
             dosierung::ansaugen_stoppen(k);
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+          // Art 11: nur Netto-Wassermenge (Wert in es_menge), gilt für alle Kanäle.
+          // Die Kanäle "nach Wassermenge" werden neu berechnet; liegt eine neue
+          // Tagesmenge über der Obergrenze, bleibt die alte (Warnung "über Grenze").
+          if (art == 11) {
+            const float w = id(d_menge).state;
+            if (std::isnan(w) || w < 1.0f || w > 5000.0f) { ESP_LOGW("dosierung", "Wassermenge vom Display ungültig"); return; }
+            id(wasser).make_call().set_value(roundf(w)).perform();
             id(quittung_bis) = millis() + 1500;
             return;
           }

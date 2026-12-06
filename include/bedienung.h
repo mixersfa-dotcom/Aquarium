@@ -315,7 +315,7 @@ inline std::string e_titel(const std::string &loesung) {
 inline std::string e_frage() {
   if (e_modus == 1) return "Höchstens pro Tag";
   if (e_modus == 2 && e_schritt == 1) return "Tagesmenge (Seewasser)";
-  if (e_modus == 0 && e_schritt == 1) return "Netto-Wassermenge des Aquariums";
+  if (e_modus == 0 && e_schritt == 1) return "Netto-Wassermenge, gilt für alle Kanäle";
   if (e_ist_bezug()) {
     if (e_bezug_eingabe) return "Bezugsmenge laut Flasche (z. B. 33), dann Weiter";
     return "Empfehlung pro " + bezug_text(e_bezug) + " und Tag (steht auf der Flasche)";

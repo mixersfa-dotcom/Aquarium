@@ -311,8 +311,25 @@ static const int WT_Y = 90;
 static const int WT_H = 56;
 static const int WT_B = (BREITE - 2 * RAND - 8) / 2;
 
+// Netto-Wassermenge auf der Aquarium-Seite (nur Süßwasser): gilt für alle
+// Kanäle. Mit -10/-1/+1/+10 einstellen, "Übernehmen" führt zur Rückfrage.
+inline int wa_wert = 0;          // eingestellter Wert (l)
+inline int wa_pumpe = 0;         // Wert der Pumpe (l), 0 = unbekannt
+static const int WA_Y = 196;     // Zeile mit -10 -1 Wert +1 +10
+static const int WA_H = 36;
+static const int WA_B = 52;
+static const int WA_X[4] = {RAND, RAND + WA_B + 6, BREITE - RAND - 2 * WA_B - 6, BREITE - RAND - WA_B};
+static const int WA_SCHRITT[4] = {-10, -1, 1, 10};
+static const int WA_OK_Y = 236;  // Taste Übernehmen bis y = 268
+static const int WA_OK_H = 32;
+
+inline void wasser_start(float pumpe) {
+  wa_pumpe = (std::isnan(pumpe) || pumpe < 1.0f) ? 0 : (int) lroundf(pumpe);
+  wa_wert = wa_pumpe > 0 ? wa_pumpe : 100;
+}
+
 inline void aquarium_seite(Display &it, BaseFont *schrift, int wassertyp) {
-  it.print(RAND, 52, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Wassertyp");
+  it.print(RAND, 48, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Wassertyp");
   static const char *const TEXTE[2] = {"Süßwasser", "Seewasser"};
   for (int i = 0; i < 2; i++) {
     const int x = RAND + i * (WT_B + 8);
@@ -320,19 +337,62 @@ inline void aquarium_seite(Display &it, BaseFont *schrift, int wassertyp) {
     it.print(x + WT_B / 2, WT_Y + WT_H / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXTE[i]);
   }
   if (wassertyp == 0) {
-    it.print(RAND, 168, schrift, Color::WHITE, TextAlign::TOP_LEFT, "Einrichten: Wassermenge, Empfehlung");
-    it.print(RAND, 194, schrift, Color::WHITE, TextAlign::TOP_LEFT, "pro Liter, Gaben. Obergrenze mit Rückfrage.");
+    it.print(RAND, 160, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Netto-Wassermenge, gilt für alle Kanäle");
+    static const char *const T[4] = {"-10", "-1", "+1", "+10"};
+    for (int i = 0; i < 4; i++) {
+      it.filled_rectangle(WA_X[i], WA_Y, WA_B, WA_H, FARBE_TASTE);
+      it.print(WA_X[i] + WA_B / 2, WA_Y + WA_H / 2, schrift, Color::WHITE, TextAlign::CENTER, T[i]);
+    }
+    char t[24];
+    snprintf(t, sizeof(t), "%d l", wa_wert);
+    it.print(BREITE / 2, WA_Y + WA_H / 2, schrift, Color::WHITE, TextAlign::CENTER, t);
+    if (wa_wert != wa_pumpe) {
+      it.filled_rectangle(BREITE / 2, WA_OK_Y, BREITE / 2 - RAND, WA_OK_H, FARBE_TASTE_OK);
+      it.print(BREITE * 3 / 4 - RAND / 2, WA_OK_Y + WA_OK_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Übernehmen");
+      snprintf(t, sizeof(t), "bisher %d l", wa_pumpe);
+      if (wa_pumpe > 0) it.print(RAND, WA_OK_Y + WA_OK_H / 2, schrift, FARBE_GRAU, TextAlign::CENTER_LEFT, t);
+    }
   } else {
     it.print(RAND, 168, schrift, Color::WHITE, TextAlign::TOP_LEFT, "Einrichten: Tagesmenge direkt und Gaben.");
     it.print(RAND, 194, schrift, Color::WHITE, TextAlign::TOP_LEFT, "Obergrenze wird auf die Tagesmenge gesetzt.");
   }
-  it.print(RAND, 230, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Gilt beim nächsten Einrichten eines Kanals.");
 }
 
 // -1 = daneben, sonst gewählter Wassertyp
 inline int aquarium_treffer(int x, int y) {
   if (y < WT_Y || y >= WT_Y + WT_H) return -1;
   return x < BREITE / 2 ? 0 : 1;
+}
+
+// Wassermenge: true = Wert geändert; *uebernehmen = Taste Übernehmen getroffen
+inline bool wasser_treffer(int x, int y, bool *uebernehmen) {
+  *uebernehmen = false;
+  if (y >= WA_Y && y < WA_Y + WA_H) {
+    for (int i = 0; i < 4; i++)
+      if (x >= WA_X[i] && x < WA_X[i] + WA_B) {
+        wa_wert = std::max(1, std::min(5000, wa_wert + WA_SCHRITT[i]));
+        return true;
+      }
+  }
+  if (wa_wert != wa_pumpe && y >= WA_OK_Y && y < WA_OK_Y + WA_OK_H + 2 && x >= BREITE / 2) *uebernehmen = true;
+  return false;
+}
+
+// Rückfrage "Wassermenge ändern?" mit der Wirkung je Kanal (4 Zeilen).
+inline void wasser_frage(Display &it, BaseFont *schrift, const std::string *zeilen) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  char t[48];
+  snprintf(t, sizeof(t), "Wassermenge %d auf %d l?", wa_pumpe, wa_wert);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, t);
+  for (int i = 0; i < 4; i++)
+    it.print(RAND, 50 + i * 26, schrift, Color::WHITE, TextAlign::TOP_LEFT, zeilen[i].c_str());
+  it.print(RAND, 162, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Obergrenzen bleiben. Ist die Menge richtig?");
+  it.filled_rectangle(FRAGE_ABBRUCH_X, FRAGE_Y, FRAGE_B, FRAGE_H, FARBE_TASTE);
+  it.print(FRAGE_ABBRUCH_X + FRAGE_B / 2, FRAGE_Y + FRAGE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Abbrechen");
+  it.filled_rectangle(FRAGE_FREIGABE_X, FRAGE_Y, FRAGE_B, FRAGE_H, FARBE_TASTE_OK);
+  it.print(FRAGE_FREIGABE_X + FRAGE_B / 2, FRAGE_Y + FRAGE_H / 2, schrift, Color::WHITE, TextAlign::CENTER,
+           "Ja, ändern");
 }
 
 // Seite "Geräte und Funk": drei Infozeilen (je 46 Pixel ab y = 46),
@@ -1088,7 +1148,7 @@ inline void einrichten_zeichnen(Display &it, BaseFont *schrift, const std::strin
     snprintf(text, sizeof(text), "bisher: %s ml", std::isnan(e_max_alt) ? "unbekannt" : zahl_text(e_max_alt, 1).c_str());
     it.print(RAND, 146, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, text);
   } else if (e_schritt == 1) {
-    feld("Netto-Wassermenge", "l");
+    feld("Wassermenge, alle Kanäle", "l");
     if (e_duenger >= 0) {
       std::string v = std::string("Vorschlag: ") + duenger::LISTE[e_duenger].loesung;
       it.print(RAND, 146, schrift, FARBE_OK, TextAlign::TOP_LEFT, v.c_str());
