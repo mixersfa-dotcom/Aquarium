@@ -18,7 +18,7 @@ gebaut, seine Standfläche ist also schräg zu den Achsen.
 Teile:
   Rahmen        vorne, hält das Glas; 4 Senkschrauben M3 x 12 (DIN 7991)
   Gehaeuse      hinten, 4 Einschmelzmuttern M3x4x5 in den Ecksäulen,
-                USB-C links, DC-Einbaubuchse 5,5 x 2,1 rechts unten,
+                USB-C (von hinten gesehen links), Versorgung vorerst nur über USB,
                 hinten ein Sockel mit Schwalbenschwanz-Nut (Schnellaufnahme)
   Wandhalter    Keil mit 5° Neigung nach unten (Wand oder Schrank), Schiene und
                 Rastbuckel. Nicht drehen; für Neigung nach oben NEIGUNG_WAND = -5.
@@ -49,7 +49,7 @@ DICHTUNG = 0.5                    # Moosgummi hinter dem Glas
 RAHMEN_T = LIPPE + GLAS_DICK + DICHTUNG          # 7,3
 WAND = 2.4
 RUECKWAND = 3.0
-INNEN_HINTEN = LIPPE + 17.4 + 8.0                # 8 mm Platz für Kabel und Buchse
+INNEN_HINTEN = LIPPE + 17.4 + 6.0                # 6 mm Platz für Kabel
 HINTEN = INNEN_HINTEN + RUECKWAND                # Rückseite Gehäuse
 ANDRUCK_B, ANDRUCK_H = 108.0, 70.0
 FASE = 7.6
@@ -58,8 +58,6 @@ SAEULE_D = 9.0
 MUTTER_LOCH_D, MUTTER_LOCH_T = 4.2, 5.5          # Einschmelzmutter M3x4x5
 M3_DURCH = 3.4
 SENK_D = 6.6
-BUCHSE_LOCH = 8.2                 # DC-Einbaubuchse 5,5 x 2,1 mit M8-Gewinde
-BUCHSE_Y = -37.5
 
 # Schnellaufnahme (Schwalbenschwanz 60°)
 SOCKEL_B, SOCKEL_H, SOCKEL_T = 60.0, 56.0, 6.0
@@ -177,8 +175,6 @@ for x, y in ecken:
     zylinder("Gehaeuse", x, y, RAHMEN_T, MUTTER_LOCH_D, MUTTER_LOCH_T)
 # USB-C links (Lage laut Zeichnung nur ungefähr: großzügig)
 kasten("Gehaeuse", -AUSSEN_B / 2 - 1, -53, -4.5, 8.5, 9.0, 17.0)
-# DC-Einbaubuchse rechts unten, hinter der Platine
-zylinder("Gehaeuse", AUSSEN_B / 2 - WAND - 3, BUCHSE_Y, INNEN_HINTEN - 4.0, BUCHSE_LOCH, WAND + 5, achse="X")
 # Lüftung: Schlitze unten und seitlich oben (oben keine, wegen Spritzwasser)
 innen_unten = -AUSSEN_H / 2 + WAND
 for x in (-24, -16, -8, 0, 8, 16, 24):

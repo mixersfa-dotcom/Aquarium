@@ -33,9 +33,6 @@ Sie entstehen aus dieser Datei: nach jeder Änderung hier
 | ☐ | 6 | Einschmelzmutter | M3x4x5 (M3, 4 mm lang, Ø 5 mm) | 4 im Gehäuse, je 1 in Wandhalter und Tischständer | kaufen |
 | ☐ | 4 | Schraube | M3 × 12, Senkkopf DIN 7991 | Rahmen an Gehäuse (von vorn) | kaufen |
 | ☐ | 1 | Schraube | M3 × 10, Zylinderkopf ISO 4762 | Sicherung Gehäuse auf der Schiene (wahlweise) | kaufen |
-| ☐ | 1 | DC-Einbaubuchse | 5,5 × 2,1 mm, Schraubmontage, Gewinde M8 (Bohrung 8,2 mm) | 12 V steckbar, für die Schnellaufnahme | kaufen |
-| ☐ | 1 | Litze | 2 × ca. 10 cm, 0,5 mm², rot/schwarz | DC-Buchse an VIN/GND | vorhanden? |
-| ☐ | 1 | Netzteil-Stecker | 5,5 × 2,1 mm am 12-V-Kabel | Versorgung Display | prüfen |
 | ☐ | 2 | Senkschraube + Dübel | Ø 4 mm (für den Schrank Holzschraube) | Wandhalter an Wand oder Schrank | kaufen |
 | ☐ | 4 | Gummifuß | Ø 10 mm, max. 1 mm eingelassen, selbstklebend | Tischständer | kaufen |
 | ☐ | 1 | Moosgummi-Streifen | ca. 0,5 mm dick, 3 mm breit, selbstklebend | Andruck auf das Glas | kaufen |

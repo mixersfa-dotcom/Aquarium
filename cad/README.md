@@ -20,7 +20,7 @@ eigene STL-Dateien in `stl/`.
 | `display43b.sc` | SolidCraft-Datei Gehäuse für das Waveshare 4.3B (Rahmen, Gehäuse, Wandhalter, Tischständer) |
 | `display43b_erzeugen.py` | Erzeugt `display43b.json`. Alle Maße stehen oben in der Datei. |
 | `stl/display43b-rahmen.stl` | 4.3B: Rahmen vorn, hält das Glas |
-| `stl/display43b-gehaeuse.stl` | 4.3B: Gehäuse hinten mit Schwalbenschwanz-Nut, USB-C und DC-Buchse |
+| `stl/display43b-gehaeuse.stl` | 4.3B: Gehäuse hinten mit Schwalbenschwanz-Nut und USB-C-Öffnung |
 | `stl/display43b-wandhalter.stl` | 4.3B: Wandhalter (Wand oder Schrank), 5° Neigung, Schnellaufnahme |
 | `stl/display43b-tischstaender.stl` | 4.3B: Tischständer 65°, Schnellaufnahme |
 | `bilder/` | Vorschaubilder |
@@ -100,11 +100,11 @@ vom Händler, aus Fotos abgeschätzt), Bohrungen in der Lochrasterplatine.
 ## Gehäuse Waveshare 4.3B (Entwurf 2026-12-06, noch nicht gedruckt)
 
 Maße aus der offiziellen Maßzeichnung von Waveshare. Außenmaß 128 × 90 mm,
-30,4 mm tief plus 6 mm Sockel. Bilder: `bilder/display43b-*.png`
+28,4 mm tief plus 6 mm Sockel. Bilder: `bilder/display43b-*.png`
 (`-wand`, `-tisch`, `-schnitt`, `-tisch-schnitt`, `-innen`).
 
-Seitenangaben **von vorn gesehen**: USB-C rechts, DC-Buchse links unten
-(die Maßzeichnung zeigt die Rückseite, dort ist es umgekehrt).
+Versorgung vorerst nur über USB-C. Die Öffnung sitzt **von vorn gesehen
+rechts** (die Maßzeichnung zeigt die Rückseite, dort ist sie links).
 
 **Schnellaufnahme:** Hinten am Gehäuse sitzt ein Sockel mit
 Schwalbenschwanz-Nut (60°, unten offen, oben Anschlag). Wandhalter und
@@ -128,19 +128,16 @@ Einschmelzmutter der Schiene schrauben.
 **Zusammenbau:**
 1. 4 Einschmelzmuttern M3x4x5 in die Ecksäulen des Gehäuses, je 1 in die
    Schiene von Wandhalter und Tischständer (Loch 4,2 mm).
-2. DC-Einbaubuchse einsetzen, innen mit zwei kurzen Litzen an VIN und GND
-   der Schraubklemme. Polarität vor dem ersten Einschalten messen.
-3. Moosgummi-Streifen (0,5 mm) auf den Andruckrand, Display mit dem Glas
+2. Moosgummi-Streifen (0,5 mm) auf den Andruckrand, Display mit dem Glas
    nach vorn in den Rahmen legen, Rahmen aufsetzen und mit
    4 × M3 × 12 Senkkopf (DIN 7991) von vorn verschrauben.
-4. Wandhalter mit 2 Senkschrauben Ø 4 mm an Wand oder Schrank schrauben.
+3. Wandhalter mit 2 Senkschrauben Ø 4 mm an Wand oder Schrank schrauben.
    Das dicke Ende gehört nach oben, das Display neigt sich 5° nach unten.
    Nicht um 180° drehen (die Nut wäre dann unten zu, das Gehäuse fiele
    heraus). Für eine Neigung nach oben `NEIGUNG_WAND = -5.0` setzen und
    neu erzeugen.
-5. Gehäuse einhängen, Netzteil an die DC-Buchse.
+4. Gehäuse einhängen, USB-C-Kabel einstecken.
 
 **Vor dem ersten Druck am echten Gerät prüfen:** Lage von USB-C und
-Rückseite der Platine (nur ungefähr bekannt), Abstand der Ecksäulen und
-der DC-Buchse zur Platine, Bohrung der DC-Buchse (8,2 mm für M8-Gewinde),
-Tasten BOOT/RESET (keine Öffnung, nur bei offenem Gehäuse).
+Rückseite der Platine (nur ungefähr bekannt), Abstand der Ecksäulen zur
+Platine, Platz für den USB-C-Stecker, Tasten BOOT/RESET (keine Öffnung, nur bei offenem Gehäuse).
