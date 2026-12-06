@@ -18,9 +18,24 @@ Sie entstehen aus dieser Datei: nach jeder Änderung hier
 |---|---|---|---|---|---|
 | ☐ | 1 | **Touch-Display Waveshare ESP32-S3-Touch-LCD-4.3B** | 4,3", 800 × 480, kapazitiv (GT911), ESP32-S3 N16R8, RS485 und CAN isoliert, Versorgung über Schraubklemme (VIN, Schaltregler, 12 V passt) | Anzeige und Bedienung (ersetzt das E32R40T, Entscheidung 2026-12-01) | bestellt (2026-12-01, AliExpress, „Typ B“, IPS) |
 | ☐ | 1 | Touch-Display LCDWIKI 4.0" ESP32-32E | Variante E32R40T (resistiver Touch) | bisheriges Display, wird ersetzt (Reserve/Test) | vorhanden |
-| ☐ | 1 | Gehäuse für das 4.3B | Waveshare-Angebot mit Gehäuse oder Neukonstruktion (die STL-Teile unten passen nur zum E32R40T) | Schutz, Wand/Tisch | offen |
+| ☐ | 1 | Gehäuse für das 4.3B | eigene Konstruktion in SolidCraft, Druckteile siehe unten | Schutz, Wand oder Schrank, 5° Neigung | Entwurf (2026-12-06), noch nicht gedruckt |
 | ☐ | 1 | USB-Netzteil | 5 V, mind. 1 A, USB-C oder USB-A | Dauerversorgung des Displays | vorhanden |
 | ☐ | 1 | USB-C-Kabel | Länge passend zum Aufstellort | Versorgung | vorhanden |
+
+### Druckteile Touch-Display 4.3B (`cad/stl/`, einfarbig, Entwurf)
+
+| ✓ | Menge | Teil | Datei | Hinweis |
+|---|---|---|---|---|
+| ☐ | 1 | Rahmen | `display43b-rahmen.stl` | mit der Front aufs Druckbett |
+| ☐ | 1 | Gehäuse | `display43b-gehaeuse.stl` | mit der Rückwand aufs Druckbett, ohne Stützen |
+| ☐ | 1 | Halterplatte | `display43b-halterplatte.stl` | Wand oder Schrank, 5° Neigung |
+| ☐ | 8 | Einschmelzmutter | M3x4x5 (M3, 4 mm lang, Ø 5 mm) | 4 im Gehäuse, 4 in der Halterplatte | kaufen |
+| ☐ | 4 | Schraube | M3 × 12, Senkkopf DIN 7991 | Rahmen an Gehäuse (von vorn) | kaufen |
+| ☐ | 4 | Schraube | M3 × 8, Zylinderkopf ISO 4762 | Gehäuse an Halterplatte (von innen) | kaufen |
+| ☐ | 2 | Senkschraube + Dübel | Ø 4 mm, Holzschraube für den Schrank | Halterplatte an Wand oder Schrank | kaufen |
+| ☐ | 1 | Moosgummi-Streifen | ca. 0,5 mm dick, 3 mm breit, selbstklebend | Andruck auf das Glas | kaufen |
+| ☐ | 1 | Kabelbinder | bis 3,6 mm breit | Zugentlastung 12-V-Kabel | vorhanden? |
+| ☐ | – | Filament | erst PLA, später PETG oder ASA | Druck | vorhanden |
 
 ### Druckteile Touch-Display E32R40T (`cad/stl/`, einfarbig)
 

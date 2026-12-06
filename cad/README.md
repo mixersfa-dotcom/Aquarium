@@ -17,6 +17,11 @@ eigene STL-Dateien in `stl/`.
 | `stl/pumpe-gehaeuse-links.stl` | Pumpengehäuse, linke Hälfte (Kanal 1–2, Not-Aus, DC-Buchse) |
 | `stl/pumpe-gehaeuse-rechts.stl` | Pumpengehäuse, rechte Hälfte (Kanal 3–4, OLED, Antenne) |
 | `stl/pumpe-deckel-links.stl`, `stl/pumpe-deckel-rechts.stl` | Deckel des Pumpengehäuses |
+| `display43b.sc` | SolidCraft-Datei Gehäuse für das Waveshare 4.3B (Rahmen, Gehäuse, Halterplatte) |
+| `display43b_erzeugen.py` | Erzeugt `display43b.json`. Alle Maße stehen oben in der Datei. |
+| `stl/display43b-rahmen.stl` | 4.3B: Rahmen vorn, hält das Glas |
+| `stl/display43b-gehaeuse.stl` | 4.3B: Gehäuse hinten, USB-C links, 12-V-Kabel unten |
+| `stl/display43b-halterplatte.stl` | 4.3B: Halterplatte für Wand oder Schrank, 5° Neigung |
 | `bilder/` | Vorschaubilder |
 
 ## Neu bauen nach Änderungen
@@ -24,6 +29,8 @@ eigene STL-Dateien in `stl/`.
 ```
 python cad/gehaeuse_erzeugen.py
 "C:\Program Files\SolidCraft\solidcraft-cli.exe" run cad/gehaeuse.json --save cad/gehaeuse.sc
+python cad/display43b_erzeugen.py
+"C:\Program Files\SolidCraft\solidcraft-cli.exe" run cad/display43b.json --save cad/display43b.sc
 python cad/pumpengehaeuse_erzeugen.py
 "C:\Program Files\SolidCraft\solidcraft-cli.exe" run cad/pumpengehaeuse.json --save cad/pumpengehaeuse.sc
 ```
@@ -88,3 +95,31 @@ hohen Bauteilen).
 Noch am echten Teil zu prüfen: Lage der Motorachse im Pumpenkopf (als mittig
 angenommen), Größe der DC-Einbaubuchse, Lage des OLED-Sichtfensters (keine Maßzeichnung
 vom Händler, aus Fotos abgeschätzt), Bohrungen in der Lochrasterplatine.
+
+## Gehäuse Waveshare 4.3B (Entwurf 2026-12-06, noch nicht gedruckt)
+
+Maße aus der offiziellen Maßzeichnung von Waveshare. Außenmaß 128 × 90 mm,
+28,4 mm tief, mit Halterplatte 34–40 mm. Bilder: `bilder/display43b-*.png`.
+
+**Drucken** (erst PLA, später PETG oder ASA):
+- Rahmen: mit der Front aufs Druckbett.
+- Gehäuse: mit der Rückwand aufs Druckbett. Der Andruckrand hat eine
+  45°-Fase und druckt ohne Stützen.
+- Halterplatte: mit der flachen Seite (zum Gehäuse) aufs Druckbett.
+
+**Zusammenbau:**
+1. Halterplatte mit 2 Senkschrauben Ø 4 mm an Wand oder Schrank schrauben.
+   Dickes Ende oben: Display neigt sich 5° nach unten. Um 180° gedreht:
+   nach oben.
+2. Je 4 Einschmelzmuttern M3x4x5 in Halterplatte und Ecksäulen des
+   Gehäuses setzen (Loch 4,2 mm, 5,5 mm tief).
+3. Gehäuse von innen mit 4 × M3 × 8 an die Halterplatte schrauben.
+4. 12-V-Kabel unten einführen, mit Kabelbinder an der Öse sichern, an VIN
+   der Schraubklemme anschließen. USB-C geht links durch die Öffnung.
+5. Moosgummi-Streifen (0,5 mm) auf den Andruckrand, Display mit dem Glas
+   nach vorn in den Rahmen legen, Rahmen aufsetzen und mit
+   4 × M3 × 12 Senkkopf (DIN 7991) von vorn verschrauben.
+
+**Vor dem ersten Druck am echten Gerät prüfen:** Lage von USB-C und
+Rückseite der Platine (nur ungefähr bekannt), Abstand der Ecksäulen zur
+Platine, Tasten BOOT/RESET (keine Öffnung, nur bei offenem Gehäuse).
