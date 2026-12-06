@@ -49,6 +49,7 @@ packages:
   speicher_diagnose: !include packages/speicher_diagnose.yaml
   alarme: !include packages/alarme.yaml
   alarme_display: !include packages/alarme_display.yaml
+  tageslicht: !include packages/tageslicht_funk.yaml
   app: !include packages/app_schnittstelle.yaml
 
 globals:
@@ -679,6 +680,12 @@ packet_transport:
       - m_fest
       - m_tags
       - m_zaehler
+      - tl_verlauf
+      - tl_an
+      - tl_aus
+      - tl_rampe
+      - tl_dimm
+      - tl_zaehler
 
 sensor:
   - platform: template
@@ -2002,6 +2009,14 @@ display:
           else snprintf(t, sizeof(t), "Heute: %s, %.0f %%", licht::mond_name(ma), mb);
           aquarium_ui::mond_zeichnen(it, id(schrift_klein), t, namen);
 
+      # ------------------------------------------------------ Tageslicht
+      - id: seite_tageslicht
+        lambda: |-
+          char t[64];
+          aquarium_ui::tageslicht_jetzt(t, sizeof(t), id(licht_verbunden).state, id(lp_tl_verlauf).state,
+                                        id(lp_tl_sonne).state, id(lp_an).state, id(lp_aus).state);
+          aquarium_ui::tageslicht_zeichnen(it, id(schrift_klein), t);
+
       # ----------------------------------------------------------- Hilfe
       - id: seite_hilfe
         lambda: |-
@@ -2234,6 +2249,20 @@ touchscreen:
               id(anzeige).show_page(id(seite_dosierung));
             }
             neu_zeichnen = antwort != 0;
+          } else if (seite == id(seite_tageslicht)) {
+            // Plus/Minus in den fünf Zeilen, unten [Abbrechen] und [Übernehmen]
+            const int unten = einrichten_unten(x, y);
+            if (unten == 1) {
+              id(anzeige).show_page(id(seite_licht));
+            } else if (unten == 3) {
+              id(tageslicht_senden).execute(tl_verlauf_w, tl_an_halb * 30, tl_aus_halb * 30, tl_rampe_5 * 5, tl_dimm_5 * 5);
+              id(anzeige).show_page(id(seite_licht));
+            } else {
+              const int z = mond_zeile(y);
+              const int r = plusminus_richtung(x);
+              if (z >= 0 && r != 0) tageslicht_schritt(z, r);
+            }
+            neu_zeichnen = true;
           } else if (seite == id(seite_mond)) {
             // Plus/Minus in den fünf Zeilen, unten [Abbrechen] und [Übernehmen]
             const int unten = einrichten_unten(x, y);
@@ -2408,6 +2437,13 @@ touchscreen:
               const int k = licht_treffer(y);
               const int reiter = licht_reiter_treffer(x, y);
               if (reiter == 2) {
+                const bool lv = id(licht_verbunden).state;
+                tageslicht_start(lv ? id(lp_tl_verlauf).state : NAN, lv ? id(lp_tl_an).state : NAN,
+                                 lv ? id(lp_tl_aus).state : NAN, lv ? id(lp_rampe).state : NAN,
+                                 lv ? id(lp_tl_dimm).state : NAN);
+                id(anzeige).show_page(id(seite_tageslicht));
+                neu_zeichnen = true;
+              } else if (reiter == 3) {
                 mond_start(id(lp_mond_kanal).state, id(lp_mond_modus).state, id(lp_mond_max).state,
                            id(lp_mond_fest).state, id(lp_mond_tags).state);
                 id(anzeige).show_page(id(seite_mond));

@@ -44,4 +44,10 @@ funk = funk[:a] + "\ntext_sensor:\n  - platform: template\n    id: eigene_mac\n 
     (Path(__file__).parent / "vorschau_43b.yaml").read_text()
     .replace("@HILFE_URL@", "https://github.com/mixersfa-dotcom/Aquarium/blob/main/doku/anleitung.md")
 )
+# Tageslicht-Funk (packages/tageslicht_funk.yaml) ohne packet_transport
+tl = (projekt / "packages" / "tageslicht_funk.yaml").read_text()
+tl = tl.replace("platform: packet_transport", "platform: template")
+tl = re.sub(r"\n\s+(provider|remote_id): [^\n]*", "", tl)
+(ziel / "packages").mkdir(parents=True, exist_ok=True)
+(ziel / "packages" / "tageslicht.yaml").write_text(tl)
 print("fertig:", ziel)

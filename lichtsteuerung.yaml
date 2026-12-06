@@ -155,6 +155,10 @@ globals:
     type: float
     restore_value: true
     initial_value: "-1"
+  - id: tl_gesehen           # zuletzt gesehener Tageslicht-Zähler vom Display
+    type: float
+    restore_value: true
+    initial_value: "-1"
 
 # ---------------------------------------------------------------- Einstellungen
 
@@ -199,7 +203,7 @@ number:
     min_value: 0
     max_value: 90
     step: 5
-    initial_value: 40
+    initial_value: 60
     optimistic: true
     restore_value: true
     mode: box
@@ -313,7 +317,7 @@ select:
     options:
       - "Feste Zeiten"
       - "Wie am Wetterort"
-    initial_option: "Feste Zeiten"
+    initial_option: "Wie am Wetterort"
     optimistic: true
     restore_value: true
     entity_category: config
@@ -626,6 +630,11 @@ packet_transport:
       - mond_max_s
       - mond_fest_s
       - mond_tags_s
+      - tl_verlauf_s
+      - tl_an_s
+      - tl_aus_s
+      - tl_dimm_s
+      - tl_sonne_s
     binary_sensors:
       - wetter_aktuell
       - zeit_ok
@@ -766,6 +775,94 @@ sensor:
           if (ta > 0.5f) id(mond_tagsueber).turn_on(); else id(mond_tagsueber).turn_off();
           ESP_LOGI("licht", "Vom Display: Mondkanal %d, Modus %d, Vollmond %.1f %%, fest %.1f %%, tagsüber %s",
                    ki, mi, mx, fe, ta > 0.5f ? "ja" : "nein");
+  # Aktuelle Tageslicht-Einstellungen für das Display
+  - platform: template
+    id: tl_verlauf_s
+    internal: true
+    update_interval: 10s
+    lambda: |-
+      auto i = id(verlauf).active_index();
+      return i.has_value() ? (float) *i : 0.0f;
+  - platform: template
+    id: tl_an_s
+    internal: true
+    update_interval: 10s
+    lambda: return (float) (id(licht_an).hour * 60 + id(licht_an).minute);
+  - platform: template
+    id: tl_aus_s
+    internal: true
+    update_interval: 10s
+    lambda: return (float) (id(licht_aus).hour * 60 + id(licht_aus).minute);
+  - platform: template
+    id: tl_dimm_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(wolken_dimmung).state;
+  # 1 = gerade gelten Sonnenauf- und -untergang des Wetterorts, 0 = feste Zeiten
+  - platform: template
+    id: tl_sonne_s
+    internal: true
+    update_interval: 10s
+    lambda: |-
+      return (id(verlauf).active_index() == 1 && id(sonne_auf_g) >= 0 && id(sonne_unter_g) >= 0 &&
+              id(an_wirksam_g) == id(sonne_auf_g)) ? 1.0f : 0.0f;
+
+  # Vom Display: Tageslicht-Einstellungen. Übernommen erst, wenn der Zähler
+  # steigt (wie beim Mond). Jeder Wert wird begrenzt.
+  - platform: packet_transport
+    id: d_tl_verlauf
+    provider: aquarium-display
+    remote_id: tl_verlauf
+    internal: true
+  - platform: packet_transport
+    id: d_tl_an
+    provider: aquarium-display
+    remote_id: tl_an
+    internal: true
+  - platform: packet_transport
+    id: d_tl_aus
+    provider: aquarium-display
+    remote_id: tl_aus
+    internal: true
+  - platform: packet_transport
+    id: d_tl_rampe
+    provider: aquarium-display
+    remote_id: tl_rampe
+    internal: true
+  - platform: packet_transport
+    id: d_tl_dimm
+    provider: aquarium-display
+    remote_id: tl_dimm
+    internal: true
+  - platform: packet_transport
+    id: d_tl_zaehler
+    provider: aquarium-display
+    remote_id: tl_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(tl_gesehen) < 0.0f || x < id(tl_gesehen)) { id(tl_gesehen) = x; return; }
+          if (x <= id(tl_gesehen)) return;
+          id(tl_gesehen) = x;
+          const float ve = id(d_tl_verlauf).state, an = id(d_tl_an).state, au = id(d_tl_aus).state,
+                      ra = id(d_tl_rampe).state, di = id(d_tl_dimm).state;
+          if (std::isnan(ve) || std::isnan(an) || std::isnan(au) || std::isnan(ra) || std::isnan(di)) {
+            ESP_LOGW("licht", "Tageslicht-Einstellung vom Display unvollständig, nicht übernommen");
+            return;
+          }
+          const int vi = std::max(0, std::min(1, (int) lroundf(ve)));
+          const int a = std::max(0, std::min(1439, (int) lroundf(an)));
+          const int e = std::max(0, std::min(1439, (int) lroundf(au)));
+          id(verlauf).make_call().set_index(vi).perform();
+          auto ca = id(licht_an).make_call();
+          ca.set_hour(a / 60); ca.set_minute(a % 60); ca.set_second(0); ca.perform();
+          auto ce = id(licht_aus).make_call();
+          ce.set_hour(e / 60); ce.set_minute(e % 60); ce.set_second(0); ce.perform();
+          id(rampe).make_call().set_value(std::min(std::max(roundf(ra / 5.0f) * 5.0f, 0.0f), 240.0f)).perform();
+          id(wolken_dimmung).make_call().set_value(std::min(std::max(roundf(di / 5.0f) * 5.0f, 0.0f), 90.0f)).perform();
+          ESP_LOGI("licht", "Vom Display: Tagesverlauf %s, fest %02d:%02d bis %02d:%02d, Dauer %.0f min, Wolken bis %.0f %%",
+                   vi ? "wie am Wetterort" : "feste Zeiten", a / 60, a % 60, e / 60, e % 60, ra, di);
   # Wirksame Zeiten des Tagesverlaufs, für die Kurve auf dem Display.
   - platform: template
     id: an_min

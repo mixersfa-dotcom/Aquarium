@@ -26,6 +26,7 @@ ausgeschaltet (beim E32R40T).
 | `display43b_licht.png` | Licht |
 | `display43b_lichtkanal.png` | Einstellungen eines Lichtkanals |
 | `display43b_mond.png` | Mondlicht |
+| `display43b_tageslicht.png` | Tageslicht (Entwurf als HTML, beim nächsten Lauf von `erzeugen.sh` aus der Firmware) |
 | `display43b_optionen.png` | Optionen |
 | `display43b_hilfe.png` | Hilfe mit QR-Code |
 | `display43b_tastatur.png` | Tastatur (Wetterort) |
@@ -38,6 +39,7 @@ ausgeschaltet (beim E32R40T).
 | `e32r40t_dosierung.png` | Dosierung |
 | `e32r40t_kanalmenue.png` | Kanal-Menü |
 | `e32r40t_rueckfrage.png` | Rückfrage „Kanal aktivieren?“ |
+| `e32r40t_tageslicht.png` | Tageslicht (Entwurf als HTML, beim nächsten Lauf von `erzeugen.sh` aus der Firmware) |
 | `e32r40t_kalibrieren.png` | Geschwindigkeit und Kalibrieren |
 | `e32r40t_flasche.png` | Flasche wechseln und ansaugen |
 | `e32r40t_hilfe.png` | Hilfe mit QR-Code |

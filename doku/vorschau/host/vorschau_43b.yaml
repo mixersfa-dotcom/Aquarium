@@ -61,6 +61,7 @@ packages:
   einstellungen: !include packages/einstellungen.yaml
   funk: !include packages/funk.yaml
   oberflaeche: !include packages/oberflaeche.yaml
+  tageslicht: !include packages/tageslicht.yaml
 
 script:
   - id: beispielwerte
@@ -125,6 +126,11 @@ script:
           id(lp_mond_tags).publish_state(0.0f);
           id(lp_mond_alter).publish_state(20.0f);
           id(lp_mond).publish_state(21.0f);
+          id(lp_tl_verlauf).publish_state(1.0f);
+          id(lp_tl_an).publish_state(660.0f);
+          id(lp_tl_aus).publish_state(1200.0f);
+          id(lp_tl_dimm).publish_state(60.0f);
+          id(lp_tl_sonne).publish_state(1.0f);
           id(wetter_ort).make_call().set_value("Recife").perform();
           id(lp_wetter).publish_state(true);
           id(lp_zeit).publish_state(true);
@@ -192,6 +198,10 @@ script:
       - script.execute: licht_kanal_oeffnen
       - delay: 1500ms
       - logger.log: { format: "SEITE lichtkanal", level: WARN }
+      - delay: 1500ms
+      - script.execute: tageslicht_oeffnen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE tageslicht", level: WARN }
       - delay: 1500ms
       - script.execute: mond_oeffnen
       - delay: 1500ms

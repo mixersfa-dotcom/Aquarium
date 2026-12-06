@@ -1,0 +1,91 @@
+# Tageslicht-Einstellungen zwischen Display und Lichtsteuerung (beide Displays).
+#
+# Display -> Licht: tl_verlauf (0 = feste Zeiten, 1 = wie am Wetterort),
+# tl_an / tl_aus (feste Zeiten, Minute des Tages), tl_rampe (min),
+# tl_dimm (Wolken dimmen um bis zu, %) und tl_zaehler. Die Lichtsteuerung
+# übernimmt erst, wenn der Zähler steigt (wie beim Mond).
+# Licht -> Display: aktuelle Werte und ob gerade Sonnenzeiten gelten.
+#
+# Die Namen tl_* müssen zusätzlich in der Sendeliste von packet_transport
+# stehen (touch-display.yaml bzw. packages/display43b/funk.yaml).
+
+globals:
+  - id: tl_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+
+sensor:
+  # An die Lichtsteuerung (Werte setzt, wer sendet)
+  - platform: template
+    id: tl_verlauf
+    internal: true
+    update_interval: never
+  - platform: template
+    id: tl_an
+    internal: true
+    update_interval: never
+  - platform: template
+    id: tl_aus
+    internal: true
+    update_interval: never
+  - platform: template
+    id: tl_rampe
+    internal: true
+    update_interval: never
+  - platform: template
+    id: tl_dimm
+    internal: true
+    update_interval: never
+  - platform: template
+    id: tl_zaehler
+    internal: true
+    update_interval: 10s
+    lambda: return id(tl_zaehler_g);
+
+  # Von der Lichtsteuerung
+  - platform: packet_transport
+    id: lp_tl_verlauf
+    provider: aquarium-licht
+    remote_id: tl_verlauf_s
+  - platform: packet_transport
+    id: lp_tl_an
+    provider: aquarium-licht
+    remote_id: tl_an_s
+  - platform: packet_transport
+    id: lp_tl_aus
+    provider: aquarium-licht
+    remote_id: tl_aus_s
+  - platform: packet_transport
+    id: lp_tl_dimm
+    provider: aquarium-licht
+    remote_id: tl_dimm_s
+  - platform: packet_transport
+    id: lp_tl_sonne
+    provider: aquarium-licht
+    remote_id: tl_sonne_s
+
+script:
+  # Werte senden und 1 s später den Zähler erhöhen (dann übernimmt die
+  # Lichtsteuerung). Jeder Wert wird hier und in der Lichtsteuerung begrenzt.
+  - id: tageslicht_senden
+    mode: queued
+    parameters:
+      verlauf: int
+      an: int
+      aus: int
+      rampe: int
+      dimm: int
+    then:
+      - lambda: |-
+          id(tl_verlauf).publish_state((float) std::max(0, std::min(1, verlauf)));
+          id(tl_an).publish_state((float) std::max(0, std::min(1439, an)));
+          id(tl_aus).publish_state((float) std::max(0, std::min(1439, aus)));
+          id(tl_rampe).publish_state((float) std::max(0, std::min(240, rampe)));
+          id(tl_dimm).publish_state((float) std::max(0, std::min(90, dimm)));
+      - delay: 1s
+      - lambda: |-
+          id(tl_zaehler_g) += 1.0f;
+          id(tl_zaehler).publish_state(id(tl_zaehler_g));
+          ESP_LOGI("licht", "Tageslicht an die Lichtsteuerung: %s, fest %02d:%02d bis %02d:%02d, %d min, Wolken bis %d %%",
+                   verlauf ? "wie am Wetterort" : "feste Zeiten", an / 60, an % 60, aus / 60, aus % 60, rampe, dimm);

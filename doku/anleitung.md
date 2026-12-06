@@ -5,8 +5,8 @@ Diese Anleitung öffnet sich über den QR-Code auf der Hilfeseite des Displays
 Waveshare 4.3B und was die drei Geräte tun.
 
 > **Bisheriges Display (E32R40T, 4"):** Gleiche Funktionen, andere Lage:
-> Hilfe unter **Optionen → Hilfe**, Wassertyp unter **Optionen → Aquarium**, Mondlicht als Reiter **„Mondlicht“** auf
-> der Licht-Seite, Einstellungen mit Plus/Minus statt Schiebereglern.
+> Hilfe unter **Optionen → Hilfe**, Wassertyp unter **Optionen → Aquarium**, Tageslicht und Mondlicht als Reiter
+> **„Tageslicht“** und **„Mond“** auf der Licht-Seite, Einstellungen mit Plus/Minus statt Schiebereglern.
 
 ## Die Geräte
 
@@ -129,10 +129,26 @@ Tagesmenge wird nie überschritten.
   Lichtsteuerung.
 - **Farbe „automatisch“**: Die Farbe wird am Namen erkannt, z. B. „Blau“.
 - **Wetter**: Wolken am Wetterort dimmen alle Kanäle gleich stark, das
-  Farbverhältnis bleibt. Ohne Wetterdaten läuft der feste Tagesverlauf.
+  Farbverhältnis bleibt. Wie stark, steht unter „Tageslicht“. Ohne
+  Wetterdaten läuft der feste Tagesverlauf.
 - **Andere Zeitzone**: Liegt der Wetterort in einer anderen Zeitzone, gilt
   die gleiche Uhrzeit: Um 10:00 hier kommt das Wetter von 10:00 Uhr dort.
   Die Lichtsteuerung holt die Werte alle 15 Minuten.
+
+### Tageslicht
+
+Am Display: auf der Licht-Seite oben **„Tageslicht“** tippen, Werte
+einstellen und mit „Übernehmen“ an die Lichtsteuerung senden. Die gleichen
+Einstellungen gibt es in der App (Licht → Karte „Tageslicht“) und in Home
+Assistant. Oben steht, was gerade gilt, z. B. „Jetzt: Sonne am Wetterort,
+05:40 bis 18:00“.
+
+| Einstellung | Bedeutung |
+|---|---|
+| Tagesverlauf | **Feste Zeiten** oder **Wie am Wetterort**: Sonnenaufgang und -untergang des Wetterorts, zur gleichen Uhrzeit hier (Sonnenaufgang 05:40 in Manaus = Licht-an 05:40 hier) |
+| Licht-an / Licht-aus (fest) | Beginn des Sonnenaufgangs und Ende des Sonnenuntergangs, in 30-Minuten-Schritten. Bei „Wie am Wetterort“ grau: Sie gelten dann nur, wenn keine Wetterdaten da sind |
+| Dauer Auf- und Untergang | so lange dauert das Hell- und Dunkelwerden |
+| Wolken dimmen um bis zu | bei voller Bewölkung so viel dunkler (Start 60 %: es bleiben 40 %, bei halber Bewölkung 70 %) |
 
 ### Mondlicht
 
@@ -189,7 +205,9 @@ Adresse aus dem Router eintragen. Benutzer und Passwort stehen in
   je nach Wassertyp am Display), Obergrenze, Kanal an/aus. Eine höhere
   Obergrenze gibt es nur nach „Obergrenze anheben? … Ist die Menge
   richtig?“.
-- **Licht**: Wetterort suchen, Maximum je Kanal.
+- **Licht**: Wetterort suchen, Maximum je Kanal, Tageslicht (Tagesverlauf,
+  feste Zeiten, Dauer, Wolkendimmung). Die Kurve auf der Startseite zeigt
+  den geplanten Verlauf blass und den echten Verlauf türkis.
 
 Die App kann keine Sicherheitsgrenze umgehen, die Pumpe prüft alles selbst.
 

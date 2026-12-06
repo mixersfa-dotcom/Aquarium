@@ -28,6 +28,11 @@
           id(lp_zeit).publish_state(true);
           id(lp_test).publish_state(false);
           id(lp_ort).publish_state(true);
+          id(lp_tl_verlauf).publish_state(1.0f);
+          id(lp_tl_an).publish_state(660.0f);
+          id(lp_tl_aus).publish_state(1200.0f);
+          id(lp_tl_dimm).publish_state(60.0f);
+          id(lp_tl_sonne).publish_state(1.0f);
           // Beispiel für den echten Lichtverlauf (Tageskurve mit wechselnden Wolken)
           for (int i = 0; i < 288; i++) {
             const float w = licht::tageskurve(i * 5.0f + 2.5f, 660, 1200, 90.0f);
@@ -68,6 +73,13 @@
       - lambda: aquarium_ui::rueckfrage_aktivieren(4); id(anzeige).show_page(id(seite_rueckfrage)); id(anzeige).update();
       - delay: 1500ms
       - logger.log: { format: "SEITE rueckfrage", level: WARN }
+      - delay: 1s
+      - lambda: |-
+          aquarium_ui::tageslicht_start(1, 660, 1200, 60, 60);
+          id(anzeige).show_page(id(seite_tageslicht));
+          id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE tageslicht", level: WARN }
       - delay: 1s
       - lambda: id(anzeige).show_page(id(seite_hilfe)); id(anzeige).update();
       - delay: 1500ms

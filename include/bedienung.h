@@ -990,4 +990,31 @@ inline int echt_berechnen(const int8_t *verlauf, int n, float jetzt, float wert,
   return z;
 }
 
+// Text "Jetzt: ..." für die Seite Tageslicht (beide Displays gleich).
+inline void tageslicht_jetzt(char *t, size_t n, bool verbunden, float verlauf, float sonne, float an, float aus) {
+  if (!verbunden) { snprintf(t, n, "Lichtsteuerung nicht verbunden: Werte unbekannt"); return; }
+  const bool zeiten = !std::isnan(an) && !std::isnan(aus) && an >= 0 && aus >= 0;
+  const int a = zeiten ? (int) an : 0, e = zeiten ? (int) aus % 1440 : 0;
+  if (sonne > 0.5f && zeiten)
+    snprintf(t, n, "Jetzt: Sonne am Wetterort, %02d:%02d bis %02d:%02d", a / 60, a % 60, e / 60, e % 60);
+  else if (verlauf > 0.5f)
+    snprintf(t, n, "Jetzt: feste Zeiten (noch keine Sonnenzeiten vom Wetterort)");
+  else if (zeiten)
+    snprintf(t, n, "Jetzt: feste Zeiten, %02d:%02d bis %02d:%02d", a / 60, a % 60, e / 60, e % 60);
+  else
+    snprintf(t, n, "Jetzt: feste Zeiten");
+}
+
+// Feste Zeiten auf der Seite Tageslicht: Bei "Wie am Wetterort" gelten sie nur
+// ohne Wetterdaten, darum grau (Titel, Wert, Regler), aber weiter einstellbar.
+inline void tl_feste_stil(bool blass, lv_obj_t *titel_an, lv_obj_t *titel_aus, lv_obj_t *wert_an, lv_obj_t *wert_aus,
+                          lv_obj_t *regler_an, lv_obj_t *regler_aus) {
+  const lv_color_t tf = lv_color_hex(blass ? 0x8BA1B0 : 0xE8F0F4);
+  setze_text(titel_an, blass ? "Licht-an (ohne Wetter)" : "Licht-an (fest)");
+  setze_text(titel_aus, blass ? "Licht-aus (ohne Wetter)" : "Licht-aus (fest)");
+  for (lv_obj_t *o : {titel_an, titel_aus, wert_an, wert_aus}) lv_obj_set_style_text_color(o, tf, 0);
+  const lv_color_t rf = lv_color_hex(blass ? 0x46606E : 0x22C3B0);
+  for (lv_obj_t *o : {regler_an, regler_aus}) lv_obj_set_style_bg_color(o, rf, LV_PART_INDICATOR);
+}
+
 }  // namespace bedienung

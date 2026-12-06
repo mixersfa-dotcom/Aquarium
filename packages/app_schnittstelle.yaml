@@ -213,6 +213,66 @@ number:
     mode: box
     disabled_by_default: true
     entity_category: config
+  # Tageslicht (0 = feste Zeiten, 1 = wie am Wetterort; Zeiten als Minute des Tages)
+  - platform: template
+    id: app_tl_verlauf
+    name: "App Tagesverlauf"
+    min_value: 0
+    max_value: 1
+    step: 1
+    initial_value: 1
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_tl_an
+    name: "App Licht-an"
+    unit_of_measurement: "min"
+    min_value: 0
+    max_value: 1410
+    step: 30
+    initial_value: 660
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_tl_aus
+    name: "App Licht-aus"
+    unit_of_measurement: "min"
+    min_value: 0
+    max_value: 1410
+    step: 30
+    initial_value: 1200
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_tl_rampe
+    name: "App Dauer Auf- und Untergang"
+    unit_of_measurement: "min"
+    min_value: 0
+    max_value: 240
+    step: 5
+    initial_value: 60
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_tl_dimm
+    name: "App Wolken dimmen"
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 90
+    step: 5
+    initial_value: 60
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
 
 button:
   # Süßwasser: Wassermenge, Empfehlung pro Bezugsmenge, Gaben, Zeitfenster.
@@ -326,6 +386,18 @@ button:
           id(l_kanal_zaehler).publish_state(id(licht_zaehler_g));
           ESP_LOGI("app", "Kanal %.0f Maximum %.0f %% von der App an die Lichtsteuerung",
                    id(l_kanal).state, id(l_max).state);
+  - platform: template
+    name: "App Tageslicht senden"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: tageslicht_senden
+          verlauf: !lambda return (int) lroundf(id(app_tl_verlauf).state);
+          an: !lambda return (int) lroundf(id(app_tl_an).state);
+          aus: !lambda return (int) lroundf(id(app_tl_aus).state);
+          rampe: !lambda return (int) lroundf(id(app_tl_rampe).state);
+          dimm: !lambda return (int) lroundf(id(app_tl_dimm).state);
 
 text_sensor:
   # Alles, was die App von der Pumpe anzeigt, als JSON. Jede Sekunde neu
@@ -419,6 +491,13 @@ text_sensor:
       zahl("an", id(lp_an).state);
       zahl("aus", id(lp_aus).state);
       zahl("rampe", id(lp_rampe).state);
+      // Tageslicht-Einstellungen: Verlauf (0 fest, 1 Wetterort), feste Zeiten,
+      // Wolkendimmung, sonne = 1 wenn gerade Sonnenzeiten gelten
+      zahl("verlauf", id(lp_tl_verlauf).state);
+      zahl("fest_an", id(lp_tl_an).state);
+      zahl("fest_aus", id(lp_tl_aus).state);
+      zahl("dimm", id(lp_tl_dimm).state);
+      zahl("sonne", id(lp_tl_sonne).state);
       sensor::Sensor *stufe[11] = {id(lp_stufe_k1), id(lp_stufe_k2), id(lp_stufe_k3), id(lp_stufe_k4), id(lp_stufe_k5), id(lp_stufe_k6),
                                    id(lp_stufe_k7), id(lp_stufe_k8), id(lp_stufe_k9), id(lp_stufe_k10), id(lp_stufe_k11)};
       sensor::Sensor *maxi[11] = {id(lp_max_k1), id(lp_max_k2), id(lp_max_k3), id(lp_max_k4), id(lp_max_k5), id(lp_max_k6),

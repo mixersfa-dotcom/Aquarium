@@ -252,15 +252,17 @@ static const int PM_PLUS_X = 420;
 static const int PM_B = 50;
 
 // Zeile mit Beschriftung links und [-] Wert [+] rechts, an beliebiger Stelle.
+// blass = Wert gilt gerade nicht (graue Schrift), bleibt aber einstellbar.
 inline void plusminus_bei(Display &it, BaseFont *schrift, int y, int h, const char *beschriftung,
-                          const char *wert) {
+                          const char *wert, bool blass = false) {
   const int my = y + h / 2;
-  it.print(RAND, my, schrift, Color::WHITE, TextAlign::CENTER_LEFT, beschriftung);
+  const Color tf = blass ? FARBE_GRAU : Color::WHITE;
+  it.print(RAND, my, schrift, tf, TextAlign::CENTER_LEFT, beschriftung);
   it.filled_rectangle(PM_MINUS_X, y + 4, PM_B, h - 8, FARBE_TASTE);
   it.filled_rectangle(PM_PLUS_X, y + 4, PM_B, h - 8, FARBE_TASTE);
   it.print(PM_MINUS_X + PM_B / 2, my, schrift, Color::WHITE, TextAlign::CENTER, "-");
   it.print(PM_PLUS_X + PM_B / 2, my, schrift, Color::WHITE, TextAlign::CENTER, "+");
-  it.print((PM_MINUS_X + PM_B + PM_PLUS_X) / 2, my, schrift, Color::WHITE, TextAlign::CENTER, wert);
+  it.print((PM_MINUS_X + PM_B + PM_PLUS_X) / 2, my, schrift, tf, TextAlign::CENTER, wert);
 }
 
 // Plus/Minus-Zeile im Raster der Optionsseite.
@@ -1189,11 +1191,12 @@ inline int licht_blatt = 0;       // 0 = Kanal 1–6, 1 = Kanal 7–11
 inline int licht_erster() { return licht_blatt * LICHT_PRO_BLATT; }
 inline int licht_letzter() { return std::min(LICHT_KANAELE, licht_erster() + LICHT_PRO_BLATT); }
 
-// Reiter oben auf der Lichtseite: zwei Blätter mit Kanälen und "Mond".
-static const int LICHT_REITER_N = 3;
+// Reiter oben auf der Lichtseite: zwei Blätter mit Kanälen, "Tageslicht" und "Mond".
+static const int LICHT_REITER_N = 4;
+static const int LICHT_REITER_B = (BREITE - (LICHT_REITER_N + 1) * 8) / LICHT_REITER_N;
 inline void licht_reiter(Display &it, BaseFont *schrift) {
-  static const char *const TEXT[LICHT_REITER_N] = {"Kanal 1 - 6", "Kanal 7 - 11", "Mondlicht"};
-  const int b = (BREITE - 4 * 8) / LICHT_REITER_N;
+  static const char *const TEXT[LICHT_REITER_N] = {"K1 - 6", "K7 - 11", "Tageslicht", "Mond"};
+  const int b = LICHT_REITER_B;
   for (int i = 0; i < LICHT_REITER_N; i++) {
     const int x = 8 + i * (b + 8);
     it.filled_rectangle(x, LICHT_REITER_Y, b, LICHT_REITER_H - 4, i == licht_blatt ? FARBE_AKTIV : FARBE_TASTE);
@@ -1201,10 +1204,10 @@ inline void licht_reiter(Display &it, BaseFont *schrift) {
   }
 }
 
-// Reiter getroffen? -1 = nein, 0/1 = Blatt gewechselt, 2 = Mondlicht öffnen.
+// Reiter getroffen? -1 = nein, 0/1 = Blatt gewechselt, 2 = Tageslicht öffnen, 3 = Mondlicht öffnen.
 inline int licht_reiter_treffer(int x, int y) {
   if (y < LICHT_REITER_Y || y >= LICHT_REITER_Y + LICHT_REITER_H) return -1;
-  const int i = std::min(LICHT_REITER_N - 1, std::max(0, (x - 4) / ((BREITE - 4 * 8) / LICHT_REITER_N + 8)));
+  const int i = std::min(LICHT_REITER_N - 1, std::max(0, (x - 4) / (LICHT_REITER_B + 8)));
   if (i < 2) licht_blatt = i;
   return i;
 }
@@ -1454,6 +1457,68 @@ inline void mond_zeichnen(Display &it, BaseFont *schrift, const char *phase, con
   plusminus_bei(it, schrift, MOND_Y0 + 2 * MOND_H, MOND_H, "Bei Vollmond", halbe_prozent(mo_max_halb).c_str());
   plusminus_bei(it, schrift, MOND_Y0 + 3 * MOND_H, MOND_H, "Feste Stärke", halbe_prozent(mo_fest_halb).c_str());
   plusminus_bei(it, schrift, MOND_Y0 + 4 * MOND_H, MOND_H, "Auch tagsüber", mo_tags ? "an" : "aus");
+  const int b1 = 8, b3 = 8 + 2 * (EU_B + 8);
+  it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE);
+  it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Abbrechen");
+  it.filled_rectangle(b3, EU_Y, EU_B, EU_H, FARBE_TASTE_OK);
+  it.print(b3 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Übernehmen");
+}
+
+// ------------------------------------------------------------ Tageslicht
+//
+// Fünf Zeilen mit Plus/Minus (wie Mondlicht), unten [Abbrechen] und [Übernehmen]:
+// Tagesverlauf, feste Zeiten Licht-an/-aus, Dauer Auf-/Untergang, Wolkendimmung.
+
+inline int tl_verlauf_w = 1;    // 0 = feste Zeiten, 1 = wie am Wetterort
+inline int tl_an_halb = 22;     // Licht-an fest in halben Stunden (0..47)
+inline int tl_aus_halb = 40;    // Licht-aus fest in halben Stunden (0..47)
+inline int tl_rampe_5 = 12;     // Dauer Auf-/Untergang in 5 min (0..48)
+inline int tl_dimm_5 = 12;      // Wolken dimmen um bis zu, in 5 % (0..18)
+
+inline void tageslicht_start(float verlauf, float an, float aus, float rampe, float dimm) {
+  tl_verlauf_w = std::isnan(verlauf) ? 1 : (verlauf > 0.5f ? 1 : 0);
+  tl_an_halb = std::isnan(an) ? 22 : std::max(0, std::min(47, (int) lroundf(an / 30.0f)));
+  tl_aus_halb = std::isnan(aus) ? 40 : std::max(0, std::min(47, (int) lroundf(aus / 30.0f)));
+  tl_rampe_5 = std::isnan(rampe) ? 12 : std::max(0, std::min(48, (int) lroundf(rampe / 5.0f)));
+  tl_dimm_5 = std::isnan(dimm) ? 12 : std::max(0, std::min(18, (int) lroundf(dimm / 5.0f)));
+}
+
+inline void tageslicht_schritt(int zeile, int r) {
+  if (zeile == 0) tl_verlauf_w = 1 - tl_verlauf_w;
+  else if (zeile == 1) tl_an_halb = (tl_an_halb + r + 48) % 48;
+  else if (zeile == 2) tl_aus_halb = (tl_aus_halb + r + 48) % 48;
+  else if (zeile == 3) tl_rampe_5 = std::max(0, std::min(48, tl_rampe_5 + r));
+  else if (zeile == 4) tl_dimm_5 = std::max(0, std::min(18, tl_dimm_5 + r));
+}
+
+// Text "Jetzt: ..." (kurz für 480 Pixel Breite)
+inline void tageslicht_jetzt(char *t, size_t n, bool verbunden, float verlauf, float sonne, float an, float aus) {
+  if (!verbunden) { snprintf(t, n, "Lichtsteuerung nicht verbunden"); return; }
+  const bool zeiten = !std::isnan(an) && !std::isnan(aus) && an >= 0 && aus >= 0;
+  const int a = zeiten ? (int) an : 0, e = zeiten ? (int) aus % 1440 : 0;
+  if (sonne > 0.5f && zeiten) snprintf(t, n, "Jetzt: Sonne %02d:%02d - %02d:%02d", a / 60, a % 60, e / 60, e % 60);
+  else if (verlauf > 0.5f) snprintf(t, n, "Jetzt: feste Zeiten (keine Sonnenzeiten)");
+  else if (zeiten) snprintf(t, n, "Jetzt: fest %02d:%02d - %02d:%02d", a / 60, a % 60, e / 60, e % 60);
+  else snprintf(t, n, "Jetzt: feste Zeiten");
+}
+
+inline void tageslicht_zeichnen(Display &it, BaseFont *schrift, const char *jetzt) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, "Tageslicht");
+  it.print(RAND, 48, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, jetzt);
+  char t[16];
+  plusminus_bei(it, schrift, MOND_Y0, MOND_H, "Tagesverlauf", tl_verlauf_w ? "Wetterort" : "fest");
+  // Bei "Wetterort" gelten die festen Zeiten nur ohne Wetterdaten: grau, aber einstellbar.
+  const bool blass = tl_verlauf_w == 1;
+  snprintf(t, sizeof(t), "%02d:%02d", tl_an_halb / 2, (tl_an_halb % 2) * 30);
+  plusminus_bei(it, schrift, MOND_Y0 + MOND_H, MOND_H, blass ? "an, o. Wetter" : "Licht-an fest", t, blass);
+  snprintf(t, sizeof(t), "%02d:%02d", tl_aus_halb / 2, (tl_aus_halb % 2) * 30);
+  plusminus_bei(it, schrift, MOND_Y0 + 2 * MOND_H, MOND_H, blass ? "aus, o. Wetter" : "Licht-aus fest", t, blass);
+  snprintf(t, sizeof(t), "%d min", tl_rampe_5 * 5);
+  plusminus_bei(it, schrift, MOND_Y0 + 3 * MOND_H, MOND_H, "Auf-/Unterg.", t);
+  snprintf(t, sizeof(t), "%d %%", tl_dimm_5 * 5);
+  plusminus_bei(it, schrift, MOND_Y0 + 4 * MOND_H, MOND_H, "Wolken dimmen", t);
   const int b1 = 8, b3 = 8 + 2 * (EU_B + 8);
   it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE);
   it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Abbrechen");

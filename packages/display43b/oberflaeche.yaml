@@ -54,15 +54,15 @@ font:
     size: 80
     bpp: 4
     glyphs: "0123456789:-"
-  # Text mit Mondsymbol für den Knopf "Mondlicht".
+  # Text mit Mond- und Sonnensymbol für die Knöpfe "Mondlicht" und "Tageslicht".
   - file: { type: gfonts, family: Roboto, weight: 400 }
     id: f_icon_text
     size: 16
     bpp: 4
-    glyphs: "Mondlicht "
+    glyphs: "Mondlicht Tages"
     extras:
       - file: fonts/materialdesignicons-webfont.ttf
-        glyphs: ["\U000F0594"]
+        glyphs: ["\U000F0594", "\U000F0599"]
   # Symbole (Material Design Icons) für Navigation und Not-Aus.
   # Schriftdatei liegt im Projekt (fonts/, Lizenz daneben), damit ohne Internet gebaut werden kann.
   - file: fonts/materialdesignicons-webfont.ttf
@@ -1328,9 +1328,18 @@ lvgl:
             text_color: 0x8BA1B0
             x: 24
             y: 64
-            width: 570
+            width: 384
             height: 22
             long_mode: dot
+        - button:
+            x: 420
+            y: 54
+            width: 176
+            height: 44
+            on_click:
+              - script.execute: tageslicht_oeffnen
+            widgets:
+              - label: { text: "\U000F0599  Tageslicht", text_font: f_icon_text, align: center }
         - button:
             x: 608
             y: 54
@@ -1561,6 +1570,130 @@ lvgl:
                   id(m_fest).publish_state(lv_slider_get_value(id(sl_m_fest)) / 2.0f);
                   id(m_tags).publish_state(lv_obj_has_state(id(sw_m_tags), LV_STATE_CHECKED) ? 1.0f : 0.0f);
               - script.execute: mond_senden
+              - lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Übernehmen", align: center }
+
+    # ---------------------------------------------------------- Tageslicht
+    # Tagesverlauf (feste Zeiten oder Sonne am Wetterort), feste Zeiten,
+    # Dauer von Auf- und Untergang und Wolkendimmung. Gesendet mit "Übernehmen".
+    - id: seite_tageslicht
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_tl_jetzt, text: "", text_color: 0x8BA1B0, x: 24, y: 60, width: 760, height: 22, long_mode: dot }
+        - label: { text: "Tagesverlauf", x: 24, y: 108 }
+        - dropdown:
+            id: dd_tl_verlauf
+            x: 260
+            y: 94
+            width: 340
+            height: 48
+            options: ["Feste Zeiten", "Wie am Wetterort"]
+            dropdown_list:
+              text_font: f18
+              bg_color: 0x17293A
+              text_color: 0xE8F0F4
+            on_value:
+              - lambda: |-
+                  bedienung::tl_feste_stil(x == 1, id(lbl_tl_an_t), id(lbl_tl_aus_t), id(lbl_tl_an), id(lbl_tl_aus),
+                                           id(sl_tl_an), id(sl_tl_aus));
+        - label: { id: lbl_tl_an_t, text: "Licht-an (fest)", x: 24, y: 160 }
+        - slider:
+            id: sl_tl_an
+            x: 260
+            y: 166
+            width: 380
+            height: 14
+            ext_click_area: 20
+            min_value: 0
+            max_value: 47
+            value: 22
+            on_value:
+              - lambda: |-
+                  char t[8];
+                  snprintf(t, sizeof(t), "%02d:%02d", (int) x / 2, ((int) x % 2) * 30);
+                  bedienung::setze_text(id(lbl_tl_an), t);
+        - label: { id: lbl_tl_an, text: "", text_font: f22, x: 660, y: 154 }
+        - label: { id: lbl_tl_aus_t, text: "Licht-aus (fest)", x: 24, y: 212 }
+        - slider:
+            id: sl_tl_aus
+            x: 260
+            y: 218
+            width: 380
+            height: 14
+            ext_click_area: 20
+            min_value: 0
+            max_value: 47
+            value: 40
+            on_value:
+              - lambda: |-
+                  char t[8];
+                  snprintf(t, sizeof(t), "%02d:%02d", (int) x / 2, ((int) x % 2) * 30);
+                  bedienung::setze_text(id(lbl_tl_aus), t);
+        - label: { id: lbl_tl_aus, text: "", text_font: f22, x: 660, y: 206 }
+        - label: { text: "Auf-/Untergang", x: 24, y: 264 }
+        - slider:
+            id: sl_tl_rampe
+            x: 260
+            y: 270
+            width: 380
+            height: 14
+            ext_click_area: 20
+            min_value: 0
+            max_value: 48
+            value: 12
+            on_value:
+              - lambda: |-
+                  char t[12];
+                  snprintf(t, sizeof(t), "%d min", (int) x * 5);
+                  bedienung::setze_text(id(lbl_tl_rampe), t);
+        - label: { id: lbl_tl_rampe, text: "", text_font: f22, x: 660, y: 258 }
+        - label: { text: "Wolken dimmen um", x: 24, y: 316 }
+        - slider:
+            id: sl_tl_dimm
+            x: 260
+            y: 322
+            width: 380
+            height: 14
+            ext_click_area: 20
+            min_value: 0
+            max_value: 18
+            value: 12
+            on_value:
+              - lambda: |-
+                  char t[48];
+                  snprintf(t, sizeof(t), "%d %%", (int) x * 5);
+                  bedienung::setze_text(id(lbl_tl_dimm), t);
+                  snprintf(t, sizeof(t), "bei voller Bewölkung bleiben %d %%", 100 - (int) x * 5);
+                  bedienung::setze_text(id(lbl_tl_rest), t);
+        - label: { id: lbl_tl_dimm, text: "", text_font: f22, x: 660, y: 310 }
+        - label: { id: lbl_tl_rest, text: "", text_color: 0x8BA1B0, x: 260, y: 348 }
+        - button:
+            x: 16
+            y: 396
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            x: 544
+            y: 396
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - script.execute:
+                  id: tageslicht_senden
+                  verlauf: !lambda return (int) id(dd_tl_verlauf)->get_selected_index();
+                  an: !lambda return lv_slider_get_value(id(sl_tl_an)) * 30;
+                  aus: !lambda return lv_slider_get_value(id(sl_tl_aus)) * 30;
+                  rampe: !lambda return lv_slider_get_value(id(sl_tl_rampe)) * 5;
+                  dimm: !lambda return lv_slider_get_value(id(sl_tl_dimm)) * 5;
               - lvgl.page.show: seite_licht
             widgets:
               - label: { text: "Übernehmen", align: center }
@@ -1846,7 +1979,7 @@ esphome:
             // Alle Seiten für seite_jetzt()
             seiten = {id(seite_start), id(seite_dosierung), id(seite_kanal_menue), id(seite_flasche),
                       id(seite_kalibrieren), id(seite_einrichten), id(seite_duenger), id(seite_rueckfrage), id(seite_notaus_frage),
-                      id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_optionen),
+                      id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_optionen),
                       id(seite_geraete), id(seite_hilfe), id(seite_tastatur)};
             tastatur_deutsch(id(kb_text)->obj);
             tastatur_zahlen(id(kb_zahl)->obj);
@@ -1921,6 +2054,7 @@ script:
           else if (s == id(seite_licht)->obj) { aktiv = 2; titel = "Licht"; }
           else if (s == id(seite_licht_kanal)->obj) { titel = "Licht"; nav_an = false; }
           else if (s == id(seite_mond)->obj) { titel = "Mondlicht"; nav_an = false; }
+          else if (s == id(seite_tageslicht)->obj) { titel = "Tageslicht"; nav_an = false; }
           else if (s == id(seite_optionen)->obj) { aktiv = 3; titel = "Optionen"; }
           else if (s == id(seite_geraete)->obj) { aktiv = 3; titel = "Geräte und Funk"; }
           else if (s == id(seite_tastatur)->obj) { titel = "Eingabe"; nav_an = false; }
@@ -2192,6 +2326,28 @@ script:
       - lvgl.page.show: seite_licht_kanal
 
   # Mondlicht-Seite mit den aktuellen Werten der Lichtsteuerung öffnen
+  - id: tageslicht_oeffnen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const bool lv = id(licht_verbunden).state;
+          auto wert = [&](float v, float ersatz) { return (lv && !std::isnan(v)) ? v : ersatz; };
+          id(dd_tl_verlauf)->set_selected_index((size_t) (wert(id(lp_tl_verlauf).state, 1) > 0.5f ? 1 : 0), LV_ANIM_OFF);
+          lv_slider_set_value(id(sl_tl_an), (int32_t) lroundf(wert(id(lp_tl_an).state, 660) / 30.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_tl_an), LV_EVENT_VALUE_CHANGED, nullptr);
+          lv_slider_set_value(id(sl_tl_aus), (int32_t) lroundf(wert(id(lp_tl_aus).state, 1200) / 30.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_tl_aus), LV_EVENT_VALUE_CHANGED, nullptr);
+          lv_slider_set_value(id(sl_tl_rampe), (int32_t) lroundf(wert(id(lp_rampe).state, 60) / 5.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_tl_rampe), LV_EVENT_VALUE_CHANGED, nullptr);
+          lv_slider_set_value(id(sl_tl_dimm), (int32_t) lroundf(wert(id(lp_tl_dimm).state, 60) / 5.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_tl_dimm), LV_EVENT_VALUE_CHANGED, nullptr);
+          char t[96];
+          tageslicht_jetzt(t, sizeof(t), lv, id(lp_tl_verlauf).state, id(lp_tl_sonne).state, id(lp_an).state, id(lp_aus).state);
+          setze_text(id(lbl_tl_jetzt), t);
+          tl_feste_stil(id(dd_tl_verlauf)->get_selected_index() == 1, id(lbl_tl_an_t), id(lbl_tl_aus_t), id(lbl_tl_an),
+                        id(lbl_tl_aus), id(sl_tl_an), id(sl_tl_aus));
+      - lvgl.page.show: seite_tageslicht
+
   - id: mond_oeffnen
     then:
       - lambda: |-

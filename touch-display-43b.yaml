@@ -61,4 +61,5 @@ packages:
   speicher_diagnose: !include packages/speicher_diagnose.yaml
   alarme: !include packages/alarme.yaml
   alarme_display: !include packages/alarme_display.yaml
+  tageslicht: !include packages/tageslicht_funk.yaml
   app: !include packages/app_schnittstelle.yaml

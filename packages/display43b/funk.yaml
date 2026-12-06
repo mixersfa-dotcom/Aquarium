@@ -61,6 +61,12 @@ packet_transport:
       - m_fest
       - m_tags
       - m_zaehler
+      - tl_verlauf
+      - tl_an
+      - tl_aus
+      - tl_rampe
+      - tl_dimm
+      - tl_zaehler
 
 http_request:
   id: web

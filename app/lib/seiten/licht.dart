@@ -1,4 +1,4 @@
-// Licht wie am 4.3B: Wetter und Mond oben, je Kanal eine Zeile mit Balken
+// Licht wie am 4.3B: Wetter und Mond oben, Karte Tageslicht, je Kanal eine Zeile mit Balken
 // in der Kanalfarbe („jetzt / Maximum %“). Antippen ändert das Maximum.
 
 import 'package:flutter/material.dart';
@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../stil.dart';
 import '../verbindung.dart';
 import 'hilfen.dart';
+import 'tageslicht.dart';
 
 class LichtSeite extends StatelessWidget {
   const LichtSeite({super.key, required this.v});
@@ -59,6 +60,7 @@ class LichtSeite extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
           child: Text([wetterZeile(l), if (mond != null) 'Mond: $mond'].join('  ·  '), style: klein),
         ),
+        TageslichtKarte(v: v),
         if (kanaele.isEmpty) const Karte(kinder: [Text('Noch keine Werte von der Lichtsteuerung.', style: klein)]),
         for (var i = 0; i < kanaele.length; i++) _zeile(context, i, kanaele[i] as Map<String, dynamic>),
       ],
