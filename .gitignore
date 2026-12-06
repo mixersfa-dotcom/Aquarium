@@ -21,3 +21,4 @@ pcb/**/*-backups/
 pcb/**/*.lck
 pcb/__pycache__/
 pcb/**/.history/
+.~*.lock

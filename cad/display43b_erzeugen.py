@@ -199,9 +199,9 @@ for sx in (-1, 1):
 zylinder("Gehaeuse", 0, 0, INNEN_HINTEN - 0.5, M3_DURCH, SOCKEL_Z - NUT_T - INNEN_HINTEN + 1)
 
 
-# ------------------------------------------------- Schiene mit Rastzunge
+# ------------------------------------------------ Schiene mit Rastbuckeln
 def schienenplatte(koerper, dicke_unten, dicke_oben):
-    """Platte hinter dem Gehäuse mit Schiene, Rastzunge und Sicherungsmutter."""
+    """Platte hinter dem Gehäuse mit Schiene, Rastbuckeln und Sicherungsmutter."""
     hoehe = PLATTE_OBEN - PLATTE_UNTEN
     dy = (PLATTE_OBEN + PLATTE_UNTEN) / 2
     platte(SOCKEL_Z, PLATTE_B, hoehe, 4.0, max(dicke_unten, dicke_oben), "new", koerper, dy=dy, name=koerper)
