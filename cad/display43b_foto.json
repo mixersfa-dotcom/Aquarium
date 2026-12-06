@@ -1,0 +1,227 @@
+{
+"commands": [
+{
+"command": "solid.remove",
+"params": {
+"bodies": [
+"Wandhalter"
+]
+}
+},
+{
+"command": "solid.box",
+"params": {
+"corner": [
+-56.2,
+-37.55,
+2.0
+],
+"length": 112.4,
+"width": 75.1,
+"height": 4.8,
+"operation": "new",
+"body_name": "Display"
+}
+},
+{
+"command": "solid.move",
+"params": {
+"bodies": [
+"Rahmen",
+"Gehaeuse",
+"Tischstaender",
+"Display"
+],
+"axis": [
+1,
+0,
+0
+],
+"angle": "115 deg",
+"origin": [
+0,
+0,
+0
+]
+}
+},
+{
+"command": "solid.move",
+"params": {
+"bodies": [
+"Rahmen",
+"Gehaeuse",
+"Tischstaender",
+"Display"
+],
+"axis": [
+0,
+0,
+1
+],
+"angle": "180 deg",
+"origin": [
+0,
+0,
+0
+]
+}
+},
+{
+"command": "material.assign",
+"params": {
+"bodies": [
+"Rahmen",
+"Gehaeuse",
+"Tischstaender"
+],
+"material": "PLA"
+}
+},
+{
+"command": "appearance.assign",
+"params": {
+"bodies": [
+"Rahmen",
+"Gehaeuse",
+"Tischstaender"
+],
+"appearance": "PLA - Smooth PBR",
+"color": "#F3F3F0"
+}
+},
+{
+"command": "appearance.assign",
+"params": {
+"bodies": [
+"Display"
+],
+"color": "#101418",
+"pbr": {
+"metallic": 0,
+"roughness": 0.35,
+"dielectric_ior": 1.5
+}
+}
+},
+{
+"command": "render.settings.set",
+"params": {
+"name": "foto",
+"set": {
+"camera": {
+"target": [
+0,
+27,
+-12
+],
+"yaw": -0.64,
+"pitch": 0.28,
+"distance": 330,
+"fov": 0.5
+},
+"width": 1600,
+"height": 1000,
+"job": {
+"method": "cpu_raytrace",
+"options": {
+"area_samples": 16,
+"denoise": true,
+"budget": "studio"
+}
+}
+}
+}
+},
+{
+"command": "render.stage.ground",
+"params": {
+"name": "foto",
+"reflectance_linear": [
+0.6,
+0.6,
+0.6
+],
+"margin_fraction": 2.0
+}
+},
+{
+"command": "render.lights.add",
+"params": {
+"name": "foto",
+"set": {
+"kind": "area",
+"position_mm": [
+-250,
+-300,
+350
+],
+"aim_at": [
+0,
+27,
+-9
+],
+"width_mm": 400,
+"height_mm": 400,
+"radiance": [
+12,
+12,
+11.64
+]
+}
+}
+},
+{
+"command": "render.lights.add",
+"params": {
+"name": "foto",
+"set": {
+"kind": "area",
+"position_mm": [
+350,
+-150,
+150
+],
+"aim_at": [
+0,
+27,
+-9
+],
+"width_mm": 300,
+"height_mm": 300,
+"radiance": [
+5,
+5,
+4.85
+]
+}
+}
+},
+{
+"command": "render.lights.add",
+"params": {
+"name": "foto",
+"set": {
+"kind": "area",
+"position_mm": [
+0,
+400,
+300
+],
+"aim_at": [
+0,
+27,
+-9
+],
+"width_mm": 300,
+"height_mm": 200,
+"radiance": [
+6,
+6,
+5.82
+]
+}
+}
+}
+]
+}

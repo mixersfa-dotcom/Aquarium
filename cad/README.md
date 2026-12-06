@@ -152,6 +152,12 @@ display43b_pruefen.json --in display43b.sc --results` meldet Wandstärken
 (Grenze 1,2 mm), Kollisionen der Teile und alle Bohrungen. Dünn sind nur
 die Druckbrücken und die spitze Kante am Andruckrand, beides gewollt.
 
+**Foto (Raytracing):** `display43b_foto.json` stellt den Tischständer auf,
+setzt weißes PLA, ein dunkles Display-Glas, drei Flächenlampen und einen
+Boden. Dann `solidcraft-cli run display43b_foto.json --in display43b.sc
+--save foto.sc` und `solidcraft-cli render foto.sc --setup foto --out
+foto.png` (etwa 5 Minuten). Ergebnis: `bilder/display43b-foto-tisch.png`.
+
 **Vor dem ersten Druck am echten Gerät prüfen:** Lage von USB-C und
 Rückseite der Platine (nur ungefähr bekannt), Abstand der Ecksäulen zur
 Platine, Platz für den USB-C-Stecker, Tasten BOOT/RESET (keine Öffnung, nur bei offenem Gehäuse).
