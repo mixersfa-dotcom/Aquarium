@@ -183,7 +183,7 @@ b("solid.extrude", sketch=s_f, distance=FENSTER_FASE + 0.01, direction="negative
 platte(LIPPE, TASCHE_B, TASCHE_H, TASCHE_R, GLAS_DICK + DICHTUNG, "cut", "Rahmen", name="Glastasche")
 # Einschmelzmuttern von hinten in die Ecken: vorn bleibt die Fläche glatt
 for x, y in ecken:
-    zylinder("Rahmen", x, y, RAHMEN_T - MUTTER_LOCH_T, MUTTER_LOCH_D, MUTTER_LOCH_T + 0.1)
+    b("solid.hole", position=[x, y, RAHMEN_T], diameter=MUTTER_LOCH_D, depth=MUTTER_LOCH_T, targets=["Rahmen"])
 
 # -------------------------------------------------------------- Gehäuse
 platte(RAHMEN_T, AUSSEN_B, AUSSEN_H, AUSSEN_R, HINTEN - RAHMEN_T, "new", "Gehaeuse", name="Gehaeuse")
@@ -202,8 +202,11 @@ platte(RAHMEN_T + FASE, AUSSEN_B - 2 * WAND, AUSSEN_H - 2 * WAND, AUSSEN_R - WAN
 # Ecksäulen: Schraube M3 x 8 von hinten, Kopf tief in der Säule
 for x, y in ecken:
     zylinder("Gehaeuse", x, y, RAHMEN_T, SAEULE_D, INNEN_HINTEN - RAHMEN_T, op="join")
-    zylinder("Gehaeuse", x, y, RAHMEN_T - 0.1, M3_DURCH, SCHRAUBE_GRIFF + 0.2)
-    zylinder("Gehaeuse", x, y, RAHMEN_T + SCHRAUBE_GRIFF, KOPF_D, HINTEN - RAHMEN_T - SCHRAUBE_GRIFF + 1)
+# Bohrung mit Senkung von hinten; die Brücke (2 Lagen) trägt den Senkungsboden beim Druck
+# und wird von der Schraube durchstoßen
+for x, y in ecken:
+    b("solid.hole", position=[x, y, HINTEN], type="counterbore", diameter=M3_DURCH,
+      cb_diameter=KOPF_D, cb_depth=HINTEN - RAHMEN_T - SCHRAUBE_GRIFF, bridge=0.2, targets=["Gehaeuse"])
 # USB-C (von hinten gesehen links), Öffnung mit runden Ecken
 s_usb = skizze(plane="YZ", offset=-AUSSEN_B / 2 - 1)     # Skizze: x = +Y, y = +Z, Normale +X
 b("sketch.rectangle.rounded", p0=[-4.5, 9.0], p1=[8.5, 17.0], radius=2.0)
@@ -211,10 +214,19 @@ b("sketch.finish")
 b("solid.extrude", sketch=s_usb, distance=AUSSEN_B / 2 + 1 - 53, operation="cut", targets=["Gehaeuse"], name="USB")
 # Lüftung dezent: schmale Schlitze unten und hinten oben, von vorn unsichtbar
 innen_unten = -AUSSEN_H / 2 + WAND
+SCHLITZ_B = 1.5
+s_l = skizze(plane="XZ", offset=-AUSSEN_H / 2 - 1)      # Skizze: x = +X, y = -Z, Normale +Y
 for x in range(-36, 37, 8):
-    kasten("Gehaeuse", x - 0.75, x + 0.75, -AUSSEN_H / 2 - 1, innen_unten + 0.5, 15, 23)
+    b("sketch.slot.overall", p0=[x, -15], p1=[x, -23], width=SCHLITZ_B)
+b("sketch.finish")
+b("solid.extrude", sketch=s_l, distance=innen_unten + 0.5 + AUSSEN_H / 2 + 1, operation="cut",
+  targets=["Gehaeuse"], name="Lueftung unten")
+s_l = skizze(plane="XY", offset=HINTEN + 1)
 for x in range(-40, 41, 8):
-    kasten("Gehaeuse", x - 0.75, x + 0.75, 30, 38, INNEN_HINTEN - 0.5, HINTEN + 1)
+    b("sketch.slot.overall", p0=[x, 30], p1=[x, 38], width=SCHLITZ_B)
+b("sketch.finish")
+b("solid.extrude", sketch=s_l, distance=HINTEN + 1 - INNEN_HINTEN + 0.5, direction="negative", operation="cut",
+  targets=["Gehaeuse"], name="Lueftung hinten")
 # Sockel mit Schwalbenschwanz-Nut, unten offen, oben Anschlag
 platte(HINTEN, SOCKEL_B, SOCKEL_H, 3.0, SOCKEL_T, "join", "Gehaeuse", name="Sockel")
 nb, nt = NUT_B / 2, NUT_B / 2 + NUT_T * SCHWALBE

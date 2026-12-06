@@ -137,13 +137,20 @@ Einschmelzmutter der Schiene schrauben.
 2. Display mit dem Glas nach vorn in den Rahmen legen, Moosgummi-Streifen
    (0,5 mm) auf den Andruckrand des Gehäuses, Gehäuse aufsetzen und mit
    4 × M3 × 8 Zylinderkopf (ISO 4762) von hinten durch die Ecksäulen
-   verschrauben.
+   verschrauben. In jeder Senkung liegt eine 0,2 mm dünne Druckbrücke,
+   die Schraube stößt sie beim ersten Eindrehen durch (oder kurz mit
+   einem 3-mm-Bohrer öffnen).
 3. Wandhalter mit 2 Senkschrauben Ø 4 mm an Wand oder Schrank schrauben.
    Das dicke Ende gehört nach oben, das Display neigt sich 5° nach unten.
    Nicht um 180° drehen (die Nut wäre dann unten zu, das Gehäuse fiele
    heraus). Für eine Neigung nach oben `NEIGUNG_WAND = -5.0` setzen und
    neu erzeugen.
 4. Gehäuse einhängen, USB-C-Kabel einstecken.
+
+**Prüfen am Modell** (SolidCraft ab 0.56): `solidcraft-cli run
+display43b_pruefen.json --in display43b.sc --results` meldet Wandstärken
+(Grenze 1,2 mm), Kollisionen der Teile und alle Bohrungen. Dünn sind nur
+die Druckbrücken und die spitze Kante am Andruckrand, beides gewollt.
 
 **Vor dem ersten Druck am echten Gerät prüfen:** Lage von USB-C und
 Rückseite der Platine (nur ungefähr bekannt), Abstand der Ecksäulen zur

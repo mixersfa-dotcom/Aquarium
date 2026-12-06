@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"inspect.thickness","params":{"min":"1.2 mm"}},
+ {"command":"inspect.interference","params":{"exclude_pairs":[["Wandhalter","Tischstaender"]]}},
+ {"command":"inspect.holes","params":{}}
+]}
