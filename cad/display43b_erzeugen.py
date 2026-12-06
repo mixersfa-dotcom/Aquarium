@@ -21,13 +21,14 @@ Teile:
                 USB-C links, DC-Einbaubuchse 5,5 x 2,1 rechts unten,
                 hinten ein Sockel mit Schwalbenschwanz-Nut (Schnellaufnahme)
   Wandhalter    Keil mit 5° Neigung nach unten (Wand oder Schrank), Schiene und
-                Rastnase. Nicht drehen; für Neigung nach oben NEIGUNG_WAND = -5.
-  Tischstaender 65° zur Tischfläche, gleiche Schiene und Rastnase,
+                Rastbuckel. Nicht drehen; für Neigung nach oben NEIGUNG_WAND = -5.
+  Tischstaender 65° zur Tischfläche, gleiche Schiene und Rastbuckel,
                 Vertiefungen für 4 Gummifüße Ø 10 mm.
 
-Schnellaufnahme: Gehäuse von oben auf die Schiene schieben, bis die Nase oben
-einrastet. Abnehmen: Zunge oberhalb des Gehäuses eindrücken, Gehäuse nach
-oben abziehen. Zusätzlich kann eine M3 x 10 von innen durch die Rückwand in
+Schnellaufnahme: Gehäuse von oben auf die Schiene schieben, bis es am Anschlag
+hörbar in zwei Rastbuckel klickt. Es hält durch Nut und Gewicht. Abnehmen:
+kräftig nach oben ziehen. Wand- und Tischhalter enden 3 mm unter der
+Gehäuseoberkante und sind von vorn nicht zu sehen. Zusätzlich kann eine M3 x 10 von innen durch die Rückwand in
 eine Einschmelzmutter in der Schiene geschraubt werden (Sicherung).
 """
 import json
@@ -70,12 +71,12 @@ SCHIENE_T = 4.5
 SCHWALBE = math.tan(math.radians(30))            # Flanke 60° zur Fläche
 SICHERUNG_T = 7.0                 # Loch für die Mutter in der Schiene (M3 x 10)
 PLATTE_B = 90.0
-PLATTE_UNTEN, PLATTE_OBEN = -35.0, 60.0          # oben ragt die Zunge über das Gehäuse
+PLATTE_UNTEN, PLATTE_OBEN = -35.0, 42.0          # 3 mm unter der Gehäuseoberkante: von vorn unsichtbar
 PLATTE_MIN = 6.0
 NEIGUNG_WAND = 5.0
-ZUNGE_B, ZUNGE_T = 12.0, 2.5
-ZUNGE_UNTEN, ZUNGE_OBEN = 28.0, 58.0
-NASE_H, NASE_RAMPE = 1.5, 4.7
+RAST_X, RAST_Y = 24.0, -22.0     # Rastbuckel am Halter, Mulden im Sockel
+RAST_D, RAST_H = 3.0, 0.4        # Buckel (Spiel der Schiene in z ca. 0,5 mm)
+MULDE_D, MULDE_T = 3.6, 0.6
 WANDSCHRAUBE_X, WANDSCHRAUBE_Y = 37.0, 10.0
 WANDSCHRAUBE_D, WANDSCHRAUBE_SENK = 4.5, 9.0
 # Tischständer
@@ -190,6 +191,10 @@ platte(HINTEN, SOCKEL_B, SOCKEL_H, 3.0, SOCKEL_T, "join", "Gehaeuse", name="Sock
 nb, nt = NUT_B / 2, NUT_B / 2 + NUT_T * SCHWALBE
 profil_y([(-nb, SOCKEL_Z + 0.1), (nb, SOCKEL_Z + 0.1), (nt, SOCKEL_Z - NUT_T), (-nt, SOCKEL_Z - NUT_T)],
          -SOCKEL_OBEN - 1, NUT_OBEN + SOCKEL_OBEN + 1, "cut", "Gehaeuse", name="Nut")
+# Mulden für die Rastbuckel
+for sx in (-1, 1):
+    b("solid.cone", diameter=MULDE_D, top_diameter=MULDE_D / 2, height=-MULDE_T,
+      base=[sx * RAST_X, RAST_Y, SOCKEL_Z], operation="cut", targets=["Gehaeuse"])
 # Sicherungsschraube von innen
 zylinder("Gehaeuse", 0, 0, INNEN_HINTEN - 0.5, M3_DURCH, SOCKEL_Z - NUT_T - INNEN_HINTEN + 1)
 
@@ -215,12 +220,11 @@ def schienenplatte(koerper, dicke_unten, dicke_oben):
     profil_y([(-sb, SOCKEL_Z + 0.5), (sb, SOCKEL_Z + 0.5), (st, SOCKEL_Z - SCHIENE_T), (-st, SOCKEL_Z - SCHIENE_T)],
              unten, NUT_OBEN - SCHIENE_SPIEL - unten, "join", koerper, name=f"{koerper}_schiene")
     zylinder(koerper, 0, 0, SOCKEL_Z - SCHIENE_T, MUTTER_LOCH_D, SICHERUNG_T)
-    # Rastzunge: oben angebunden, unten frei, mit Nase über der Oberkante des Sockels
-    kasten(koerper, -ZUNGE_B / 2 - 1, ZUNGE_B / 2 + 1, ZUNGE_UNTEN - 1, ZUNGE_OBEN - 0.5, SOCKEL_Z - 1, SOCKEL_Z + 20)
-    kasten(koerper, -ZUNGE_B / 2, ZUNGE_B / 2, ZUNGE_UNTEN, ZUNGE_OBEN + 1, SOCKEL_Z, SOCKEL_Z + ZUNGE_T, op="join")
-    rast = SOCKEL_OBEN + SCHIENE_SPIEL
-    profil_x([(rast, SOCKEL_Z + 0.2), (rast, SOCKEL_Z - NASE_H), (rast + NASE_RAMPE, SOCKEL_Z + 0.2)],
-             ZUNGE_B, "join", koerper, name=f"{koerper}_nase")
+    # Zwei flache Rastbuckel: der Sockel gleitet nur die letzten 6 mm darüber
+    # und klickt am Ende in seine Mulden
+    for sx in (-1, 1):
+        b("solid.cone", diameter=RAST_D, top_diameter=RAST_D / 2, height=-RAST_H,
+          base=[sx * RAST_X, RAST_Y, SOCKEL_Z], operation="join", targets=[koerper])
 
 
 # ------------------------------------------------------------ Wandhalter

@@ -108,9 +108,11 @@ Seitenangaben **von vorn gesehen**: USB-C rechts, DC-Buchse links unten
 
 **Schnellaufnahme:** Hinten am Gehäuse sitzt ein Sockel mit
 Schwalbenschwanz-Nut (60°, unten offen, oben Anschlag). Wandhalter und
-Tischständer haben dieselbe Schiene. Gehäuse von oben aufsetzen und etwa
-50 mm nach unten schieben, bis die Nase oben einrastet. Abnehmen: Zunge
-oberhalb des Gehäuses eindrücken und nach oben abziehen. Für feste Montage
+Tischständer haben dieselbe Schiene und enden 3 mm unter der
+Gehäuseoberkante, von vorn sieht man sie nicht. Gehäuse von oben aufsetzen
+und nach unten schieben, bis es am Anschlag hörbar in zwei flache
+Rastbuckel klickt. Es hält durch Nut und Gewicht. Abnehmen: kräftig nach
+oben ziehen. Für feste Montage
 zusätzlich eine M3 × 10 von innen durch die Rückwand in die
 Einschmelzmutter der Schiene schrauben.
 
@@ -120,8 +122,8 @@ Einschmelzmutter der Schiene schrauben.
   Nut (60°) drucken ohne Stützen.
 - Wandhalter: mit der schrägen Rückseite (zur Wand) aufs Druckbett.
 - Tischständer: auf der Seite liegend.
-- Die Rastzunge (2,5 mm) ist in PLA spröder. Wenn sie bricht: die
-  Sicherungsschraube nutzen oder in PETG drucken.
+- Rastet es zu fest oder zu locker: `RAST_H` (Höhe der Buckel, 0,4 mm)
+  anpassen und neu erzeugen.
 
 **Zusammenbau:**
 1. 4 Einschmelzmuttern M3x4x5 in die Ecksäulen des Gehäuses, je 1 in die
@@ -132,9 +134,9 @@ Einschmelzmutter der Schiene schrauben.
    nach vorn in den Rahmen legen, Rahmen aufsetzen und mit
    4 × M3 × 12 Senkkopf (DIN 7991) von vorn verschrauben.
 4. Wandhalter mit 2 Senkschrauben Ø 4 mm an Wand oder Schrank schrauben.
-   Die Zunge zeigt nach oben. Das Display neigt sich 5° nach unten. Nicht
-   um 180° drehen (die Nut wäre dann unten zu, das Gehäuse hinge nur an
-   der Zunge). Für eine Neigung nach oben `NEIGUNG_WAND = -5.0` setzen und
+   Das dicke Ende gehört nach oben, das Display neigt sich 5° nach unten.
+   Nicht um 180° drehen (die Nut wäre dann unten zu, das Gehäuse fiele
+   heraus). Für eine Neigung nach oben `NEIGUNG_WAND = -5.0` setzen und
    neu erzeugen.
 5. Gehäuse einhängen, Netzteil an die DC-Buchse.
 
