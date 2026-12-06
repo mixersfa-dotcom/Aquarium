@@ -34,7 +34,7 @@ Sie entstehen aus dieser Datei: nach jeder Änderung hier
 | ☐ | 4 | Schraube | M3 × 8, Zylinderkopf ISO 4762 | Gehäuse an Rahmen (von hinten, Front ohne Schrauben) | kaufen |
 | ☐ | 1 | Schraube | M3 × 10, Zylinderkopf ISO 4762 | Sicherung Gehäuse auf der Schiene (wahlweise) | kaufen |
 | ☐ | 2 | Senkschraube + Dübel | Ø 4 mm (für den Schrank Holzschraube) | Wandhalter an Wand oder Schrank | kaufen |
-| ☐ | 4 | Gummifuß | Ø 10 mm, max. 1 mm eingelassen, selbstklebend | Tischständer | kaufen |
+| ☐ | 4 | Gummifuß | Ø 10 mm, max. 1 mm eingelassen, selbstklebend | Tischständer | besorgt (2026-12-06) |
 | ☐ | 1 | Moosgummi-Streifen | ca. 0,5 mm dick, 3 mm breit, selbstklebend | Andruck auf das Glas | kaufen |
 | ☐ | – | Filament | erst PLA, später PETG oder ASA | Druck | vorhanden |
 
