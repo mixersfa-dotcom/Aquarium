@@ -29,7 +29,7 @@ Windows-Entwicklermodus (Einstellungen > Für Entwickler).
 ```powershell
 $env:Path = "$HOME\devlutterin;$env:Path"
 flutter build windows --release
-Copy-Item build\windowsdunner\Release\* "$env:LOCALAPPDATA\Lumidos" -Recurse -Force
+Copy-Item build\windows\x64\runner\Release\* "$env:LOCALAPPDATA\Lumidos" -Recurse -Force
 ```
 
 Gestartet wird `Lumidos.exe` aus `%LOCALAPPDATA%\Lumidos` (Verknüpfung auf dem
