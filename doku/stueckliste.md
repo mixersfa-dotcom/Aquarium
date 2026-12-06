@@ -18,7 +18,7 @@ Sie entstehen aus dieser Datei: nach jeder Änderung hier
 |---|---|---|---|---|---|
 | ☐ | 1 | **Touch-Display Waveshare ESP32-S3-Touch-LCD-4.3B** | 4,3", 800 × 480, kapazitiv (GT911), ESP32-S3 N16R8, RS485 und CAN isoliert, Versorgung über Schraubklemme (VIN, Schaltregler, 12 V passt) | Anzeige und Bedienung (ersetzt das E32R40T, Entscheidung 2026-12-01) | bestellt (2026-12-01, AliExpress, „Typ B“, IPS) |
 | ☐ | 1 | Touch-Display LCDWIKI 4.0" ESP32-32E | Variante E32R40T (resistiver Touch) | bisheriges Display, wird ersetzt (Reserve/Test) | vorhanden |
-| ☐ | 1 | Gehäuse für das 4.3B | eigene Konstruktion in SolidCraft, Druckteile siehe unten | Schutz, Wand oder Schrank, 5° Neigung | Entwurf (2026-12-06), noch nicht gedruckt |
+| ☐ | 1 | Gehäuse für das 4.3B | eigene Konstruktion in SolidCraft, Druckteile siehe unten | Schutz; Wand/Schrank (5°) oder Tisch (65°), Schnellaufnahme | Entwurf (2026-12-06), noch nicht gedruckt |
 | ☐ | 1 | USB-Netzteil | 5 V, mind. 1 A, USB-C oder USB-A | Dauerversorgung des Displays | vorhanden |
 | ☐ | 1 | USB-C-Kabel | Länge passend zum Aufstellort | Versorgung | vorhanden |
 
@@ -27,14 +27,18 @@ Sie entstehen aus dieser Datei: nach jeder Änderung hier
 | ✓ | Menge | Teil | Datei | Hinweis |
 |---|---|---|---|---|
 | ☐ | 1 | Rahmen | `display43b-rahmen.stl` | mit der Front aufs Druckbett |
-| ☐ | 1 | Gehäuse | `display43b-gehaeuse.stl` | mit der Rückwand aufs Druckbett, ohne Stützen |
-| ☐ | 1 | Halterplatte | `display43b-halterplatte.stl` | Wand oder Schrank, 5° Neigung |
-| ☐ | 8 | Einschmelzmutter | M3x4x5 (M3, 4 mm lang, Ø 5 mm) | 4 im Gehäuse, 4 in der Halterplatte | kaufen |
+| ☐ | 1 | Gehäuse | `display43b-gehaeuse.stl` | mit dem Sockel aufs Druckbett, ohne Stützen |
+| ☐ | 1 | Wandhalter | `display43b-wandhalter.stl` | Wand oder Schrank, 5° Neigung, Schnellaufnahme |
+| ☐ | 1 | Tischständer | `display43b-tischstaender.stl` | 65°, auf der Seite drucken |
+| ☐ | 6 | Einschmelzmutter | M3x4x5 (M3, 4 mm lang, Ø 5 mm) | 4 im Gehäuse, je 1 in Wandhalter und Tischständer | kaufen |
 | ☐ | 4 | Schraube | M3 × 12, Senkkopf DIN 7991 | Rahmen an Gehäuse (von vorn) | kaufen |
-| ☐ | 4 | Schraube | M3 × 8, Zylinderkopf ISO 4762 | Gehäuse an Halterplatte (von innen) | kaufen |
-| ☐ | 2 | Senkschraube + Dübel | Ø 4 mm, Holzschraube für den Schrank | Halterplatte an Wand oder Schrank | kaufen |
+| ☐ | 1 | Schraube | M3 × 10, Zylinderkopf ISO 4762 | Sicherung Gehäuse auf der Schiene (wahlweise) | kaufen |
+| ☐ | 1 | DC-Einbaubuchse | 5,5 × 2,1 mm, Schraubmontage, Gewinde M8 (Bohrung 8,2 mm) | 12 V steckbar, für die Schnellaufnahme | kaufen |
+| ☐ | 1 | Litze | 2 × ca. 10 cm, 0,5 mm², rot/schwarz | DC-Buchse an VIN/GND | vorhanden? |
+| ☐ | 1 | Netzteil-Stecker | 5,5 × 2,1 mm am 12-V-Kabel | Versorgung Display | prüfen |
+| ☐ | 2 | Senkschraube + Dübel | Ø 4 mm (für den Schrank Holzschraube) | Wandhalter an Wand oder Schrank | kaufen |
+| ☐ | 4 | Gummifuß | Ø 10 mm, max. 1 mm eingelassen, selbstklebend | Tischständer | kaufen |
 | ☐ | 1 | Moosgummi-Streifen | ca. 0,5 mm dick, 3 mm breit, selbstklebend | Andruck auf das Glas | kaufen |
-| ☐ | 1 | Kabelbinder | bis 3,6 mm breit | Zugentlastung 12-V-Kabel | vorhanden? |
 | ☐ | – | Filament | erst PLA, später PETG oder ASA | Druck | vorhanden |
 
 ### Druckteile Touch-Display E32R40T (`cad/stl/`, einfarbig)

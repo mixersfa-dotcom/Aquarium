@@ -17,11 +17,12 @@ eigene STL-Dateien in `stl/`.
 | `stl/pumpe-gehaeuse-links.stl` | Pumpengehäuse, linke Hälfte (Kanal 1–2, Not-Aus, DC-Buchse) |
 | `stl/pumpe-gehaeuse-rechts.stl` | Pumpengehäuse, rechte Hälfte (Kanal 3–4, OLED, Antenne) |
 | `stl/pumpe-deckel-links.stl`, `stl/pumpe-deckel-rechts.stl` | Deckel des Pumpengehäuses |
-| `display43b.sc` | SolidCraft-Datei Gehäuse für das Waveshare 4.3B (Rahmen, Gehäuse, Halterplatte) |
+| `display43b.sc` | SolidCraft-Datei Gehäuse für das Waveshare 4.3B (Rahmen, Gehäuse, Wandhalter, Tischständer) |
 | `display43b_erzeugen.py` | Erzeugt `display43b.json`. Alle Maße stehen oben in der Datei. |
 | `stl/display43b-rahmen.stl` | 4.3B: Rahmen vorn, hält das Glas |
-| `stl/display43b-gehaeuse.stl` | 4.3B: Gehäuse hinten, USB-C links, 12-V-Kabel unten |
-| `stl/display43b-halterplatte.stl` | 4.3B: Halterplatte für Wand oder Schrank, 5° Neigung |
+| `stl/display43b-gehaeuse.stl` | 4.3B: Gehäuse hinten mit Schwalbenschwanz-Nut, USB-C und DC-Buchse |
+| `stl/display43b-wandhalter.stl` | 4.3B: Wandhalter (Wand oder Schrank), 5° Neigung, Schnellaufnahme |
+| `stl/display43b-tischstaender.stl` | 4.3B: Tischständer 65°, Schnellaufnahme |
 | `bilder/` | Vorschaubilder |
 
 ## Neu bauen nach Änderungen
@@ -99,27 +100,44 @@ vom Händler, aus Fotos abgeschätzt), Bohrungen in der Lochrasterplatine.
 ## Gehäuse Waveshare 4.3B (Entwurf 2026-12-06, noch nicht gedruckt)
 
 Maße aus der offiziellen Maßzeichnung von Waveshare. Außenmaß 128 × 90 mm,
-28,4 mm tief, mit Halterplatte 34–40 mm. Bilder: `bilder/display43b-*.png`.
+30,4 mm tief plus 6 mm Sockel. Bilder: `bilder/display43b-*.png`
+(`-wand`, `-tisch`, `-schnitt`, `-tisch-schnitt`, `-innen`).
+
+Seitenangaben **von vorn gesehen**: USB-C rechts, DC-Buchse links unten
+(die Maßzeichnung zeigt die Rückseite, dort ist es umgekehrt).
+
+**Schnellaufnahme:** Hinten am Gehäuse sitzt ein Sockel mit
+Schwalbenschwanz-Nut (60°, unten offen, oben Anschlag). Wandhalter und
+Tischständer haben dieselbe Schiene. Gehäuse von oben aufsetzen und etwa
+50 mm nach unten schieben, bis die Nase oben einrastet. Abnehmen: Zunge
+oberhalb des Gehäuses eindrücken und nach oben abziehen. Für feste Montage
+zusätzlich eine M3 × 10 von innen durch die Rückwand in die
+Einschmelzmutter der Schiene schrauben.
 
 **Drucken** (erst PLA, später PETG oder ASA):
 - Rahmen: mit der Front aufs Druckbett.
-- Gehäuse: mit der Rückwand aufs Druckbett. Der Andruckrand hat eine
-  45°-Fase und druckt ohne Stützen.
-- Halterplatte: mit der flachen Seite (zum Gehäuse) aufs Druckbett.
+- Gehäuse: mit dem Sockel aufs Druckbett. Andruckrand (45°-Fase) und
+  Nut (60°) drucken ohne Stützen.
+- Wandhalter: mit der schrägen Rückseite (zur Wand) aufs Druckbett.
+- Tischständer: auf der Seite liegend.
+- Die Rastzunge (2,5 mm) ist in PLA spröder. Wenn sie bricht: die
+  Sicherungsschraube nutzen oder in PETG drucken.
 
 **Zusammenbau:**
-1. Halterplatte mit 2 Senkschrauben Ø 4 mm an Wand oder Schrank schrauben.
-   Dickes Ende oben: Display neigt sich 5° nach unten. Um 180° gedreht:
-   nach oben.
-2. Je 4 Einschmelzmuttern M3x4x5 in Halterplatte und Ecksäulen des
-   Gehäuses setzen (Loch 4,2 mm, 5,5 mm tief).
-3. Gehäuse von innen mit 4 × M3 × 8 an die Halterplatte schrauben.
-4. 12-V-Kabel unten einführen, mit Kabelbinder an der Öse sichern, an VIN
-   der Schraubklemme anschließen. USB-C geht links durch die Öffnung.
-5. Moosgummi-Streifen (0,5 mm) auf den Andruckrand, Display mit dem Glas
+1. 4 Einschmelzmuttern M3x4x5 in die Ecksäulen des Gehäuses, je 1 in die
+   Schiene von Wandhalter und Tischständer (Loch 4,2 mm).
+2. DC-Einbaubuchse einsetzen, innen mit zwei kurzen Litzen an VIN und GND
+   der Schraubklemme. Polarität vor dem ersten Einschalten messen.
+3. Moosgummi-Streifen (0,5 mm) auf den Andruckrand, Display mit dem Glas
    nach vorn in den Rahmen legen, Rahmen aufsetzen und mit
    4 × M3 × 12 Senkkopf (DIN 7991) von vorn verschrauben.
+4. Wandhalter mit 2 Senkschrauben Ø 4 mm an Wand oder Schrank schrauben.
+   Dickes Ende oben: Display neigt sich 5° nach unten; um 180° gedreht
+   nach oben (dann sitzt die Zunge unten, das Gehäuse wird von unten
+   aufgeschoben).
+5. Gehäuse einhängen, Netzteil an die DC-Buchse.
 
 **Vor dem ersten Druck am echten Gerät prüfen:** Lage von USB-C und
-Rückseite der Platine (nur ungefähr bekannt), Abstand der Ecksäulen zur
-Platine, Tasten BOOT/RESET (keine Öffnung, nur bei offenem Gehäuse).
+Rückseite der Platine (nur ungefähr bekannt), Abstand der Ecksäulen und
+der DC-Buchse zur Platine, Bohrung der DC-Buchse (8,2 mm für M8-Gewinde),
+Tasten BOOT/RESET (keine Öffnung, nur bei offenem Gehäuse).
