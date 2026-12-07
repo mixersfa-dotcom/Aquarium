@@ -44,7 +44,8 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
    - **Speicher-Diagnose (2026-12-03):** `packages/speicher_diagnose.yaml` (freier Speicher, größter freier Block, Minimum seit Start) ist in beide Display-Varianten eingebunden.
    - Bildschirm geht nach einstellbarer Zeit aus (Hintergrundbeleuchtung nur an/aus). Die erste Berührung weckt nur, außer auf der Stelle des Not-Aus-Knopfs: dort löst sie den Not-Aus sofort aus.
    - Symbolschrift `fonts/materialdesignicons-webfont.ttf` liegt im Projekt (Lizenz daneben), weil GitHub-Downloads beim Bauen in der Cloud gesperrt sind.
-   - Bisher: **LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (`touch-display.yaml`). Bleibt lauffähig, bis das neue Display läuft.
+   - Bisher: **LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (`touch-display.yaml`). Bleibt dauerhaft als günstige Variante neben dem 4.3B (teure Variante), Entscheidung des Nutzers 2026-12-06.
+   - **Gehäuse (SolidCraft, 2026-12-06/07):** 4.3B `cad/display43b_erzeugen.py`, E32 `cad/display_e32_erzeugen.py` (mit Stiftköcher). Gleiche Gestaltung und gleiche Schnellaufnahme (Schwalbenschwanz) für Wandhalter und Tischständer. Gehäuseänderungen in beiden Skripten nachziehen.
 
 ### Touch-Display Waveshare ESP32-S3-Touch-LCD-4.3B (neu)
 

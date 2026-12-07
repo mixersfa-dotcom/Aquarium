@@ -38,17 +38,21 @@ Sie entstehen aus dieser Datei: nach jeder Änderung hier
 | ☐ | 1 | Moosgummi-Streifen | ca. 0,5 mm dick, 3 mm breit, selbstklebend | Andruck auf das Glas | kaufen |
 | ☐ | – | Filament | erst PLA, später PETG oder ASA | Druck | vorhanden |
 
-### Druckteile Touch-Display E32R40T (`cad/stl/`, einfarbig)
+### Druckteile Touch-Display E32R40T (`cad/stl/`, einfarbig, Entwurf 2026-12-07)
+
+Neues Gehäuse im Stil des 4.3B. Die alten Teile `display-*.stl` bleiben als Alternative.
 
 | ✓ | Menge | Teil | Datei | Hinweis |
 |---|---|---|---|---|
-| ☐ | 1 | Rahmen mit Fenster | `display-rahmen.stl` | mit der Front aufs Druckbett |
-| ☐ | 1 | Rückdeckel | `display-rueckdeckel.stl` | mit der Außenseite aufs Druckbett (im Slicer umdrehen) |
-| ☐ | 1 | Tischständer | `display-tischstaender.stl` | Neigung 65° |
-| ☐ | 1 | Wandhalter | `display-wandhalter.stl` | Gehäuse wird seitlich eingeschoben |
-| ☐ | 4 | Schraube | M3 × 12, Linsenkopf, für Kunststoff (selbstschneidend) | Deckel + Platine in den Rahmen | vorhanden |
+| ☐ | 1 | Rahmen | `display-e32-rahmen.stl` | mit der Front aufs Druckbett |
+| ☐ | 1 | Gehäuse | `display-e32-gehaeuse.stl` | mit dem Sockel aufs Druckbett, ohne Stützen; mit Stiftköcher |
+| ☐ | 1 | Wandhalter | `display-e32-wandhalter.stl` | Wand oder Schrank, 5° Neigung, Schnellaufnahme |
+| ☐ | 1 | Tischständer | `display-e32-tischstaender.stl` | 65°, mit dem Fuß aufs Druckbett |
+| ☐ | 4 | Schraube | M3 × 12, Linsenkopf, für Kunststoff (selbstschneidend) | Gehäuse, Platine und Rahmen (von hinten) | vorhanden |
 | ☐ | 2 | Schraube + Dübel | Ø 4 mm, für die Wand | nur für den Wandhalter | vorhanden |
-| ☐ | – | Filament | PETG oder PLA | Druck | vorhanden |
+| ☐ | 4 | Gummifuß | Ø 10 mm, selbstklebend | Tischständer | prüfen (Rest aus der Packung fürs 4.3B?) |
+| ☐ | 1 | Touchstift | ca. 100 mm, Ø 3–4 mm | steckt im Köcher des Gehäuses | vorhanden |
+| ☐ | – | Filament | erst PLA, später PETG oder ASA | Druck | vorhanden |
 
 ## Dosierpumpe: Elektronik
 

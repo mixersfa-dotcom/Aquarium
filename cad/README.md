@@ -23,6 +23,12 @@ eigene STL-Dateien in `stl/`.
 | `stl/display43b-gehaeuse.stl` | 4.3B: Gehäuse hinten mit Schwalbenschwanz-Nut und USB-C-Öffnung |
 | `stl/display43b-wandhalter.stl` | 4.3B: Wandhalter (Wand oder Schrank), 5° Neigung, Schnellaufnahme |
 | `stl/display43b-tischstaender.stl` | 4.3B: Tischständer 65°, geschwungener Mittelsteg, runde Fußplatte, Schnellaufnahme |
+| `display_e32.sc` | SolidCraft-Datei Gehäuse für das E32R40T im Stil des 4.3B (Rahmen, Gehäuse, Wandhalter, Tischständer) |
+| `display_e32_erzeugen.py` | Erzeugt `display_e32.json`. Alle Maße stehen oben in der Datei. |
+| `stl/display-e32-rahmen.stl` | E32: Rahmen vorn mit Säulen für die Platine |
+| `stl/display-e32-gehaeuse.stl` | E32: Gehäuse hinten mit Stiftköcher, USB-C rechts, Schwalbenschwanz-Nut |
+| `stl/display-e32-wandhalter.stl` | E32: Wandhalter, 5° Neigung, Schnellaufnahme |
+| `stl/display-e32-tischstaender.stl` | E32: Tischständer 65°, Schnellaufnahme |
 | `bilder/` | Vorschaubilder |
 
 ## Neu bauen nach Änderungen
@@ -36,7 +42,10 @@ python cad/pumpengehaeuse_erzeugen.py
 "C:\Program Files\SolidCraft\solidcraft-cli.exe" run cad/pumpengehaeuse.json --save cad/pumpengehaeuse.sc
 ```
 
-## Zusammenbau Touch-Display
+## Zusammenbau Touch-Display (alte Variante, `gehaeuse_erzeugen.py`)
+
+Ersetzt durch das neue E32-Gehäuse weiter unten. Die alten Dateien
+`display-*.stl` bleiben als Alternative.
 
 1. Display mit der Touch-Fläche nach vorn in den Rahmen legen. Die vier
    Löcher der Platine sitzen auf den Abstandshaltern.
@@ -161,3 +170,45 @@ foto.png` (etwa 5 Minuten). Ergebnis: `bilder/display43b-foto-tisch.png`.
 **Vor dem ersten Druck am echten Gerät prüfen:** Lage von USB-C und
 Rückseite der Platine (nur ungefähr bekannt), Abstand der Ecksäulen zur
 Platine, Platz für den USB-C-Stecker, Tasten BOOT/RESET (keine Öffnung, nur bei offenem Gehäuse).
+
+## Gehäuse E32R40T (Entwurf 2026-12-07, noch nicht gedruckt)
+
+Gleiche Gestaltung wie beim 4.3B. Außenmaß 118 × 70 mm, 20 mm tief plus
+6 mm Sockel, Querformat. Maße aus der Maßzeichnung des Herstellers
+(`E32R40T_Size.pdf`) und dem 3D-Modell (`hersteller/`). Passtest in
+SolidCraft mit dem 3D-Modell: keine Überschneidung mit Rahmen und Gehäuse.
+Bilder: `bilder/display-e32-*.png`.
+
+- **USB-C** von vorn gesehen rechts (vom Nutzer bestätigt), Öffnung mit
+  runden Ecken in Rahmen und Gehäuse.
+- **Front ohne Schrauben:** 4 Schrauben M3 × 12 (Kunststoffschraube,
+  Linsenkopf) gehen von hinten durch die Gehäusesäulen und die
+  Platinenlöcher in die Säulen des Rahmens. Für Einschmelzmuttern ist
+  neben dem LCD kein Platz (Säulen nur Ø 6 mm).
+- **Touch frei:** Zwischen Frontplatte und Touch bleiben 0,3 mm Luft, der
+  resistive Touch wird nie gedrückt. Kein Moosgummi.
+- **Stiftköcher** für den Touchstift (ca. 100 mm, Ø 3–4 mm): waagerechte
+  Bohrung hinter der Platine, Eingang von vorn gesehen links. Der Stift
+  schaut 6 mm zum Greifen heraus. Eine enge Stelle kurz hinter dem
+  Eingang hält ihn. Gerechnet ist mit Ø 4 mm (`STIFT_D`); ist der Stift
+  dünner und sitzt locker, `STIFT_D` anpassen und neu erzeugen.
+- **Schnellaufnahme** wie beim 4.3B (gleiche Nut, Schiene und Rastbuckel),
+  Wandhalter und Tischständer mit kürzerer Platte. Keine Sicherungsschraube,
+  weil die Platine die Stelle innen verdeckt.
+
+**Drucken:** wie beim 4.3B. Rahmen mit der Front aufs Druckbett, Gehäuse
+mit dem Sockel, Wandhalter mit der Rückseite, Tischständer mit der
+Fußplatte. Alles ohne Stützen.
+
+**Zusammenbau:**
+1. Display mit der Touch-Fläche nach vorn in den Rahmen legen, die Löcher
+   der Platine sitzen auf den Säulen.
+2. Gehäuse aufsetzen und mit 4 × M3 × 12 von hinten verschrauben. Die
+   Druckbrücke in jeder Senkung stößt die Schraube durch. Nicht zu fest
+   anziehen.
+3. Wandhalter anschrauben oder Tischständer aufstellen, Gehäuse von oben
+   aufschieben, bis es einrastet. USB-C-Kabel rechts einstecken.
+
+**Prüfen:** `solidcraft-cli run display43b_pruefen.json --in display_e32.sc
+--results` (Wandstärken, Kollisionen, Bohrungen). Foto: `display_e32_foto.json`
+wie beim 4.3B.
