@@ -19,8 +19,10 @@ Aufbau wie beim Display (Rahmen + Gehäuse), dazu eine eigene Frontplatte:
               (ISO 4762) von hinten durch Ecksäulen in Einschmelzmuttern
               M3 x 4 x 5 im Frontteil. Von vorn keine Schraube sichtbar.
   Wandhalter  Platte mit zwei Schienen und Rastbuckeln, 4 Senkschrauben Ø 4.
-  Tischständer gleiche Schienen, Fußplatte, hebt die Pumpe 45 mm an (Platz für
-              den DC-Stecker von unten), zwei Stützrippen.
+  Tischständer höhenverstellbar, zwei Teile: Unterteil (Fußplatte, zwei Rippen,
+              Platte mit seitlichen Leisten) und Schiebeteil (Schienen, 2 Langlöcher),
+              mit 2 Rändelschrauben M4 stufenlos geklemmt. Pumpe 45 bis 105 mm über
+              dem Tisch (Platz für den DC-Stecker von unten).
 
 Alle Teile sind 352 mm breit und werden in der Mitte (zwischen Kopf 2
 und 3) geteilt, Mittelflansch mit M3: 8 Druckteile plus Halter. Jedes Druckteil passt in 256 x 256 x 256.
@@ -127,11 +129,20 @@ FUSS_T, FUSS_VORN, FUSS_HINTEN, FUSS_R = 5.0, 10.0, YS + 60.0, 20.0
 RIPPE_X = [S - 60.0, S + 60.0]
 RIPPE_D, RIPPE_TIEF, RIPPE_HOCH = 8.0, 55.0, 110.0
 GUMMIFUSS_D, GUMMIFUSS_T = 10.5, 1.0
+TS_TRENN_Z = TISCH_Z + 117.0             # rote Linie: Oberkante Unterteil, knapp über den Rippen
+TS_HUB = 60.0                            # Verstellweg nach oben (Pumpe 45 bis 105 mm über dem Tisch)
+TS_LEISTE = 8.0                          # Führungsleisten links und rechts am Unterteil
+TS_LUFT = 4.0                            # Schiebeteil ganz unten: Abstand zur Fußplatte
+TS_SCHRAUBE_X = [S - 85.0, S + 85.0]     # zwischen und neben den Rippen (S ± 60)
+TS_SCHRAUBE_Z = TISCH_Z + 93.0           # Rändelschrauben M4 x 16, fest im Unterteil
+TS_LANGLOCH = 4.4
+TS_MUTTER_LOCH, TS_MUTTER_T, TS_DOM_D = 5.6, 8.0, 11.0   # Einschmelzmutter M4 x 8
 
 # ------------------------------------------------------------- Prüfungen
 assert max(S, H, T + SOCKEL_T) <= DRUCKER
 assert HALTER_X1 - HALTER_X0 <= DRUCKER and FUSS_HINTEN - FUSS_VORN <= DRUCKER
 assert SOCKEL_ZM + PLATTE_OBEN - TISCH_Z <= DRUCKER
+assert TS_SCHRAUBE_Z - TS_HUB - 4 > TISCH_Z + FUSS_T + TS_LUFT + 10 and TS_SCHRAUBE_Z + 10 < TS_TRENN_Z
 assert PL_X0 + PL_B < S - WAND and PL_Z0 > BODEN + SAEULE_D and PL_Z0 + PL_H < H - DECKE - SAEULE_D
 assert HALTER_X0 > DC_X + DC_LOCH, "Tischständer stört den DC-Stecker"
 
@@ -341,23 +352,42 @@ for wx, wz in WANDSCHRAUBEN:
     kegel(WANDSCHRAUBE_SENK, WANDSCHRAUBE_D, (WANDSCHRAUBE_SENK - WANDSCHRAUBE_D) / 2, [wx, YS, wz],
           HINTEN_RICHTUNG, "cut", W)
 
-# ---- Tischständer: Rückenplatte bis zum Tisch, Fußplatte, zwei Rippen
-TS = "Pumpe Tischstaender"
-platte(YS, PLATTE_MIN, HALTER_X0, HALTER_X1, TISCH_Z + FUSS_T - 1, SOCKEL_ZM + PLATTE_OBEN, 4.0, "new", TS)
-schienen(TS)
+# ---- Tischständer, höhenverstellbar: Unterteil (Fuß, Rippen, Platte bis TS_TRENN_Z, seitliche
+# Leisten) und Schiebeteil (Schienen, 2 Langlöcher). Das Schiebeteil läuft vor dem Unterteil
+# zwischen den Leisten (1 mm Fuge wie die Schattenfugen am Gehäuse) und wird mit 2 Rändel-
+# schrauben M4 in Einschmelzmuttern M4 geklemmt, stufenlos 0 bis TS_HUB.
+TS = "Pumpe Tischstaender Unterteil"
+SCH = "Pumpe Tischstaender Schiebeteil"
+z_fuss = TISCH_Z + FUSS_T                                   # Oberkante Fußplatte
+yu = YS + PLATTE_MIN                                        # Vorderseite Unterteil-Platte
+platte(yu, PLATTE_MIN, HALTER_X0, HALTER_X1, z_fuss - 1, TS_TRENN_Z, 4.0, "new", TS)
+for lx0, lx1 in ((HALTER_X0, HALTER_X0 + TS_LEISTE), (HALTER_X1 - TS_LEISTE, HALTER_X1)):
+    platte(YS, PLATTE_MIN + 0.5, lx0, lx1, z_fuss - 1, TS_TRENN_Z, 2.0, "join", TS)
 s = skizze("XY", TISCH_Z)
 c("sketch.rectangle.rounded", p0=[HALTER_X0, FUSS_VORN], p1=[HALTER_X1, FUSS_HINTEN], radius=FUSS_R)
 c("sketch.finish")
 c("solid.extrude", sketch=s, distance=FUSS_T, operation="join", targets=[TS])
 for rx in RIPPE_X:
     s = skizze("YZ", rx)                   # YZ: Skizzen-x = +Y, Skizzen-y = +Z
-    y0, z0 = YS + PLATTE_MIN - 1, TISCH_Z + FUSS_T - 1
+    y0, z0 = yu + PLATTE_MIN - 1, z_fuss - 1
     c("sketch.line", points=[[y0, z0], [y0 + RIPPE_TIEF, z0], [y0, z0 + RIPPE_HOCH], [y0, z0]])
     c("sketch.finish")
     c("solid.extrude", sketch=s, distance=RIPPE_D, direction="symmetric", operation="join", targets=[TS])
 for gx in (HALTER_X0 + 15, HALTER_X1 - 15):
     for gy in (FUSS_VORN + 15, FUSS_HINTEN - 15):
         zyl(GUMMIFUSS_D, GUMMIFUSS_T, [gx, gy, TISCH_Z - 0.01], "Z", "cut", TS)
+for kx in TS_SCHRAUBE_X:                                    # Dom hinten, Einschmelzmutter M4 von vorn
+    zyl(TS_DOM_D, TS_MUTTER_T - PLATTE_MIN + 2, [kx, yu + PLATTE_MIN - 0.5, TS_SCHRAUBE_Z], "Y", "join", TS)
+    zyl(TS_MUTTER_LOCH, TS_MUTTER_T, [kx, yu - 0.01, TS_SCHRAUBE_Z], "Y", "cut", TS)
+
+sx0, sx1 = HALTER_X0 + TS_LEISTE + FUGE, HALTER_X1 - TS_LEISTE - FUGE
+platte(YS, PLATTE_MIN, sx0, sx1, z_fuss + TS_LUFT, SOCKEL_ZM + PLATTE_OBEN, 4.0, "new", SCH)
+schienen(SCH)
+for kx in TS_SCHRAUBE_X:                                    # Langloch: unten = ganz oben, oben = ganz unten
+    zo, zu = TS_SCHRAUBE_Z + 2, TS_SCHRAUBE_Z - TS_HUB - 2
+    box(kx - TS_LANGLOCH / 2, kx + TS_LANGLOCH / 2, YS - 1, YS + PLATTE_MIN + 1, zu, zo, "cut", SCH)
+    for zz in (zu, zo):
+        zyl(TS_LANGLOCH, PLATTE_MIN + 2, [kx, YS - 1, zz], "Y", "cut", SCH)
 
 # ================================================================ Referenzkörper (nicht exportiert)
 for i, px in enumerate(PUMPEN_X, 1):
@@ -379,7 +409,8 @@ TEILE = {"Pumpe Frontplatte links": "pumpe2-frontplatte-links.stl", "Pumpe Front
          "Pumpe Mittelteil links": "pumpe2-mittelteil-links.stl", "Pumpe Mittelteil rechts": "pumpe2-mittelteil-rechts.stl",
          "Pumpe Sockel links": "pumpe2-sockel-links.stl", "Pumpe Sockel rechts": "pumpe2-sockel-rechts.stl",
          "Pumpe Rueckteil links": "pumpe2-rueckteil-links.stl", "Pumpe Rueckteil rechts": "pumpe2-rueckteil-rechts.stl",
-         W: "pumpe2-wandhalter.stl", TS: "pumpe2-tischstaender.stl"}
+         W: "pumpe2-wandhalter.stl", TS: "pumpe2-tischstaender-unterteil.stl",
+         SCH: "pumpe2-tischstaender-schiebeteil.stl"}
 for name, datei in TEILE.items():
     c("file.export_stl", path=str(STL / datei), bodies=[name], quality="fine")
 
