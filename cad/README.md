@@ -141,8 +141,8 @@ Einschmelzmutter der Schiene schrauben.
   Flanke jetzt überall 0,02 mm (`SCHIENE_SPIEL`), vorher tatsächlich 0,07
   bis 0,02 mm. Rastbuckel 0,3 mm statt 0,4 mm (`RAST_H`). Geändert hat
   sich nur die Schiene an Wandhalter und Tischständer, das Gehäuse bleibt
-  gleich: zum Testen reicht es, einen Halter neu zu drucken. Klemmt es,
-  `SCHIENE_SPIEL` auf 0,05 setzen und neu erzeugen.
+  gleich. **Getestet 2026-12-07** (Tischständer 4.3B, Anycubic Cobra 4,
+  PLA): Passung sitzt satt, Werte so lassen.
 
 **Zusammenbau:**
 1. 4 Einschmelzmuttern M3x4x5 von hinten in die Ecken des Rahmens, je 1 in

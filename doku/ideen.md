@@ -11,7 +11,7 @@ hier abgehakt sind. Neue Funktionen werden vorher besprochen.
 | Dosierpumpe | Firmware fertig und geflasht, Platine (KiCad) fertig, Teile größtenteils bestellt, Hardware noch nicht aufgebaut |
 | Lichtsteuerung | Firmware fertig und geflasht (11 Kanäle, Wetter, Mond, Tageslicht), Platine fertig, Leistungsteil noch nicht aufgebaut |
 | Display E32R40T (günstige Variante) | läuft; neues Gehäuse mit Stiftköcher entworfen (2026-12-07), noch nicht gedruckt |
-| Display 4.3B (teure Variante) | Firmware kompiliert, Gerät kommt diese Woche; Gehäuse entworfen, Tischständer wird gedruckt |
+| Display 4.3B (teure Variante) | Firmware kompiliert, Gerät kommt diese Woche; Gehäuse entworfen, Tischständer gedruckt, Schwalbenschwanz passt (2026-12-07) |
 | App Lumidos | Android und Windows gebaut und getestet, beide laufen (Android laut Nutzer 2026-12-07) |
 
 ## Ideen
@@ -43,7 +43,6 @@ hier abgehakt sind. Neue Funktionen werden vorher besprochen.
 |---|---|---|
 | ☐ | 4.3B flashen und testen | per USB-C, vorher Port nennen; E32 dabei ausschalten (gleicher Gerätename) |
 | ☐ | 4.3B-Gehäuse am echten Gerät prüfen | USB-C-Lage, Abstand der Ecksäulen, Rastbuckel |
-| ☐ | Schwalbenschwanz testen | Tischständer 4.3B mit Spiel 0,02 mm; klemmt es, auf 0,05 mm |
 | ☐ | E32-Gehäuse drucken | 4 Teile, Stift im Köcher testen (`KLEMM_SPIEL`) |
 | ☐ | Teile kaufen | Einschmelzmuttern M3x4x5, M3 × 8 Zylinderkopf, Dübel, Moosgummi (Stückliste) |
 | ☐ | Dosierpumpe aufbauen | Teile bestellt; vor echtem Betrieb Obergrenze Kanal 1/2 (testweise 50 ml) klären |
