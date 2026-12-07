@@ -3668,10 +3668,32 @@
   "params": {
    "sketch": "s15",
    "distance": 5.0,
-   "operation": "join",
-   "targets": [
-    "Pumpe Tischstaender Unterteil"
-   ]
+   "operation": "new",
+   "body_name": "Fuss"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Fuss",
+   "edges": [
+    [
+     176.0,
+     10.0,
+     -40.0
+    ]
+   ],
+   "radius": 2.0
+  }
+ },
+ {
+  "command": "solid.combine",
+  "params": {
+   "target": "Pumpe Tischstaender Unterteil",
+   "tools": [
+    "Fuss"
+   ],
+   "operation": "join"
   }
  },
  {
@@ -3688,19 +3710,58 @@
    "points": [
     [
      102.0,
-     -41.0
+     69.5
+    ],
+    [
+     102.0,
+     -40.5
     ],
     [
      157.0,
-     -41.0
+     -40.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.spline.fit_point",
+  "params": {
+   "points": [
+    [
+     157.0,
+     -40.5
+    ],
+    [
+     145.553,
+     -34.45
+    ],
+    [
+     135.412,
+     -26.2
+    ],
+    [
+     126.578,
+     -15.75
+    ],
+    [
+     119.05,
+     -3.1
+    ],
+    [
+     112.828,
+     11.75
+    ],
+    [
+     107.912,
+     28.8
+    ],
+    [
+     104.303,
+     48.05
     ],
     [
      102.0,
-     69.0
-    ],
-    [
-     102.0,
-     -41.0
+     69.5
     ]
    ]
   }
@@ -3713,12 +3774,39 @@
   "command": "solid.extrude",
   "params": {
    "sketch": "s16",
-   "distance": 8.0,
+   "distance": 36.0,
    "direction": "symmetric",
-   "operation": "join",
-   "targets": [
-    "Pumpe Tischstaender Unterteil"
-   ]
+   "operation": "new",
+   "body_name": "Steg"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Steg",
+   "edges": [
+    [
+     98.0,
+     119.05,
+     -3.1
+    ],
+    [
+     134.0,
+     119.05,
+     -3.1
+    ]
+   ],
+   "radius": 4.0
+  }
+ },
+ {
+  "command": "solid.combine",
+  "params": {
+   "target": "Pumpe Tischstaender Unterteil",
+   "tools": [
+    "Steg"
+   ],
+   "operation": "join"
   }
  },
  {
@@ -3735,19 +3823,58 @@
    "points": [
     [
      102.0,
-     -41.0
+     69.5
+    ],
+    [
+     102.0,
+     -40.5
     ],
     [
      157.0,
-     -41.0
+     -40.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.spline.fit_point",
+  "params": {
+   "points": [
+    [
+     157.0,
+     -40.5
+    ],
+    [
+     145.553,
+     -34.45
+    ],
+    [
+     135.412,
+     -26.2
+    ],
+    [
+     126.578,
+     -15.75
+    ],
+    [
+     119.05,
+     -3.1
+    ],
+    [
+     112.828,
+     11.75
+    ],
+    [
+     107.912,
+     28.8
+    ],
+    [
+     104.303,
+     48.05
     ],
     [
      102.0,
-     69.0
-    ],
-    [
-     102.0,
-     -41.0
+     69.5
     ]
    ]
   }
@@ -3760,12 +3887,39 @@
   "command": "solid.extrude",
   "params": {
    "sketch": "s17",
-   "distance": 8.0,
+   "distance": 36.0,
    "direction": "symmetric",
-   "operation": "join",
-   "targets": [
-    "Pumpe Tischstaender Unterteil"
-   ]
+   "operation": "new",
+   "body_name": "Steg"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Steg",
+   "edges": [
+    [
+     218.0,
+     119.05,
+     -3.1
+    ],
+    [
+     254.0,
+     119.05,
+     -3.1
+    ]
+   ],
+   "radius": 4.0
+  }
+ },
+ {
+  "command": "solid.combine",
+  "params": {
+   "target": "Pumpe Tischstaender Unterteil",
+   "tools": [
+    "Steg"
+   ],
+   "operation": "join"
   }
  },
  {
@@ -3838,7 +3992,7 @@
    "diameter": 11.0,
    "height": 4.0,
    "base": [
-    91.0,
+    86.0,
     102.5,
     48.0
    ],
@@ -3855,7 +4009,7 @@
    "diameter": 5.6,
    "height": 8.0,
    "base": [
-    91.0,
+    86.0,
     96.99,
     48.0
    ],
@@ -3872,7 +4026,7 @@
    "diameter": 11.0,
    "height": 4.0,
    "base": [
-    261.0,
+    266.0,
     102.5,
     48.0
    ],
@@ -3889,7 +4043,7 @@
    "diameter": 5.6,
    "height": 8.0,
    "base": [
-    261.0,
+    266.0,
     96.99,
     48.0
    ],
@@ -4130,7 +4284,7 @@
    "width": 8.0,
    "height": 64.0,
    "corner": [
-    88.8,
+    83.8,
     90.0,
     -14.0
    ],
@@ -4146,7 +4300,7 @@
    "diameter": 4.4,
    "height": 8.0,
    "base": [
-    91.0,
+    86.0,
     90.0,
     -14.0
    ],
@@ -4163,7 +4317,7 @@
    "diameter": 4.4,
    "height": 8.0,
    "base": [
-    91.0,
+    86.0,
     90.0,
     50.0
    ],
@@ -4181,7 +4335,7 @@
    "width": 8.0,
    "height": 64.0,
    "corner": [
-    258.8,
+    263.8,
     90.0,
     -14.0
    ],
@@ -4197,7 +4351,7 @@
    "diameter": 4.4,
    "height": 8.0,
    "base": [
-    261.0,
+    266.0,
     90.0,
     -14.0
    ],
@@ -4214,7 +4368,7 @@
    "diameter": 4.4,
    "height": 8.0,
    "base": [
-    261.0,
+    266.0,
     90.0,
     50.0
    ],

@@ -127,13 +127,14 @@ WANDSCHRAUBEN = [(x, SOCKEL_ZM + dz) for x in (S - 45.0, S + 45.0) for dz in (-2
 TISCH_Z = -45.0                          # Tischfläche unter dem Gehäuse
 FUSS_T, FUSS_VORN, FUSS_HINTEN, FUSS_R = 5.0, 10.0, YS + 60.0, 20.0
 RIPPE_X = [S - 60.0, S + 60.0]
-RIPPE_D, RIPPE_TIEF, RIPPE_HOCH = 8.0, 55.0, 110.0
+RIPPE_D, RIPPE_TIEF, RIPPE_HOCH = 36.0, 55.0, 110.0   # Stege wie am Display: breit, hohl geschwungen
+STEG_KANTE_R, FUSS_KANTE_R = 4.0, 2.0
 GUMMIFUSS_D, GUMMIFUSS_T = 10.5, 1.0
 TS_TRENN_Z = TISCH_Z + 117.0             # rote Linie: Oberkante Unterteil, knapp über den Rippen
 TS_HUB = 60.0                            # Verstellweg nach oben (Pumpe 45 bis 105 mm über dem Tisch)
 TS_LEISTE = 8.0                          # Führungsleisten links und rechts am Unterteil
 TS_LUFT = 4.0                            # Schiebeteil ganz unten: Abstand zur Fußplatte
-TS_SCHRAUBE_X = [S - 85.0, S + 85.0]     # zwischen und neben den Rippen (S ± 60)
+TS_SCHRAUBE_X = [S - 90.0, S + 90.0]     # außen neben den Stegen (S ± 60, 36 breit)
 TS_SCHRAUBE_Z = TISCH_Z + 93.0           # Rändelschrauben M4 x 16, fest im Unterteil
 TS_LANGLOCH = 4.4
 TS_MUTTER_LOCH, TS_MUTTER_T, TS_DOM_D = 5.6, 8.0, 11.0   # Einschmelzmutter M4 x 8
@@ -363,16 +364,28 @@ yu = YS + PLATTE_MIN                                        # Vorderseite Untert
 platte(yu, PLATTE_MIN, HALTER_X0, HALTER_X1, z_fuss - 1, TS_TRENN_Z, 4.0, "new", TS)
 for lx0, lx1 in ((HALTER_X0, HALTER_X0 + TS_LEISTE), (HALTER_X1 - TS_LEISTE, HALTER_X1)):
     platte(YS, PLATTE_MIN + 0.5, lx0, lx1, z_fuss - 1, TS_TRENN_Z, 2.0, "join", TS)
-s = skizze("XY", TISCH_Z)
+s = skizze("XY", TISCH_Z)                                   # Fußplatte, obere Kante R2 wie beim Display
 c("sketch.rectangle.rounded", p0=[HALTER_X0, FUSS_VORN], p1=[HALTER_X1, FUSS_HINTEN], radius=FUSS_R)
 c("sketch.finish")
-c("solid.extrude", sketch=s, distance=FUSS_T, operation="join", targets=[TS])
-for rx in RIPPE_X:
+c("solid.extrude", sketch=s, distance=FUSS_T, operation="new", body_name="Fuss")
+c("solid.fillet", body="Fuss", edges=[[S, FUSS_VORN, z_fuss]], radius=FUSS_KANTE_R)
+c("solid.combine", target=TS, tools=["Fuss"], operation="join")
+for rx in RIPPE_X:                                          # Stege: hinten hohl geschwungen, Kante R4
     s = skizze("YZ", rx)                   # YZ: Skizzen-x = +Y, Skizzen-y = +Z
-    y0, z0 = yu + PLATTE_MIN - 1, z_fuss - 1
-    c("sketch.line", points=[[y0, z0], [y0 + RIPPE_TIEF, z0], [y0, z0 + RIPPE_HOCH], [y0, z0]])
+    y0, z0 = yu + PLATTE_MIN - 1, z_fuss - 0.5
+    pa, pb, pd = (y0, z0 + RIPPE_HOCH), (y0, z0), (y0 + RIPPE_TIEF, z0)
+    q = (y0 + 0.12 * RIPPE_TIEF, z0 + 0.18 * RIPPE_HOCH)
+    kurve = []
+    for i in range(9):
+        t = i / 8
+        kurve.append([round((1 - t) ** 2 * pd[k] + 2 * (1 - t) * t * q[k] + t * t * pa[k], 3) for k in (0, 1)])
+    c("sketch.line", points=[list(pa), list(pb), list(pd)])
+    c("sketch.spline.fit_point", points=kurve)
     c("sketch.finish")
-    c("solid.extrude", sketch=s, distance=RIPPE_D, direction="symmetric", operation="join", targets=[TS])
+    c("solid.extrude", sketch=s, distance=RIPPE_D, direction="symmetric", operation="new", body_name="Steg")
+    m = kurve[4]
+    c("solid.fillet", body="Steg", edges=[[rx - RIPPE_D / 2, m[0], m[1]], [rx + RIPPE_D / 2, m[0], m[1]]], radius=STEG_KANTE_R)
+    c("solid.combine", target=TS, tools=["Steg"], operation="join")
 for gx in (HALTER_X0 + 15, HALTER_X1 - 15):
     for gy in (FUSS_VORN + 15, FUSS_HINTEN - 15):
         zyl(GUMMIFUSS_D, GUMMIFUSS_T, [gx, gy, TISCH_Z - 0.01], "Z", "cut", TS)

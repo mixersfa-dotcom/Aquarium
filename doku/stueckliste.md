@@ -145,7 +145,7 @@ Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt.
 | ☐ | 1 | Rückteil rechts (Druckteil) | `pumpe2-rueckteil-rechts.stl`: Antennenbohrung. Rückwand aufs Bett | Gehäuse | drucken |
 | ☐ | 2 | Sockel (Druckteil) | `pumpe2-sockel-links.stl`, `pumpe2-sockel-rechts.stl`: Schwalbenschwanz-Nut. Nut nach oben, ohne Stützen | Gehäuse | drucken |
 | ☐ | 1 | Wandhalter (Druckteil) | `pumpe2-wandhalter.stl`, 242 mm breit, zwei Schienen mit Rastbuckeln | Wandmontage | drucken |
-| ☐ | 1 | Tischständer Unterteil (Druckteil) | `pumpe2-tischstaender-unterteil.stl`: Fuß, 2 Rippen, Platte mit seitlichen Leisten. Fuß aufs Bett | Aufstellen | drucken |
+| ☐ | 1 | Tischständer Unterteil (Druckteil) | `pumpe2-tischstaender-unterteil.stl`: Fuß (Kante R2), 2 geschwungene Stege wie am Display, Platte mit seitlichen Leisten. Fuß aufs Bett | Aufstellen | drucken |
 | ☐ | 1 | Tischständer Schiebeteil (Druckteil) | `pumpe2-tischstaender-schiebeteil.stl`: Schienen, 2 Langlöcher, Höhe stufenlos 0 bis +60 mm (Pumpe 45 bis 105 mm über dem Tisch). Rückseite aufs Bett | Aufstellen | drucken |
 | ☐ | 2 | Rändelschraube | M4 × 16, DIN 464 | Schiebeteil am Tischständer klemmen | kaufen |
 | ☐ | 2 | Einschmelzmutter | M4 × 8 (Loch Ø 5,6) | Tischständer Unterteil, für die Rändelschrauben | kaufen |
