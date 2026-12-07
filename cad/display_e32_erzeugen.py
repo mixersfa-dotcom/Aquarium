@@ -29,7 +29,7 @@ Teile:
                 gehen von hinten durch die Gehäusesäulen und die Platine in die
                 Rahmensäulen und halten alles zusammen. Schattenfuge, USB-C
                 rechts, Lüftungsschlitze unten und hinten oben, Köcher für den
-                Touchstift (von links einstecken), Sockel mit Schwalbenschwanz-Nut.
+                Touchstift (von rechts einstecken), Sockel mit Schwalbenschwanz-Nut.
   Wandhalter    wie beim 4.3B, Platte kürzer
   Tischstaender wie beim 4.3B, Platte und Fuß kürzer
 """
@@ -51,7 +51,7 @@ AUSSEN_B, AUSSEN_H, AUSSEN_R = 118.0, 70.0, 6.0
 RAHMEN_T = Z_PCB_HINTEN           # Rahmen endet an der Platinenrückseite
 WAND = 2.4
 RUECKWAND = 3.0
-INNEN_HINTEN = 17.0               # Platz hinter den Bauteilen für den Stiftköcher
+INNEN_HINTEN = 18.0               # Platz hinter den Bauteilen für den Stiftköcher
 HINTEN = INNEN_HINTEN + RUECKWAND                # 20
 SAEULE_D = 6.0                    # Rahmensäule (passt neben das LCD)
 KERN_D = 2.5                      # Kernloch für M3-Kunststoffschraube
@@ -66,12 +66,12 @@ FUGE = 1.0
 FENSTER_FASE = 1.5
 USB_B, USB_H = 13.0, 8.0          # Öffnung für den Stecker (Umspritzung 12 x 6,5)
 USB_Z = Z_PCB_HINTEN + 1.6        # Mitte der Buchse
-# Touchstift (ca. 100 mm, Ø 3 bis 4 mm): waagerechter Köcher, von links einstecken
-STIFT_D, STIFT_L = 4.0, 100.0
+# Touchstift: waagerechter Köcher hinter der Platine, von rechts (USB-Seite) einstecken
+STIFT_D, STIFT_L = 5.0, 80.0       # laut Nutzer 2026-12-07: 8 cm, Ø 5 mm
 STIFT_RAUS = 6.0                  # so weit schaut der Stift zum Greifen heraus
-STIFT_Y = 20.0
-STIFT_Z = Z_BAUTEILE + 0.5 + 3.25
-KOECHER_D = 6.5
+STIFT_Y = 18.0                    # Abstand zur Senkung der Ecksäule
+KOECHER_D = 7.6
+STIFT_Z = Z_BAUTEILE + 0.5 + KOECHER_D / 2
 KLEMM_T, KLEMM_SPIEL = 2.0, 0.15  # enge Stelle hält den Stift
 STIFT_SPIEL = 0.6
 
@@ -80,7 +80,7 @@ SOCKEL_B, SOCKEL_H, SOCKEL_T = 60.0, 56.0, 6.0
 NUT_B = 30.0
 NUT_T = 5.0
 NUT_OBEN = 22.0
-SCHIENE_SPIEL = 0.3
+SCHIENE_SPIEL = 0.02              # seitlich je Flanke, überall gleich; bisher tatsächlich 0,07 bis 0,02 (Nutzer 2026-12-07: zu locker). Nur die Schiene am Halter ändert sich
 SCHIENE_T = 4.5
 SCHWALBE = math.tan(math.radians(30))
 PLATTE_B = 84.0
@@ -88,7 +88,7 @@ PLATTE_UNTEN, PLATTE_OBEN = -29.0, 32.0          # 3 mm unter der Gehäuseoberka
 PLATTE_MIN = 6.0
 NEIGUNG_WAND = 5.0
 RAST_X, RAST_Y = 24.0, -22.0
-RAST_D, RAST_H = 3.0, 0.4
+RAST_D, RAST_H = 3.0, 0.3
 MULDE_D, MULDE_T = 3.6, 0.6
 WANDSCHRAUBE_X, WANDSCHRAUBE_Y = 34.0, 8.0
 WANDSCHRAUBE_D, WANDSCHRAUBE_SENK = 4.5, 9.0
@@ -214,24 +214,25 @@ platte(RAHMEN_T, AUSSEN_B - 2 * WAND, AUSSEN_H - 2 * WAND, AUSSEN_R - WAND, INNE
 for x, y in ecken:
     zylinder("Gehaeuse", x, y, RAHMEN_T, STUETZE_D, Z_BAUTEILE - RAHMEN_T, op="join")
     zylinder("Gehaeuse", x, y, Z_BAUTEILE, GEH_SAEULE_D, INNEN_HINTEN - Z_BAUTEILE, op="join")
-# Stiftköcher: Rohr an der Rückwand, von links (von vorn gesehen) offen
-k_innen = AUSSEN_B / 2 - STIFT_L + STIFT_RAUS     # geschlossenes Ende
-b("solid.cylinder", diameter=KOECHER_D, height=AUSSEN_B / 2 - WAND - (k_innen - 2.0), base=[k_innen - 2.0, STIFT_Y, STIFT_Z],
+# Stiftköcher: Rohr an der Rückwand, von rechts (von vorn gesehen, USB-Seite) offen
+eingang = -AUSSEN_B / 2
+k_innen = eingang + STIFT_L - STIFT_RAUS          # geschlossenes Ende
+rohr_start = eingang + WAND
+b("solid.cylinder", diameter=KOECHER_D, height=k_innen + 2.0 - rohr_start, base=[rohr_start, STIFT_Y, STIFT_Z],
   axis="X", operation="join", targets=["Gehaeuse"])
 for x, y in ecken:
     b("solid.hole", position=[x, y, HINTEN], type="counterbore", diameter=M3_DURCH, cb_diameter=KOPF_D,
       cb_depth=HINTEN - RAHMEN_T - SAEULE_BODEN, bridge=0.2, targets=["Gehaeuse"])
 # Bohrung des Köchers: weit, kurz hinter dem Eingang eine enge Stelle
 weit, eng = STIFT_D + STIFT_SPIEL, STIFT_D + KLEMM_SPIEL
-aussen = AUSSEN_B / 2 + 1.0
-b("solid.cylinder", diameter=weit, height=aussen - k_innen, base=[k_innen, STIFT_Y, STIFT_Z], axis="X",
+b("solid.cylinder", diameter=weit, height=k_innen - (eingang - 1.0), base=[eingang - 1.0, STIFT_Y, STIFT_Z], axis="X",
   operation="cut", targets=["Gehaeuse"])
-b("solid.cone", diameter=weit + 2.0, top_diameter=weit, height=-1.0, base=[AUSSEN_B / 2, STIFT_Y, STIFT_Z],
+b("solid.cone", diameter=weit + 2.0, top_diameter=weit, height=1.0, base=[eingang, STIFT_Y, STIFT_Z],
   axis="X", operation="cut", targets=["Gehaeuse"])      # Einführschräge
-klemm = AUSSEN_B / 2 - 6.0
-b("solid.cylinder", diameter=weit, height=KLEMM_T, base=[klemm - KLEMM_T, STIFT_Y, STIFT_Z], axis="X",
+klemm = eingang + 6.0
+b("solid.cylinder", diameter=weit, height=KLEMM_T, base=[klemm, STIFT_Y, STIFT_Z], axis="X",
   operation="new", body_name="Klemme")
-b("solid.cylinder", diameter=eng, height=KLEMM_T + 2, base=[klemm - KLEMM_T - 1, STIFT_Y, STIFT_Z], axis="X",
+b("solid.cylinder", diameter=eng, height=KLEMM_T + 2, base=[klemm - 1, STIFT_Y, STIFT_Z], axis="X",
   operation="cut", targets=["Klemme"])
 b("solid.combine", target="Gehaeuse", tools=["Klemme"], operation="join")
 # USB-C rechts (von vorn), durch Rahmen und Gehäuse, runde Ecken
@@ -280,8 +281,11 @@ def schienenplatte(koerper, dicke_unten, dicke_oben, breite=PLATTE_B):
           origin=[0, PLATTE_UNTEN, SOCKEL_Z + dicke_unten])
         b("solid.combine", target=koerper, tools=[f"{koerper}_keil"], operation="cut")
     # Schiene (Spiel 0,3 mm an den Flanken, 0,5 mm zum Nutgrund)
-    sb = NUT_B / 2 - SCHIENE_SPIEL
-    st = sb + SCHIENE_T * SCHWALBE
+    # Seitliches Spiel überall genau SCHIENE_SPIEL (Nutflanke beginnt 0,1 mm vor der
+    # Sockelfläche, die Schiene 0,5 mm in der Platte)
+    k_nut = NUT_T * SCHWALBE / (NUT_T + 0.1)       # Steigung der Nutflanke, wie sie gezeichnet ist
+    sb = NUT_B / 2 - 0.4 * k_nut - SCHIENE_SPIEL
+    st = NUT_B / 2 + (0.1 + SCHIENE_T) * k_nut - SCHIENE_SPIEL
     unten = -SOCKEL_OBEN
     profil_y([(-sb, SOCKEL_Z + 0.5), (sb, SOCKEL_Z + 0.5), (st, SOCKEL_Z - SCHIENE_T), (-st, SOCKEL_Z - SCHIENE_T)],
              unten, NUT_OBEN - SCHIENE_SPIEL - unten, "join", koerper, name=f"{koerper}_schiene")

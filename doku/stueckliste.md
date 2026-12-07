@@ -51,7 +51,7 @@ Neues Gehäuse im Stil des 4.3B. Die alten Teile `display-*.stl` bleiben als Alt
 | ☐ | 4 | Schraube | M3 × 12, Linsenkopf, für Kunststoff (selbstschneidend) | Gehäuse, Platine und Rahmen (von hinten) | vorhanden |
 | ☐ | 2 | Schraube + Dübel | Ø 4 mm, für die Wand | nur für den Wandhalter | vorhanden |
 | ☐ | 4 | Gummifuß | Ø 10 mm, selbstklebend | Tischständer | prüfen (Rest aus der Packung fürs 4.3B?) |
-| ☐ | 1 | Touchstift | ca. 100 mm, Ø 3–4 mm | steckt im Köcher des Gehäuses | vorhanden |
+| ☐ | 1 | Touchstift | 80 mm, Ø 5 mm | steckt im Köcher des Gehäuses (von rechts) | vorhanden |
 | ☐ | – | Filament | erst PLA, später PETG oder ASA | Druck | vorhanden |
 
 ## Dosierpumpe: Elektronik

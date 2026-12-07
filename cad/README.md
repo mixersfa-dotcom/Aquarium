@@ -137,8 +137,12 @@ Einschmelzmutter der Schiene schrauben.
 - Wandhalter: mit der schrägen Rückseite (zur Wand) aufs Druckbett.
 - Tischständer: mit der Fußplatte aufs Druckbett. Platte und Steg lehnen
   25° nach hinten und drucken ohne Stützen.
-- Rastet es zu fest oder zu locker: `RAST_H` (Höhe der Buckel, 0,4 mm)
-  anpassen und neu erzeugen.
+- Schiene (2026-12-07 enger, gilt für 4.3B und E32): seitliches Spiel je
+  Flanke jetzt überall 0,02 mm (`SCHIENE_SPIEL`), vorher tatsächlich 0,07
+  bis 0,02 mm. Rastbuckel 0,3 mm statt 0,4 mm (`RAST_H`). Geändert hat
+  sich nur die Schiene an Wandhalter und Tischständer, das Gehäuse bleibt
+  gleich: zum Testen reicht es, einen Halter neu zu drucken. Klemmt es,
+  `SCHIENE_SPIEL` auf 0,05 setzen und neu erzeugen.
 
 **Zusammenbau:**
 1. 4 Einschmelzmuttern M3x4x5 von hinten in die Ecken des Rahmens, je 1 in
@@ -173,7 +177,7 @@ Platine, Platz für den USB-C-Stecker, Tasten BOOT/RESET (keine Öffnung, nur be
 
 ## Gehäuse E32R40T (Entwurf 2026-12-07, noch nicht gedruckt)
 
-Gleiche Gestaltung wie beim 4.3B. Außenmaß 118 × 70 mm, 20 mm tief plus
+Gleiche Gestaltung wie beim 4.3B. Außenmaß 118 × 70 mm, 21 mm tief plus
 6 mm Sockel, Querformat. Maße aus der Maßzeichnung des Herstellers
 (`E32R40T_Size.pdf`) und dem 3D-Modell (`hersteller/`). Passtest in
 SolidCraft mit dem 3D-Modell: keine Überschneidung mit Rahmen und Gehäuse.
@@ -187,12 +191,13 @@ Bilder: `bilder/display-e32-*.png`.
   neben dem LCD kein Platz (Säulen nur Ø 6 mm).
 - **Touch frei:** Zwischen Frontplatte und Touch bleiben 0,3 mm Luft, der
   resistive Touch wird nie gedrückt. Kein Moosgummi.
-- **Stiftköcher** für den Touchstift (ca. 100 mm, Ø 3–4 mm): waagerechte
-  Bohrung hinter der Platine, Eingang von vorn gesehen links. Der Stift
-  schaut 6 mm zum Greifen heraus. Eine enge Stelle kurz hinter dem
-  Eingang hält ihn. Gerechnet ist mit Ø 4 mm (`STIFT_D`); ist der Stift
-  dünner und sitzt locker, `STIFT_D` anpassen und neu erzeugen.
-- **Schnellaufnahme** wie beim 4.3B (gleiche Nut, Schiene und Rastbuckel),
+- **Stiftköcher** für den Touchstift (80 mm, Ø 5 mm): waagerechte Bohrung
+  hinter der Platine, Eingang von vorn gesehen **rechts**, über der
+  USB-Buchse. Der Stift schaut 6 mm zum Greifen heraus. Eine enge Stelle
+  6 mm hinter dem Eingang (Ø 5,15 mm, sonst Ø 5,6 mm) hält ihn. Sitzt er
+  zu fest oder zu locker: `KLEMM_SPIEL` ändern und neu erzeugen.
+- **Schnellaufnahme** wie beim 4.3B (gleiche Nut, Schiene und Rastbuckel,
+  seit 2026-12-07 enger, siehe unten),
   Wandhalter und Tischständer mit kürzerer Platte. Keine Sicherungsschraube,
   weil die Platine die Stelle innen verdeckt.
 

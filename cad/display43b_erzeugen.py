@@ -72,7 +72,7 @@ SOCKEL_B, SOCKEL_H, SOCKEL_T = 60.0, 56.0, 6.0
 NUT_B = 30.0                      # Breite der Nut an der Sockelfläche
 NUT_T = 5.0
 NUT_OBEN = 22.0                   # Nut endet hier (Anschlag), unten offen
-SCHIENE_SPIEL = 0.3
+SCHIENE_SPIEL = 0.02              # seitlich je Flanke, überall gleich; bisher tatsächlich 0,07 bis 0,02 (Nutzer 2026-12-07: zu locker). Nur die Schiene am Halter ändert sich
 SCHIENE_T = 4.5
 SCHWALBE = math.tan(math.radians(30))            # Flanke 60° zur Fläche
 SICHERUNG_T = 7.0                 # Loch für die Mutter in der Schiene (M3 x 10)
@@ -81,7 +81,7 @@ PLATTE_UNTEN, PLATTE_OBEN = -35.0, 42.0          # 3 mm unter der Gehäuseoberka
 PLATTE_MIN = 6.0
 NEIGUNG_WAND = 5.0
 RAST_X, RAST_Y = 24.0, -22.0     # Rastbuckel am Halter, Mulden im Sockel
-RAST_D, RAST_H = 3.0, 0.4        # Buckel (Spiel der Schiene in z ca. 0,5 mm)
+RAST_D, RAST_H = 3.0, 0.3        # Buckel (Spiel der Schiene in z ca. 0,5 mm)
 MULDE_D, MULDE_T = 3.6, 0.6
 WANDSCHRAUBE_X, WANDSCHRAUBE_Y = 37.0, 10.0
 WANDSCHRAUBE_D, WANDSCHRAUBE_SENK = 4.5, 9.0
@@ -255,8 +255,11 @@ def schienenplatte(koerper, dicke_unten, dicke_oben, breite=PLATTE_B):
           origin=[0, PLATTE_UNTEN, SOCKEL_Z + dicke_unten])
         b("solid.combine", target=koerper, tools=[f"{koerper}_keil"], operation="cut")
     # Schiene (Spiel 0,3 mm an den Flanken, 0,5 mm zum Nutgrund)
-    sb = NUT_B / 2 - SCHIENE_SPIEL
-    st = sb + SCHIENE_T * SCHWALBE
+    # Seitliches Spiel überall genau SCHIENE_SPIEL (Nutflanke beginnt 0,1 mm vor der
+    # Sockelfläche, die Schiene 0,5 mm in der Platte)
+    k_nut = NUT_T * SCHWALBE / (NUT_T + 0.1)       # Steigung der Nutflanke, wie sie gezeichnet ist
+    sb = NUT_B / 2 - 0.4 * k_nut - SCHIENE_SPIEL
+    st = NUT_B / 2 + (0.1 + SCHIENE_T) * k_nut - SCHIENE_SPIEL
     unten = -SOCKEL_OBEN
     profil_y([(-sb, SOCKEL_Z + 0.5), (sb, SOCKEL_Z + 0.5), (st, SOCKEL_Z - SCHIENE_T), (-st, SOCKEL_Z - SCHIENE_T)],
              unten, NUT_OBEN - SCHIENE_SPIEL - unten, "join", koerper, name=f"{koerper}_schiene")
