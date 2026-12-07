@@ -93,7 +93,7 @@ FLANSCH_LOECHER = [(35.0, 6.5), (14.0, 40.0), (14.0, 100.0), (40.0, H - DECKE - 
 # ------------------------------------------------------------- Schnellaufnahme (wie Display)
 SOCKEL_B, SOCKEL_H, SOCKEL_T = 60.0, 56.0, 6.0
 NUT_B, NUT_T, NUT_OBEN = 30.0, 5.0, 22.0
-SCHIENE_SPIEL, SCHIENE_T = 0.02, 4.5
+SCHIENE_SPIEL, SCHIENE_T = 0.1, 4.5         # wie Display (0,1 je Flanke)
 SCHWALBE = math.tan(math.radians(30))
 RAST_X, RAST_Y = 24.0, -22.0
 RAST_D, RAST_H, MULDE_D, MULDE_T = 3.0, 0.3, 3.6, 0.6
