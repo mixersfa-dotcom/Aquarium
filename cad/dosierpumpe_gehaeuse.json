@@ -182,11 +182,11 @@
   "params": {
    "length": 8.0,
    "width": 53.0,
-   "height": 143.0,
+   "height": 129.0,
    "corner": [
     172.0,
     22.0,
-    12.0
+    14.0
    ],
    "operation": "cut",
    "targets": [
@@ -202,23 +202,6 @@
    "base": [
     172.0,
     35.0,
-    6.5
-   ],
-   "operation": "cut",
-   "axis": "X",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.cylinder",
-  "params": {
-   "diameter": 3.4,
-   "height": 8.0,
-   "base": [
-    172.0,
-    60.0,
     6.5
    ],
    "operation": "cut",
@@ -269,6 +252,23 @@
    "height": 8.0,
    "base": [
     172.0,
+    40.0,
+    149.0
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.0,
+   "base": [
+    172.0,
     78.5,
     40.0
    ],
@@ -287,10 +287,146 @@
    "base": [
     172.0,
     78.5,
-    120.0
+    110.0
    ],
    "operation": "cut",
    "axis": "X",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 9.0,
+   "height": 42.5,
+   "base": [
+    6.7,
+    40.0,
+    6.7
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 9.0,
+   "height": 42.5,
+   "base": [
+    6.7,
+    40.0,
+    151.3
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 9.0,
+   "height": 42.5,
+   "base": [
+    169.3,
+    40.0,
+    6.7
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 9.0,
+   "height": 42.5,
+   "base": [
+    169.3,
+    40.0,
+    151.3
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 9.0,
+   "height": 42.5,
+   "base": [
+    182.7,
+    40.0,
+    6.7
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 9.0,
+   "height": 42.5,
+   "base": [
+    182.7,
+    40.0,
+    151.3
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 9.0,
+   "height": 42.5,
+   "base": [
+    345.3,
+    40.0,
+    6.7
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 9.0,
+   "height": 42.5,
+   "base": [
+    345.3,
+    40.0,
+    151.3
+   ],
+   "operation": "join",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1100,142 +1236,6 @@
   }
  },
  {
-  "command": "solid.cylinder",
-  "params": {
-   "diameter": 8.0,
-   "height": 5.0,
-   "base": [
-    50.0,
-    81.0,
-    135.0
-   ],
-   "operation": "cut",
-   "axis": "Y",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.box",
-  "params": {
-   "length": 4.5,
-   "width": 5.0,
-   "height": 10.0,
-   "corner": [
-    47.75,
-    81.0,
-    135.0
-   ],
-   "operation": "cut",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.cylinder",
-  "params": {
-   "diameter": 8.0,
-   "height": 5.0,
-   "base": [
-    130.0,
-    81.0,
-    135.0
-   ],
-   "operation": "cut",
-   "axis": "Y",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.box",
-  "params": {
-   "length": 4.5,
-   "width": 5.0,
-   "height": 10.0,
-   "corner": [
-    127.75,
-    81.0,
-    135.0
-   ],
-   "operation": "cut",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.cylinder",
-  "params": {
-   "diameter": 8.0,
-   "height": 5.0,
-   "base": [
-    222.0,
-    81.0,
-    135.0
-   ],
-   "operation": "cut",
-   "axis": "Y",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.box",
-  "params": {
-   "length": 4.5,
-   "width": 5.0,
-   "height": 10.0,
-   "corner": [
-    219.75,
-    81.0,
-    135.0
-   ],
-   "operation": "cut",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.cylinder",
-  "params": {
-   "diameter": 8.0,
-   "height": 5.0,
-   "base": [
-    306.0,
-    81.0,
-    135.0
-   ],
-   "operation": "cut",
-   "axis": "Y",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.box",
-  "params": {
-   "length": 4.5,
-   "width": 5.0,
-   "height": 10.0,
-   "corner": [
-    303.75,
-    81.0,
-    135.0
-   ],
-   "operation": "cut",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
   "command": "solid.box",
   "params": {
    "length": 5.0,
@@ -1311,7 +1311,7 @@
    "height": 75,
    "corner": [
     -1,
-    62,
+    66,
     25
    ],
    "operation": "cut",
@@ -1328,7 +1328,7 @@
    "height": 75,
    "corner": [
     -1,
-    70,
+    72,
     25
    ],
    "operation": "cut",
@@ -1413,7 +1413,7 @@
    "height": 75,
    "corner": [
     348.0,
-    62,
+    66,
     25
    ],
    "operation": "cut",
@@ -1430,7 +1430,7 @@
    "height": 75,
    "corner": [
     348.0,
-    70,
+    72,
     25
    ],
    "operation": "cut",
@@ -1576,16 +1576,262 @@
   }
  },
  {
-  "command": "solid.cylinder",
+  "command": "sketch.create",
   "params": {
-   "diameter": 8.0,
-   "height": 152.0,
-   "base": [
-    7.5,
-    25.0,
-    3.0
+   "name": "s5",
+   "plane": "XZ",
+   "offset": 84.5
+  }
+ },
+ {
+  "command": "sketch.rectangle.rounded",
+  "params": {
+   "p0": [
+    58.0,
+    -141.0
    ],
+   "p1": [
+    118.0,
+    -85.0
+   ],
+   "radius": 3.0
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s5",
+   "distance": 6.5,
    "operation": "join",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s6",
+   "plane": "XY",
+   "offset": 84.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     73.0,
+     91.1
+    ],
+    [
+     103.0,
+     91.1
+    ],
+    [
+     105.8868,
+     86.0
+    ],
+    [
+     70.1132,
+     86.0
+    ],
+    [
+     73.0,
+     91.1
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s6",
+   "distance": 51.0,
+   "operation": "cut",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.6,
+   "top_diameter": 1.8,
+   "height": 0.6,
+   "base": [
+    64.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.6,
+   "top_diameter": 1.8,
+   "height": 0.6,
+   "base": [
+    112.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s7",
+   "plane": "XZ",
+   "offset": 84.5
+  }
+ },
+ {
+  "command": "sketch.rectangle.rounded",
+  "params": {
+   "p0": [
+    234.0,
+    -141.0
+   ],
+   "p1": [
+    294.0,
+    -85.0
+   ],
+   "radius": 3.0
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s7",
+   "distance": 6.5,
+   "operation": "join",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s8",
+   "plane": "XY",
+   "offset": 84.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     249.0,
+     91.1
+    ],
+    [
+     279.0,
+     91.1
+    ],
+    [
+     281.8868,
+     86.0
+    ],
+    [
+     246.1132,
+     86.0
+    ],
+    [
+     249.0,
+     91.1
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s8",
+   "distance": 51.0,
+   "operation": "cut",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.6,
+   "top_diameter": 1.8,
+   "height": 0.6,
+   "base": [
+    240.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.6,
+   "top_diameter": 1.8,
+   "height": 0.6,
+   "base": [
+    288.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "cut",
    "targets": [
     "Gehaeuse"
    ]
@@ -1594,14 +1840,15 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 2.5,
-   "height": 12.0,
+   "diameter": 6.2,
+   "height": 20.0,
    "base": [
-    7.5,
-    25.0,
-    143.5
+    6.7,
+    66.0,
+    6.7
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1611,13 +1858,14 @@
   "command": "solid.cylinder",
   "params": {
    "diameter": 3.4,
-   "height": 5.0,
+   "height": 26.0,
    "base": [
-    7.5,
-    25.0,
-    154.0
+    6.7,
+    59.5,
+    6.7
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1626,14 +1874,15 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.5,
-   "height": 1.6,
+   "diameter": 4.2,
+   "height": 5.5,
    "base": [
-    7.5,
-    25.0,
-    156.5
+    6.7,
+    54.5,
+    6.7
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1642,30 +1891,15 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 8.0,
-   "height": 152.0,
+   "diameter": 6.2,
+   "height": 20.0,
    "base": [
-    7.5,
-    77.0,
-    3.0
-   ],
-   "operation": "join",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.cylinder",
-  "params": {
-   "diameter": 2.5,
-   "height": 12.0,
-   "base": [
-    7.5,
-    77.0,
-    143.5
+    6.7,
+    66.0,
+    151.3
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1675,13 +1909,14 @@
   "command": "solid.cylinder",
   "params": {
    "diameter": 3.4,
-   "height": 5.0,
+   "height": 26.0,
    "base": [
-    7.5,
-    77.0,
-    154.0
+    6.7,
+    59.5,
+    151.3
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1690,14 +1925,15 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.5,
-   "height": 1.6,
+   "diameter": 4.2,
+   "height": 5.5,
    "base": [
-    7.5,
-    77.0,
-    156.5
+    6.7,
+    54.5,
+    151.3
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1706,30 +1942,15 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 8.0,
-   "height": 152.0,
+   "diameter": 6.2,
+   "height": 20.0,
    "base": [
-    168.5,
-    25.0,
-    3.0
-   ],
-   "operation": "join",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.cylinder",
-  "params": {
-   "diameter": 2.5,
-   "height": 12.0,
-   "base": [
-    168.5,
-    25.0,
-    143.5
+    169.3,
+    66.0,
+    6.7
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1739,13 +1960,14 @@
   "command": "solid.cylinder",
   "params": {
    "diameter": 3.4,
-   "height": 5.0,
+   "height": 26.0,
    "base": [
-    168.5,
-    25.0,
-    154.0
+    169.3,
+    59.5,
+    6.7
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1754,14 +1976,15 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.5,
-   "height": 1.6,
+   "diameter": 4.2,
+   "height": 5.5,
    "base": [
-    168.5,
-    25.0,
-    156.5
+    169.3,
+    54.5,
+    6.7
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1770,30 +1993,15 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 8.0,
-   "height": 152.0,
+   "diameter": 6.2,
+   "height": 20.0,
    "base": [
-    183.5,
-    25.0,
-    3.0
-   ],
-   "operation": "join",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.cylinder",
-  "params": {
-   "diameter": 2.5,
-   "height": 12.0,
-   "base": [
-    183.5,
-    25.0,
-    143.5
+    169.3,
+    66.0,
+    151.3
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1803,13 +2011,14 @@
   "command": "solid.cylinder",
   "params": {
    "diameter": 3.4,
-   "height": 5.0,
+   "height": 26.0,
    "base": [
-    183.5,
-    25.0,
-    154.0
+    169.3,
+    59.5,
+    151.3
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1818,14 +2027,15 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.5,
-   "height": 1.6,
+   "diameter": 4.2,
+   "height": 5.5,
    "base": [
-    183.5,
-    25.0,
-    156.5
+    169.3,
+    54.5,
+    151.3
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1834,30 +2044,15 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 8.0,
-   "height": 152.0,
+   "diameter": 6.2,
+   "height": 20.0,
    "base": [
-    344.5,
-    25.0,
-    3.0
-   ],
-   "operation": "join",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.cylinder",
-  "params": {
-   "diameter": 2.5,
-   "height": 12.0,
-   "base": [
-    344.5,
-    25.0,
-    143.5
+    182.7,
+    66.0,
+    6.7
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1867,13 +2062,14 @@
   "command": "solid.cylinder",
   "params": {
    "diameter": 3.4,
-   "height": 5.0,
+   "height": 26.0,
    "base": [
-    344.5,
-    25.0,
-    154.0
+    182.7,
+    59.5,
+    6.7
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1882,14 +2078,15 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.5,
-   "height": 1.6,
+   "diameter": 4.2,
+   "height": 5.5,
    "base": [
-    344.5,
-    25.0,
-    156.5
+    182.7,
+    54.5,
+    6.7
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1898,30 +2095,15 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 8.0,
-   "height": 152.0,
+   "diameter": 6.2,
+   "height": 20.0,
    "base": [
-    344.5,
-    77.0,
-    3.0
-   ],
-   "operation": "join",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.cylinder",
-  "params": {
-   "diameter": 2.5,
-   "height": 12.0,
-   "base": [
-    344.5,
-    77.0,
-    143.5
+    182.7,
+    66.0,
+    151.3
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1931,13 +2113,14 @@
   "command": "solid.cylinder",
   "params": {
    "diameter": 3.4,
-   "height": 5.0,
+   "height": 26.0,
    "base": [
-    344.5,
-    77.0,
-    154.0
+    182.7,
+    59.5,
+    151.3
    ],
    "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1946,14 +2129,117 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.5,
-   "height": 1.6,
+   "diameter": 4.2,
+   "height": 5.5,
    "base": [
-    344.5,
-    77.0,
-    156.5
+    182.7,
+    54.5,
+    151.3
    ],
    "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.2,
+   "height": 20.0,
+   "base": [
+    345.3,
+    66.0,
+    6.7
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 26.0,
+   "base": [
+    345.3,
+    59.5,
+    6.7
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.2,
+   "height": 5.5,
+   "base": [
+    345.3,
+    54.5,
+    6.7
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.2,
+   "height": 20.0,
+   "base": [
+    345.3,
+    66.0,
+    151.3
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 26.0,
+   "base": [
+    345.3,
+    59.5,
+    151.3
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.2,
+   "height": 5.5,
+   "base": [
+    345.3,
+    54.5,
+    151.3
+   ],
+   "operation": "cut",
+   "axis": "Y",
    "targets": [
     "Gehaeuse"
    ]
@@ -1966,13 +2252,13 @@
    "plane": {
     "origin": [
      0,
-     0,
-     155.0
+     60.0,
+     0
     ],
     "normal": [
      0,
-     0,
-     1
+     1,
+     0
     ]
    }
   }
@@ -1981,20 +2267,20 @@
   "command": "body.rename",
   "params": {
    "body": "Gehaeuse",
-   "name": "Deckel"
+   "name": "Rueckteil"
   }
  },
  {
   "command": "body.rename",
   "params": {
    "body": "Gehaeuse (1)",
-   "name": "Gehaeuse"
+   "name": "Frontteil"
   }
  },
  {
   "command": "solid.split_body",
   "params": {
-   "body": "Gehaeuse",
+   "body": "Frontteil",
    "plane": {
     "origin": [
      176.0,
@@ -2012,21 +2298,21 @@
  {
   "command": "body.rename",
   "params": {
-   "body": "Gehaeuse",
-   "name": "Pumpe Gehaeuse rechts"
+   "body": "Frontteil",
+   "name": "Pumpe Frontteil rechts"
   }
  },
  {
   "command": "body.rename",
   "params": {
-   "body": "Gehaeuse (1)",
-   "name": "Pumpe Gehaeuse links"
+   "body": "Frontteil (1)",
+   "name": "Pumpe Frontteil links"
   }
  },
  {
   "command": "solid.split_body",
   "params": {
-   "body": "Deckel",
+   "body": "Rueckteil",
    "plane": {
     "origin": [
      176.0,
@@ -2044,15 +2330,812 @@
  {
   "command": "body.rename",
   "params": {
-   "body": "Deckel",
-   "name": "Pumpe Deckel rechts"
+   "body": "Rueckteil",
+   "name": "Pumpe Rueckteil rechts"
   }
  },
  {
   "command": "body.rename",
   "params": {
-   "body": "Deckel (1)",
-   "name": "Pumpe Deckel links"
+   "body": "Rueckteil (1)",
+   "name": "Pumpe Rueckteil links"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s9",
+   "plane": "XZ",
+   "offset": 91.0
+  }
+ },
+ {
+  "command": "sketch.rectangle.rounded",
+  "params": {
+   "p0": [
+    55.0,
+    -155.0
+   ],
+   "p1": [
+    297.0,
+    -78.0
+   ],
+   "radius": 4.0
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s9",
+   "distance": 6.0,
+   "operation": "new",
+   "body_name": "Pumpe Wandhalter"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s10",
+   "plane": "XY",
+   "offset": 85.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     73.2464,
+     91.5
+    ],
+    [
+     102.7536,
+     91.5
+    ],
+    [
+     105.5837,
+     86.5
+    ],
+    [
+     70.4163,
+     86.5
+    ],
+    [
+     73.2464,
+     91.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s10",
+   "distance": 49.98,
+   "operation": "join",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.3,
+   "base": [
+    64.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.3,
+   "base": [
+    112.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s11",
+   "plane": "XY",
+   "offset": 85.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     249.2464,
+     91.5
+    ],
+    [
+     278.7536,
+     91.5
+    ],
+    [
+     281.5837,
+     86.5
+    ],
+    [
+     246.4163,
+     86.5
+    ],
+    [
+     249.2464,
+     91.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s11",
+   "distance": 49.98,
+   "operation": "join",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.3,
+   "base": [
+    240.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.3,
+   "base": [
+    288.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.5,
+   "height": 8.0,
+   "base": [
+    131.0,
+    90.0,
+    93.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 9.0,
+   "top_diameter": 4.5,
+   "height": 2.25,
+   "base": [
+    131.0,
+    91.0,
+    93.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.5,
+   "height": 8.0,
+   "base": [
+    131.0,
+    90.0,
+    138.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 9.0,
+   "top_diameter": 4.5,
+   "height": 2.25,
+   "base": [
+    131.0,
+    91.0,
+    138.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.5,
+   "height": 8.0,
+   "base": [
+    221.0,
+    90.0,
+    93.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 9.0,
+   "top_diameter": 4.5,
+   "height": 2.25,
+   "base": [
+    221.0,
+    91.0,
+    93.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.5,
+   "height": 8.0,
+   "base": [
+    221.0,
+    90.0,
+    138.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 9.0,
+   "top_diameter": 4.5,
+   "height": 2.25,
+   "base": [
+    221.0,
+    91.0,
+    138.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s12",
+   "plane": "XZ",
+   "offset": 91.0
+  }
+ },
+ {
+  "command": "sketch.rectangle.rounded",
+  "params": {
+   "p0": [
+    55.0,
+    -155.0
+   ],
+   "p1": [
+    297.0,
+    41.0
+   ],
+   "radius": 4.0
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s12",
+   "distance": 6.0,
+   "operation": "new",
+   "body_name": "Pumpe Tischstaender"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s13",
+   "plane": "XY",
+   "offset": 85.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     73.2464,
+     91.5
+    ],
+    [
+     102.7536,
+     91.5
+    ],
+    [
+     105.5837,
+     86.5
+    ],
+    [
+     70.4163,
+     86.5
+    ],
+    [
+     73.2464,
+     91.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s13",
+   "distance": 49.98,
+   "operation": "join",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.3,
+   "base": [
+    64.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.3,
+   "base": [
+    112.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s14",
+   "plane": "XY",
+   "offset": 85.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     249.2464,
+     91.5
+    ],
+    [
+     278.7536,
+     91.5
+    ],
+    [
+     281.5837,
+     86.5
+    ],
+    [
+     246.4163,
+     86.5
+    ],
+    [
+     249.2464,
+     91.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s14",
+   "distance": 49.98,
+   "operation": "join",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.3,
+   "base": [
+    240.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.3,
+   "base": [
+    288.0,
+    91.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s15",
+   "plane": "XY",
+   "offset": -45.0
+  }
+ },
+ {
+  "command": "sketch.rectangle.rounded",
+  "params": {
+   "p0": [
+    55.0,
+    10.0
+   ],
+   "p1": [
+    297.0,
+    151.0
+   ],
+   "radius": 20.0
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s15",
+   "distance": 5.0,
+   "operation": "join",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s16",
+   "plane": "YZ",
+   "offset": 116.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     96.0,
+     -41.0
+    ],
+    [
+     151.0,
+     -41.0
+    ],
+    [
+     96.0,
+     69.0
+    ],
+    [
+     96.0,
+     -41.0
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s16",
+   "distance": 8.0,
+   "direction": "symmetric",
+   "operation": "join",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s17",
+   "plane": "YZ",
+   "offset": 236.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     96.0,
+     -41.0
+    ],
+    [
+     151.0,
+     -41.0
+    ],
+    [
+     96.0,
+     69.0
+    ],
+    [
+     96.0,
+     -41.0
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s17",
+   "distance": 8.0,
+   "direction": "symmetric",
+   "operation": "join",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 1.0,
+   "base": [
+    70.0,
+    25.0,
+    -45.01
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 1.0,
+   "base": [
+    70.0,
+    136.0,
+    -45.01
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 1.0,
+   "base": [
+    282.0,
+    25.0,
+    -45.01
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 1.0,
+   "base": [
+    282.0,
+    136.0,
+    -45.01
+   ],
+   "operation": "cut",
+   "targets": [
+    "Pumpe Tischstaender"
+   ]
   }
  },
  {
@@ -2325,11 +3408,30 @@
   }
  },
  {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 11.0,
+   "height": 40.0,
+   "base": [
+    25.0,
+    45.0,
+    0
+   ],
+   "operation": "new",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "body_name": "Referenz DC-Stecker"
+  }
+ },
+ {
   "command": "file.export_stl",
   "params": {
-   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe2-gehaeuse-links.stl",
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe2-front-links.stl",
    "bodies": [
-    "Pumpe Gehaeuse links"
+    "Pumpe Frontteil links"
    ],
    "quality": "fine"
   }
@@ -2337,9 +3439,9 @@
  {
   "command": "file.export_stl",
   "params": {
-   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe2-gehaeuse-rechts.stl",
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe2-front-rechts.stl",
    "bodies": [
-    "Pumpe Gehaeuse rechts"
+    "Pumpe Frontteil rechts"
    ],
    "quality": "fine"
   }
@@ -2347,9 +3449,9 @@
  {
   "command": "file.export_stl",
   "params": {
-   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe2-deckel-links.stl",
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe2-rueckteil-links.stl",
    "bodies": [
-    "Pumpe Deckel links"
+    "Pumpe Rueckteil links"
    ],
    "quality": "fine"
   }
@@ -2357,9 +3459,29 @@
  {
   "command": "file.export_stl",
   "params": {
-   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe2-deckel-rechts.stl",
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe2-rueckteil-rechts.stl",
    "bodies": [
-    "Pumpe Deckel rechts"
+    "Pumpe Rueckteil rechts"
+   ],
+   "quality": "fine"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe2-wandhalter.stl",
+   "bodies": [
+    "Pumpe Wandhalter"
+   ],
+   "quality": "fine"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\pumpe2-tischstaender.stl",
+   "bodies": [
+    "Pumpe Tischstaender"
    ],
    "quality": "fine"
   }

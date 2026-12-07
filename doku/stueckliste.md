@@ -127,24 +127,30 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 
 ## Dosierpumpe: Gehäuse (Druckteile und Schrauben)
 
-Neues Design (Entwurf 2026-12-07, `cad/dosierpumpe_gehaeuse_erzeugen.py`): vier
-Pumpenköpfe in einer Reihe vorn, 28 mm Platz dazwischen, Bedienleiste 15 mm eingerückt,
-Gestaltung wie die Displayhalter. Außenmaß 352 × 85 × 158 mm (B × T × H), in zwei
-Hälften geteilt (je 176 mm, passt in den Drucker 256 × 256 × 256). Europlatine
-160 × 100 senkrecht an der Rückwand links. Wandmontage über 4 Schlüssellöcher.
-Dateien in `cad/stl/`. Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt.
+Neues Design (2026-12-07, `cad/dosierpumpe_gehaeuse_erzeugen.py`), aufgebaut wie die
+Displayhalter: Frontteil (Pumpenköpfe, Motoren, OLED, Not-Aus, DC-Buchse im Boden) und
+Rückteil (Europlatine 160 × 100, Antenne), von hinten verschraubt; die Trennung ist die
+Schattenfuge. Hinten zwei Sockel mit Schwalbenschwanz-Nut für Wandhalter oder Tischständer.
+Außenmaß 352 × 85 × 158 mm (B × T × H), 28 mm zwischen den Pumpenköpfen. Front- und
+Rückteil in der Mitte geteilt (je 176 mm, Drucker 256 × 256 × 256). Dateien in `cad/stl/`.
+Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt.
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 1 | Gehäuse links (Druckteil) | `pumpe2-gehaeuse-links.stl`: Kanal 1 und 2, OLED-Fenster, Europlatine, DC-Buchse im Boden | Gehäuse | drucken |
-| ☐ | 1 | Gehäuse rechts (Druckteil) | `pumpe2-gehaeuse-rechts.stl`: Kanal 3 und 4, Not-Aus (16 mm, Wand 4 mm), Antennenbohrung hinten | Gehäuse | drucken |
-| ☐ | 2 | Deckel (Druckteil) | `pumpe2-deckel-links.stl`, `pumpe2-deckel-rechts.stl` | Deckel | drucken |
-| ☐ | 6 | Schraube + Mutter | M3 × 12 mit Mutter | Gehäusehälften am Mittelflansch verbinden | bestellt (2026-12-05) |
-| ☐ | 6 | Schraube | M3 × 10, Linsenkopf, für Kunststoff (selbstschneidend) | Deckel | bestellt (2026-12-05) |
-| ☐ | 4 | Schraube | M3 × 6, für Kunststoff (selbstschneidend) | Europlatine 160 × 100 an der Rückwand (Löcher 4 mm vom Rand selbst bohren) | bestellt (2026-12-05) |
-| ☐ | 4 | Schraube + Dübel | Ø 4 mm, Kopf höchstens Ø 7,5 | Wandmontage über die Schlüssellöcher | kaufen |
-| ☐ | 1 | Antennen-Pigtail | U.FL (IPEX) auf SMA-Buchse, Einbau Ø 6,5 mm | Antenne außen an der Rückwand | vorhanden (2026-12-05) |
-| ☐ | 4 | Gummifüße | selbstklebend, ca. 10 mm | nur bei Aufstellung statt Wandmontage (Buchse und Schläuche gehen nach unten) | bestellt (2026-12-05) |
+| ☐ | 1 | Frontteil links (Druckteil) | `pumpe2-front-links.stl`: Kanal 1 und 2, OLED-Fenster, DC-Buchse im Boden | Gehäuse | drucken |
+| ☐ | 1 | Frontteil rechts (Druckteil) | `pumpe2-front-rechts.stl`: Kanal 3 und 4, Not-Aus (16 mm, Wand 4 mm) | Gehäuse | drucken |
+| ☐ | 1 | Rückteil links (Druckteil) | `pumpe2-rueckteil-links.stl`: Europlatine, Sockel | Gehäuse | drucken |
+| ☐ | 1 | Rückteil rechts (Druckteil) | `pumpe2-rueckteil-rechts.stl`: Antennenbohrung, Sockel | Gehäuse | drucken |
+| ☐ | 1 | Wandhalter (Druckteil) | `pumpe2-wandhalter.stl`, 242 mm breit, zwei Schienen mit Rastbuckeln | Wandmontage | drucken |
+| ☐ | 1 | Tischständer (Druckteil) | `pumpe2-tischstaender.stl`, hebt die Pumpe 45 mm an (Platz für den DC-Stecker) | Aufstellen | drucken |
+| ☐ | 8 | Einschmelzmutter | M3 × 4 × 5 (Loch Ø 4,2) | Frontteil, Ecksäulen | kaufen |
+| ☐ | 8 | Schraube | M3 × 10, Zylinderkopf ISO 4762 | Rückteil von hinten ans Frontteil | kaufen |
+| ☐ | 6 | Schraube + Mutter | M3 × 12 mit Mutter | Hälften am Mittelflansch verbinden | bestellt (2026-12-05) |
+| ☐ | 4 | Schraube | M3 × 6, für Kunststoff (selbstschneidend) | Europlatine 160 × 100 am Rückteil (Löcher 4 mm vom Rand selbst bohren) | bestellt (2026-12-05) |
+| ☐ | 4 | Schraube + Dübel | Ø 4 mm, Senkkopf | Wandhalter an der Wand | kaufen |
+| ☐ | 4 | Gummifüße | selbstklebend, Ø 10 mm | Tischständer | bestellt (2026-12-05) |
+| ☐ | 1 | Steckverbinder-Set | JST-XH 2,54 mm (2-, 3-, 4-polig) mit Crimpkontakten | Kabel Frontteil ↔ Platine trennbar (Motoren, OLED, Not-Aus, LEDs) | kaufen |
+| ☐ | 1 | Antennen-Pigtail | U.FL (IPEX) auf SMA-Buchse, Einbau Ø 6,5 mm | Antenne außen am Rückteil | vorhanden (2026-12-05) |
 
 ## Lichtsteuerung
 

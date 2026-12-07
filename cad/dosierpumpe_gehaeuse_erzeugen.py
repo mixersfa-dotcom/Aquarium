@@ -1,33 +1,34 @@
-"""Druckmodell des Pumpengehäuses im Stil der Displayhalter (Entwurf 2026-12-07).
+"""Druckmodell des Pumpengehäuses im Stil der Displayhalter (Stand 2026-12-07).
 
-Äußere Form wie cad/dosierpumpe_ansicht_erzeugen.py (Übersichtszeichnung):
-  - 4 Pumpenköpfe C90A in einer Reihe, 28 mm Platz dazwischen (Achsabstand 85),
-    Verriegelung rechts, Deckel der Köpfe klappt 24 mm nach oben auf
-  - Bedienleiste (OLED links, Not-Aus rechts) 15 mm eingerückt, 27 mm über den Köpfen
-  - runde Ecken R6, vordere Kante R2, hintere Kante R3, Schattenfuge rundum,
-    senkrechte Schattenfugen im Raster 85 (die mittlere ist die Teilung)
-  - Netzteil-Buchse (DC 5,5/2,1, Einbau Ø 12) im Boden links, Stecker von unten
+Aufbau wie beim Display (Rahmen + Gehäuse):
+  Frontteil   Front mit Pumpenköpfen und Motoren (6,5 mm = Distanzplatte),
+              Bedienleiste mit OLED und Not-Aus (15 mm eingerückt), Seiten, Boden
+              mit DC-Buchse, Decke. Hinten offen, steht allein (Verkabeln).
+  Rückteil    25 mm tief, Europlatine 160 x 100 (Lochraster der Pumpensteuerung)
+              auf 4 Abstandshaltern, bei abgenommenem Rückteil frei zugänglich.
+              SMA-Antenne. Hinten zwei Sockel mit Schwalbenschwanz-Nut (wie Display).
+  Trennung    an der Schattenfuge rundum (y = 60). Rückteil mit 8 x M3 x 10
+              (ISO 4762) von hinten durch Ecksäulen in Einschmelzmuttern
+              M3 x 4 x 5 im Frontteil. Von vorn keine Schraube sichtbar.
+  Wandhalter  Platte mit zwei Schienen und Rastbuckeln, 4 Senkschrauben Ø 4.
+  Tischständer gleiche Schienen, Fußplatte, hebt die Pumpe 45 mm an (Platz für
+              den DC-Stecker von unten), zwei Stützrippen.
 
-Innen:
-  - Front 6,5 mm = Distanzplatte zwischen Motor und Pumpenkopf, Bund Ø 23, 4 x M3
-  - Europlatine 160 x 100 (Lochraster der Pumpensteuerung, doku/verkabelung-dosierpumpe.md)
-    senkrecht an der Rückwand der linken Hälfte, 4 Abstandshalter 8 mm (M3, Löcher
-    4 mm vom Rand, selbst bohren), Bauteile bis 30 mm hoch
-  - Mittelflansch mit 6 x M3 (Schraube + Mutter), oben offen für Kabel
-  - je Hälfte 3 Schraubdome für den Deckel (M3 x 10 Linsenkopf, Kernloch 2,5)
-  - Schlüssellöcher in der Rückwand für die Wandmontage, SMA-Antenne rechts hinten
+Front- und Rückteil sind 352 mm breit und werden in der Mitte (zwischen Kopf 2
+und 3) geteilt, Mittelflansch mit M3. Jedes Druckteil passt in 256 x 256 x 256.
 
-Druckteile (jedes passt in 256 x 256 x 256): Gehäuse links/rechts, Deckel links/rechts.
+Äußere Form wie cad/dosierpumpe_ansicht_erzeugen.py (Übersichtszeichnung).
 
 Aufruf (aus dem Projektordner):
     python cad/dosierpumpe_gehaeuse_erzeugen.py
     "C:/Program Files/SolidCraft/solidcraft-cli.exe" run cad/dosierpumpe_gehaeuse.json --save cad/dosierpumpe_gehaeuse.sc
 
 Koordinaten: x = Breite (0 = links), y = Tiefe (0 = Front unten, +y nach hinten),
-z = Höhe (0 = Unterkante).
+z = Höhe (0 = Unterkante Gehäuse).
 """
 
 import json
+import math
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
@@ -42,7 +43,7 @@ LUFT = 28.0
 TEILUNG = KOPF + LUFT                    # 85
 RAND = 20.0
 B = 2 * RAND + KOPF + 3 * TEILUNG        # 352
-S = B / 2                                # Teilung
+S = B / 2                                # Teilung links/rechts
 T, KOPF_UNTEN = 85.0, 38.0
 KOPF_OBEN = KOPF_UNTEN + KOPF            # 95
 ACHSE_Z = KOPF_UNTEN + KOPF / 2          # 66,5
@@ -51,41 +52,70 @@ EINZUG = 15.0
 H = STUFE_Z + 36.0                       # 158
 PUMPEN_X = [RAND + KOPF / 2 + i * TEILUNG for i in range(4)]
 ECKE_R, FRONT_R, HINTEN_R = 6.0, 2.0, 3.0
-FUGE, FUGE_Y = 1.0, T - 25.0
+FUGE = 1.0
+TRENN_Y = T - 25.0                       # 60: Front-/Rückteil, sichtbar als Schattenfuge
 
 # ------------------------------------------------------------- Wände
 FRONT = 6.5                              # = Distanzplatte
 LEISTE = 4.0                             # Wand der Bedienleiste (Not-Aus erlaubt 1–5 mm)
-WAND, BODEN, DECKEL, REGAL = 3.0, 3.0, 3.0, 3.0
+WAND = BODEN = DECKE = REGAL = 3.0
 DRUCKER = 256.0
 
 # ------------------------------------------------------------- Bedienelemente
 BEDIEN_Z = (STUFE_Z + H) / 2             # 140
 OLED_X, NOTAUS_X = S - 60.0, B - 55.0
-OLED_B, OLED_H = 29.2, 28.5              # Tasche für das Modul 28,7 x 27,8
+OLED_B, OLED_H = 29.2, 28.5
 OLED_FENSTER, OLED_VERSATZ = (25.0, 14.0), 2.0
 NOTAUS_LOCH = 16.3
 LED_Z, LED_PLATINE, LED_FENSTER = KOPF_OBEN + 12.0, 10.6, 5.0
 DC_LOCH, DC_X, DC_Y = 12.0, 25.0, 45.0
 SMA_LOCH = 6.5
 
-# ------------------------------------------------------------- Europlatine (linke Hälfte)
+# ------------------------------------------------------------- Europlatine (Rückteil links)
 PL_B, PL_H, PL_D = 160.0, 100.0, 1.6
-PL_ABST, PL_Z0 = 8.0, 20.0
-PL_X0 = 12.5
+PL_ABST, PL_Z0, PL_X0 = 8.0, 20.0, 12.5
 PL_LOECHER = [(PL_X0 + dx, PL_Z0 + dz) for dx in (4.0, PL_B - 4.0) for dz in (4.0, PL_H - 4.0)]
-PL_Y = T - WAND - PL_ABST - PL_D         # Vorderseite der Platine
+PL_Y = T - WAND - PL_ABST - PL_D
 
-DOME = [(WAND + 4.5, 25.0), (WAND + 4.5, 77.0), (S - WAND - 4.5, 25.0),
-        (S + WAND + 4.5, 25.0), (B - WAND - 4.5, 25.0), (B - WAND - 4.5, 77.0)]
-FLANSCH_LOECHER = [(35.0, 6.5), (60.0, 6.5), (14.0, 40.0), (14.0, 100.0), (T - 6.5, 40.0), (T - 6.5, 120.0)]
-SCHLUESSEL_X = [50.0, 130.0, S + 46.0, S + 130.0]
-SCHLUESSEL_Z = 135.0
+# ------------------------------------------------------------- Verschraubung Rück-/Frontteil
+SAEULE_D = 9.0
+MUTTER_LOCH_D, MUTTER_LOCH_T = 4.2, 5.5  # Einschmelzmutter M3 x 4 x 5
+M3_DURCH, KOPF_D = 3.4, 6.2
+SCHRAUBE_L = 10.0
+SAEULE_FRONT = 20.0                      # so lang ragt die Säule im Frontteil nach vorn
+r = SAEULE_D / 2 - 0.8                  # Säulen tauchen 0,8 mm in Wand und Boden ein (nicht tangential)
+SAEULEN = [(WAND + r, BODEN + r), (WAND + r, H - DECKE - r), (S - WAND - r, BODEN + r), (S - WAND - r, H - DECKE - r),
+           (S + WAND + r, BODEN + r), (S + WAND + r, H - DECKE - r), (B - WAND - r, BODEN + r),
+           (B - WAND - r, H - DECKE - r)]
+FLANSCH_LOECHER = [(35.0, 6.5), (14.0, 40.0), (14.0, 100.0), (40.0, H - DECKE - 6.0),
+                   (T - 6.5, 40.0), (T - 6.5, 110.0)]
+
+# ------------------------------------------------------------- Schnellaufnahme (wie Display)
+SOCKEL_B, SOCKEL_H, SOCKEL_T = 60.0, 56.0, 6.0
+NUT_B, NUT_T, NUT_OBEN = 30.0, 5.0, 22.0
+SCHIENE_SPIEL, SCHIENE_T = 0.02, 4.5
+SCHWALBE = math.tan(math.radians(30))
+RAST_X, RAST_Y = 24.0, -22.0
+RAST_D, RAST_H, MULDE_D, MULDE_T = 3.0, 0.3, 3.6, 0.6
+PLATTE_UNTEN, PLATTE_OBEN, PLATTE_MIN = -35.0, 42.0, 6.0
+SOCKEL_X = [S / 2, S + S / 2]            # ein Sockel je Hälfte
+SOCKEL_ZM = H - 3.0 - PLATTE_OBEN        # Halter endet 3 mm unter der Oberkante
+YS = T + SOCKEL_T                        # Sockelfläche = Vorderseite der Halter
+HALTER_X0, HALTER_X1 = SOCKEL_X[0] - 33.0, SOCKEL_X[1] + 33.0
+WANDSCHRAUBE_D, WANDSCHRAUBE_SENK = 4.5, 9.0
+WANDSCHRAUBEN = [(x, SOCKEL_ZM + dz) for x in (S - 45.0, S + 45.0) for dz in (-20.0, 25.0)]
+TISCH_Z = -45.0                          # Tischfläche unter dem Gehäuse
+FUSS_T, FUSS_VORN, FUSS_HINTEN, FUSS_R = 5.0, 10.0, YS + 60.0, 20.0
+RIPPE_X = [S - 60.0, S + 60.0]
+RIPPE_D, RIPPE_TIEF, RIPPE_HOCH = 8.0, 55.0, 110.0
+GUMMIFUSS_D, GUMMIFUSS_T = 10.5, 1.0
 
 # ------------------------------------------------------------- Prüfungen
-assert max(S, H, T) <= DRUCKER, "Hälfte passt nicht in den Drucker"
-assert PL_X0 > DOME[1][0] + 4.0 and PL_X0 + PL_B < S - WAND, "Platine stößt an Dom oder Flansch"
-assert PL_Z0 + PL_H < H - DECKEL
+assert max(S, H, T + SOCKEL_T) <= DRUCKER
+assert HALTER_X1 - HALTER_X0 <= DRUCKER and FUSS_HINTEN - FUSS_VORN <= DRUCKER
+assert SOCKEL_ZM + PLATTE_OBEN - TISCH_Z <= DRUCKER
+assert PL_X0 + PL_B < S - WAND and PL_Z0 > BODEN + SAEULE_D and PL_Z0 + PL_H < H - DECKE - SAEULE_D
+assert HALTER_X0 > DC_X + DC_LOCH, "Tischständer stört den DC-Stecker"
 
 cmds = []
 n_sk = 0
@@ -95,21 +125,21 @@ def c(command, **params):
     cmds.append({"command": command, "params": params})
 
 
-def skizze_xz(y):
+def skizze(plane, offset):
     global n_sk
     n_sk += 1
     s = f"s{n_sk}"
-    c("sketch.create", name=s, plane="XZ", offset=y)       # Skizzen-x = +X, Skizzen-y = -Z
+    c("sketch.create", name=s, plane=plane, offset=offset)
     return s
 
 
-def rund_rechteck(x0, x1, z0, z1, r):
-    c("sketch.rectangle.rounded", p0=[x0, -z1], p1=[x1, -z0], radius=r)
+def rund_rechteck_xz(x0, x1, z0, z1, rr):
+    c("sketch.rectangle.rounded", p0=[x0, -z1], p1=[x1, -z0], radius=rr)    # XZ: Skizzen-y = -Z
 
 
-def platte(y, tiefe, x0, x1, z0, z1, r, op, koerper, richtung=None, taper=None):
-    s = skizze_xz(y)
-    rund_rechteck(x0, x1, z0, z1, r)
+def platte(y, tiefe, x0, x1, z0, z1, rr, op, koerper, richtung=None, taper=None):
+    s = skizze("XZ", y)
+    rund_rechteck_xz(x0, x1, z0, z1, rr)
     c("sketch.finish")
     p = {"sketch": s, "distance": tiefe, "operation": op}
     if richtung:
@@ -119,8 +149,17 @@ def platte(y, tiefe, x0, x1, z0, z1, r, op, koerper, richtung=None, taper=None):
     if op == "new":
         p["body_name"] = koerper
     else:
-        p["targets"] = koerper if isinstance(koerper, list) else [koerper]
+        p["targets"] = [koerper]
     c("solid.extrude", **p)
+
+
+def profil_z(punkte_xy, z0, laenge, op, koerper):
+    """Profil in der x-y-Ebene bei Höhe z0, nach oben extrudiert."""
+    s = skizze("XY", z0)
+    pts = [[round(x, 4), round(y, 4)] for x, y in punkte_xy]
+    c("sketch.line", points=pts + [pts[0]])
+    c("sketch.finish")
+    c("solid.extrude", sketch=s, distance=round(laenge, 3), operation=op, targets=[koerper])
 
 
 def box(x0, x1, y0, y1, z0, z1, op, ziel=None, name=None):
@@ -144,26 +183,37 @@ def zyl(d, h, basis, achse, op, ziel=None, name=None):
     c("solid.cylinder", **p)
 
 
+def kegel(d, d_oben, h, basis, achse, op, ziel):
+    c("solid.cone", diameter=d, top_diameter=d_oben, height=h, base=[round(v, 3) for v in basis], axis=achse,
+      operation=op, targets=[ziel])
+
+
+HINTEN_RICHTUNG = [0, 1, 0]
+VORN_RICHTUNG = [0, -1, 0]
 G = "Gehaeuse"
-# ---- Außenform
+
+# ================================================================ Gehäuse (noch ganz)
 platte(EINZUG, T - EINZUG, 0, B, 0, H, ECKE_R, "new", G)
 platte(0, EINZUG + 1, 0, B, 0, STUFE_Z, ECKE_R, "join", G)
 c("solid.fillet", body=G, edges=[[B / 2, 0, 0], [B / 2, 0, STUFE_Z], [B / 2, EINZUG, H]], radius=FRONT_R)
 c("solid.fillet", body=G, edges=[[B / 2, T, 0]], radius=HINTEN_R)
 
-# ---- Innenraum (zwei Kammern, dazwischen der Mittelflansch aus 2 x WAND)
+# Innenraum: zwei Kammern, dazwischen der Mittelflansch (2 x WAND)
 for xi0, xi1 in ((WAND, S - WAND), (S + WAND, B - WAND)):
-    box(xi0, xi1, FRONT, T - WAND, BODEN, STUFE_Z - REGAL, "cut", G)           # unten, hinter der Front
-    box(xi0, xi1, EINZUG + LEISTE, T - WAND, BODEN, H - DECKEL, "cut", G)      # hinter der Bedienleiste
-# Kabeldurchgang im Flansch (oben offen bis zum Deckel)
-box(S - WAND - 1, S + WAND + 1, 22.0, T - 10.0, 12.0, H - DECKEL, "cut", G)
+    box(xi0, xi1, FRONT, T - WAND, BODEN, STUFE_Z - REGAL, "cut", G)
+    box(xi0, xi1, EINZUG + LEISTE, T - WAND, BODEN, H - DECKE, "cut", G)
+box(S - WAND - 1, S + WAND + 1, 22.0, T - 10.0, 14.0, H - DECKE - 12.0, "cut", G)      # Kabeldurchgang
 for fy, fz in FLANSCH_LOECHER:
-    zyl(3.4, 2 * WAND + 2, [S - WAND - 1, fy, fz], "X", "cut", G)
+    zyl(M3_DURCH, 2 * WAND + 2, [S - WAND - 1, fy, fz], "X", "cut", G)
 
-# ---- Schattenfugen
-s = skizze_xz(FUGE_Y)
-rund_rechteck(-1, B + 1, -1, H + 1, ECKE_R + 1)
-rund_rechteck(FUGE, B - FUGE, FUGE, H - FUGE, ECKE_R - FUGE)
+# Ecksäulen: hinten (Rückteil) bis zur Rückwand, vorn 20 mm ins Frontteil
+for sx, sz in SAEULEN:
+    zyl(SAEULE_D, T - WAND - (TRENN_Y - SAEULE_FRONT) + 0.5, [sx, TRENN_Y - SAEULE_FRONT, sz], "Y", "join", G)
+
+# Schattenfugen: rundum (liegt ganz im Rückteil, direkt an der Trennung)
+s = skizze("XZ", TRENN_Y)
+rund_rechteck_xz(-1, B + 1, -1, H + 1, ECKE_R + 1)
+rund_rechteck_xz(FUGE, B - FUGE, FUGE, H - FUGE, ECKE_R - FUGE)
 c("sketch.finish")
 c("solid.extrude", sketch=s, distance=FUGE, operation="cut", targets=[G])
 for y0, y1, z0, z1 in ((-1, FUGE, 0, STUFE_Z), (EINZUG - 1, EINZUG + FUGE, STUFE_Z, H + 1),
@@ -173,7 +223,7 @@ for fx in ((PUMPEN_X[0] + PUMPEN_X[1]) / 2, (PUMPEN_X[2] + PUMPEN_X[3]) / 2):
     for y0, y1, z0, z1 in ((-1, FUGE, KOPF_OBEN, STUFE_Z), (EINZUG - 1, EINZUG + FUGE, STUFE_Z, H + 1)):
         box(fx - FUGE / 2, fx + FUGE / 2, y0, y1, z0, z1, "cut", G)
 
-# ---- Pumpen: Bund, 4 x M3, Kanal-LED (Platine Ø 10 von innen, Lichtloch Ø 5)
+# Pumpen: Bund, 4 x M3, Kanal-LED
 for px in PUMPEN_X:
     zyl(BUND, FRONT + 2, [px, -1, ACHSE_Z], "Y", "cut", G)
     for dx in (-LOCHBILD / 2, LOCHBILD / 2):
@@ -182,7 +232,7 @@ for px in PUMPEN_X:
     zyl(LED_PLATINE, 3.5, [px, FRONT - 3.5, LED_Z], "Y", "cut", G)
     zyl(LED_FENSTER, FRONT + 2, [px, -1, LED_Z], "Y", "cut", G)
 
-# ---- OLED: Tasche von innen, Fenster mit 45°-Fase von außen
+# OLED: Tasche von innen, Fenster mit 45°-Fase
 yl = EINZUG + LEISTE
 box(OLED_X - OLED_B / 2, OLED_X + OLED_B / 2, yl - 2.0, yl + 1, BEDIEN_Z - OLED_H / 2, BEDIEN_Z + OLED_H / 2, "cut", G)
 fb, fh = OLED_FENSTER
@@ -190,40 +240,88 @@ fz = BEDIEN_Z + OLED_VERSATZ
 box(OLED_X - fb / 2, OLED_X + fb / 2, EINZUG - 1, yl, fz - fh / 2, fz + fh / 2, "cut", G)
 platte(EINZUG + 1.5, 1.51, OLED_X - fb / 2, OLED_X + fb / 2, fz - fh / 2, fz + fh / 2, 1.0, "cut", G,
        richtung="negative", taper=45)
-# ---- Not-Aus 16 mm
 zyl(NOTAUS_LOCH, LEISTE + 2, [NOTAUS_X, EINZUG - 1, BEDIEN_Z], "Y", "cut", G)
-# ---- DC-Buchse im Boden, SMA-Antenne in der Rückwand
 zyl(DC_LOCH, BODEN + 2, [DC_X, DC_Y, -1], "Z", "cut", G)
 zyl(SMA_LOCH, WAND + 2, [B - 35.0, T - WAND - 1, 110.0], "Y", "cut", G)
-# ---- Schlüssellöcher (Kopf Ø 8, Schlitz 4,5 nach oben)
-for kx in SCHLUESSEL_X:
-    zyl(8.0, WAND + 2, [kx, T - WAND - 1, SCHLUESSEL_Z], "Y", "cut", G)
-    box(kx - 2.25, kx + 2.25, T - WAND - 1, T + 1, SCHLUESSEL_Z, SCHLUESSEL_Z + 10, "cut", G)
-# ---- Lüftungsschlitze in den Seitenwänden
-for wx in (-1, B - WAND - 1):
-    for sy in (30, 38, 46, 54, 62, 70):
+for wx in (-1, B - WAND - 1):                                               # Lüftung seitlich
+    for sy in (30, 38, 46, 54, 66, 72):
         box(wx, wx + WAND + 2, sy, sy + 3, 25, 100, "cut", G)
 
-# ---- Abstandshalter Platine, Schraubdome Deckel
+# Abstandshalter der Platine an der Rückwand
 for lx, lz in PL_LOECHER:
     zyl(7.0, PL_ABST, [lx, T - WAND - PL_ABST, lz], "Y", "join", G)
     zyl(2.5, PL_ABST - 0.5, [lx, T - WAND - PL_ABST - 0.01, lz], "Y", "cut", G)
-for dx, dy in DOME:
-    zyl(8.0, H - DECKEL - BODEN, [dx, dy, BODEN], "Z", "join", G)
-    zyl(2.5, 12.0, [dx, dy, H - DECKEL - 11.5], "Z", "cut", G)
-    zyl(3.4, DECKEL + 2, [dx, dy, H - DECKEL - 1], "Z", "cut", G)            # Durchgang im Deckel
-    zyl(6.5, 1.6, [dx, dy, H - 1.5], "Z", "cut", G)                          # Senkung Linsenkopf
 
-# ---- Teilen: Deckel oben ab, dann links/rechts
-c("solid.split_body", body=G, plane={"origin": [0, 0, H - DECKEL], "normal": [0, 0, 1]})
-c("body.rename", body=G, name="Deckel")
-c("body.rename", body=f"{G} (1)", name=G)
-for k in (G, "Deckel"):
+# Sockel mit Schwalbenschwanz-Nut (unten offen, oben Anschlag), Mulden für die Rastbuckel
+nb, nt = NUT_B / 2, NUT_B / 2 + NUT_T * SCHWALBE
+for sxm in SOCKEL_X:
+    platte(T - 0.5, SOCKEL_T + 0.5, sxm - SOCKEL_B / 2, sxm + SOCKEL_B / 2,
+           SOCKEL_ZM - SOCKEL_H / 2, SOCKEL_ZM + SOCKEL_H / 2, 3.0, "join", G)
+    profil_z([(sxm - nb, YS + 0.1), (sxm + nb, YS + 0.1), (sxm + nt, YS - NUT_T), (sxm - nt, YS - NUT_T)],
+             SOCKEL_ZM - SOCKEL_H / 2 - 1, SOCKEL_H / 2 + NUT_OBEN + 1, "cut", G)
+    for sx in (-1, 1):
+        kegel(MULDE_D, MULDE_D / 2, MULDE_T, [sxm + sx * RAST_X, YS, SOCKEL_ZM + RAST_Y], VORN_RICHTUNG, "cut", G)
+
+# Schrauben von hinten: Kopf versenkt, Durchgang, Einschmelzmutter im Frontteil
+kopf_tief = T - (TRENN_Y + (SCHRAUBE_L - (MUTTER_LOCH_T - 1.5)))           # Kopf so tief, dass 4 mm in der Mutter stecken
+for sx, sz in SAEULEN:
+    zyl(KOPF_D, kopf_tief + 1, [sx, T - kopf_tief, sz], "Y", "cut", G)
+    zyl(M3_DURCH, T - TRENN_Y + 1, [sx, TRENN_Y - 0.5, sz], "Y", "cut", G)
+    zyl(MUTTER_LOCH_D, MUTTER_LOCH_T, [sx, TRENN_Y - MUTTER_LOCH_T, sz], "Y", "cut", G)
+
+# ---- Teilen: Front/Rück an der Fuge, dann links/rechts
+c("solid.split_body", body=G, plane={"origin": [0, TRENN_Y, 0], "normal": [0, 1, 0]})
+c("body.rename", body=G, name="Rueckteil")
+c("body.rename", body=f"{G} (1)", name="Frontteil")
+for k in ("Frontteil", "Rueckteil"):
     c("solid.split_body", body=k, plane={"origin": [S, 0, 0], "normal": [1, 0, 0]})
     c("body.rename", body=k, name=f"Pumpe {k} rechts")
     c("body.rename", body=f"{k} (1)", name=f"Pumpe {k} links")
 
-# ---------------------------------------------------------------- Referenzkörper (nicht exportiert)
+
+# ================================================================ Halter
+def schienen(koerper):
+    """Zwei Schienen mit Rastbuckeln an der Vorderseite (y = YS) eines Halters."""
+    k_nut = NUT_T * SCHWALBE / (NUT_T + 0.1)
+    sb = NUT_B / 2 - 0.4 * k_nut - SCHIENE_SPIEL
+    st = NUT_B / 2 + (0.1 + SCHIENE_T) * k_nut - SCHIENE_SPIEL
+    unten = SOCKEL_ZM - SOCKEL_H / 2
+    for sxm in SOCKEL_X:
+        profil_z([(sxm - sb, YS + 0.5), (sxm + sb, YS + 0.5), (sxm + st, YS - SCHIENE_T), (sxm - st, YS - SCHIENE_T)],
+                 unten, SOCKEL_ZM + NUT_OBEN - SCHIENE_SPIEL - unten, "join", koerper)
+        for sx in (-1, 1):
+            kegel(RAST_D, RAST_D / 2, RAST_H, [sxm + sx * RAST_X, YS, SOCKEL_ZM + RAST_Y], VORN_RICHTUNG, "join",
+                  koerper)
+
+
+# ---- Wandhalter
+W = "Pumpe Wandhalter"
+platte(YS, PLATTE_MIN, HALTER_X0, HALTER_X1, SOCKEL_ZM + PLATTE_UNTEN, SOCKEL_ZM + PLATTE_OBEN, 4.0, "new", W)
+schienen(W)
+for wx, wz in WANDSCHRAUBEN:
+    zyl(WANDSCHRAUBE_D, PLATTE_MIN + 2, [wx, YS - 1, wz], "Y", "cut", W)
+    kegel(WANDSCHRAUBE_SENK, WANDSCHRAUBE_D, (WANDSCHRAUBE_SENK - WANDSCHRAUBE_D) / 2, [wx, YS, wz],
+          HINTEN_RICHTUNG, "cut", W)
+
+# ---- Tischständer: Rückenplatte bis zum Tisch, Fußplatte, zwei Rippen
+TS = "Pumpe Tischstaender"
+platte(YS, PLATTE_MIN, HALTER_X0, HALTER_X1, TISCH_Z + FUSS_T - 1, SOCKEL_ZM + PLATTE_OBEN, 4.0, "new", TS)
+schienen(TS)
+s = skizze("XY", TISCH_Z)
+c("sketch.rectangle.rounded", p0=[HALTER_X0, FUSS_VORN], p1=[HALTER_X1, FUSS_HINTEN], radius=FUSS_R)
+c("sketch.finish")
+c("solid.extrude", sketch=s, distance=FUSS_T, operation="join", targets=[TS])
+for rx in RIPPE_X:
+    s = skizze("YZ", rx)                   # YZ: Skizzen-x = +Y, Skizzen-y = +Z
+    y0, z0 = YS + PLATTE_MIN - 1, TISCH_Z + FUSS_T - 1
+    c("sketch.line", points=[[y0, z0], [y0 + RIPPE_TIEF, z0], [y0, z0 + RIPPE_HOCH], [y0, z0]])
+    c("sketch.finish")
+    c("solid.extrude", sketch=s, distance=RIPPE_D, direction="symmetric", operation="join", targets=[TS])
+for gx in (HALTER_X0 + 15, HALTER_X1 - 15):
+    for gy in (FUSS_VORN + 15, FUSS_HINTEN - 15):
+        zyl(GUMMIFUSS_D, GUMMIFUSS_T, [gx, gy, TISCH_Z - 0.01], "Z", "cut", TS)
+
+# ================================================================ Referenzkörper (nicht exportiert)
 for i, px in enumerate(PUMPEN_X, 1):
     box(px - KOPF / 2, px + KOPF / 2, -KOPF_T, 0, KOPF_UNTEN, KOPF_OBEN, "new", name=f"Referenz Kopf {i}")
     box(px - 8, px + 8, -KOPF_T + 4, -4, KOPF_UNTEN - TUELLE, KOPF_UNTEN, "new", name=f"Referenz Tuellen {i}")
@@ -235,13 +333,16 @@ box(OLED_X - 14.35, OLED_X + 14.35, yl - 2, yl + 2.1, BEDIEN_Z - 13.9, BEDIEN_Z 
 box(PL_X0, PL_X0 + PL_B, PL_Y, PL_Y + PL_D, PL_Z0, PL_Z0 + PL_H, "new", name="Referenz Platine")
 box(PL_X0 + 4, PL_X0 + PL_B - 4, PL_Y - 30, PL_Y, PL_Z0 + 5, PL_Z0 + PL_H - 5, "new", name="Referenz Bauteile")
 zyl(11.0, 15.0, [DC_X, DC_Y, BODEN], "Z", "new", name="Referenz DC-Buchse")
+zyl(11.0, 40.0, [DC_X, DC_Y, 0], [0, 0, -1], "new", name="Referenz DC-Stecker")
 
-# ---------------------------------------------------------------- Export
+# ================================================================ Export
 STL.mkdir(exist_ok=True)
-for k in (G, "Deckel"):
-    for seite in ("links", "rechts"):
-        datei = f"pumpe2-{k.lower()}-{seite}.stl"
-        c("file.export_stl", path=str(STL / datei), bodies=[f"Pumpe {k} {seite}"], quality="fine")
+TEILE = {"Pumpe Frontteil links": "pumpe2-front-links.stl", "Pumpe Frontteil rechts": "pumpe2-front-rechts.stl",
+         "Pumpe Rueckteil links": "pumpe2-rueckteil-links.stl", "Pumpe Rueckteil rechts": "pumpe2-rueckteil-rechts.stl",
+         W: "pumpe2-wandhalter.stl", TS: "pumpe2-tischstaender.stl"}
+for name, datei in TEILE.items():
+    c("file.export_stl", path=str(STL / datei), bodies=[name], quality="fine")
 
 (HIER / "dosierpumpe_gehaeuse.json").write_text(json.dumps(cmds, indent=1, ensure_ascii=False), encoding="utf-8")
-print(f"{len(cmds)} Befehle, {B:.0f} x {H:.0f} x {T:.0f} mm, Hälften {S:.0f} mm, Pumpen bei x = {PUMPEN_X}")
+print(f"{len(cmds)} Befehle, {B:.0f} x {H:.0f} x {T:.0f} mm, Sockel bei z = {SOCKEL_ZM:.0f}, "
+      f"Halter {HALTER_X1 - HALTER_X0:.0f} mm breit, Schraubenkopf {kopf_tief:.1f} mm tief")
