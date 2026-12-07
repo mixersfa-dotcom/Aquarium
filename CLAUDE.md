@@ -183,6 +183,7 @@ Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbst
 - Arbeite im Modus „Ask permissions“. Vor dem Flashen immer kurz sagen, welches Gerät und welcher Port gemeint sind.
 - Zugangsdaten (WLAN, API-Schlüssel, OTA-Passwort, Home-Assistant-Token) stehen nur in `secrets.yaml`. Niemals in andere Dateien schreiben, in Logs ausgeben oder committen. `secrets.yaml` gehört in `.gitignore`.
 - Erst `esphome config`, dann `esphome compile`, dann erst flashen.
+- **Display flashen:** Beide Varianten heißen `aquarium-display` und teilen sich den Build-Ordner. Vor dem Upload die richtige Variante direkt davor kompilieren (`esphome run touch-display.yaml` bzw. `touch-display-43b.yaml`), sonst landet das Abbild der anderen Variante im Upload. Welche läuft, zeigen die Logs (`ESP32` = E32R40T, `ESP32-S3` = 4.3B).
 - **Display-Änderungen immer in BEIDEN Varianten umsetzen (Vorgabe des Nutzers, 2026-12-01):** neues Display 4.3B (`touch-display-43b.yaml`, `packages/display43b/`, `include/bedienung.h`) **und** bisheriges E32R40T (`touch-display.yaml`, `include/aquarium_ui.h`). Funktionen gleich, Aussehen an die jeweilige Größe angepasst. Beide prüfen und kompilieren.
 - Bei jeder Änderung an Dosiermengen oder Sicherheitswerten die Wirkung im Klartext erklären.
 - Keine Annahmen über Hardware, die hier als „offen“ steht. Nachfragen.
