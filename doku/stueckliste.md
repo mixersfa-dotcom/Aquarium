@@ -149,7 +149,7 @@ Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt.
 | ☐ | 24 | Einschmelzmutter | M3 × 4 × 5 (Loch Ø 4,2) | 8 Ecksäulen, 8 Frontplatte, 8 Sockel | kaufen |
 | ☐ | 16 | Schraube | M3 × 10, Zylinderkopf ISO 4762 | 8 Rückteil von hinten, 8 Frontplatte von innen | kaufen |
 | ☐ | 8 | Schraube | M3 × 8, Zylinderkopf ISO 4762 | Sockel von innen an die Rückwand (vor der Platine) | kaufen |
-| ☐ | 6 | Schraube + Mutter | M3 × 12 mit Mutter | Hälften am Mittelflansch verbinden | bestellt (2026-12-05) |
+| ☐ | 6 | Schraube + Mutter | M3 × 12 mit Mutter | Hälften am Mittelflansch verbinden (je 2 in Frontplatte, Mittelteil, Rückteil; die im Rückteil vor der Platine einsetzen) | bestellt (2026-12-05) |
 | ☐ | 4 | Schraube | M3 × 6, für Kunststoff (selbstschneidend) | Europlatine 160 × 100 am Rückteil (Löcher 4 mm vom Rand selbst bohren) | bestellt (2026-12-05) |
 | ☐ | 4 | Schraube + Dübel | Ø 4 mm, Senkkopf | Wandhalter an der Wand | kaufen |
 | ☐ | 4 | Gummifüße | selbstklebend, Ø 10 mm | Tischständer | bestellt (2026-12-05) |

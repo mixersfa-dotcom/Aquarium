@@ -181,31 +181,14 @@
   "command": "solid.box",
   "params": {
    "length": 8.0,
-   "width": 53.0,
+   "width": 49.0,
    "height": 129.0,
    "corner": [
     172.0,
-    22.0,
+    26.0,
     14.0
    ],
    "operation": "cut",
-   "targets": [
-    "Gehaeuse"
-   ]
-  }
- },
- {
-  "command": "solid.cylinder",
-  "params": {
-   "diameter": 3.4,
-   "height": 8.0,
-   "base": [
-    172.0,
-    35.0,
-    6.5
-   ],
-   "operation": "cut",
-   "axis": "X",
    "targets": [
     "Gehaeuse"
    ]
@@ -252,8 +235,25 @@
    "height": 8.0,
    "base": [
     172.0,
-    40.0,
-    149.0
+    20.5,
+    40.0
+   ],
+   "operation": "cut",
+   "axis": "X",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 3.4,
+   "height": 8.0,
+   "base": [
+    172.0,
+    20.5,
+    100.0
    ],
    "operation": "cut",
    "axis": "X",

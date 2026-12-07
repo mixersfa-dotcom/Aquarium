@@ -101,8 +101,11 @@ r = SAEULE_D / 2 - 0.8                  # Säulen tauchen 0,8 mm in Wand und Bod
 SAEULEN = [(WAND + r, BODEN + r), (WAND + r, H - DECKE - r), (S - WAND - r, BODEN + r), (S - WAND - r, H - DECKE - r),
            (S + WAND + r, BODEN + r), (S + WAND + r, H - DECKE - r), (B - WAND - r, BODEN + r),
            (B - WAND - r, H - DECKE - r)]
-FLANSCH_LOECHER = [(35.0, 6.5), ((FRONT + EINZUG) / 2, 40.0), ((FRONT + EINZUG) / 2, 100.0), (40.0, H - DECKE - 6.0),   # Frontplatte: mittig im Rand
-                   (T - 6.5, 40.0), (T - 6.5, 110.0)]
+FLANSCH_MITTE_Y = EINZUG + 5.5            # 20,5
+DURCHGANG_Y0 = FLANSCH_MITTE_Y + 5.5      # 26: Kabeldurchgang beginnt hinter den Löchern
+FLANSCH_LOECHER = [((FRONT + EINZUG) / 2, 40.0), ((FRONT + EINZUG) / 2, 100.0),   # Frontplatte: mittig im Rand
+                   (FLANSCH_MITTE_Y, 40.0), (FLANSCH_MITTE_Y, 100.0),             # Mittelteil: frei von den Ecksäulen
+                   (T - 6.5, 40.0), (T - 6.5, 110.0)]                             # Rückteil: vor der Platine verschrauben
 
 # ------------------------------------------------------------- Schnellaufnahme (wie Display)
 SOCKEL_B, SOCKEL_H, SOCKEL_T = 60.0, 56.0, 6.0
@@ -217,7 +220,7 @@ c("solid.fillet", body=G, edges=[[B / 2, T, 0]], radius=HINTEN_R)
 for xi0, xi1 in ((WAND, S - WAND), (S + WAND, B - WAND)):
     box(xi0, xi1, FRONT, T - WAND, BODEN, STUFE_Z - REGAL, "cut", G)
     box(xi0, xi1, EINZUG + LEISTE, T - WAND, BODEN, H - DECKE, "cut", G)
-box(S - WAND - 1, S + WAND + 1, 22.0, T - 10.0, 14.0, H - DECKE - 12.0, "cut", G)      # Kabeldurchgang
+box(S - WAND - 1, S + WAND + 1, DURCHGANG_Y0, T - 10.0, 14.0, H - DECKE - 12.0, "cut", G)      # Kabeldurchgang
 for fy, fz in FLANSCH_LOECHER:
     zyl(M3_DURCH, 2 * WAND + 2, [S - WAND - 1, fy, fz], "X", "cut", G)
 
