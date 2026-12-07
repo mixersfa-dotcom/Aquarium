@@ -101,7 +101,7 @@ r = SAEULE_D / 2 - 0.8                  # Säulen tauchen 0,8 mm in Wand und Bod
 SAEULEN = [(WAND + r, BODEN + r), (WAND + r, H - DECKE - r), (S - WAND - r, BODEN + r), (S - WAND - r, H - DECKE - r),
            (S + WAND + r, BODEN + r), (S + WAND + r, H - DECKE - r), (B - WAND - r, BODEN + r),
            (B - WAND - r, H - DECKE - r)]
-FLANSCH_LOECHER = [(35.0, 6.5), (14.0, 40.0), (14.0, 100.0), (40.0, H - DECKE - 6.0),
+FLANSCH_LOECHER = [(35.0, 6.5), ((FRONT + EINZUG) / 2, 40.0), ((FRONT + EINZUG) / 2, 100.0), (40.0, H - DECKE - 6.0),   # Frontplatte: mittig im Rand
                    (T - 6.5, 40.0), (T - 6.5, 110.0)]
 
 # ------------------------------------------------------------- Schnellaufnahme (wie Display)
