@@ -1,0 +1,426 @@
+[
+ {
+  "command": "drawing.open",
+  "params": {
+   "drawing": "5gey5j06pxa79"
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "9kq66hg7ndt34",
+   "kind": {
+    "overall": {
+     "body": "Gehaeuse",
+     "direction": "horizontal"
+    }
+   },
+   "decimals": 0,
+   "line_through_mm": [
+    306,
+    192
+   ]
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "9kq66hg7ndt34",
+   "kind": {
+    "overall": {
+     "body": "Gehaeuse",
+     "direction": "vertical"
+    }
+   },
+   "decimals": 0,
+   "line_through_mm": [
+    214,
+    230
+   ]
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "9kq66hg7ndt34",
+   "kind": {
+    "chain": {
+     "points": [
+      [
+       20.0,
+       -23.0,
+       95.0
+      ],
+      [
+       77.0,
+       -23.0,
+       95.0
+      ],
+      [
+       105.0,
+       -23.0,
+       95.0
+      ],
+      [
+       162.0,
+       -23.0,
+       95.0
+      ],
+      [
+       190.0,
+       -23.0,
+       95.0
+      ],
+      [
+       247.0,
+       -23.0,
+       95.0
+      ],
+      [
+       275.0,
+       -23.0,
+       95.0
+      ],
+      [
+       332.0,
+       -23.0,
+       95.0
+      ]
+     ],
+     "direction": "horizontal"
+    }
+   },
+   "decimals": 0,
+   "line_through_mm": [
+    306,
+    264
+   ]
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "9kq66hg7ndt34",
+   "kind": {
+    "chain": {
+     "points": [
+      {
+       "centre": [
+        70.5,
+        -26.0,
+        66.5
+       ]
+      },
+      {
+       "centre": [
+        155.5,
+        -26.0,
+        66.5
+       ]
+      },
+      {
+       "centre": [
+        240.5,
+        -26.0,
+        66.5
+       ]
+      },
+      {
+       "centre": [
+        325.5,
+        -26.0,
+        66.5
+       ]
+      }
+     ],
+     "direction": "horizontal"
+    }
+   },
+   "decimals": 0,
+   "line_through_mm": [
+    306,
+    272
+   ]
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "9kq66hg7ndt34",
+   "kind": {
+    "faces": {
+     "a": [
+      100,
+      50,
+      0
+     ],
+     "b": {
+      "body": "Pumpenkopf 1",
+      "index": 5
+     }
+    }
+   },
+   "decimals": 0,
+   "line_through_mm": [
+    242,
+    215
+   ]
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "9kq66hg7ndt34",
+   "kind": {
+    "faces": {
+     "a": {
+      "body": "Pumpenkopf 1",
+      "index": 5
+     },
+     "b": {
+      "body": "Pumpenkopf 1",
+      "index": 0
+     }
+    }
+   },
+   "decimals": 0,
+   "line_through_mm": [
+    235,
+    222
+   ]
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "9kq66hg7ndt34",
+   "kind": {
+    "faces": {
+     "a": {
+      "body": "Pumpenkopf 1",
+      "index": 0
+     },
+     "b": [
+      176.0,
+      7,
+      122.0
+     ]
+    }
+   },
+   "decimals": 0,
+   "line_through_mm": [
+    235,
+    240
+   ]
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "9kq66hg7ndt34",
+   "kind": {
+    "faces": {
+     "a": [
+      100,
+      50,
+      0
+     ],
+     "b": [
+      176.0,
+      7,
+      122.0
+     ]
+    }
+   },
+   "decimals": 0,
+   "line_through_mm": [
+    221,
+    225
+   ]
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "9kq66hg7ndt34",
+   "kind": {
+    "radial": {
+     "edge": [
+      309.25,
+      1,
+      140.0
+     ]
+    }
+   },
+   "decimals": 1
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "9kq66hg7ndt34",
+   "kind": {
+    "radial": {
+     "edge": [
+      306.0,
+      0,
+      107.0
+     ]
+    }
+   },
+   "decimals": 0
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "9kq66hg7ndt34",
+   "kind": {
+    "radial": {
+     "edge": [
+      70.5,
+      -26.0,
+      66.5
+     ]
+    }
+   },
+   "decimals": 0
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "4dpkwd7hntcdg",
+   "kind": {
+    "faces": {
+     "a": [
+      100,
+      0,
+      60
+     ],
+     "b": [
+      60,
+      15.0,
+      140.0
+     ]
+    }
+   },
+   "decimals": 0,
+   "line_through_mm": [
+    140,
+    262
+   ]
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "4dpkwd7hntcdg",
+   "kind": {
+    "faces": {
+     "a": [
+      100,
+      0,
+      60
+     ],
+     "b": [
+      100,
+      85.0,
+      60
+     ]
+    }
+   },
+   "decimals": 0,
+   "line_through_mm": [
+    140,
+    196
+   ]
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "4dpkwd7hntcdg",
+   "kind": {
+    "faces": {
+     "a": [
+      100,
+      0,
+      60
+     ],
+     "b": {
+      "body": "Pumpenkopf 1",
+      "index": 3
+     }
+    }
+   },
+   "decimals": 0,
+   "line_through_mm": [
+    140,
+    268
+   ]
+  }
+ },
+ {
+  "command": "drawing.dimension.add",
+  "params": {
+   "view": "533g77qmpp8e8",
+   "kind": {
+    "radial": {
+     "edge": [
+      32.5,
+      45,
+      -2
+     ]
+    }
+   },
+   "decimals": 0
+  }
+ },
+ {
+  "command": "drawing.note.add",
+  "params": {
+   "anchor": {
+    "sheet": "Sheet 1"
+   },
+   "at": [
+    30,
+    37
+   ],
+   "cap_mm": 5,
+   "content": "Dosierpumpe, 4 Kanäle – Übersicht"
+  }
+ },
+ {
+  "command": "drawing.note.add",
+  "params": {
+   "anchor": {
+    "sheet": "Sheet 1"
+   },
+   "at": [
+    30,
+    23
+   ],
+   "cap_mm": 2.6,
+   "content": "Pumpenköpfe C90A 57 × 57 × 23, Verriegelung rechts, Deckel klappt nach oben (24 mm).\nPlatz zwischen den Köpfen 28, Achsabstand 85. Bedienleiste 15 nach hinten eingerückt.\nOLED-Fenster 25 × 14 mit 45°-Fase, Not-Aus Ø 24,5 (Einbau 16), Kanal-LED Ø 5 bündig.\nDC-Buchse 5,5/2,1 (Einbau Ø 12) im Boden links, 25 von links, 45 von vorn, Stecker von unten.\nZwei Hälften je 176 × 158 × 85 (Drucker 256³), Schattenfugen im Raster 85. Maße in mm."
+  }
+ },
+ {
+  "command": "drawing.export",
+  "params": {
+   "sheet": "Sheet 1",
+   "format": "png",
+   "path": "bilder/dosierpumpe-zeichnung.png",
+   "dpi": 150
+  }
+ },
+ {
+  "command": "drawing.export",
+  "params": {
+   "sheet": "Sheet 1",
+   "format": "pdf",
+   "path": "bilder/dosierpumpe-zeichnung.pdf",
+   "stamp": false
+  }
+ }
+]
