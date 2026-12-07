@@ -1,12 +1,19 @@
 """Druckmodell des Pumpengehäuses im Stil der Displayhalter (Stand 2026-12-07).
 
-Aufbau wie beim Display (Rahmen + Gehäuse):
-  Frontteil   Front mit Pumpenköpfen und Motoren (6,5 mm = Distanzplatte),
-              Bedienleiste mit OLED und Not-Aus (15 mm eingerückt), Seiten, Boden
-              mit DC-Buchse, Decke. Hinten offen, steht allein (Verkabeln).
+Aufbau wie beim Display (Rahmen + Gehäuse), dazu eine eigene Frontplatte:
+  Frontplatte untere Front mit Pumpenköpfen und Motoren (6,5 mm = Distanzplatte),
+              Kanal-LEDs hinter 0,2-mm-Wand. Druck: Front aufs Bett, keine Stützen.
+              Von innen mit 4 x M3 x 10 je Hälfte an Laschen des Mittelteils.
+  Mittelteil  Seiten, Boden mit DC-Buchse, Decke, Bedienleiste mit OLED und
+              Not-Aus (15 mm eingerückt). Druck: offene Front aufs Bett, alle
+              Wände senkrecht, Stützen nur unter der Bedienleiste (8,5 mm hoch).
+              Mit Frontplatte steht es allein (Verkabeln).
   Rückteil    25 mm tief, Europlatine 160 x 100 (Lochraster der Pumpensteuerung)
               auf 4 Abstandshaltern, bei abgenommenem Rückteil frei zugänglich.
-              SMA-Antenne. Hinten zwei Sockel mit Schwalbenschwanz-Nut (wie Display).
+              SMA-Antenne. Druck: Rückwand aufs Bett, keine Stützen.
+  Sockel      zwei eigene Teile mit Schwalbenschwanz-Nut (wie Display), je 4 x
+              M3 x 8 von innen durch die Rückwand in Einschmelzmuttern im Sockel
+              (vor der Platine anschrauben). Druck: Nut nach oben, Flanken 30°.
   Trennung    an der Schattenfuge rundum (y = 60). Rückteil mit 8 x M3 x 10
               (ISO 4762) von hinten durch Ecksäulen in Einschmelzmuttern
               M3 x 4 x 5 im Frontteil. Von vorn keine Schraube sichtbar.
@@ -14,8 +21,8 @@ Aufbau wie beim Display (Rahmen + Gehäuse):
   Tischständer gleiche Schienen, Fußplatte, hebt die Pumpe 45 mm an (Platz für
               den DC-Stecker von unten), zwei Stützrippen.
 
-Front- und Rückteil sind 352 mm breit und werden in der Mitte (zwischen Kopf 2
-und 3) geteilt, Mittelflansch mit M3. Jedes Druckteil passt in 256 x 256 x 256.
+Alle Teile sind 352 mm breit und werden in der Mitte (zwischen Kopf 2
+und 3) geteilt, Mittelflansch mit M3: 8 Druckteile plus Halter. Jedes Druckteil passt in 256 x 256 x 256.
 
 Äußere Form wie cad/dosierpumpe_ansicht_erzeugen.py (Übersichtszeichnung).
 
@@ -83,7 +90,12 @@ SAEULE_D = 9.0
 MUTTER_LOCH_D, MUTTER_LOCH_T = 4.2, 5.5  # Einschmelzmutter M3 x 4 x 5
 M3_DURCH, KOPF_D = 3.4, 6.2
 SCHRAUBE_L = 10.0
-SAEULE_FRONT = 20.0                      # so lang ragt die Säule im Frontteil nach vorn
+# Frontplatte (untere Front, 6,5 mm) ist ein eigenes Teil: flach druckbar ohne Stützen.
+# Je Hälfte 4 Laschen innen am Mittelteil, Schraube M3 x 10 von innen (von hinten
+# erreichbar, solange das Rückteil ab ist) in eine Einschmelzmutter in der Platte.
+LASCHE_T = 6.0                           # Laschenlänge in y (hinter der Frontplatte)
+LASCHE_B = 9.0
+LASCHEN = [(x, z) for x in (17.5, S - 17.5, S + 17.5, B - 17.5) for z in (BODEN + LASCHE_B / 2, STUFE_Z - REGAL - LASCHE_B / 2)]
 r = SAEULE_D / 2 - 0.8                  # Säulen tauchen 0,8 mm in Wand und Boden ein (nicht tangential)
 SAEULEN = [(WAND + r, BODEN + r), (WAND + r, H - DECKE - r), (S - WAND - r, BODEN + r), (S - WAND - r, H - DECKE - r),
            (S + WAND + r, BODEN + r), (S + WAND + r, H - DECKE - r), (B - WAND - r, BODEN + r),
@@ -99,7 +111,8 @@ SCHWALBE = math.tan(math.radians(30))
 RAST_X, RAST_Y = 24.0, -22.0
 RAST_D, RAST_H, MULDE_D, MULDE_T = 3.0, 0.3, 3.6, 0.6
 PLATTE_UNTEN, PLATTE_OBEN, PLATTE_MIN = -35.0, 42.0, 6.0
-SOCKEL_X = [S / 2, S + S / 2]            # ein Sockel je Hälfte
+SOCKEL_X = [S / 2, S + S / 2]            # ein Sockel je Hälfte, eigenes Teil (ohne Stützen druckbar)
+SOCKEL_SCHRAUBEN = [(dx, dz) for dx in (-24.0, 24.0) for dz in (-8.0, 20.0)]   # M3 x 8 von innen, Mutter im Sockel
 SOCKEL_ZM = H - 3.0 - PLATTE_OBEN        # Halter endet 3 mm unter der Oberkante
 YS = T + SOCKEL_T                        # Sockelfläche = Vorderseite der Halter
 HALTER_X0, HALTER_X1 = SOCKEL_X[0] - 33.0, SOCKEL_X[1] + 33.0
@@ -209,7 +222,16 @@ for fy, fz in FLANSCH_LOECHER:
 
 # Ecksäulen: hinten (Rückteil) bis zur Rückwand, vorn 20 mm ins Frontteil
 for sx, sz in SAEULEN:
-    zyl(SAEULE_D, T - WAND - (TRENN_Y - SAEULE_FRONT) + 0.5, [sx, TRENN_Y - SAEULE_FRONT, sz], "Y", "join", G)
+    y0 = (FRONT if sz < H / 2 else EINZUG + LEISTE) - 0.5   # unten bis in die Frontplatte, oben bis in die Bedienleiste
+    zyl(SAEULE_D, T - WAND - y0 + 0.5, [sx, y0, sz], "Y", "join", G)
+
+# Laschen für die Frontplatte, Einschmelzmuttern von hinten in die Platte
+for lx, lz in LASCHEN:
+    zu = lz - LASCHE_B / 2 - (0.5 if lz < H / 2 else 0)      # Lasche taucht in Boden bzw. Regal ein
+    zo = lz + LASCHE_B / 2 + (0 if lz < H / 2 else 0.5)
+    box(lx - LASCHE_B / 2, lx + LASCHE_B / 2, FRONT - 0.5, FRONT + LASCHE_T, zu, zo, "join", G)
+    zyl(M3_DURCH, LASCHE_T + 1, [lx, FRONT - 0.01, lz], "Y", "cut", G)
+    zyl(MUTTER_LOCH_D, MUTTER_LOCH_T, [lx, FRONT - MUTTER_LOCH_T, lz], "Y", "cut", G)
 
 # Schattenfugen: rundum (liegt ganz im Rückteil, direkt an der Trennung)
 s = skizze("XZ", TRENN_Y)
@@ -262,6 +284,9 @@ for sxm in SOCKEL_X:
              SOCKEL_ZM - SOCKEL_H / 2 - 1, SOCKEL_H / 2 + NUT_OBEN + 1, "cut", G)
     for sx in (-1, 1):
         kegel(MULDE_D, MULDE_D / 2, MULDE_T, [sxm + sx * RAST_X, YS, SOCKEL_ZM + RAST_Y], VORN_RICHTUNG, "cut", G)
+    for dx, dz in SOCKEL_SCHRAUBEN:                                         # Durchgang Rückwand, Mutter im Sockel
+        zyl(M3_DURCH, WAND + 1.02, [sxm + dx, T - WAND - 1, SOCKEL_ZM + dz], "Y", "cut", G)
+        zyl(MUTTER_LOCH_D, MUTTER_LOCH_T, [sxm + dx, T - 0.01, SOCKEL_ZM + dz], "Y", "cut", G)
 
 # Schrauben von hinten: Kopf versenkt, Durchgang, Einschmelzmutter im Frontteil
 kopf_tief = T - (TRENN_Y + (SCHRAUBE_L - (MUTTER_LOCH_T - 1.5)))           # Kopf so tief, dass 4 mm in der Mutter stecken
@@ -274,10 +299,17 @@ for sx, sz in SAEULEN:
 c("solid.split_body", body=G, plane={"origin": [0, TRENN_Y, 0], "normal": [0, 1, 0]})
 c("body.rename", body=G, name="Rueckteil")
 c("body.rename", body=f"{G} (1)", name="Frontteil")
-for k in ("Frontteil", "Rueckteil"):
+c("solid.split_body", body="Frontteil", plane={"origin": [0, FRONT, 0], "normal": [0, 1, 0]})
+c("body.rename", body="Frontteil", name="Mittelteil")
+c("body.rename", body="Frontteil (1)", name="Frontplatte")
+for k in ("Frontplatte", "Mittelteil", "Rueckteil"):
     c("solid.split_body", body=k, plane={"origin": [S, 0, 0], "normal": [1, 0, 0]})
     c("body.rename", body=k, name=f"Pumpe {k} rechts")
     c("body.rename", body=f"{k} (1)", name=f"Pumpe {k} links")
+for seite in ("links", "rechts"):                                          # Sockel hinter der Rückwand abtrennen
+    c("solid.split_body", body=f"Pumpe Rueckteil {seite}", plane={"origin": [0, T, 0], "normal": [0, 1, 0]})
+    c("body.rename", body=f"Pumpe Rueckteil {seite}", name=f"Pumpe Sockel {seite}")
+    c("body.rename", body=f"Pumpe Rueckteil {seite} (1)", name=f"Pumpe Rueckteil {seite}")
 
 
 # ================================================================ Halter
@@ -338,7 +370,9 @@ zyl(11.0, 40.0, [DC_X, DC_Y, 0], [0, 0, -1], "new", name="Referenz DC-Stecker")
 
 # ================================================================ Export
 STL.mkdir(exist_ok=True)
-TEILE = {"Pumpe Frontteil links": "pumpe2-front-links.stl", "Pumpe Frontteil rechts": "pumpe2-front-rechts.stl",
+TEILE = {"Pumpe Frontplatte links": "pumpe2-frontplatte-links.stl", "Pumpe Frontplatte rechts": "pumpe2-frontplatte-rechts.stl",
+         "Pumpe Mittelteil links": "pumpe2-mittelteil-links.stl", "Pumpe Mittelteil rechts": "pumpe2-mittelteil-rechts.stl",
+         "Pumpe Sockel links": "pumpe2-sockel-links.stl", "Pumpe Sockel rechts": "pumpe2-sockel-rechts.stl",
          "Pumpe Rueckteil links": "pumpe2-rueckteil-links.stl", "Pumpe Rueckteil rechts": "pumpe2-rueckteil-rechts.stl",
          W: "pumpe2-wandhalter.stl", TS: "pumpe2-tischstaender.stl"}
 for name, datei in TEILE.items():

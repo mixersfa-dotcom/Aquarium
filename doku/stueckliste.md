@@ -137,14 +137,18 @@ Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt.
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 1 | Frontteil links (Druckteil) | `pumpe2-front-links.stl`: Kanal 1 und 2, OLED-Fenster, DC-Buchse im Boden | Gehäuse | drucken |
-| ☐ | 1 | Frontteil rechts (Druckteil) | `pumpe2-front-rechts.stl`: Kanal 3 und 4, Not-Aus (16 mm, Wand 4 mm) | Gehäuse | drucken |
-| ☐ | 1 | Rückteil links (Druckteil) | `pumpe2-rueckteil-links.stl`: Europlatine, Sockel | Gehäuse | drucken |
-| ☐ | 1 | Rückteil rechts (Druckteil) | `pumpe2-rueckteil-rechts.stl`: Antennenbohrung, Sockel | Gehäuse | drucken |
+| ☐ | 1 | Frontplatte links (Druckteil) | `pumpe2-frontplatte-links.stl`: Kanal 1 und 2, LEDs hinter 0,2-mm-Wand. Front aufs Bett, ohne Stützen | Gehäuse | drucken |
+| ☐ | 1 | Frontplatte rechts (Druckteil) | `pumpe2-frontplatte-rechts.stl`: Kanal 3 und 4. Front aufs Bett, ohne Stützen | Gehäuse | drucken |
+| ☐ | 1 | Mittelteil links (Druckteil) | `pumpe2-mittelteil-links.stl`: OLED-Fenster, DC-Buchse im Boden. Offene Front aufs Bett, Stützen nur unter der Bedienleiste | Gehäuse | drucken |
+| ☐ | 1 | Mittelteil rechts (Druckteil) | `pumpe2-mittelteil-rechts.stl`: Not-Aus (16 mm, Wand 4 mm). Wie links drucken | Gehäuse | drucken |
+| ☐ | 1 | Rückteil links (Druckteil) | `pumpe2-rueckteil-links.stl`: Europlatine. Rückwand aufs Bett | Gehäuse | drucken |
+| ☐ | 1 | Rückteil rechts (Druckteil) | `pumpe2-rueckteil-rechts.stl`: Antennenbohrung. Rückwand aufs Bett | Gehäuse | drucken |
+| ☐ | 2 | Sockel (Druckteil) | `pumpe2-sockel-links.stl`, `pumpe2-sockel-rechts.stl`: Schwalbenschwanz-Nut. Nut nach oben, ohne Stützen | Gehäuse | drucken |
 | ☐ | 1 | Wandhalter (Druckteil) | `pumpe2-wandhalter.stl`, 242 mm breit, zwei Schienen mit Rastbuckeln | Wandmontage | drucken |
 | ☐ | 1 | Tischständer (Druckteil) | `pumpe2-tischstaender.stl`, hebt die Pumpe 45 mm an (Platz für den DC-Stecker) | Aufstellen | drucken |
-| ☐ | 8 | Einschmelzmutter | M3 × 4 × 5 (Loch Ø 4,2) | Frontteil, Ecksäulen | kaufen |
-| ☐ | 8 | Schraube | M3 × 10, Zylinderkopf ISO 4762 | Rückteil von hinten ans Frontteil | kaufen |
+| ☐ | 24 | Einschmelzmutter | M3 × 4 × 5 (Loch Ø 4,2) | 8 Ecksäulen, 8 Frontplatte, 8 Sockel | kaufen |
+| ☐ | 16 | Schraube | M3 × 10, Zylinderkopf ISO 4762 | 8 Rückteil von hinten, 8 Frontplatte von innen | kaufen |
+| ☐ | 8 | Schraube | M3 × 8, Zylinderkopf ISO 4762 | Sockel von innen an die Rückwand (vor der Platine) | kaufen |
 | ☐ | 6 | Schraube + Mutter | M3 × 12 mit Mutter | Hälften am Mittelflansch verbinden | bestellt (2026-12-05) |
 | ☐ | 4 | Schraube | M3 × 6, für Kunststoff (selbstschneidend) | Europlatine 160 × 100 am Rückteil (Löcher 4 mm vom Rand selbst bohren) | bestellt (2026-12-05) |
 | ☐ | 4 | Schraube + Dübel | Ø 4 mm, Senkkopf | Wandhalter an der Wand | kaufen |
