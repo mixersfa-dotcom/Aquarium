@@ -1,29 +1,52 @@
 # Ideenliste
 
-Stand: 2026-11-30. Vom Nutzer übernommen, mit Einordnung. Noch nichts davon
-ist beschlossen oder gebaut. Offene Punkte stehen jeweils dabei.
+Stand: 2026-12-07. Abgeglichen mit den offenen Punkten aus `CLAUDE.md`,
+`doku/stueckliste.md` und `cad/README.md`. Ideen sind erst gebaut, wenn sie
+hier abgehakt sind. Neue Funktionen werden vorher besprochen.
 
 ## Stand der Geräte
 
 | Gerät | Stand |
 |---|---|
-| Dosierpumpe | Firmware fertig, Board geflasht, Hardware noch nicht angeschlossen |
-| Touch-Display | fertig: Bedienung, Not-Aus, Einrichtungs-Assistent, Gehäuse |
-| Lichtsteuerung | noch nicht begonnen (Board, PWM-Pins und LED-Treiber offen) |
+| Dosierpumpe | Firmware fertig und geflasht, Platine (KiCad) fertig, Teile größtenteils bestellt, Hardware noch nicht aufgebaut |
+| Lichtsteuerung | Firmware fertig und geflasht (11 Kanäle, Wetter, Mond, Tageslicht), Platine fertig, Leistungsteil noch nicht aufgebaut |
+| Display E32R40T (günstige Variante) | läuft; neues Gehäuse mit Stiftköcher entworfen (2026-12-07), noch nicht gedruckt |
+| Display 4.3B (teure Variante) | Firmware kompiliert, Gerät kommt diese Woche; Gehäuse entworfen, Tischständer wird gedruckt |
+| App Lumidos | Android und Windows gebaut, Windows läuft; Android am Gerät noch nicht getestet |
 
-## Geplante Erweiterungen
+## Ideen
 
-| ✓ | Idee | Passendes Gerät | Einordnung / offene Fragen |
+| ✓ | Idee | Gerät | Stand / offene Fragen |
 |---|---|---|---|
-| ☐ | Temperatursensor DS18B20 mit Alarm bei Über-/Untertemperatur | Lichtsteuerung (noch frei planbar) | Braucht einen Pin, der Ein- **und** Ausgang kann, plus 4,7 kΩ Pull-up. An der Pumpe sind nur noch reine Eingänge frei (GPIO 36/39), GPIO 14 ist für RS485 reserviert. Am Display ist der I2C-Stecker (IO25/32) ebenfalls für RS485 reserviert. Offen: Grenzwerte, was beim Alarm passiert. |
-| ☐ | Sonnenaufgang-/Sonnenuntergang-Dimmung | Lichtsteuerung | Passt zur geplanten Lichtlogik. Sonnenzeiten lassen sich lokal aus dem Wetterort berechnen (ESPHome `sun`) oder bei Open-Meteo mit abrufen. Offen: Dauer der Dämmerung, echte Ortszeit oder auf die eigene Zeitzone verschoben. |
-| ☐ | Füllstandssensor (Verdunstung, Nachfüllbedarf) | Lichtsteuerung | Offen: Sensorart (Schwimmerschalter, kapazitiv, Ultraschall) und ob nur gewarnt oder auch nachgefüllt werden soll. Automatisches Nachfüllen wäre ein eigenes Sicherheitsthema. |
-| ☐ | Fütterungspause-Button am Touch-Display | Display | Offen: Was pausiert? Dosierung, Licht oder eine Strömungs-/Filterpumpe (die es im Projekt noch nicht gibt), und wie lange. |
-| ☐ | Dosier-Log auf der microSD-Karte | Display (hat den SD-Slot) | Die Pumpe meldet jede Gabe per ESP-NOW, das Display schreibt sie mit Zeit auf die Karte. `packet_transport` kann keine Texte, also eigene kleine Meldung nötig. Pins vorhanden (CS IO5, SPI 18/19/23). |
-| ☐ | Warnton über den Lautsprecherausgang | Display (FM8002E, DAC IO26) | Lautsprecher (8 Ω, bis 1,5 W) muss angeschlossen werden. Sinnvoll für Not-Aus, Temperatur- und Füllstandsalarm. Offen: Nachtruhe (stumm zu bestimmten Zeiten?). |
+| ✓ | Sonnenaufgang-/Sonnenuntergang-Dimmung | Lichtsteuerung | **Gebaut 2026-12-06** (Tageslicht-Einstellungen): Sonnenzeiten wie am Wetterort oder feste Zeiten, Dauer Auf-/Untergang, Zeitverschiebung, Wolkendimmung. |
+| ☐ | Temperatursensor DS18B20 mit Alarm | Lichtsteuerung | Alarmregel steht schon fest (1,5 °C Abweichung vom Sollwert, ntfy-Versand ist gebaut). Pin jetzt möglich: an der Lichtsteuerung sind GPIO 4, 13, 14, 33 frei (plus 4,7 kΩ Pull-up). Offen: Sollwert, Sensor kaufen. |
+| ☐ | Füllstandssensor (Verdunstung, Nachfüllbedarf) | Lichtsteuerung | Alarmregel steht (Vorwarnung 10 %, Alarm 15 %). Offen: Sensorart (Schwimmer, kapazitiv, Ultraschall), nur warnen oder auch nachfüllen (eigenes Sicherheitsthema). |
+| ☐ | Luft-im-Schlauch-Sensor | Dosierpumpe | **Geplant** (siehe CLAUDE.md): DFRobot SEN0370 pro Kanal, stoppt den Kanal und sendet ntfy. Offen: Test mit Wasser und Dünger, 4 freie Eingänge (evtl. I²C-Erweiterung). |
+| ☐ | Fütterungspause | Display (beide) | Bildschirm im Entwurf „Testbildschirm“ vorhanden. Offen: was pausiert (Dosierung, Licht, später Strömungspumpe) und wie lange. |
+| ☐ | Dosier-Log | Display | SD-Karte bleibt vorerst ungenutzt (Entscheidung 2026-12-03), beim 4.3B ist die SD-Karte über den IO-Expander unklar. Alternative: Log im Flash oder in der App. Offen: wo speichern, wie lange aufheben. |
+| ☐ | Warnton | Display | Nur das E32 hat einen Lautsprecherausgang, das 4.3B nicht (Regel: beide Displays gleich). Push über ntfy ist schon gebaut. Offen: nur am E32 oder externer Summer, Nachtruhe. |
+| ☐ | Display-Entwurf „Testbildschirm“ | Display (beide) | Sechs Bildschirme (Übersicht, Licht, Fütterung, Nacht, Alarm, Dosierung), `doku/entwurf-testbildschirm/`. **Noch nicht umsetzen**, Freigabe offen. |
 
-## Display-Entwurf „Testbildschirm“ (2026-12-01)
+## Zurückgestellt (nur auf Zuruf)
 
-Neuer Oberflächen-Entwurf mit sechs Bildschirmen (Übersicht, Licht,
-Fütterungspause, Nachtmodus, Alarm, Dosierung mit 4 Kanälen). **Nur Entwurf,
-noch nicht umsetzen.** Dateien und offene Punkte: `doku/entwurf-testbildschirm/`.
+| Idee | Grund |
+|---|---|
+| Wöchentliche Dosierungen | Entscheidung 2026-11-29, erst wieder auf Wunsch |
+| iPhone-App | braucht Mac/Xcode oder Cloud-Build und Apple-Konto |
+| MQTT | optional, nur falls nötig |
+| RS485 statt ESP-NOW | nur falls ESP-NOW unzuverlässig ist, Pins bleiben reserviert |
+| Hardware-Not-Aus über EN | Platine vorbereitet (R13/JP10), vorerst nicht gebaut |
+
+## Offene Aufgaben (To-do)
+
+| ✓ | Aufgabe | Hinweis |
+|---|---|---|
+| ☐ | 4.3B flashen und testen | per USB-C, vorher Port nennen; E32 dabei ausschalten (gleicher Gerätename) |
+| ☐ | 4.3B-Gehäuse am echten Gerät prüfen | USB-C-Lage, Abstand der Ecksäulen, Rastbuckel |
+| ☐ | Schwalbenschwanz testen | Tischständer 4.3B mit Spiel 0,02 mm; klemmt es, auf 0,05 mm |
+| ☐ | E32-Gehäuse drucken | 4 Teile, Stift im Köcher testen (`KLEMM_SPIEL`) |
+| ☐ | Teile kaufen | Einschmelzmuttern M3x4x5, M3 × 8 Zylinderkopf, Dübel, Moosgummi (Stückliste) |
+| ☐ | Android-App am Handy testen | |
+| ☐ | Dosierpumpe aufbauen | Teile bestellt; vor echtem Betrieb Obergrenze Kanal 1/2 (testweise 50 ml) klären |
+| ☐ | Leistungsteil Lichtsteuerung aufbauen | MOSFET-Platine, Sicherungen, Netzteil |
+| ☐ | Home Assistant anbinden | für Claude noch nicht erreichbar |
