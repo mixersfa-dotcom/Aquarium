@@ -250,11 +250,11 @@
   "params": {
    "length": 1.0,
    "width": 2.0,
-   "height": 27.0,
+   "height": 123.0,
    "corner": [
     90.5,
     -1,
-    95.0
+    -1
    ],
    "operation": "cut",
    "targets": [
@@ -284,11 +284,11 @@
   "params": {
    "length": 1.0,
    "width": 2.0,
-   "height": 27.0,
+   "height": 123.0,
    "corner": [
     260.5,
     -1,
-    95.0
+    -1
    ],
    "operation": "cut",
    "targets": [

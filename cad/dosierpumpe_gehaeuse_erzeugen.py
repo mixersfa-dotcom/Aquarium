@@ -220,7 +220,7 @@ for y0, y1, z0, z1 in ((-1, FUGE, 0, STUFE_Z), (EINZUG - 1, EINZUG + FUGE, STUFE
                        (-1, T + 1, -1, FUGE), (-1, T + 1, H - FUGE, H + 1), (T - FUGE, T + 1, 0, H)):
     box(S - FUGE / 2, S + FUGE / 2, y0, y1, z0, z1, "cut", G)
 for fx in ((PUMPEN_X[0] + PUMPEN_X[1]) / 2, (PUMPEN_X[2] + PUMPEN_X[3]) / 2):
-    for y0, y1, z0, z1 in ((-1, FUGE, KOPF_OBEN, STUFE_Z), (EINZUG - 1, EINZUG + FUGE, STUFE_Z, H + 1)):
+    for y0, y1, z0, z1 in ((-1, FUGE, -1, STUFE_Z), (EINZUG - 1, EINZUG + FUGE, STUFE_Z, H + 1)):
         box(fx - FUGE / 2, fx + FUGE / 2, y0, y1, z0, z1, "cut", G)
 
 # Pumpen: Bund, 4 x M3, Kanal-LED
