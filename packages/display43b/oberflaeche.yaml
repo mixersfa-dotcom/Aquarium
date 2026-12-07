@@ -54,15 +54,15 @@ font:
     size: 80
     bpp: 4
     glyphs: "0123456789:-"
-  # Text mit Mond- und Sonnensymbol für die Knöpfe "Mondlicht" und "Tageslicht".
+  # Text mit Symbol für die Knöpfe "Tageslicht", "Mondlicht", "Gewitter" und "Eingewöhnung".
   - file: { type: gfonts, family: Roboto, weight: 400 }
     id: f_icon_text
-    size: 16
+    size: 18
     bpp: 4
-    glyphs: "Mondlicht Tages"
+    glyphs: "Tageslicht MondGwrEöu"
     extras:
       - file: fonts/materialdesignicons-webfont.ttf
-        glyphs: ["\U000F0594", "\U000F0599"]
+        glyphs: ["\U000F0594", "\U000F0599", "\U000F0593", "\U000F0E66"]
   # Symbole (Material Design Icons) für Navigation und Not-Aus.
   # Schriftdatei liegt im Projekt (fonts/, Lizenz daneben), damit ohne Internet gebaut werden kann.
   - file: fonts/materialdesignicons-webfont.ttf
@@ -660,7 +660,8 @@ lvgl:
             styles: st_karte
             scrollable: false
             widgets:
-              - label: { id: lbl_fl_titel, text: "", text_font: f22, x: 8, y: 4 }
+              - label: { id: lbl_fl_titel, text: "", text_font: f22, x: 8, y: 4, width: 440, height: 28, long_mode: dot }
+              - label: { id: lbl_fl_anbruch, text: "", text_color: 0x8BA1B0, x: 456, y: 8, width: 280, text_align: right }
               - label: { id: lbl_fl_rest, text: "", x: 8, y: 40, width: 728, height: 22, long_mode: dot }
               - label: { text: "Neue Flasche:", text_color: 0x8BA1B0, x: 8, y: 88 }
               - button:
@@ -1322,39 +1323,57 @@ lvgl:
       on_load:
         - script.execute: nav_aktualisieren
       widgets:
-        - label:
-            id: lbl_licht_kopf
-            text: ""
-            text_color: 0x8BA1B0
-            x: 24
-            y: 64
-            width: 384
-            height: 22
-            long_mode: dot
         - button:
-            x: 420
+            x: 16
             y: 54
-            width: 176
+            width: 186
             height: 44
             on_click:
               - script.execute: tageslicht_oeffnen
             widgets:
               - label: { text: "\U000F0599  Tageslicht", text_font: f_icon_text, align: center }
         - button:
-            x: 608
+            x: 210
             y: 54
-            width: 176
+            width: 186
             height: 44
             on_click:
               - script.execute: mond_oeffnen
             widgets:
               - label: { text: "\U000F0594  Mondlicht", text_font: f_icon_text, align: center }
+        - button:
+            x: 404
+            y: 54
+            width: 186
+            height: 44
+            on_click:
+              - script.execute: gewitter_oeffnen
+            widgets:
+              - label: { text: "\U000F0593  Gewitter", text_font: f_icon_text, align: center }
+        - button:
+            x: 598
+            y: 54
+            width: 186
+            height: 44
+            on_click:
+              - script.execute: eingewoehnung_oeffnen
+            widgets:
+              - label: { text: "\U000F0E66  Eingewöhnung", text_font: f_icon_text, align: center }
+        - label:
+            id: lbl_licht_kopf
+            text: ""
+            text_color: 0x8BA1B0
+            x: 24
+            y: 106
+            width: 760
+            height: 22
+            long_mode: dot
         - obj:
             id: licht_liste
             x: 16
-            y: 106
+            y: 134
             width: 768
-            height: 304
+            height: 276
             styles: st_leer
             scrollable: true
             scroll_dir: VER
@@ -1803,6 +1822,234 @@ lvgl:
             widgets:
               - label: { text: "Übernehmen", align: center }
 
+    # ---------------------------------------------------------- Gewitter
+    # Gewittert es am Wetterort, wird das Licht dunkler und am vollen Tag
+    # blitzen die gewählten Kanäle. Gesendet mit "Übernehmen".
+    - id: seite_gewitter
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_gw_jetzt, text: "", text_color: 0x8BA1B0, x: 24, y: 58, width: 760, height: 22, long_mode: dot }
+        - label: { text: "Gewitter-Simulation", x: 24, y: 100 }
+        - switch:
+            id: sw_gw_an
+            x: 260
+            y: 92
+            width: 76
+            height: 38
+            bg_color: 0x223A4F
+            indicator:
+              checked:
+                bg_color: 0x22C3B0
+        - label: { text: "nur wenn es am Wetterort gewittert", text_color: 0x8BA1B0, x: 352, y: 100 }
+        - label: { text: "Zusätzlich dunkler", x: 24, y: 146 }
+        - slider:
+            id: sl_gw_dunkel
+            x: 260
+            y: 152
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: 0
+            max_value: 10
+            value: 4
+            on_value:
+              - lambda: |-
+                  char t[12];
+                  snprintf(t, sizeof(t), "%d %%", (int) x * 5);
+                  bedienung::setze_text(id(lbl_gw_dunkel), t);
+        - label: { id: lbl_gw_dunkel, text: "", text_font: f22, x: 660, y: 140 }
+        - label: { text: "Blitzstärke", x: 24, y: 192 }
+        - slider:
+            id: sl_gw_staerke
+            x: 260
+            y: 198
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: 1
+            max_value: 10
+            value: 6
+            on_value:
+              - lambda: |-
+                  char t[12];
+                  snprintf(t, sizeof(t), "%d %%", (int) x * 10);
+                  bedienung::setze_text(id(lbl_gw_staerke), t);
+        - label: { id: lbl_gw_staerke, text: "", text_font: f22, x: 660, y: 186 }
+        - label: { text: "Blitze pro Stunde", x: 24, y: 238 }
+        - slider:
+            id: sl_gw_pro_h
+            x: 260
+            y: 244
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: 1
+            max_value: 60
+            value: 20
+            on_value:
+              - lambda: |-
+                  char t[16];
+                  snprintf(t, sizeof(t), "höchstens %d", (int) x);
+                  bedienung::setze_text(id(lbl_gw_pro_h), t);
+        - label: { id: lbl_gw_pro_h, text: "", text_font: f18, x: 652, y: 234 }
+        - label: { text: "Blitz-Kanäle", x: 24, y: 292 }
+        - obj:
+            id: gw_kanal_liste
+            x: 256
+            y: 280
+            width: 532
+            height: 48
+            styles: st_leer
+            scrollable: false
+            layout: { type: flex, flex_flow: row, pad_column: 4 }
+            # 11 Tasten (1 bis 11) werden beim Start in C++ erzeugt (include/bedienung.h).
+            widgets: []
+        - button:
+            x: 256
+            y: 340
+            width: 300
+            height: 48
+            on_click:
+              - script.execute:
+                  id: gewitter_uebernehmen
+                  vorfuehren: true
+            widgets:
+              - label: { text: "Vorführen (60 s)", align: center }
+        - label: { text: "übernimmt die Werte", text_color: 0x8BA1B0, x: 572, y: 352 }
+        - button:
+            x: 16
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            x: 544
+            y: 408
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - script.execute:
+                  id: gewitter_uebernehmen
+                  vorfuehren: false
+              - lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Übernehmen", align: center }
+
+    # ---------------------------------------------------------- Eingewöhnung
+    # Licht startet schwächer (optional kürzer) und wird jeden Tag heller.
+    - id: seite_eingewoehnung
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_ew_jetzt, text: "", text_color: 0x8BA1B0, x: 24, y: 58, width: 760, height: 22, long_mode: dot }
+        - label: { text: "Starthelligkeit", x: 24, y: 104 }
+        - slider:
+            id: sl_ew_start
+            x: 260
+            y: 110
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: 2
+            max_value: 18
+            value: 10
+            on_value:
+              - lambda: |-
+                  char t[12];
+                  snprintf(t, sizeof(t), "%d %%", (int) x * 5);
+                  bedienung::setze_text(id(lbl_ew_start), t);
+        - label: { id: lbl_ew_start, text: "", text_font: f22, x: 660, y: 98 }
+        - label: { text: "Dauer", x: 24, y: 150 }
+        - slider:
+            id: sl_ew_tage
+            x: 260
+            y: 156
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: 7
+            max_value: 90
+            value: 28
+            on_value:
+              - lambda: |-
+                  char t[12];
+                  snprintf(t, sizeof(t), "%d Tage", (int) x);
+                  bedienung::setze_text(id(lbl_ew_tage), t);
+        - label: { id: lbl_ew_tage, text: "", text_font: f22, x: 660, y: 144 }
+        - label: { text: "Beleuchtung anfangs", x: 24, y: 196 }
+        - slider:
+            id: sl_ew_dauer
+            x: 260
+            y: 202
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: 0
+            max_value: 24
+            value: 0
+            on_value:
+              - lambda: |-
+                  char t[24];
+                  if ((int) x == 0) snprintf(t, sizeof(t), "normal");
+                  else snprintf(t, sizeof(t), "%d,%d h", (int) x / 2, ((int) x % 2) * 5);
+                  bedienung::setze_text(id(lbl_ew_dauer), t);
+        - label: { id: lbl_ew_dauer, text: "", text_font: f22, x: 660, y: 190 }
+        - label:
+            text: "Beleuchtung anfangs normal: Licht-an und Licht-aus bleiben. Sonst ist sie am Anfang kürzer und wird täglich länger."
+            text_color: 0x8BA1B0
+            x: 24
+            y: 236
+            width: 760
+        - label:
+            text: "Das Licht startet mit der Starthelligkeit und wird jeden Tag gleichmäßig heller. Nach der Dauer ist es wieder bei 100 % und das Programm endet von selbst. Kanalverhältnisse, Wolken und Mondlicht bleiben erhalten."
+            x: 24
+            y: 284
+            width: 760
+        - button:
+            id: bt_ew_beenden
+            x: 280
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              - script.execute:
+                  id: eingewoehnung_uebernehmen
+                  aktion: 2
+              - lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Programm beenden", align: center }
+        - button:
+            x: 16
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            x: 544
+            y: 408
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - script.execute:
+                  id: eingewoehnung_uebernehmen
+                  aktion: -1
+              - lvgl.page.show: seite_licht
+            widgets:
+              - label: { id: lbl_ew_ok, text: "Starten", align: center }
+
     # ---------------------------------------------------------- Optionen
     - id: seite_optionen
       styles: st_seite
@@ -2095,7 +2342,7 @@ esphome:
             // Alle Seiten für seite_jetzt()
             seiten = {id(seite_start), id(seite_dosierung), id(seite_kanal_menue), id(seite_flasche),
                       id(seite_kalibrieren), id(seite_einrichten), id(seite_duenger), id(seite_rueckfrage), id(seite_notaus_frage),
-                      id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_wasser), id(seite_optionen),
+                      id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_gewitter), id(seite_eingewoehnung), id(seite_wasser), id(seite_optionen),
                       id(seite_geraete), id(seite_hilfe), id(seite_tastatur)};
             tastatur_deutsch(id(kb_text)->obj);
             tastatur_zahlen(id(kb_zahl)->obj);
@@ -2104,6 +2351,7 @@ esphome:
             mini_ringe_bauen(id(mini_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
             dosier_karten_bauen(id(dos_liste), id(f22)->get_lv_font(), id(f22)->get_lv_font(), id(f18)->get_lv_font());
             licht_zeilen_bauen(id(licht_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
+            blitz_tasten_bauen(id(gw_kanal_liste), id(f18)->get_lv_font());
             bei_dosier_klick = [](int k) {
               id(menue_kanal) = k;
               id(zeige_kanal_menue).execute();
@@ -2172,6 +2420,8 @@ script:
           else if (s == id(seite_licht_kanal)->obj) { titel = "Licht"; nav_an = false; }
           else if (s == id(seite_mond)->obj) { titel = "Mondlicht"; nav_an = false; }
           else if (s == id(seite_tageslicht)->obj) { titel = "Tageslicht"; nav_an = false; }
+          else if (s == id(seite_gewitter)->obj) { titel = "Gewitter"; nav_an = false; }
+          else if (s == id(seite_eingewoehnung)->obj) { titel = "Eingewöhnung"; nav_an = false; }
           else if (s == id(seite_wasser)->obj) { titel = "Netto-Wassermenge"; nav_an = false; }
           else if (s == id(seite_optionen)->obj) { aktiv = 3; titel = "Optionen"; }
           else if (s == id(seite_geraete)->obj) { aktiv = 3; titel = "Geräte und Funk"; }
@@ -2279,6 +2529,9 @@ script:
           const std::string r = verb ? rest_text(rest[i], menge[i], warn) : "Pumpe nicht verbunden";
           setze_text(id(lbl_fl_rest), r.c_str());
           lv_obj_set_style_text_color(id(lbl_fl_rest), farbe(warn ? 0xF2A93B : 0xE8F0F4), 0);
+          const float anbruch[4] = {id(p_anbruch_k1).state, id(p_anbruch_k2).state, id(p_anbruch_k3).state, id(p_anbruch_k4).state};
+          anbruch_text(t, sizeof(t), verb, anbruch[i]);
+          setze_text(id(lbl_fl_anbruch), t);
           snprintf(t, sizeof(t), "%.0f ml", f_menge);
           setze_text(id(lbl_fl_menge), t);
           snprintf(t, sizeof(t), "Neue Flasche eingesetzt (%.0f ml)", f_menge);
@@ -2509,6 +2762,78 @@ script:
                   id(lbl_tl_vs), id(lbl_tl_an), id(lbl_tl_aus), id(sl_tl_vs), id(sl_tl_an), id(sl_tl_aus));
       - lvgl.page.show: seite_tageslicht
 
+  # Gewitter-Seite mit den aktuellen Werten der Lichtsteuerung öffnen
+  - id: gewitter_oeffnen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const bool lv = id(licht_verbunden).state;
+          auto wert = [&](float v, float ersatz) { return (lv && !std::isnan(v)) ? v : ersatz; };
+          if (wert(id(lp_gw_an).state, 0.0f) > 0.5f) lv_obj_add_state(id(sw_gw_an), LV_STATE_CHECKED);
+          else lv_obj_remove_state(id(sw_gw_an), LV_STATE_CHECKED);
+          lv_slider_set_value(id(sl_gw_dunkel), (int32_t) lroundf(wert(id(lp_gw_dunkel).state, 20) / 5.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_gw_dunkel), LV_EVENT_VALUE_CHANGED, nullptr);
+          lv_slider_set_value(id(sl_gw_staerke), (int32_t) lroundf(wert(id(lp_gw_staerke).state, 60) / 10.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_gw_staerke), LV_EVENT_VALUE_CHANGED, nullptr);
+          lv_slider_set_value(id(sl_gw_pro_h), (int32_t) lroundf(wert(id(lp_gw_pro_h).state, 20)), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_gw_pro_h), LV_EVENT_VALUE_CHANGED, nullptr);
+          blitz_tasten_setzen((int) wert(id(lp_gw_kanaele).state, 2047));
+          id(programme_status).execute();
+      - lvgl.page.show: seite_gewitter
+  - id: gewitter_uebernehmen
+    parameters:
+      vorfuehren: bool
+    then:
+      - script.execute:
+          id: gewitter_senden
+          an: !lambda return lv_obj_has_state(id(sw_gw_an), LV_STATE_CHECKED);
+          dunkel: !lambda return lv_slider_get_value(id(sl_gw_dunkel)) * 5;
+          staerke: !lambda return lv_slider_get_value(id(sl_gw_staerke)) * 10;
+          pro_h: !lambda return lv_slider_get_value(id(sl_gw_pro_h));
+          kanaele: !lambda return bedienung::blitz_maske();
+          vorfuehren: !lambda return vorfuehren;
+  # Eingewöhnungs-Seite öffnen
+  - id: eingewoehnung_oeffnen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const bool lv = id(licht_verbunden).state;
+          auto wert = [&](float v, float ersatz) { return (lv && !std::isnan(v)) ? v : ersatz; };
+          lv_slider_set_value(id(sl_ew_start), (int32_t) lroundf(wert(id(lp_ew_start).state, 50) / 5.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_ew_start), LV_EVENT_VALUE_CHANGED, nullptr);
+          lv_slider_set_value(id(sl_ew_tage), (int32_t) lroundf(wert(id(lp_ew_tage).state, 28)), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_ew_tage), LV_EVENT_VALUE_CHANGED, nullptr);
+          lv_slider_set_value(id(sl_ew_dauer), (int32_t) lroundf(wert(id(lp_ew_dauer).state, 0) * 2.0f), LV_ANIM_OFF);
+          lv_obj_send_event(id(sl_ew_dauer), LV_EVENT_VALUE_CHANGED, nullptr);
+          id(programme_status).execute();
+      - lvgl.page.show: seite_eingewoehnung
+  # aktion -1: Starten (nicht aktiv) bzw. nur Werte übernehmen (läuft schon)
+  - id: eingewoehnung_uebernehmen
+    parameters:
+      aktion: int
+    then:
+      - script.execute:
+          id: eingewoehnung_senden
+          start: !lambda return lv_slider_get_value(id(sl_ew_start)) * 5;
+          tage: !lambda return lv_slider_get_value(id(sl_ew_tage));
+          dauer: !lambda return lv_slider_get_value(id(sl_ew_dauer)) / 2.0f;
+          aktion: !lambda |-
+            if (aktion >= 0) return aktion;
+            const float tag = id(lp_ew_tag).state;
+            return (id(licht_verbunden).state && !std::isnan(tag) && tag >= 0.0f) ? 0 : 1;
+  # Statuszeilen der Seiten Gewitter und Eingewöhnung (auch laufend)
+  - id: programme_status
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const bool lv = id(licht_verbunden).state;
+          char t[120];
+          gewitter_jetzt(t, sizeof(t), lv, id(lp_gw_jetzt).state, id(lp_code).state);
+          setze_text(id(lbl_gw_jetzt), t);
+          const bool laeuft = eingewoehnung_jetzt(t, sizeof(t), lv, id(lp_ew_tag).state, id(lp_ew_tage).state, id(lp_ew_prozent).state);
+          setze_text(id(lbl_ew_jetzt), t);
+          sichtbar(id(bt_ew_beenden), laeuft);
+          setze_text(id(lbl_ew_ok), laeuft ? "Übernehmen" : "Starten");
   - id: mond_oeffnen
     then:
       - lambda: |-
@@ -2780,6 +3105,10 @@ interval:
           char kopf[200];
           snprintf(kopf, sizeof(kopf), "%s   ·   %s", t, m);
           setze_text(id(lbl_licht_kopf), kopf);
+          {
+            lv_obj_t *sj = seite_jetzt();
+            if (sj == id(seite_gewitter)->obj || sj == id(seite_eingewoehnung)->obj) id(programme_status).execute();
+          }
 
           // ------------------------------------------ Licht: Tageskurve
           static int an_alt = -2, aus_alt = -2;

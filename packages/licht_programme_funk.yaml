@@ -1,0 +1,106 @@
+# Gewitter und Eingewöhnung zwischen Display und Lichtsteuerung (beide Displays).
+#
+# Display -> Licht (übernommen erst, wenn der Zähler steigt, wie beim Mond):
+#   Gewitter:     gw_an (0/1), gw_dunkel (%), gw_staerke (%), gw_pro_h,
+#                 gw_kanaele (Bitmaske, Bit 0 = Kanal 1), gw_aktion
+#                 (0 = nur Werte, 1 = Werte und 60 s vorführen), gw_zaehler
+#   Eingewöhnung: ew_start (%), ew_tage, ew_dauer (h, 0 = wie normal),
+#                 ew_aktion (0 = nur Werte, 1 = starten, 2 = beenden), ew_zaehler
+# Licht -> Display: aktuelle Werte, gw_jetzt (0 = kein Gewitter, 1 = Gewitter
+#   am Wetterort, 2 = Vorführung), ew_tag (-1 = nicht aktiv, 0 = Starttag),
+#   ew_prozent (Helligkeit heute).
+#
+# Die Namen gw_* und ew_* müssen zusätzlich in der Sendeliste von
+# packet_transport stehen (touch-display.yaml bzw. packages/display43b/funk.yaml).
+
+globals:
+  - id: gw_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: ew_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+
+sensor:
+  # An die Lichtsteuerung (Werte setzt, wer sendet)
+  - { platform: template, id: gw_an, internal: true, update_interval: never }
+  - { platform: template, id: gw_dunkel, internal: true, update_interval: never }
+  - { platform: template, id: gw_staerke, internal: true, update_interval: never }
+  - { platform: template, id: gw_pro_h, internal: true, update_interval: never }
+  - { platform: template, id: gw_kanaele, internal: true, update_interval: never }
+  - { platform: template, id: gw_aktion, internal: true, update_interval: never }
+  - platform: template
+    id: gw_zaehler
+    internal: true
+    update_interval: 10s
+    lambda: return id(gw_zaehler_g);
+  - { platform: template, id: ew_start, internal: true, update_interval: never }
+  - { platform: template, id: ew_tage, internal: true, update_interval: never }
+  - { platform: template, id: ew_dauer, internal: true, update_interval: never }
+  - { platform: template, id: ew_aktion, internal: true, update_interval: never }
+  - platform: template
+    id: ew_zaehler
+    internal: true
+    update_interval: 10s
+    lambda: return id(ew_zaehler_g);
+
+  # Von der Lichtsteuerung
+  - { platform: packet_transport, id: lp_gw_an, provider: aquarium-licht, remote_id: gw_an_s }
+  - { platform: packet_transport, id: lp_gw_dunkel, provider: aquarium-licht, remote_id: gw_dunkel_s }
+  - { platform: packet_transport, id: lp_gw_staerke, provider: aquarium-licht, remote_id: gw_staerke_s }
+  - { platform: packet_transport, id: lp_gw_pro_h, provider: aquarium-licht, remote_id: gw_pro_h_s }
+  - { platform: packet_transport, id: lp_gw_kanaele, provider: aquarium-licht, remote_id: gw_kanaele_s }
+  - { platform: packet_transport, id: lp_gw_jetzt, provider: aquarium-licht, remote_id: gw_jetzt_s }
+  - { platform: packet_transport, id: lp_ew_tag, provider: aquarium-licht, remote_id: ew_tag_s }
+  - { platform: packet_transport, id: lp_ew_tage, provider: aquarium-licht, remote_id: ew_tage_s }
+  - { platform: packet_transport, id: lp_ew_start, provider: aquarium-licht, remote_id: ew_start_s }
+  - { platform: packet_transport, id: lp_ew_dauer, provider: aquarium-licht, remote_id: ew_dauer_s }
+  - { platform: packet_transport, id: lp_ew_prozent, provider: aquarium-licht, remote_id: ew_prozent_s }
+
+script:
+  # Werte senden und 1 s später den Zähler erhöhen (dann übernimmt die
+  # Lichtsteuerung). Jeder Wert wird hier und in der Lichtsteuerung begrenzt.
+  - id: gewitter_senden
+    mode: queued
+    parameters:
+      an: bool
+      dunkel: int
+      staerke: int
+      pro_h: int
+      kanaele: int
+      vorfuehren: bool
+    then:
+      - lambda: |-
+          id(gw_an).publish_state(an ? 1.0f : 0.0f);
+          id(gw_dunkel).publish_state((float) std::max(0, std::min(50, dunkel)));
+          id(gw_staerke).publish_state((float) std::max(10, std::min(100, staerke)));
+          id(gw_pro_h).publish_state((float) std::max(1, std::min(60, pro_h)));
+          id(gw_kanaele).publish_state((float) std::max(0, std::min(2047, kanaele)));
+          id(gw_aktion).publish_state(vorfuehren ? 1.0f : 0.0f);
+      - delay: 1s
+      - lambda: |-
+          id(gw_zaehler_g) += 1.0f;
+          id(gw_zaehler).publish_state(id(gw_zaehler_g));
+          ESP_LOGI("licht", "Gewitter an die Lichtsteuerung: %s, dunkler %d %%, Blitze %d %%, höchstens %d/h, Kanäle 0x%03X%s",
+                   an ? "an" : "aus", dunkel, staerke, pro_h, kanaele, vorfuehren ? ", vorführen" : "");
+  - id: eingewoehnung_senden
+    mode: queued
+    parameters:
+      start: int
+      tage: int
+      dauer: float
+      aktion: int
+    then:
+      - lambda: |-
+          id(ew_start).publish_state((float) std::max(10, std::min(90, start)));
+          id(ew_tage).publish_state((float) std::max(7, std::min(90, tage)));
+          id(ew_dauer).publish_state(std::max(0.0f, std::min(12.0f, dauer)));
+          id(ew_aktion).publish_state((float) std::max(0, std::min(2, aktion)));
+      - delay: 1s
+      - lambda: |-
+          id(ew_zaehler_g) += 1.0f;
+          id(ew_zaehler).publish_state(id(ew_zaehler_g));
+          ESP_LOGI("licht", "Eingewöhnung an die Lichtsteuerung: Start %d %%, %d Tage, am Anfang %.1f h%s",
+                   start, tage, dauer, aktion == 1 ? ", starten" : (aktion == 2 ? ", beenden" : ""));

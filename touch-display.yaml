@@ -33,6 +33,7 @@ esphome:
     - include/duenger.h
     - include/aquarium_ui.h
     - include/funk.h
+    - include/datum.h
     - include/licht.h
     - include/wasser.h
   on_boot:
@@ -52,6 +53,8 @@ packages:
   alarme_display: !include packages/alarme_display.yaml
   tageslicht: !include packages/tageslicht_funk.yaml
   wasser: !include packages/wasser_funk.yaml
+  licht_programme: !include packages/licht_programme_funk.yaml
+  anbruch: !include packages/anbruch_funk.yaml
   app: !include packages/app_schnittstelle.yaml
 
 globals:
@@ -689,6 +692,18 @@ packet_transport:
       - tl_dimm
       - tl_versatz
       - tl_zaehler
+      - gw_an
+      - gw_dunkel
+      - gw_staerke
+      - gw_pro_h
+      - gw_kanaele
+      - gw_aktion
+      - gw_zaehler
+      - ew_start
+      - ew_tage
+      - ew_dauer
+      - ew_aktion
+      - ew_zaehler
 
 sensor:
   - platform: template
@@ -2020,6 +2035,27 @@ display:
                                         id(lp_tl_sonne).state, id(lp_an).state, id(lp_aus).state);
           aquarium_ui::tageslicht_zeichnen(it, id(schrift_klein), t);
 
+      # ------------------------------------------- Licht: Gewitter und Eingewöhnung
+      - id: seite_licht_mehr
+        lambda: |-
+          char gw[64], ew[64];
+          const bool lv = id(licht_verbunden).state;
+          aquarium_ui::gewitter_kopf(gw, sizeof(gw), lv, id(lp_gw_jetzt).state, id(lp_code).state);
+          if (lv && id(lp_gw_an).state < 0.5f && id(lp_gw_jetzt).state < 1.5f) snprintf(gw, sizeof(gw), "Simulation aus");
+          aquarium_ui::eingewoehnung_kopf(ew, sizeof(ew), lv, id(lp_ew_tag).state, id(lp_ew_tage).state, id(lp_ew_prozent).state);
+          aquarium_ui::licht_mehr_zeichnen(it, id(schrift_klein), gw, ew);
+      - id: seite_gewitter
+        lambda: |-
+          char t[64];
+          aquarium_ui::gewitter_kopf(t, sizeof(t), id(licht_verbunden).state, id(lp_gw_jetzt).state, id(lp_code).state);
+          aquarium_ui::gewitter_zeichnen(it, id(schrift_klein), t);
+      - id: seite_eingewoehnung
+        lambda: |-
+          char t[64];
+          const bool laeuft = aquarium_ui::eingewoehnung_kopf(t, sizeof(t), id(licht_verbunden).state, id(lp_ew_tag).state,
+                                                              id(lp_ew_tage).state, id(lp_ew_prozent).state);
+          aquarium_ui::eingewoehnung_zeichnen(it, id(schrift_klein), t, laeuft);
+
       # ----------------------------------------------------------- Hilfe
       - id: seite_hilfe
         lambda: |-
@@ -2093,9 +2129,11 @@ display:
           const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state,
                                   id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
           const bool verb = id(pumpe_verbunden).state;
+          const float anbruch[4] = {id(p_anbruch_k1).state, id(p_anbruch_k2).state, id(p_anbruch_k3).state, id(p_anbruch_k4).state};
           aquarium_ui::flasche_seite(it, id(schrift_klein), k, loesung[(k - 1) & 3], verb,
                                      verb ? rest[(k - 1) & 3] : NAN, menge[(k - 1) & 3],
-                                     verb && (int) id(p_lauf).state == k);
+                                     verb && (int) id(p_lauf).state == k,
+                                     anbruch[(k - 1) & 3]);
 
       # ------------------------------------------- Geschwindigkeit und Kalibrieren
       - id: seite_kalibrieren
@@ -2294,6 +2332,53 @@ touchscreen:
               if (z >= 0 && r != 0) tageslicht_schritt(z, r);
             }
             neu_zeichnen = true;
+          } else if (seite == id(seite_licht_mehr)) {
+            const int wahl = licht_mehr_treffer(x, y);
+            const bool lv = id(licht_verbunden).state;
+            if (wahl == 1) {
+              gewitter_start(lv ? id(lp_gw_an).state : NAN, lv ? id(lp_gw_dunkel).state : NAN, lv ? id(lp_gw_staerke).state : NAN,
+                             lv ? id(lp_gw_pro_h).state : NAN, lv ? id(lp_gw_kanaele).state : NAN);
+              id(anzeige).show_page(id(seite_gewitter));
+            } else if (wahl == 2) {
+              eingewoehnung_start(lv ? id(lp_ew_start).state : NAN, lv ? id(lp_ew_tage).state : NAN, lv ? id(lp_ew_dauer).state : NAN);
+              id(anzeige).show_page(id(seite_eingewoehnung));
+            } else if (wahl == 3) {
+              id(anzeige).show_page(id(seite_licht));
+            }
+            neu_zeichnen = wahl != 0;
+          } else if (seite == id(seite_gewitter)) {
+            // Plus/Minus, Blitz-Kanäle, unten [Abbrechen] [Vorführen] [Übernehmen]
+            const int unten = einrichten_unten(x, y);
+            if (unten == 1) {
+              id(anzeige).show_page(id(seite_licht_mehr));
+            } else if (unten == 2 || unten == 3) {
+              id(gewitter_senden).execute(gw_an_w, gw_dunkel_5 * 5, gw_staerke_10 * 10, gw_pro_h_w, gw_kanaele_w, unten == 2);
+              if (unten == 3) id(anzeige).show_page(id(seite_licht_mehr));
+            } else if (!gw_kanal_treffer(x, y)) {
+              const int z = gw_zeile(y);
+              const int r = plusminus_richtung(x);
+              if (z >= 0 && r != 0) gewitter_schritt(z, r);
+            }
+            neu_zeichnen = true;
+          } else if (seite == id(seite_eingewoehnung)) {
+            // Plus/Minus, unten [Abbrechen] [Beenden] (nur wenn es läuft) [Starten/Übernehmen]
+            const int unten = einrichten_unten(x, y);
+            const float tag = id(lp_ew_tag).state;
+            const bool laeuft = id(licht_verbunden).state && !std::isnan(tag) && tag >= 0.0f;
+            if (unten == 1) {
+              id(anzeige).show_page(id(seite_licht_mehr));
+            } else if (unten == 2 && laeuft) {
+              id(eingewoehnung_senden).execute(ew_start_5 * 5, ew_tage_w, ew_dauer_halb / 2.0f, 2);
+              id(anzeige).show_page(id(seite_licht_mehr));
+            } else if (unten == 3) {
+              id(eingewoehnung_senden).execute(ew_start_5 * 5, ew_tage_w, ew_dauer_halb / 2.0f, laeuft ? 0 : 1);
+              id(anzeige).show_page(id(seite_licht_mehr));
+            } else {
+              const int z = ew_zeile(y);
+              const int r = plusminus_richtung(x);
+              if (z >= 0 && r != 0) eingewoehnung_schritt(z, r);
+            }
+            neu_zeichnen = true;
           } else if (seite == id(seite_mond)) {
             // Plus/Minus in den fünf Zeilen, unten [Abbrechen] und [Übernehmen]
             const int unten = einrichten_unten(x, y);
@@ -2487,6 +2572,9 @@ touchscreen:
                 mond_start(id(lp_mond_kanal).state, id(lp_mond_modus).state, id(lp_mond_max).state,
                            id(lp_mond_fest).state, id(lp_mond_tags).state);
                 id(anzeige).show_page(id(seite_mond));
+                neu_zeichnen = true;
+              } else if (reiter == 4) {
+                id(anzeige).show_page(id(seite_licht_mehr));
                 neu_zeichnen = true;
               } else if (reiter >= 0) {
                 neu_zeichnen = true;

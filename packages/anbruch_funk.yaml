@@ -1,0 +1,8 @@
+# Anbruchdatum der Flaschen von der Dosierpumpe (beide Displays).
+# Wert: Tage seit 1970 (Ortszeit), 0 = unbekannt. Text: datum::text().
+# Nur zur Anzeige, keine Grenze und keine Meldung (Entscheidung 2026-12-07).
+sensor:
+  - { platform: packet_transport, id: p_anbruch_k1, provider: aquarium-dosierpumpe, remote_id: anbruch_s_k1 }
+  - { platform: packet_transport, id: p_anbruch_k2, provider: aquarium-dosierpumpe, remote_id: anbruch_s_k2 }
+  - { platform: packet_transport, id: p_anbruch_k3, provider: aquarium-dosierpumpe, remote_id: anbruch_s_k3 }
+  - { platform: packet_transport, id: p_anbruch_k4, provider: aquarium-dosierpumpe, remote_id: anbruch_s_k4 }

@@ -34,6 +34,12 @@
           id(lp_tl_dimm).publish_state(60.0f);
           id(lp_tl_sonne).publish_state(1.0f);
           id(lp_tl_versatz).publish_state(180.0f);
+          id(lp_gw_an).publish_state(1.0f);
+          id(lp_gw_jetzt).publish_state(0.0f);
+          id(lp_ew_tag).publish_state(8.0f);
+          id(lp_ew_tage).publish_state(28.0f);
+          id(lp_ew_prozent).publish_state(64.0f);
+          id(p_anbruch_k1).publish_state((float) datum::tag_nummer(2026, 11, 20));
           // Beispiel für den echten Lichtverlauf (Tageskurve mit wechselnden Wolken)
           for (int i = 0; i < 288; i++) {
             const float w = licht::tageskurve(i * 5.0f + 2.5f, 660, 1200, 90.0f);
@@ -81,6 +87,18 @@
           id(anzeige).update();
       - delay: 1500ms
       - logger.log: { format: "SEITE tageslicht", level: WARN }
+      - delay: 1s
+      - lambda: id(anzeige).show_page(id(seite_licht_mehr)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE licht_mehr", level: WARN }
+      - delay: 1s
+      - lambda: aquarium_ui::gewitter_start(1, 20, 60, 20, 15); id(anzeige).show_page(id(seite_gewitter)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE gewitter", level: WARN }
+      - delay: 1s
+      - lambda: aquarium_ui::eingewoehnung_start(50, 28, 6); id(anzeige).show_page(id(seite_eingewoehnung)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE eingewoehnung", level: WARN }
       - delay: 1s
       - lambda: id(anzeige).show_page(id(seite_hilfe)); id(anzeige).update();
       - delay: 1500ms

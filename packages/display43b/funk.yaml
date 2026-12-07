@@ -68,6 +68,18 @@ packet_transport:
       - tl_dimm
       - tl_versatz
       - tl_zaehler
+      - gw_an
+      - gw_dunkel
+      - gw_staerke
+      - gw_pro_h
+      - gw_kanaele
+      - gw_aktion
+      - gw_zaehler
+      - ew_start
+      - ew_tage
+      - ew_dauer
+      - ew_aktion
+      - ew_zaehler
 
 http_request:
   id: web

@@ -24,6 +24,12 @@
 #  - Kanäle koppeln ("brücken"): Jeder Kanal kann einem anderen folgen und
 #    läuft dann genau wie dieser. So können zwei MOSFET-Kanäle einen großen
 #    Streifen gemeinsam schalten, oder ein Reservekanal läuft mit.
+#  - Gewitter (2026-12-07, Start: aus): Gewittert es am Wetterort, wird das
+#    Licht zusätzlich abgedunkelt und am vollen Tag blitzen die gewählten
+#    Kanäle in zufälligen Abständen (include/licht.h, Namespace gewitter).
+#  - Eingewöhnung (2026-12-07): Das Licht startet schwächer (und optional
+#    kürzer) und wird jeden Tag heller, bis nach der Dauer 100 % erreicht
+#    sind. Danach endet das Programm von selbst.
 
 substitutions:
   geraetename: aquarium-licht
@@ -53,6 +59,7 @@ esphome:
   name: ${geraetename}
   friendly_name: ${freundlicher_name}
   includes:
+    - include/datum.h
     - include/licht.h
     - include/funk.h
 
@@ -162,6 +169,32 @@ globals:
     type: float
     restore_value: true
     initial_value: "-1"
+  # Gewitter
+  - id: gw_wetter_g          # true = es gewittert gerade am Wetterort (Simulation an)
+    type: bool
+    initial_value: "false"
+  - id: gw_vorf_bis          # Ende der Vorführung (millis), 0 = keine
+    type: uint32_t
+    initial_value: "0"
+  - id: gw_gesehen           # zuletzt gesehener Gewitter-Zähler vom Display
+    type: float
+    restore_value: true
+    initial_value: "-1"
+  # Eingewöhnung
+  - id: ew_start_g           # Starttag (Tage seit 1970, Ortszeit), 0 = nicht aktiv
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: ew_tag_g             # Programmtag (0 = Starttag), -1 = nicht aktiv
+    type: int
+    initial_value: "-1"
+  - id: ew_faktor_g          # Helligkeit durch die Eingewöhnung (0..1)
+    type: float
+    initial_value: "1"
+  - id: ew_gesehen           # zuletzt gesehener Eingewöhnungs-Zähler vom Display
+    type: float
+    restore_value: true
+    initial_value: "-1"
 
 # ---------------------------------------------------------------- Einstellungen
 
@@ -253,6 +286,88 @@ number:
     max_value: 30
     step: 0.5
     initial_value: 3
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  # Gewitter: zusätzliche Abdunklung, solange es am Wetterort gewittert
+  # (zu den Wolken dazu, weich über den Wetterfaktor).
+  - platform: template
+    id: gewitter_dunkel
+    name: "Gewitter zusätzlich dunkler"
+    icon: mdi:weather-lightning
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 50
+    step: 5
+    initial_value: 20
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  # Helligkeit eines Blitzes, bezogen auf das Maximum des Kanals.
+  - platform: template
+    id: blitz_staerke
+    name: "Blitzstärke"
+    icon: mdi:flash
+    unit_of_measurement: "%"
+    min_value: 10
+    max_value: 100
+    step: 10
+    initial_value: 60
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: blitz_pro_h
+    name: "Blitze höchstens pro Stunde"
+    icon: mdi:flash-outline
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 20
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  # Eingewöhnung
+  - platform: template
+    id: ew_start_pct
+    name: "Eingewöhnung Starthelligkeit"
+    icon: mdi:brightness-4
+    unit_of_measurement: "%"
+    min_value: 10
+    max_value: 90
+    step: 5
+    initial_value: 50
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: ew_tage
+    name: "Eingewöhnung Dauer"
+    icon: mdi:calendar-range
+    unit_of_measurement: d
+    min_value: 7
+    max_value: 90
+    step: 1
+    initial_value: 28
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  # Beleuchtungsdauer am ersten Tag, wird täglich länger. 0 = wie normal.
+  - platform: template
+    id: ew_dauer_h
+    name: "Eingewöhnung Beleuchtung am Anfang"
+    icon: mdi:timer-outline
+    unit_of_measurement: h
+    min_value: 0
+    max_value: 12
+    step: 0.5
+    initial_value: 0
     optimistic: true
     restore_value: true
     mode: box
@@ -355,6 +470,17 @@ switch:
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
     entity_category: config
+  # Gewitter-Simulation (Start: aus). Grelle Blitze können Fische erschrecken.
+  - platform: template
+    id: gewitter_an
+    name: "Gewitter-Simulation"
+    icon: mdi:weather-lightning-rainy
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - logger.log: "Gewitter-Simulation an"
+    on_turn_off:
+      - logger.log: "Gewitter-Simulation aus"
   - platform: template
     id: wetter_an
     name: "Wetter berücksichtigen"
@@ -383,6 +509,21 @@ button:
     entity_category: config
     on_press:
       - script.execute: wetter_holen
+  - platform: template
+    name: "Gewitter vorführen (60 s)"
+    icon: mdi:flash-alert
+    on_press:
+      - script.execute: gewitter_vorfuehren
+  - platform: template
+    name: "Eingewöhnung starten"
+    icon: mdi:sprout
+    on_press:
+      - script.execute: eingewoehnung_starten
+  - platform: template
+    name: "Eingewöhnung beenden"
+    icon: mdi:sprout-outline
+    on_press:
+      - script.execute: eingewoehnung_beenden
 
 # ---------------------------------------------------------------- Wetter
 
@@ -392,6 +533,34 @@ http_request:
   verify_ssl: true
 
 script:
+  # 60 s Blitze zum Ausprobieren, unabhängig vom Wetter und vom Schalter.
+  - id: gewitter_vorfuehren
+    then:
+      - lambda: |-
+          if (id(hand_an).state) { ESP_LOGW("licht", "Testlicht an, keine Gewitter-Vorführung"); return; }
+          const uint32_t jetzt = millis();
+          id(gw_vorf_bis) = jetzt + 60000;
+          if (id(gw_vorf_bis) == 0) id(gw_vorf_bis) = 1;
+          licht::gewitter::naechster_ms = jetzt + 1000;
+          licht::gewitter::pulse_rest = 0;
+          ESP_LOGI("licht", "Gewitter-Vorführung (60 s)");
+  # Eingewöhnung ab heute (Tag 0). Braucht eine gültige Uhrzeit.
+  - id: eingewoehnung_starten
+    then:
+      - lambda: |-
+          auto t = id(ntp_zeit).now();
+          if (!licht::zeit_gueltig(t)) { ESP_LOGW("licht", "Keine gültige Uhrzeit, Eingewöhnung nicht gestartet"); return; }
+          id(ew_start_g) = datum::tag_nummer(t.year, t.month, t.day_of_month);
+          id(ew_tag_g) = 0;
+          ESP_LOGI("licht", "Eingewöhnung gestartet: %.0f Tage, Start %.0f %%, Beleuchtung am Anfang %.1f h",
+                   id(ew_tage).state, id(ew_start_pct).state, id(ew_dauer_h).state);
+  - id: eingewoehnung_beenden
+    then:
+      - lambda: |-
+          if (id(ew_start_g) == 0) return;
+          id(ew_start_g) = 0;
+          id(ew_tag_g) = -1;
+          ESP_LOGI("licht", "Eingewöhnung beendet (von Hand)");
   - id: wetter_holen
     mode: single
     then:
@@ -523,12 +692,31 @@ interval:
           }
           // Wetterfaktor sanft nachführen (etwa 5 Minuten bis zum neuen Wert).
           const bool wetter_ok = heute && id(wetter_ms) != 0 && millis() - id(wetter_ms) < WETTER_GUELTIG_MS;
-          const float ziel = (id(wetter_an).state && wetter_ok)
-                             ? wetterfaktor(id(wolken_g), id(wolken_dimmung).state) : 1.0f;
+          float ziel = (id(wetter_an).state && wetter_ok)
+                       ? wetterfaktor(id(wolken_g), id(wolken_dimmung).state) : 1.0f;
+          // Gewitter am Wetterort: zusätzlich dunkler (nur mit Simulation an)
+          const bool gw = id(gewitter_an).state && id(wetter_an).state && wetter_ok && ist_gewitter(id(code_g));
+          id(gw_wetter_g) = gw;
+          if (gw && !std::isnan(id(gewitter_dunkel).state))
+            ziel *= 1.0f - std::min(std::max(id(gewitter_dunkel).state, 0.0f), 50.0f) / 100.0f;
           id(faktor_g) += (ziel - id(faktor_g)) / 300.0f;
 
           auto t = id(ntp_zeit).now();
-          float kurve, faktor = id(faktor_g);
+          float kurve, faktor = id(faktor_g), ew = 1.0f;
+          // Eingewöhnung: Programmtag aus dem Kalenderdatum. Nach der Dauer Ende.
+          const int ew_tage_i = std::isnan(id(ew_tage).state) ? 28 : (int) id(ew_tage).state;
+          if (id(ew_start_g) > 0 && zeit_gueltig(t)) {
+            const int tag = std::max(0, (int) datum::tag_nummer(t.year, t.month, t.day_of_month) - id(ew_start_g));
+            if (tag >= ew_tage_i) {
+              id(ew_start_g) = 0;
+              id(ew_tag_g) = -1;
+              ESP_LOGI("licht", "Eingewöhnung abgeschlossen, Licht wieder mit voller Helligkeit");
+              meldung::melden("Eingewöhnung abgeschlossen", "Das Licht läuft wieder mit voller Helligkeit und normaler Dauer.",
+                              meldung::NIEDRIG, "seedling");
+            } else {
+              id(ew_tag_g) = tag;
+            }
+          }
           if (id(hand_an).state) {
             kurve = 1.0f;
             faktor = 1.0f;
@@ -546,6 +734,18 @@ interval:
               ende = minute_wrap(id(sonne_unter_g) + vs);
               sonne = true;
             }
+            // Eingewöhnung mit kürzerer Beleuchtung: um die Tagesmitte gekürzt.
+            // Licht-an verschiebt sich damit, die Pumpe folgt (an_min).
+            if (id(ew_tag_g) >= 0 && id(ew_start_g) > 0) {
+              const float normal = fmodf((float) (ende - an) + 1440.0f, 1440.0f);
+              const float d = eingewoehnung::dauer(id(ew_tag_g), ew_tage_i, id(ew_dauer_h).state, normal);
+              if (d < normal) {
+                const float mitte = (float) an + normal / 2.0f;
+                an = minute_wrap((int) lroundf(mitte - d / 2.0f));
+                ende = minute_wrap((int) lroundf(mitte + d / 2.0f));
+              }
+              ew = eingewoehnung::helligkeit(id(ew_tag_g), ew_tage_i, id(ew_start_pct).state);
+            }
             id(sonne_aktiv_g) = sonne;
             id(an_wirksam_g) = an;
             id(aus_wirksam_g) = ende;
@@ -553,6 +753,7 @@ interval:
             kurve = tageskurve(jetzt, an, ende, std::isnan(id(rampe).state) ? 60.0f : id(rampe).state);
           }
           id(kurve_g) = kurve;
+          id(ew_faktor_g) = ew;
 
           // Mond: Phase aus dem Datum, Mondlicht nur nachts (weicher Übergang
           // mit dem Tagesverlauf). Im Modus "nach Mondphase" dimmen Wolken mit.
@@ -576,6 +777,10 @@ interval:
           esphome::select::Select *kopplung[KANAELE] = {
             id(koppel_k1), id(koppel_k2), id(koppel_k3), id(koppel_k4), id(koppel_k5), id(koppel_k6),
             id(koppel_k7), id(koppel_k8), id(koppel_k9), id(koppel_k10), id(koppel_k11)};
+          esphome::switch_::Switch *blitzt[KANAELE] = {
+            id(blitz_k1), id(blitz_k2), id(blitz_k3), id(blitz_k4), id(blitz_k5), id(blitz_k6),
+            id(blitz_k7), id(blitz_k8), id(blitz_k9), id(blitz_k10), id(blitz_k11)};
+          const float bs = std::isnan(id(blitz_staerke).state) ? 0.6f : id(blitz_staerke).state / 100.0f;
           for (int k = 0; k < KANAELE; k++) {
             // Gekoppelter Kanal: Maximum des Kanals nehmen, dem er folgt.
             const int q = quelle(k, [&](int i) -> int {
@@ -584,7 +789,7 @@ interval:
             });
             float m = maximum[q]->state;
             if (std::isnan(m)) m = 0.0f;
-            float anteil = m / 100.0f * kurve * faktor;
+            float anteil = m / 100.0f * kurve * faktor * ew;
             // Mondkanal (und Kanäle, die ihm folgen): nachts Mondlicht.
             if (mk >= 0 && q == mk) {
               if (!id(mond_tagsueber).state && !id(hand_an).state) anteil = 0.0f;
@@ -592,8 +797,36 @@ interval:
             }
             anteil = std::min(std::max(anteil, 0.0f), 1.0f);
             id(stufe)[k] = anteil;
+            // Blitz: Kanal (bzw. der Kanal, dem er folgt) blitzt mit, Stärke
+            // bezogen auf sein Maximum, nie dunkler als jetzt.
+            gewitter::kanal[k] = blitzt[q]->state;
+            gewitter::pegel[k] = std::max(anteil, std::min(bs * m / 100.0f, 1.0f));
             // Gamma-Korrektur: Das Auge sieht Helligkeit nicht linear.
-            aus[k]->set_level(powf(anteil, 2.2f));
+            // Während eines Pulses setzt der schnelle Ablauf den Ausgang.
+            if (!(gewitter::blitz_an && gewitter::kanal[k])) aus[k]->set_level(powf(anteil, 2.2f));
+          }
+
+  # Gewitter: Blitze im 20-ms-Takt. Nur am vollen Tag (nicht nachts, nicht
+  # während Auf- und Untergang), nie beim Testlicht.
+  - interval: 20ms
+    then:
+      - lambda: |-
+          const uint32_t jetzt = millis();
+          bool vorf = id(gw_vorf_bis) != 0;
+          if (vorf && licht::gewitter::erreicht(jetzt, id(gw_vorf_bis))) {
+            id(gw_vorf_bis) = 0;
+            vorf = false;
+            ESP_LOGI("licht", "Gewitter-Vorführung beendet");
+          }
+          const bool erlaubt = !id(hand_an).state && (vorf || (id(gw_wetter_g) && id(kurve_g) >= 0.999f));
+          if (!licht::gewitter::schritt(jetzt, erlaubt, id(blitz_pro_h).state, vorf)) return;
+          esphome::output::FloatOutput *aus[licht::KANAELE] = {
+            id(pwm_k1), id(pwm_k2), id(pwm_k3), id(pwm_k4), id(pwm_k5), id(pwm_k6), id(pwm_k7), id(pwm_k8), id(pwm_k9),
+            id(pwm_k10), id(pwm_k11)};
+          for (int k = 0; k < licht::KANAELE; k++) {
+            if (!licht::gewitter::kanal[k]) continue;
+            const float a = licht::gewitter::blitz_an ? licht::gewitter::pegel[k] : id(stufe)[k];
+            aus[k]->set_level(powf(a, 2.2f));
           }
 
 # ---------------------------------------------------------------- ESP-NOW
@@ -673,6 +906,17 @@ packet_transport:
       - tl_dimm_s
       - tl_sonne_s
       - tl_versatz_s
+      - gw_an_s
+      - gw_dunkel_s
+      - gw_staerke_s
+      - gw_pro_h_s
+      - gw_kanaele_s
+      - gw_jetzt_s
+      - ew_tag_s
+      - ew_tage_s
+      - ew_start_s
+      - ew_dauer_s
+      - ew_prozent_s
     binary_sensors:
       - wetter_aktuell
       - zeit_ok
@@ -699,7 +943,7 @@ sensor:
     accuracy_decimals: 0
     update_interval: 1s
     lambda: |-
-      const float f = id(hand_an).state ? 1.0f : id(faktor_g);
+      const float f = id(hand_an).state ? 1.0f : id(faktor_g) * id(ew_faktor_g);
       return id(kurve_g) * f * 100.0f;
     filters:
       - delta: 0.5
@@ -912,6 +1156,197 @@ sensor:
           if (vsg != id(verschiebung).state) id(verschiebung).make_call().set_value(vsg).perform();
           ESP_LOGI("licht", "Vom Display: Tagesverlauf %s, fest %02d:%02d bis %02d:%02d, Dauer %.0f min, Wolken bis %.0f %%, "
                    "verschoben %+.0f min", vi ? "wie am Wetterort" : "feste Zeiten", a / 60, a % 60, e / 60, e % 60, ra, di, vsg);
+  # ------------------------------------------------ Gewitter und Eingewöhnung
+  # Aktuelle Werte für das Display
+  - platform: template
+    id: gw_an_s
+    internal: true
+    update_interval: 10s
+    lambda: "return id(gewitter_an).state ? 1.0f : 0.0f;"
+  - platform: template
+    id: gw_dunkel_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(gewitter_dunkel).state;
+  - platform: template
+    id: gw_staerke_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(blitz_staerke).state;
+  - platform: template
+    id: gw_pro_h_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(blitz_pro_h).state;
+  # Blitz-Kanäle als Bitmaske (Bit 0 = Kanal 1), passt genau in einen float
+  - platform: template
+    id: gw_kanaele_s
+    internal: true
+    update_interval: 10s
+    lambda: |-
+      esphome::switch_::Switch *b[licht::KANAELE] = {
+        id(blitz_k1), id(blitz_k2), id(blitz_k3), id(blitz_k4), id(blitz_k5), id(blitz_k6),
+        id(blitz_k7), id(blitz_k8), id(blitz_k9), id(blitz_k10), id(blitz_k11)};
+      int m = 0;
+      for (int k = 0; k < licht::KANAELE; k++) if (b[k]->state) m |= 1 << k;
+      return (float) m;
+  # 0 = kein Gewitter, 1 = Gewitter am Wetterort, 2 = Vorführung
+  - platform: template
+    id: gw_jetzt_s
+    internal: true
+    update_interval: 5s
+    lambda: "return id(gw_vorf_bis) != 0 ? 2.0f : (id(gw_wetter_g) ? 1.0f : 0.0f);"
+  # Programmtag (0 = Starttag), -1 = nicht aktiv
+  - platform: template
+    id: ew_tag_s
+    internal: true
+    update_interval: 10s
+    lambda: "return id(ew_start_g) > 0 ? (float) id(ew_tag_g) : -1.0f;"
+  - platform: template
+    id: ew_tage_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(ew_tage).state;
+  - platform: template
+    id: ew_start_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(ew_start_pct).state;
+  - platform: template
+    id: ew_dauer_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(ew_dauer_h).state;
+  - platform: template
+    id: ew_prozent_s
+    internal: true
+    update_interval: 10s
+    lambda: return id(ew_faktor_g) * 100.0f;
+  # Für Home Assistant
+  - platform: template
+    name: "Eingewöhnung Tag"
+    icon: mdi:sprout
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: "return id(ew_start_g) > 0 && id(ew_tag_g) >= 0 ? (float) (id(ew_tag_g) + 1) : NAN;"
+  - platform: template
+    name: "Eingewöhnung Helligkeit heute"
+    icon: mdi:brightness-6
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: "return id(ew_start_g) > 0 ? id(ew_faktor_g) * 100.0f : NAN;"
+
+  # Vom Display: Gewitter. Übernommen erst, wenn der Zähler steigt.
+  # gw_aktion: 0 = nur Werte, 1 = Werte und 60 s vorführen.
+  - platform: packet_transport
+    id: d_gw_an
+    provider: aquarium-display
+    remote_id: gw_an
+    internal: true
+  - platform: packet_transport
+    id: d_gw_dunkel
+    provider: aquarium-display
+    remote_id: gw_dunkel
+    internal: true
+  - platform: packet_transport
+    id: d_gw_staerke
+    provider: aquarium-display
+    remote_id: gw_staerke
+    internal: true
+  - platform: packet_transport
+    id: d_gw_pro_h
+    provider: aquarium-display
+    remote_id: gw_pro_h
+    internal: true
+  - platform: packet_transport
+    id: d_gw_kanaele
+    provider: aquarium-display
+    remote_id: gw_kanaele
+    internal: true
+  - platform: packet_transport
+    id: d_gw_aktion
+    provider: aquarium-display
+    remote_id: gw_aktion
+    internal: true
+  - platform: packet_transport
+    id: d_gw_zaehler
+    provider: aquarium-display
+    remote_id: gw_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(gw_gesehen) < 0.0f || x < id(gw_gesehen)) { id(gw_gesehen) = x; return; }
+          if (x <= id(gw_gesehen)) return;
+          id(gw_gesehen) = x;
+          const float an = id(d_gw_an).state, du = id(d_gw_dunkel).state, st = id(d_gw_staerke).state,
+                      ph = id(d_gw_pro_h).state, ka = id(d_gw_kanaele).state, ak = id(d_gw_aktion).state;
+          if (std::isnan(an) || std::isnan(du) || std::isnan(st) || std::isnan(ph) || std::isnan(ka) || std::isnan(ak)) {
+            ESP_LOGW("licht", "Gewitter-Einstellung vom Display unvollständig, nicht übernommen");
+            return;
+          }
+          if (an > 0.5f) id(gewitter_an).turn_on(); else id(gewitter_an).turn_off();
+          id(gewitter_dunkel).make_call().set_value(std::min(std::max(roundf(du / 5.0f) * 5.0f, 0.0f), 50.0f)).perform();
+          id(blitz_staerke).make_call().set_value(std::min(std::max(roundf(st / 10.0f) * 10.0f, 10.0f), 100.0f)).perform();
+          id(blitz_pro_h).make_call().set_value(std::min(std::max(roundf(ph), 1.0f), 60.0f)).perform();
+          esphome::switch_::Switch *b[licht::KANAELE] = {
+            id(blitz_k1), id(blitz_k2), id(blitz_k3), id(blitz_k4), id(blitz_k5), id(blitz_k6),
+            id(blitz_k7), id(blitz_k8), id(blitz_k9), id(blitz_k10), id(blitz_k11)};
+          const int m = std::max(0, std::min(2047, (int) lroundf(ka)));
+          for (int k = 0; k < licht::KANAELE; k++) {
+            if (m & (1 << k)) b[k]->turn_on(); else b[k]->turn_off();
+          }
+          ESP_LOGI("licht", "Vom Display: Gewitter %s, dunkler %.0f %%, Blitze %.0f %%, höchstens %.0f/h, Kanäle 0x%03X%s",
+                   an > 0.5f ? "an" : "aus", du, st, ph, m, ak > 0.5f ? ", vorführen" : "");
+          if (ak > 0.5f) id(gewitter_vorfuehren).execute();
+
+  # Vom Display: Eingewöhnung. ew_aktion: 0 = nur Werte, 1 = starten, 2 = beenden.
+  - platform: packet_transport
+    id: d_ew_start
+    provider: aquarium-display
+    remote_id: ew_start
+    internal: true
+  - platform: packet_transport
+    id: d_ew_tage
+    provider: aquarium-display
+    remote_id: ew_tage
+    internal: true
+  - platform: packet_transport
+    id: d_ew_dauer
+    provider: aquarium-display
+    remote_id: ew_dauer
+    internal: true
+  - platform: packet_transport
+    id: d_ew_aktion
+    provider: aquarium-display
+    remote_id: ew_aktion
+    internal: true
+  - platform: packet_transport
+    id: d_ew_zaehler
+    provider: aquarium-display
+    remote_id: ew_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(ew_gesehen) < 0.0f || x < id(ew_gesehen)) { id(ew_gesehen) = x; return; }
+          if (x <= id(ew_gesehen)) return;
+          id(ew_gesehen) = x;
+          const float st = id(d_ew_start).state, ta = id(d_ew_tage).state, da = id(d_ew_dauer).state, ak = id(d_ew_aktion).state;
+          if (std::isnan(st) || std::isnan(ta) || std::isnan(da) || std::isnan(ak)) {
+            ESP_LOGW("licht", "Eingewöhnung vom Display unvollständig, nicht übernommen");
+            return;
+          }
+          id(ew_start_pct).make_call().set_value(std::min(std::max(roundf(st / 5.0f) * 5.0f, 10.0f), 90.0f)).perform();
+          id(ew_tage).make_call().set_value(std::min(std::max(roundf(ta), 7.0f), 90.0f)).perform();
+          id(ew_dauer_h).make_call().set_value(std::min(std::max(roundf(da * 2.0f) / 2.0f, 0.0f), 12.0f)).perform();
+          const int a = (int) lroundf(ak);
+          ESP_LOGI("licht", "Vom Display: Eingewöhnung Start %.0f %%, %.0f Tage, am Anfang %.1f h%s",
+                   st, ta, da, a == 1 ? ", starten" : (a == 2 ? ", beenden" : ""));
+          if (a == 1) id(eingewoehnung_starten).execute();
+          else if (a == 2) id(eingewoehnung_beenden).execute();
+
   # Wirksame Zeiten des Tagesverlaufs, für die Kurve auf dem Display.
   - platform: template
     id: an_min
@@ -1049,6 +1484,10 @@ binary_sensor:
     id: ort_ok
     internal: true
     lambda: return id(ort_gesetzt_g);
+  - platform: template
+    name: "Gewitter am Wetterort"
+    icon: mdi:weather-lightning
+    lambda: return id(gw_wetter_g);
   - platform: packet_transport
     type: status
     name: "Display verbunden"
@@ -1092,6 +1531,8 @@ text_sensor:
     lambda: |-
       if (id(hand_an).state) return {"Testlicht"};
       if (!licht::zeit_gueltig(id(ntp_zeit).now())) return {"Keine gültige Uhrzeit"};
+      if (id(gw_vorf_bis) != 0) return {"Gewitter-Vorführung"};
+      if (id(gw_wetter_g) && id(kurve_g) >= 0.999f) return {"Gewitter"};
       const float k = id(kurve_g);
       if (k <= 0.0f) return {"Nacht"};
       if (k >= 1.0f) return {"Tag"};

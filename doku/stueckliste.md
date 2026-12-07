@@ -75,7 +75,7 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
 | ☐ | 1 | Netzteil | 12 V, mind. 2 A (3 A mit Reserve) | Motoren | vorhanden (2026-12-05) |
-| ☐ | 1 | DC-Einbaubuchse | passend zum Netzteilstecker (meist 5,5/2,1 mm) | Anschluss | bestellt (2026-12-05) |
+| ☐ | 1 | DC-Einbaubuchse | passend zum Netzteilstecker (meist 5,5/2,1 mm), Einbau Ø 12 | Anschluss, im Boden links (25 von links, 45 von vorn), Stecker von unten (Entwurf 2026-12-07) | bestellt (2026-12-05) |
 | ☐ | 1 | Sicherung mit Halter | Feinsicherung 3 A träge, 5×20 mm | Schutz der 12-V-Leitung | bestellt (2026-12-05) |
 | ☐ | 1 | Step-down-Wandler | **THT-Platine:** Modul 12 V → 5 V, mind. 1 A (MP1584 oder LM2596), auf 5,3 V stellen, Poti mit Lack sichern, Anschluss über 4 Drähte (U6: IN+, IN−, OUT+, OUT−). **SMD-Platine:** diskret mit TPS54202 (kein Modul nötig) | Versorgung ESP32 und LEDs | bestellt (2026-12-05) |
 | ☐ | 1 | Schottky-Diode | SB560 (5 A, 60 V), SMD: SS54 | D1, Verpolschutz in der 12-V-Zuleitung | bestellt (2026-12-05) |

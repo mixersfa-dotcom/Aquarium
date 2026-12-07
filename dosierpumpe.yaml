@@ -27,6 +27,7 @@ esphome:
   name: ${geraetename}
   friendly_name: ${freundlicher_name}
   includes:
+    - include/datum.h
     - include/dosierung.h
     - include/funk.h
   on_boot:
@@ -259,6 +260,10 @@ packet_transport:
       - mpl_s_k2
       - mpl_s_k3
       - mpl_s_k4
+      - anbruch_s_k1
+      - anbruch_s_k2
+      - anbruch_s_k3
+      - anbruch_s_k4
     binary_sensors:
       - notaus_status
       - aktiv_bs_k1
@@ -834,8 +839,11 @@ sensor:
             if (std::isnan(m) || m < 10.0f || m > 5000.0f) { ESP_LOGW("dosierung", "Füllmenge vom Display ungültig"); return; }
             float *rest[4] = {&id(rest_g_k1), &id(rest_g_k2), &id(rest_g_k3), &id(rest_g_k4)};
             float *flasche[4] = {&id(flasche_g_k1), &id(flasche_g_k2), &id(flasche_g_k3), &id(flasche_g_k4)};
+            int *anbruch[4] = {&id(anbruch_g_k1), &id(anbruch_g_k2), &id(anbruch_g_k3), &id(anbruch_g_k4)};
             *flasche[k] = m;
             *rest[k] = m;
+            auto t = id(ntp_zeit).now();
+            *anbruch[k] = dosierung::zeit_gueltig(t) ? datum::tag_nummer(t.year, t.month, t.day_of_month) : 0;
             ESP_LOGW("dosierung", "Kanal %d: neue Flasche, Restmenge %.0f ml", k + 1, m);
             id(quittung_bis) = millis() + 1500;
             return;

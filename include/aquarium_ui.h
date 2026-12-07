@@ -16,6 +16,7 @@
 #pragma once
 
 #include "esphome.h"
+#include "datum.h"
 #include <string>
 #include <vector>
 
@@ -515,18 +516,26 @@ inline std::string zahl_text(float v, int nachkomma);   // weiter unten definier
 inline float f_menge = 1000.0f;    // Füllmenge der neuen Flasche (ml)
 inline void flasche_aendern(float d) { f_menge = std::max(10.0f, std::min(5000.0f, f_menge + d)); }
 // "Restmenge 640 ml, reicht noch 21 Tage"; warn = weniger als 10 Tage
+// Kurz, weil rechts daneben das Anbruchdatum steht: "Rest 640 ml, 21 Tage"
 inline std::string rest_text(float rest, float tagesmenge, bool &warn) {
   warn = false;
   char t[80];
-  if (std::isnan(rest) || rest < 0) return "Restmenge unbekannt (noch keine Flasche eingetragen)";
+  if (std::isnan(rest) || rest < 0) return "Restmenge unbekannt";
   if (std::isnan(tagesmenge) || tagesmenge <= 0.0f) {
-    snprintf(t, sizeof(t), "Restmenge %.0f ml", rest);
+    snprintf(t, sizeof(t), "Rest %.0f ml", rest);
     return t;
   }
   const int tage = (int) floorf(rest / tagesmenge);
   warn = tage < 10;
-  snprintf(t, sizeof(t), "Restmenge %.0f ml, reicht noch %d %s", rest, tage, tage == 1 ? "Tag" : "Tage");
+  snprintf(t, sizeof(t), "Rest %.0f ml, %d %s", rest, tage, tage == 1 ? "Tag" : "Tage");
   return t;
+}
+// Anbruchdatum (Tage seit 1970 von der Pumpe, 0 = unbekannt): "seit 07.12.2026"
+inline void anbruch_kurz(char *t, size_t n, bool verbunden, float tag) {
+  if (!verbunden || std::isnan(tag) || tag <= 0.0f) { snprintf(t, n, "Anbruch unbekannt"); return; }
+  char d[16];
+  datum::text((int32_t) lroundf(tag), d, sizeof(d));
+  snprintf(t, n, "Anbruch %s", d);
 }
 inline const char *ansaug_status(bool verbunden, bool laeuft) {
   if (!verbunden) return "Pumpe nicht verbunden";
@@ -555,12 +564,15 @@ static const int FL_ANSAUG_Y = 200;
 static const int FL_UNTEN_Y = 258;
 
 inline void flasche_seite(Display &it, BaseFont *schrift, int kanal, const std::string &loesung, bool verbunden,
-                          float rest, float tagesmenge, bool laeuft) {
+                          float rest, float tagesmenge, bool laeuft, float anbruch = NAN) {
   it.fill(Color::BLACK);
   kanal_kopf(it, schrift, kanal, loesung, " - Flasche");
   bool warn = false;
   const std::string r = rest_text(rest, tagesmenge, warn);
   it.print(RAND, FL_REST_Y, schrift, warn ? FARBE_WARNUNG : Color::WHITE, TextAlign::TOP_LEFT, r.c_str());
+  char ab[32];
+  anbruch_kurz(ab, sizeof(ab), verbunden, anbruch);
+  it.print(BREITE - RAND, FL_REST_Y, schrift, FARBE_GRAU, TextAlign::TOP_RIGHT, ab);
   static const char *const TX[4] = {"-100", "-10", "+10", "+100"};
   for (int i = 0; i < 4; i++) {
     it.filled_rectangle(kal_wert_x(i), FL_MENGE_Y, KAL_WERT_B, KAL_ZEILE_H, FARBE_TASTE);
@@ -1251,11 +1263,12 @@ inline int licht_blatt = 0;       // 0 = Kanal 1–6, 1 = Kanal 7–11
 inline int licht_erster() { return licht_blatt * LICHT_PRO_BLATT; }
 inline int licht_letzter() { return std::min(LICHT_KANAELE, licht_erster() + LICHT_PRO_BLATT); }
 
-// Reiter oben auf der Lichtseite: zwei Blätter mit Kanälen, "Tageslicht" und "Mond".
-static const int LICHT_REITER_N = 4;
+// Reiter oben auf der Lichtseite: zwei Blätter mit Kanälen, "Sonne" (Tageslicht),
+// "Mond" und "Mehr" (Gewitter, Eingewöhnung).
+static const int LICHT_REITER_N = 5;
 static const int LICHT_REITER_B = (BREITE - (LICHT_REITER_N + 1) * 8) / LICHT_REITER_N;
 inline void licht_reiter(Display &it, BaseFont *schrift) {
-  static const char *const TEXT[LICHT_REITER_N] = {"K1 - 6", "K7 - 11", "Tageslicht", "Mond"};
+  static const char *const TEXT[LICHT_REITER_N] = {"K1 - 6", "K7 - 11", "Sonne", "Mond", "Mehr"};
   const int b = LICHT_REITER_B;
   for (int i = 0; i < LICHT_REITER_N; i++) {
     const int x = 8 + i * (b + 8);
@@ -1264,7 +1277,8 @@ inline void licht_reiter(Display &it, BaseFont *schrift) {
   }
 }
 
-// Reiter getroffen? -1 = nein, 0/1 = Blatt gewechselt, 2 = Tageslicht öffnen, 3 = Mondlicht öffnen.
+// Reiter getroffen? -1 = nein, 0/1 = Blatt gewechselt, 2 = Tageslicht öffnen, 3 = Mondlicht öffnen,
+// 4 = Mehr (Gewitter, Eingewöhnung).
 inline int licht_reiter_treffer(int x, int y) {
   if (y < LICHT_REITER_Y || y >= LICHT_REITER_Y + LICHT_REITER_H) return -1;
   const int i = std::min(LICHT_REITER_N - 1, std::max(0, (x - 4) / (LICHT_REITER_B + 8)));
@@ -1599,6 +1613,177 @@ inline void tageslicht_zeichnen(Display &it, BaseFont *schrift, const char *kopf
   it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Abbrechen");
   it.filled_rectangle(b3, EU_Y, EU_B, EU_H, FARBE_TASTE_OK);
   it.print(b3 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Übernehmen");
+}
+
+// ------------------------------------------------------------ Licht: Mehr
+// Auswahl Gewitter oder Eingewöhnung, darunter [Zurück].
+static const int MEHR_Y0 = 56;
+static const int MEHR_H = 86;
+inline void licht_mehr_zeichnen(Display &it, BaseFont *schrift, const char *gw, const char *ew) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, "Licht: Gewitter und Eingewöhnung");
+  const char *titel[2] = {"Gewitter", "Eingewöhnung"};
+  const char *text[2] = {gw, ew};
+  for (int i = 0; i < 2; i++) {
+    const int y = MEHR_Y0 + i * (MEHR_H + 8);
+    it.filled_rectangle(RAND, y, BREITE - 2 * RAND, MEHR_H, FARBE_TASTE);
+    it.print(RAND + 12, y + 24, schrift, Color::WHITE, TextAlign::CENTER_LEFT, titel[i]);
+    it.print(RAND + 12, y + 58, schrift, FARBE_GRAU, TextAlign::CENTER_LEFT, text[i]);
+  }
+  const int b1 = 8;
+  it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE);
+  it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
+}
+// 1 = Gewitter, 2 = Eingewöhnung, 3 = Zurück, 0 = nichts
+inline int licht_mehr_treffer(int x, int y) {
+  if (y >= EU_Y) return (x < 8 + EU_B) ? 3 : 0;
+  for (int i = 0; i < 2; i++) {
+    const int y0 = MEHR_Y0 + i * (MEHR_H + 8);
+    if (y >= y0 && y < y0 + MEHR_H) return i + 1;
+  }
+  return 0;
+}
+
+// ------------------------------------------------------------ Gewitter
+//
+// Gewittert es am Wetterort, wird das Licht dunkler und am vollen Tag blitzen
+// die gewählten Kanäle. Vier Zeilen mit Plus/Minus, darunter die Blitz-Kanäle
+// (11 Felder, gewählt = gefüllt), unten [Abbrechen] [Vorführen] [Übernehmen].
+inline bool gw_an_w = false;
+inline int gw_dunkel_5 = 4;       // zusätzlich dunkler in 5 % (0..10)
+inline int gw_staerke_10 = 6;     // Blitzstärke in 10 % (1..10)
+inline int gw_pro_h_w = 20;       // höchstens Blitze pro Stunde (1..60)
+inline int gw_kanaele_w = 2047;   // Bitmaske, Bit 0 = Kanal 1
+
+static const int GW_Y0 = 44;
+static const int GW_H = 36;       // 4 Zeilen bis y = 188
+static const int GW_ZEILEN = 4;
+static const int GW_KANAL_Y = 200;
+static const int GW_KANAL_H = 40;
+static const int GW_KANAL_B = (BREITE - 2 * RAND - 10 * 4) / 11;
+
+inline void gewitter_start(float an, float dunkel, float staerke, float pro_h, float kanaele) {
+  gw_an_w = !std::isnan(an) && an > 0.5f;
+  gw_dunkel_5 = std::isnan(dunkel) ? 4 : std::max(0, std::min(10, (int) lroundf(dunkel / 5.0f)));
+  gw_staerke_10 = std::isnan(staerke) ? 6 : std::max(1, std::min(10, (int) lroundf(staerke / 10.0f)));
+  gw_pro_h_w = std::isnan(pro_h) ? 20 : std::max(1, std::min(60, (int) lroundf(pro_h)));
+  gw_kanaele_w = std::isnan(kanaele) ? 2047 : std::max(0, std::min(2047, (int) lroundf(kanaele)));
+}
+inline int gw_zeile(int y) {
+  if (y < GW_Y0 || y >= GW_Y0 + GW_ZEILEN * GW_H) return -1;
+  return (y - GW_Y0) / GW_H;
+}
+inline void gewitter_schritt(int zeile, int r) {
+  if (zeile == 0) gw_an_w = !gw_an_w;
+  else if (zeile == 1) gw_dunkel_5 = std::max(0, std::min(10, gw_dunkel_5 + r));
+  else if (zeile == 2) gw_staerke_10 = std::max(1, std::min(10, gw_staerke_10 + r));
+  else if (zeile == 3) gw_pro_h_w = std::max(1, std::min(60, gw_pro_h_w + r));
+}
+// Blitz-Kanal antippen: an/aus. true = getroffen.
+inline bool gw_kanal_treffer(int x, int y) {
+  if (y < GW_KANAL_Y - 4 || y >= GW_KANAL_Y + GW_KANAL_H + 4) return false;
+  const int k = (x - RAND) / (GW_KANAL_B + 4);
+  if (k < 0 || k >= 11) return false;
+  gw_kanaele_w ^= 1 << k;
+  return true;
+}
+// Kopfzeile "Gewitter: ..." (kurz für 480 Pixel Breite)
+inline void gewitter_kopf(char *t, size_t n, bool verbunden, float jetzt, float code) {
+  if (!verbunden) { snprintf(t, n, "Gewitter (nicht verbunden)"); return; }
+  if (jetzt > 1.5f) snprintf(t, n, "Gewitter: Vorführung läuft");
+  else if (jetzt > 0.5f) snprintf(t, n, "Gewitter: jetzt am Wetterort");
+  else if (!std::isnan(code) && code >= 95.0f) snprintf(t, n, "Gewitter am Wetterort (aus)");
+  else snprintf(t, n, "Gewitter: keines am Wetterort");
+}
+inline void gewitter_zeichnen(Display &it, BaseFont *schrift, const char *kopf) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, kopf);
+  char t[16];
+  plusminus_bei(it, schrift, GW_Y0, GW_H, "Simulation", gw_an_w ? "an" : "aus");
+  snprintf(t, sizeof(t), "%d %%", gw_dunkel_5 * 5);
+  plusminus_bei(it, schrift, GW_Y0 + GW_H, GW_H, "Dunkler", t, !gw_an_w);
+  snprintf(t, sizeof(t), "%d %%", gw_staerke_10 * 10);
+  plusminus_bei(it, schrift, GW_Y0 + 2 * GW_H, GW_H, "Blitzstärke", t);
+  snprintf(t, sizeof(t), "%d", gw_pro_h_w);
+  plusminus_bei(it, schrift, GW_Y0 + 3 * GW_H, GW_H, "Blitze/Std. max", t, !gw_an_w);
+  for (int k = 0; k < 11; k++) {
+    const int x = RAND + k * (GW_KANAL_B + 4);
+    const bool an = gw_kanaele_w & (1 << k);
+    if (an) it.filled_rectangle(x, GW_KANAL_Y, GW_KANAL_B, GW_KANAL_H, FARBE_TASTE_OK);
+    else it.rectangle(x, GW_KANAL_Y, GW_KANAL_B, GW_KANAL_H, FARBE_GRAU);
+    snprintf(t, sizeof(t), "%d", k + 1);
+    it.print(x + GW_KANAL_B / 2, GW_KANAL_Y + GW_KANAL_H / 2, schrift, an ? Color::WHITE : FARBE_GRAU, TextAlign::CENTER, t);
+  }
+  static const char *const UNTEN[3] = {"Abbrechen", "Vorführen", "Übernehmen"};
+  static const Color FARBEN[3] = {FARBE_TASTE, FARBE_TASTE, FARBE_TASTE_OK};
+  for (int i = 0; i < 3; i++) {
+    const int bx = 8 + i * (EU_B + 8);
+    it.filled_rectangle(bx, EU_Y, EU_B, EU_H, FARBEN[i]);
+    it.print(bx + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, UNTEN[i]);
+  }
+}
+
+// ------------------------------------------------------------ Eingewöhnung
+//
+// Licht startet schwächer (optional kürzer) und wird jeden Tag heller. Drei
+// Zeilen mit Plus/Minus, darunter eine Erklärung, unten [Abbrechen]
+// [Beenden] (nur wenn es läuft) [Starten] bzw. [Übernehmen].
+inline int ew_start_5 = 10;       // Starthelligkeit in 5 % (2..18)
+inline int ew_tage_w = 28;        // Dauer in Tagen (7..90)
+inline int ew_dauer_halb = 0;     // Beleuchtung anfangs in halben Stunden (0 = normal, ..24)
+
+static const int EW_Y0 = 44;
+static const int EW_H = 38;
+static const int EW_ZEILEN = 3;
+
+inline void eingewoehnung_start(float start, float tage, float dauer) {
+  ew_start_5 = std::isnan(start) ? 10 : std::max(2, std::min(18, (int) lroundf(start / 5.0f)));
+  ew_tage_w = std::isnan(tage) ? 28 : std::max(7, std::min(90, (int) lroundf(tage)));
+  ew_dauer_halb = std::isnan(dauer) ? 0 : std::max(0, std::min(24, (int) lroundf(dauer * 2.0f)));
+}
+inline int ew_zeile(int y) {
+  if (y < EW_Y0 || y >= EW_Y0 + EW_ZEILEN * EW_H) return -1;
+  return (y - EW_Y0) / EW_H;
+}
+inline void eingewoehnung_schritt(int zeile, int r) {
+  if (zeile == 0) ew_start_5 = std::max(2, std::min(18, ew_start_5 + r));
+  else if (zeile == 1) ew_tage_w = std::max(7, std::min(90, ew_tage_w + r));
+  else if (zeile == 2) ew_dauer_halb = std::max(0, std::min(24, ew_dauer_halb + r));
+}
+// Kopfzeile. Liefert true, wenn das Programm läuft.
+inline bool eingewoehnung_kopf(char *t, size_t n, bool verbunden, float tag, float tage, float prozent) {
+  if (!verbunden) { snprintf(t, n, "Eingewöhnung (nicht verbunden)"); return false; }
+  if (std::isnan(tag) || tag < 0.0f) { snprintf(t, n, "Eingewöhnung: nicht aktiv"); return false; }
+  snprintf(t, n, "Eingewöhnung: Tag %d/%d, %.0f %%", (int) tag + 1, std::isnan(tage) ? 0 : (int) tage,
+           std::isnan(prozent) ? 100.0f : prozent);
+  return true;
+}
+inline void eingewoehnung_zeichnen(Display &it, BaseFont *schrift, const char *kopf, bool laeuft) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, kopf);
+  char t[16];
+  snprintf(t, sizeof(t), "%d %%", ew_start_5 * 5);
+  plusminus_bei(it, schrift, EW_Y0, EW_H, "Starthelligkeit", t);
+  snprintf(t, sizeof(t), "%d Tage", ew_tage_w);
+  plusminus_bei(it, schrift, EW_Y0 + EW_H, EW_H, "Dauer", t);
+  if (ew_dauer_halb == 0) snprintf(t, sizeof(t), "normal");
+  else snprintf(t, sizeof(t), "%d,%d h", ew_dauer_halb / 2, (ew_dauer_halb % 2) * 5);
+  plusminus_bei(it, schrift, EW_Y0 + 2 * EW_H, EW_H, "Licht anfangs", t);
+  it.print(RAND, 168, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Wird jeden Tag heller, nach der Dauer");
+  it.print(RAND, 190, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "100 %, dann endet es von selbst.");
+  it.print(RAND, 212, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Anfangs kürzer: wird täglich länger.");
+  const int b1 = 8, b2 = 8 + EU_B + 8, b3 = 8 + 2 * (EU_B + 8);
+  it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE);
+  it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Abbrechen");
+  if (laeuft) {
+    it.filled_rectangle(b2, EU_Y, EU_B, EU_H, FARBE_TASTE);
+    it.print(b2 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Beenden");
+  }
+  it.filled_rectangle(b3, EU_Y, EU_B, EU_H, FARBE_TASTE_OK);
+  it.print(b3 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, laeuft ? "Übernehmen" : "Starten");
 }
 
 // ------------------------------------------------------------ Hilfe

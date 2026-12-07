@@ -243,4 +243,105 @@ inline const char *wetter_text(int code) {
   return "unbekannt";
 }
 
+// WMO-Code 95..99 = Gewitter
+inline bool ist_gewitter(int code) { return code >= 95 && code <= 99; }
+
+// ------------------------------------------------------------ Gewitter
+//
+// Läuft nur, wenn es am Wetterort gewittert (Wettercode der Viertelstunde,
+// Zeitverschiebung eingerechnet), und nur am vollen Tag (nicht nachts, nicht
+// während Auf- und Untergang). Die Abdunklung läuft über den Wetterfaktor
+// (weich), die Blitze über einen eigenen schnellen Ablauf: Ein Blitz besteht
+// aus 1 bis 3 kurzen Pulsen (50..150 ms), danach geht das Licht sofort auf den
+// alten Wert zurück. Die normale Lichtberechnung bleibt unverändert.
+namespace gewitter {
+
+inline bool blitz_an = false;          // gerade leuchtet ein Puls
+inline bool kanal[KANAELE] = {};       // dieser Ausgang blitzt mit (Kopplung aufgelöst)
+inline float pegel[KANAELE] = {};      // Helligkeit während des Pulses (0..1)
+inline uint32_t naechster_ms = 0;      // nächster Puls (millis), 0 = neu planen
+inline uint32_t puls_ende_ms = 0;
+inline int pulse_rest = 0;             // restliche Pulse des laufenden Blitzes
+inline int blitze_stunde = 0;          // Blitze in der laufenden Stunde
+inline uint32_t stunde_ms = 0;
+
+inline uint32_t zufall(uint32_t a, uint32_t b) { return b <= a ? a : a + esp_random() % (b - a + 1); }
+inline bool erreicht(uint32_t jetzt, uint32_t ziel) { return (int32_t) (jetzt - ziel) >= 0; }
+
+// Nächsten Blitz planen: mittlerer Abstand aus "Blitze pro Stunde", gestreut
+// auf 40..160 %. Bei der Vorführung alle 3..13 s.
+inline void planen(uint32_t jetzt, float pro_h, bool vorfuehrung) {
+  uint32_t abstand;
+  if (vorfuehrung) {
+    abstand = zufall(3000, 13000);
+  } else {
+    const float p = (std::isnan(pro_h) || pro_h < 1.0f) ? 1.0f : pro_h;
+    const uint32_t mittel = (uint32_t) (3600000.0f / p);
+    abstand = std::max<uint32_t>(10000, zufall(mittel * 4 / 10, mittel * 16 / 10));
+  }
+  naechster_ms = jetzt + abstand;
+  if (naechster_ms == 0) naechster_ms = 1;
+}
+
+// Ein Schritt (etwa alle 20 ms). Liefert true, wenn ein Puls beginnt oder
+// endet (dann die Ausgänge der Blitz-Kanäle neu setzen).
+inline bool schritt(uint32_t jetzt, bool erlaubt, float pro_h, bool vorfuehrung) {
+  if (jetzt - stunde_ms >= 3600000UL) { stunde_ms = jetzt; blitze_stunde = 0; }
+  if (!erlaubt) {
+    naechster_ms = 0;
+    pulse_rest = 0;
+    if (blitz_an) { blitz_an = false; return true; }
+    return false;
+  }
+  if (blitz_an) {
+    if (!erreicht(jetzt, puls_ende_ms)) return false;
+    blitz_an = false;
+    if (--pulse_rest > 0) {
+      naechster_ms = jetzt + zufall(60, 200);  // Pause zwischen den Pulsen
+    } else {
+      blitze_stunde++;
+      planen(jetzt, pro_h, vorfuehrung);
+    }
+    return true;
+  }
+  if (naechster_ms == 0) { planen(jetzt, pro_h, vorfuehrung); return false; }
+  if (!erreicht(jetzt, naechster_ms)) return false;
+  if (pulse_rest <= 0) {
+    // Neuer Blitz. Obergrenze pro Stunde (nicht bei der Vorführung).
+    const int grenze = (std::isnan(pro_h) || pro_h < 1.0f) ? 1 : (int) pro_h;
+    if (!vorfuehrung && blitze_stunde >= grenze) { planen(jetzt, pro_h, false); return false; }
+    pulse_rest = (int) zufall(1, 3);
+  }
+  blitz_an = true;
+  puls_ende_ms = jetzt + zufall(50, 150);
+  return true;
+}
+
+}  // namespace gewitter
+
+// ------------------------------------------------------------ Eingewöhnung
+//
+// Das Licht startet mit einer niedrigeren Helligkeit und wird jeden Tag
+// gleichmäßig heller, bis nach "Dauer" Tagen 100 % erreicht sind. Optional ist
+// die Beleuchtungsdauer am Anfang kürzer und wird täglich länger. Gezählt wird
+// in Kalendertagen (Starttag = Tag 0).
+namespace eingewoehnung {
+
+// Anteil der Helligkeit (0..1) am Programmtag. Außerhalb des Programms 1.
+inline float helligkeit(int tag, int tage, float start_pct) {
+  if (tag < 0 || tage <= 0 || tag >= tage || std::isnan(start_pct)) return 1.0f;
+  const float s = std::min(std::max(start_pct, 0.0f), 100.0f);
+  return (s + (100.0f - s) * (float) tag / (float) tage) / 100.0f;
+}
+
+// Beleuchtungsdauer (Minuten) am Programmtag. start_h <= 0: unverändert.
+inline float dauer(int tag, int tage, float start_h, float normal_min) {
+  if (tag < 0 || tage <= 0 || tag >= tage || std::isnan(start_h) || start_h <= 0.0f) return normal_min;
+  const float s = start_h * 60.0f;
+  if (s >= normal_min) return normal_min;
+  return s + (normal_min - s) * (float) tag / (float) tage;
+}
+
+}  // namespace eingewoehnung
+
 }  // namespace licht

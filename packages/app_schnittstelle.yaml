@@ -285,6 +285,101 @@ number:
     mode: box
     disabled_by_default: true
     entity_category: config
+  # Gewitter (an 0/1, Kanäle als Bitmaske, Bit 0 = Kanal 1)
+  - platform: template
+    id: app_gw_an
+    name: "App Gewitter an"
+    min_value: 0
+    max_value: 1
+    step: 1
+    initial_value: 0
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_gw_dunkel
+    name: "App Gewitter dunkler"
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 50
+    step: 5
+    initial_value: 20
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_gw_staerke
+    name: "App Blitzstaerke"
+    unit_of_measurement: "%"
+    min_value: 10
+    max_value: 100
+    step: 10
+    initial_value: 60
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_gw_pro_h
+    name: "App Blitze pro Stunde"
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 20
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_gw_kanaele
+    name: "App Blitz-Kanaele"
+    min_value: 0
+    max_value: 2047
+    step: 1
+    initial_value: 2047
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  # Eingewöhnung (Beleuchtung anfangs in h, 0 = normal)
+  - platform: template
+    id: app_ew_start
+    name: "App Eingewoehnung Start"
+    unit_of_measurement: "%"
+    min_value: 10
+    max_value: 90
+    step: 5
+    initial_value: 50
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_ew_tage
+    name: "App Eingewoehnung Dauer"
+    unit_of_measurement: "d"
+    min_value: 7
+    max_value: 90
+    step: 1
+    initial_value: 28
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_ew_dauer
+    name: "App Eingewoehnung Beleuchtung anfangs"
+    unit_of_measurement: "h"
+    min_value: 0
+    max_value: 12
+    step: 0.5
+    initial_value: 0
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
 
 button:
   # Süßwasser: Wassermenge, Empfehlung pro Bezugsmenge, Gaben, Zeitfenster.
@@ -424,6 +519,65 @@ button:
           rampe: !lambda return (int) lroundf(id(app_tl_rampe).state);
           dimm: !lambda return (int) lroundf(id(app_tl_dimm).state);
           versatz: !lambda return (int) lroundf(id(app_tl_versatz).state);
+  - platform: template
+    name: "App Gewitter senden"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: gewitter_senden
+          an: !lambda return id(app_gw_an).state > 0.5f;
+          dunkel: !lambda return (int) lroundf(id(app_gw_dunkel).state);
+          staerke: !lambda return (int) lroundf(id(app_gw_staerke).state);
+          pro_h: !lambda return (int) lroundf(id(app_gw_pro_h).state);
+          kanaele: !lambda return (int) lroundf(id(app_gw_kanaele).state);
+          vorfuehren: false
+  - platform: template
+    name: "App Gewitter vorfuehren"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: gewitter_senden
+          an: !lambda return id(app_gw_an).state > 0.5f;
+          dunkel: !lambda return (int) lroundf(id(app_gw_dunkel).state);
+          staerke: !lambda return (int) lroundf(id(app_gw_staerke).state);
+          pro_h: !lambda return (int) lroundf(id(app_gw_pro_h).state);
+          kanaele: !lambda return (int) lroundf(id(app_gw_kanaele).state);
+          vorfuehren: true
+  - platform: template
+    name: "App Eingewoehnung uebernehmen"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: eingewoehnung_senden
+          start: !lambda return (int) lroundf(id(app_ew_start).state);
+          tage: !lambda return (int) lroundf(id(app_ew_tage).state);
+          dauer: !lambda return id(app_ew_dauer).state;
+          aktion: 0
+  - platform: template
+    name: "App Eingewoehnung starten"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: eingewoehnung_senden
+          start: !lambda return (int) lroundf(id(app_ew_start).state);
+          tage: !lambda return (int) lroundf(id(app_ew_tage).state);
+          dauer: !lambda return id(app_ew_dauer).state;
+          aktion: 1
+  - platform: template
+    name: "App Eingewoehnung beenden"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: eingewoehnung_senden
+          start: !lambda return (int) lroundf(id(app_ew_start).state);
+          tage: !lambda return (int) lroundf(id(app_ew_tage).state);
+          dauer: !lambda return id(app_ew_dauer).state;
+          aktion: 2
 
 text_sensor:
   # Alles, was die App von der Pumpe anzeigt, als JSON. Jede Sekunde neu
@@ -465,6 +619,8 @@ text_sensor:
       sensor::Sensor *erste[4] = {id(p_erste_k1), id(p_erste_k2), id(p_erste_k3), id(p_erste_k4)};
       sensor::Sensor *letzte[4] = {id(p_letzte_k1), id(p_letzte_k2), id(p_letzte_k3), id(p_letzte_k4)};
       sensor::Sensor *mpl[4] = {id(p_mpl_k1), id(p_mpl_k2), id(p_mpl_k3), id(p_mpl_k4)};
+      // Anbruchdatum der Flasche: Tage seit 1970 (Ortszeit), 0 = unbekannt
+      sensor::Sensor *anbruch[4] = {id(p_anbruch_k1), id(p_anbruch_k2), id(p_anbruch_k3), id(p_anbruch_k4)};
       esphome::template_::TemplateText *namen[4] = {id(loesung_k1), id(loesung_k2), id(loesung_k3), id(loesung_k4)};
       j += "\"k\":[";
       for (int i = 0; i < 4; i++) {
@@ -474,7 +630,7 @@ text_sensor:
         jn("aktiv", aktiv[i]); jn("kal_fehlt", kal[i]); jn("ueber_max", ueber[i]);
         zahl("heute", heute[i]->state); zahl("menge", menge[i]->state); zahl("max", maxi[i]->state);
         zahl("rest", rest[i]->state); zahl("tempo", tempo[i]->state); zahl("vorlauf", vorlauf[i]->state);
-        zahl("erste", erste[i]->state); zahl("letzte", letzte[i]->state);
+        zahl("erste", erste[i]->state); zahl("letzte", letzte[i]->state); zahl("anbruch", anbruch[i]->state);
         {
           // ml pro Liter (nach Wassermenge eingerichtet), sonst -1
           char t[32];
@@ -535,6 +691,19 @@ text_sensor:
       zahl("dimm", id(lp_tl_dimm).state);
       zahl("sonne", id(lp_tl_sonne).state);
       zahl("versatz", id(lp_tl_versatz).state);
+      // Gewitter: gw_jetzt 0 = keins, 1 = am Wetterort, 2 = Vorführung; Kanäle als Bitmaske
+      zahl("gw_an", id(lp_gw_an).state);
+      zahl("gw_dunkel", id(lp_gw_dunkel).state);
+      zahl("gw_staerke", id(lp_gw_staerke).state);
+      zahl("gw_pro_h", id(lp_gw_pro_h).state);
+      zahl("gw_kanaele", id(lp_gw_kanaele).state);
+      zahl("gw_jetzt", id(lp_gw_jetzt).state);
+      // Eingewöhnung: ew_tag -1 = nicht aktiv, 0 = Starttag; ew_prozent = Helligkeit heute
+      zahl("ew_tag", id(lp_ew_tag).state);
+      zahl("ew_tage", id(lp_ew_tage).state);
+      zahl("ew_start", id(lp_ew_start).state);
+      zahl("ew_dauer", id(lp_ew_dauer).state);
+      zahl("ew_prozent", id(lp_ew_prozent).state);
       sensor::Sensor *stufe[11] = {id(lp_stufe_k1), id(lp_stufe_k2), id(lp_stufe_k3), id(lp_stufe_k4), id(lp_stufe_k5), id(lp_stufe_k6),
                                    id(lp_stufe_k7), id(lp_stufe_k8), id(lp_stufe_k9), id(lp_stufe_k10), id(lp_stufe_k11)};
       sensor::Sensor *maxi[11] = {id(lp_max_k1), id(lp_max_k2), id(lp_max_k3), id(lp_max_k4), id(lp_max_k5), id(lp_max_k6),

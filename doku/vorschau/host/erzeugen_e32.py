@@ -12,7 +12,7 @@ projekt = Path(sys.argv[1]).resolve()
 ziel = Path(sys.argv[2]).resolve()
 (ziel / "include").mkdir(parents=True, exist_ok=True)
 shutil.copytree(projekt / "fonts", ziel / "fonts", dirs_exist_ok=True)
-for h in ("licht.h", "aquarium_ui.h", "wasser.h"):
+for h in ("licht.h", "aquarium_ui.h", "wasser.h", "datum.h"):
     shutil.copy(projekt / "include" / h, ziel / "include" / h)
 shutil.copy(Path(__file__).parent / "funk_mock.h", ziel / "include" / "funk.h")
 
@@ -38,6 +38,8 @@ ersetzen("esp32", "host:\n\n")
 ersetzen("packages", """packages:
   tageslicht: !include packages/tageslicht.yaml
   wasser: !include packages/wasser.yaml
+  licht_programme: !include packages/licht_programme.yaml
+  anbruch: !include packages/anbruch.yaml
 
 logger:
   level: INFO
@@ -110,4 +112,10 @@ wf = (projekt / "packages" / "wasser_funk.yaml").read_text()
 wf = wf.replace("platform: packet_transport", "platform: template")
 wf = re.sub(r"\n\s+(provider|remote_id): [^\n]*", "", wf)
 (ziel / "packages" / "wasser.yaml").write_text(wf)
+# Gewitter/Eingewöhnung und Anbruchdatum ohne packet_transport
+for quelle, name in (("licht_programme_funk.yaml", "licht_programme.yaml"), ("anbruch_funk.yaml", "anbruch.yaml")):
+    t = (projekt / "packages" / quelle).read_text()
+    t = t.replace("platform: packet_transport", "platform: template")
+    t = re.sub(r",? (provider|remote_id): [^,}]+", "", t)
+    (ziel / "packages" / name).write_text(t)
 print("fertig:", ziel)

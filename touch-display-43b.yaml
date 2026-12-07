@@ -34,6 +34,7 @@ esphome:
   friendly_name: ${freundlicher_name}
   includes:
     - include/funk.h
+    - include/datum.h
     - include/licht.h
     - include/wasser.h
     - include/duenger.h
@@ -64,4 +65,6 @@ packages:
   alarme_display: !include packages/alarme_display.yaml
   tageslicht: !include packages/tageslicht_funk.yaml
   wasser: !include packages/wasser_funk.yaml
+  licht_programme: !include packages/licht_programme_funk.yaml
+  anbruch: !include packages/anbruch_funk.yaml
   app: !include packages/app_schnittstelle.yaml

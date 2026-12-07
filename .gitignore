@@ -22,3 +22,6 @@ pcb/**/*.lck
 pcb/__pycache__/
 pcb/**/.history/
 .~*.lock
+
+# Kompilier-Logs
+comp_*.log

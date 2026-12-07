@@ -20,6 +20,14 @@ String ml(dynamic w) => zahl(w) == null ? '–' : zahl(w)!.toStringAsFixed(1).re
 /// Minute des Tages als HH:MM.
 String uhr(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
 
+/// Anbruchdatum der Flasche: Tage seit 1970 (Ortszeit), 0 oder null = unbekannt.
+String anbruchText(dynamic w) {
+  final t = zahl(w);
+  if (t == null || t <= 0) return 'unbekannt';
+  final d = DateTime.utc(1970).add(Duration(days: t.round()));
+  return '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+}
+
 /// Liest eine Zahl mit Komma oder Punkt.
 double? lesen(String s) => double.tryParse(s.trim().replaceAll(',', '.'));
 

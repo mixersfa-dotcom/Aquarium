@@ -14,6 +14,7 @@
 
 #include "esphome.h"
 #include "licht.h"
+#include "datum.h"
 #include <cmath>
 #include <functional>
 #include <string>
@@ -1022,6 +1023,81 @@ inline void tl_stil(bool wetterort, lv_obj_t *titel_vs, lv_obj_t *titel_an, lv_o
   tl_zeile_stil(!wetterort, titel_vs, wert_vs, regler_vs);
   tl_zeile_stil(wetterort, titel_an, wert_an, regler_an);
   tl_zeile_stil(wetterort, titel_aus, wert_aus, regler_aus);
+}
+
+// ------------------------------------------------------------ Gewitter
+//
+// Blitz-Kanäle als 11 Tasten (1 bis 11) in einer Reihe. Gewählt = gefüllt
+// (Haupttaste, weiße Schrift), nicht gewählt = nur Rahmen, graue Schrift.
+inline lv_obj_t *blitz_tasten[LICHT_KANAELE];
+
+inline void blitz_taste_stil(lv_obj_t *b) {
+  const bool an = lv_obj_has_state(b, LV_STATE_CHECKED);
+  lv_obj_set_style_bg_opa(b, an ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+  lv_obj_set_style_bg_color(b, farbe(0x13706A), 0);
+  lv_obj_set_style_border_width(b, 2, 0);
+  lv_obj_set_style_border_color(b, farbe(an ? 0x13706A : LINIE), 0);
+  lv_obj_t *l = lv_obj_get_child(b, 0);
+  if (l != nullptr) setze_textfarbe(l, an ? TEXT : GRAU);
+}
+inline void blitz_klick_cb(lv_event_t *e) { blitz_taste_stil((lv_obj_t *) lv_event_get_target(e)); }
+
+inline void blitz_tasten_bauen(lv_obj_t *eltern, const lv_font_t *schrift) {
+  for (int k = 0; k < LICHT_KANAELE; k++) {
+    lv_obj_t *b = lv_button_create(eltern);
+    lv_obj_set_size(b, 44, 44);
+    lv_obj_add_flag(b, LV_OBJ_FLAG_CHECKABLE);
+    lv_obj_set_style_shadow_width(b, 0, 0);
+    lv_obj_set_style_radius(b, 8, 0);
+    lv_obj_set_style_pad_all(b, 0, 0);
+    char t[4];
+    snprintf(t, sizeof(t), "%d", k + 1);
+    lv_obj_t *l = label(b, schrift, TEXT, t);
+    lv_obj_center(l);
+    lv_obj_add_event_cb(b, blitz_klick_cb, LV_EVENT_VALUE_CHANGED, nullptr);
+    blitz_tasten[k] = b;
+    blitz_taste_stil(b);
+  }
+}
+inline void blitz_tasten_setzen(int maske) {
+  for (int k = 0; k < LICHT_KANAELE; k++) {
+    if (blitz_tasten[k] == nullptr) continue;
+    if (maske & (1 << k)) lv_obj_add_state(blitz_tasten[k], LV_STATE_CHECKED);
+    else lv_obj_remove_state(blitz_tasten[k], LV_STATE_CHECKED);
+    blitz_taste_stil(blitz_tasten[k]);
+  }
+}
+inline int blitz_maske() {
+  int m = 0;
+  for (int k = 0; k < LICHT_KANAELE; k++)
+    if (blitz_tasten[k] != nullptr && lv_obj_has_state(blitz_tasten[k], LV_STATE_CHECKED)) m |= 1 << k;
+  return m;
+}
+
+// Statuszeile der Gewitter-Seite (beide Displays gleich).
+inline void gewitter_jetzt(char *t, size_t n, bool verbunden, float jetzt, float code) {
+  if (!verbunden) { snprintf(t, n, "Lichtsteuerung nicht verbunden: Werte unbekannt"); return; }
+  if (jetzt > 1.5f) snprintf(t, n, "Jetzt: Vorführung läuft (60 s)");
+  else if (jetzt > 0.5f) snprintf(t, n, "Jetzt: Gewitter am Wetterort, Licht dunkler, Blitze am vollen Tag");
+  else if (!std::isnan(code) && licht::ist_gewitter((int) code)) snprintf(t, n, "Jetzt: Gewitter am Wetterort (Simulation aus)");
+  else snprintf(t, n, "Jetzt: kein Gewitter am Wetterort");
+}
+
+// Statuszeile der Eingewöhnungs-Seite. Liefert true, wenn das Programm läuft.
+inline bool eingewoehnung_jetzt(char *t, size_t n, bool verbunden, float tag, float tage, float prozent) {
+  if (!verbunden) { snprintf(t, n, "Lichtsteuerung nicht verbunden: Werte unbekannt"); return false; }
+  if (std::isnan(tag) || tag < 0.0f) { snprintf(t, n, "Jetzt: nicht aktiv"); return false; }
+  snprintf(t, n, "Läuft: Tag %d von %d, heute %.0f %% Helligkeit", (int) tag + 1, std::isnan(tage) ? 0 : (int) tage,
+           std::isnan(prozent) ? 100.0f : prozent);
+  return true;
+}
+
+// Anbruchdatum der Flasche (Tage seit 1970 von der Pumpe, 0 = unbekannt).
+inline void anbruch_text(char *t, size_t n, bool verbunden, float tag) {
+  if (!verbunden || std::isnan(tag) || tag <= 0.0f) { snprintf(t, n, "Angebrochen: unbekannt"); return; }
+  char d[16];
+  datum::text((int32_t) lroundf(tag), d, sizeof(d));
+  snprintf(t, n, "Angebrochen am %s", d);
 }
 
 }  // namespace bedienung

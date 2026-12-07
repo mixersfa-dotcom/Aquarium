@@ -203,6 +203,7 @@ class KanalMenue extends StatelessWidget {
                 _zeile('Heute gedosiert', '${ml(k['heute'])} ml'),
                 _zeile('Dosierzeit', zeit),
                 _zeile('Rest in der Flasche', '${zt(k['rest'], 0)} ml'),
+                _zeile('Flasche angebrochen am', anbruchText(k['anbruch'])),
                 Zustand(text: aktiv ? 'Kanal aktiv' : 'Kanal deaktiviert', ok: aktiv),
               ],
             ),

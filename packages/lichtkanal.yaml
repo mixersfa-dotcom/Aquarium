@@ -61,6 +61,16 @@ select:
       - lambda: |-
           ESP_LOGI("licht", "Kanal ${k} gekoppelt an: %s", x.c_str());
 
+switch:
+  # Gewitter: blitzt dieser Kanal mit? (Start: alle an)
+  - platform: template
+    id: blitz_k${k}
+    name: "Kanal ${k} blitzt bei Gewitter"
+    icon: mdi:flash
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+
 sensor:
   # Aktuelle Helligkeit (Prozent der vollen Leistung, vor der Gamma-Korrektur).
   - platform: template

@@ -21,7 +21,6 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 
 | Idee | Gerät | Hinweis |
 |---|---|---|
-| Anbruchdatum je Dünger-Flasche (**dringend**) | Pumpe, Display, App | Beim Flaschenwechsel mitspeichern, Erinnerung nach einstellbarer Zeit offen (z. B. 6 Monate). Ergänzt „Neue Flasche eingesetzt“. |
 | Luft-im-Schlauch-Sensor | Pumpe | DFRobot SEN0370 zum Test, Plan B Kupferfolie an Touch-Pins. Offen: Test mit Wasser und Dünger, 4 freie Eingänge (evtl. I²C-Erweiterung). |
 | Maximale Laufzeit pro Dosiervorgang je Kanal | Pumpe | Zusätzliche Sicherheitsgrenze. Muss für die volle Tagesmenge reichen (Carbo-Einzelgabe). |
 | Zeitlicher Mindestabstand zwischen Kanälen | Pumpe | z. B. 15 min, die Pumpe staffelt gleichzeitig fällige Gaben selbst. |
@@ -44,8 +43,6 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | Übertemperaturschutz LED-Leuchte | Licht | Braucht Temperatursensor an der Leuchte. |
 | Fütterungspause und Wartungsmodus | Display (beide) | **Zusammengelegt** (beide pausieren die Dosierung): Fütterung kurz, Wartung mit Arbeitshelligkeit, beide enden automatisch. Bildschirm im Entwurf vorhanden. |
 | Licht-Mittagspause (Siesta) | Licht | Absenkung mittags mit weichen Übergängen. |
-| Gewitter-Effekt | Licht | Wolkendimmung nach echtem Wetter ist gebaut, offen ist nur der Blitz-Effekt bei Gewitter am Wetterort. |
-| Eingewöhnungsprogramm Licht | Licht | Helligkeit über Wochen langsam steigern. |
 | Schlauchwechsel zusätzlich nach Laufzeit | Pumpe | Erinnerung nach Tagen gibt es schon; hier zusätzlich nach Umdrehungen/Betriebsstunden. |
 | Display-Nachtmodus | Display (beide) | Abschalten nach Zeit gibt es schon; offen: automatisch ab Licht-aus. |
 | Bediensperre mit PIN | Display (beide) | Anzeige frei, Einstellungen nur mit PIN. |
@@ -63,6 +60,9 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | Idee | gebaut |
 |---|---|
 | Sonnenaufgang-/-untergang-Dimmung | 2026-12-06 (Tageslicht-Einstellungen) |
+| Gewitter-Simulation (nur bei Gewitter am Wetterort, Start aus) | 2026-12-07 |
+| Eingewöhnungsprogramm Licht (Helligkeit, optional Dauer) | 2026-12-07 |
+| Anbruchdatum je Flasche (nur Anzeige, ohne Grenze und Hinweis) | 2026-12-07 |
 | Jahreszeitliche Lichtdauer | abgedeckt durch „Wie am Wetterort“ (echte Sonnenzeiten, Zeitverschiebung) |
 | Wolkendimmung nach Wetter | 2026-12-04 |
 | Mondlicht | 2026-12-01 |

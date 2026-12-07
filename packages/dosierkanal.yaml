@@ -59,6 +59,10 @@ globals:
     type: float
     restore_value: true
     initial_value: "1000"
+  - id: anbruch_g_k${k}      # Anbruchdatum der Flasche (Tage seit 1970, Ortszeit), 0 = unbekannt
+    type: int
+    restore_value: true
+    initial_value: "0"
   - id: ueber_max_g_k${k}    # berechnete Tagesmenge liegt über der Obergrenze
     type: bool
     restore_value: false
@@ -445,6 +449,8 @@ button:
     on_press:
       - lambda: |-
           id(rest_g_k${k}) = id(flasche_g_k${k});
+          auto t = id(ntp_zeit).now();
+          id(anbruch_g_k${k}) = dosierung::zeit_gueltig(t) ? datum::tag_nummer(t.year, t.month, t.day_of_month) : 0;
           ESP_LOGW("dosierung", "Kanal ${k}: neue Flasche, Restmenge %.0f ml", id(rest_g_k${k}));
   - platform: template
     name: "Kanal ${k} Ansaugen starten"
@@ -529,6 +535,13 @@ sensor:
     accuracy_decimals: 0
     update_interval: 10s
     lambda: return id(rest_g_k${k});
+  # Anbruchdatum für das Display (Tage seit 1970, 0 = unbekannt)
+  - platform: template
+    id: anbruch_s_k${k}
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: return (float) id(anbruch_g_k${k});
   # Wie viele Tage die Restmenge bei der aktuellen Tagesmenge noch reicht
   - platform: template
     id: rest_tage_k${k}
@@ -629,3 +642,14 @@ binary_sensor:
     on_press:
       - lambda: |-
           meldung::melden("Schlauchwechsel fällig", "Kanal ${k}: Der Pumpenschlauch sollte gewechselt werden.", meldung::NIEDRIG, "wrench");
+
+text_sensor:
+  # Wann die aktuelle Flasche eingesetzt wurde (nur zur Anzeige)
+  - platform: template
+    name: "Kanal ${k} Flasche angebrochen am"
+    icon: mdi:calendar-start
+    update_interval: 60s
+    lambda: |-
+      char t[16];
+      datum::text(id(anbruch_g_k${k}), t, sizeof(t));
+      return {t};

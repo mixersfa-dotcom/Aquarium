@@ -6,7 +6,8 @@ Waveshare 4.3B und was die drei Geräte tun.
 
 > **Bisheriges Display (E32R40T, 4"):** Gleiche Funktionen, andere Lage:
 > Hilfe unter **Optionen → Hilfe**, Wassertyp unter **Optionen → Aquarium**, Tageslicht und Mondlicht als Reiter
-> **„Tageslicht“** und **„Mond“** auf der Licht-Seite, Einstellungen mit Plus/Minus statt Schiebereglern.
+> **„Sonne“** und **„Mond“** auf der Licht-Seite, Gewitter und Eingewöhnung unter dem Reiter **„Mehr“**,
+> Einstellungen mit Plus/Minus statt Schiebereglern.
 
 ## Die Geräte
 
@@ -96,7 +97,9 @@ Eine Kanal-Karte antippen öffnet das Menü:
      eingestellten Zeit (Start 60 s, in Home Assistant „Ansaugen höchstens“).
      Die geförderte Menge zählt nicht zur Tagesmenge, wird aber von der
      Restmenge abgezogen. Oben steht, wie lange die Flasche noch reicht. Ab
-     weniger als 10 Tagen erscheint der Text orange.
+     weniger als 10 Tagen erscheint der Text orange. Rechts oben steht, an
+     welchem Tag die Flasche eingesetzt wurde („Angebrochen am …“, nur zur
+     Anzeige).
    - **Kalibrieren** (Kanal-Menü > „Geschwindigkeit, kalibrieren“):
      Messbecher unter den Auslauf stellen, „Kalibrierlauf starten (10 ml)“
      tippen. Nach dem Lauf die Menge im Becher ablesen, mit −1/−0,1/+0,1/+1
@@ -156,7 +159,7 @@ Assistant. Oben steht, was gerade gilt, z. B. „Jetzt: Sonne am Wetterort,
 
 ### Mondlicht
 
-Am Display: auf der Licht-Seite oben rechts **„Mondlicht“** tippen, Werte
+Am Display: auf der Licht-Seite oben **„Mondlicht“** tippen, Werte
 einstellen und mit „Übernehmen“ an die Lichtsteuerung senden. Die gleichen
 Einstellungen gibt es in Home Assistant (Lichtsteuerung):
 
@@ -171,6 +174,44 @@ Einstellungen gibt es in Home Assistant (Lichtsteuerung):
 Die Mondphase wird aus dem Datum berechnet und ist überall auf der Erde
 gleich. Im Modus „nach Mondphase“ dimmen Wolken am Wetterort auch das
 Mondlicht.
+
+### Gewitter
+
+Am Display: auf der Licht-Seite oben **„Gewitter“** tippen. Ab Werk aus.
+Ist die Simulation an und gewittert es am Wetterort (zur gleichen Uhrzeit,
+Zeitverschiebung eingerechnet), wird das Licht zusätzlich dunkler und die
+gewählten Kanäle blitzen in zufälligen Abständen kurz auf (1 bis 3 Pulse).
+Blitze gibt es nur am vollen Tag, nicht nachts und nicht während Auf- und
+Untergang. **„Vorführen (60 s)“** übernimmt die Werte und zeigt eine Minute
+lang Blitze, unabhängig vom Wetter. Grelle Blitze können Fische
+erschrecken: lieber vorsichtig einstellen.
+
+| Einstellung | Bedeutung |
+|---|---|
+| Gewitter-Simulation | an/aus (Start: aus) |
+| Zusätzlich dunkler | kommt zur Wolkendimmung dazu (Start 20 %) |
+| Blitzstärke | Helligkeit eines Blitzes, bezogen auf das Maximum des Kanals (Start 60 %) |
+| Blitze pro Stunde | höchstens so viele (Start 20) |
+| Blitz-Kanäle | welche Kanäle blitzen (Start: alle; gekoppelte Kanäle blitzen mit) |
+
+### Eingewöhnung
+
+Für ein neues Becken, neue Pflanzen oder eine neue Leuchte. Am Display: auf
+der Licht-Seite oben **„Eingewöhnung“** tippen, Werte einstellen und
+**„Starten“**. Das Licht beginnt mit der Starthelligkeit und wird jeden Tag
+gleichmäßig heller, bis nach der Dauer wieder 100 % erreicht sind. Dann
+endet das Programm von selbst (Push-Meldung „Eingewöhnung abgeschlossen“).
+Kanalverhältnisse, Wolken und Mondlicht bleiben erhalten. Oben steht z. B.
+„Läuft: Tag 9 von 28, heute 64 % Helligkeit“. „Programm beenden“ bricht ab.
+
+| Einstellung | Bedeutung |
+|---|---|
+| Starthelligkeit | Helligkeit am ersten Tag (Start 50 %) |
+| Dauer | Tage bis 100 % (Start 28) |
+| Beleuchtung anfangs | „normal“ = Licht-an und Licht-aus bleiben; sonst ist der Tag am Anfang so lang und wird täglich länger. Er wird um die Tagesmitte gekürzt: Licht-an kommt später, die Gabe „vor Licht-an“ folgt automatisch. |
+
+Ein Neustart oder Stromausfall setzt das Programm nicht zurück, es zählt in
+Kalendertagen weiter.
 
 ## Optionen
 
@@ -199,7 +240,7 @@ Jedes Gerät schickt seine Meldungen selbst ans Handy, auch wenn das Display
 ausfällt. Dafür die App **ntfy** installieren und das Thema abonnieren, das
 in `secrets.yaml` unter `ntfy_thema` steht (wer den Namen kennt, liest mit).
 Meldungen gibt es z. B. für Not-Aus, Treiberfehler, keine gültige Uhrzeit,
-Flasche bald leer, Schlauchwechsel fällig, keine Wetterdaten und wenn Pumpe
+Flasche bald leer, Schlauchwechsel fällig, keine Wetterdaten, Eingewöhnung abgeschlossen und wenn Pumpe
 oder Lichtsteuerung nicht mehr erreichbar sind. Ohne WLAN warten bis zu
 10 Meldungen. In Home Assistant: „Push-Meldungen“ (an/aus) und „Test-Push
 senden“. Die Pumpe sendet nur, wenn gerade kein Motor läuft, das Display
@@ -219,8 +260,9 @@ Adresse aus dem Router eintragen. Benutzer und Passwort stehen in
   Obergrenze gibt es nur nach „Obergrenze anheben? … Ist die Menge
   richtig?“.
 - **Licht**: Wetterort suchen, Maximum je Kanal, Tageslicht (Tagesverlauf,
-  feste Zeiten, Dauer, Wolkendimmung). Die Kurve auf der Startseite zeigt
-  den geplanten Verlauf blass und den echten Verlauf türkis.
+  feste Zeiten, Dauer, Wolkendimmung), Gewitter und Eingewöhnung. Die Kurve
+  auf der Startseite zeigt den geplanten Verlauf blass und den echten
+  Verlauf türkis.
 
 Die App kann keine Sicherheitsgrenze umgehen, die Pumpe prüft alles selbst.
 

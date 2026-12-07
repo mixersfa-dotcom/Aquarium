@@ -7,6 +7,7 @@ esphome:
   name: vorschau-43b
   includes:
     - include/funk.h
+    - include/datum.h
     - include/licht.h
     - include/wasser.h
     - include/bedienung.h
@@ -64,6 +65,8 @@ packages:
   oberflaeche: !include packages/oberflaeche.yaml
   tageslicht: !include packages/tageslicht.yaml
   wasser: !include packages/wasser.yaml
+  licht_programme: !include packages/licht_programme.yaml
+  anbruch: !include packages/anbruch.yaml
 
 script:
   - id: beispielwerte
@@ -134,6 +137,19 @@ script:
           id(lp_tl_dimm).publish_state(60.0f);
           id(lp_tl_sonne).publish_state(1.0f);
           id(lp_tl_versatz).publish_state(180.0f);
+          // Gewitter: an, Blitze auf Kanal 1-4; Eingewöhnung: Tag 9 von 28
+          id(lp_gw_an).publish_state(1.0f);
+          id(lp_gw_dunkel).publish_state(20.0f);
+          id(lp_gw_staerke).publish_state(60.0f);
+          id(lp_gw_pro_h).publish_state(20.0f);
+          id(lp_gw_kanaele).publish_state(15.0f);
+          id(lp_gw_jetzt).publish_state(0.0f);
+          id(lp_ew_tag).publish_state(8.0f);
+          id(lp_ew_tage).publish_state(28.0f);
+          id(lp_ew_start).publish_state(50.0f);
+          id(lp_ew_dauer).publish_state(6.0f);
+          id(lp_ew_prozent).publish_state(64.0f);
+          id(p_anbruch_k1).publish_state((float) datum::tag_nummer(2026, 11, 20));
           id(wetter_ort).make_call().set_value("Recife").perform();
           id(lp_wetter).publish_state(true);
           id(lp_zeit).publish_state(true);
@@ -209,6 +225,14 @@ script:
       - script.execute: mond_oeffnen
       - delay: 1500ms
       - logger.log: { format: "SEITE mond", level: WARN }
+      - delay: 1500ms
+      - script.execute: gewitter_oeffnen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE gewitter", level: WARN }
+      - delay: 1500ms
+      - script.execute: eingewoehnung_oeffnen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE eingewoehnung", level: WARN }
       - delay: 1500ms
       - lvgl.page.show: seite_optionen
       - delay: 1500ms
