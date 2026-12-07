@@ -12,7 +12,7 @@ hier abgehakt sind. Neue Funktionen werden vorher besprochen.
 | Lichtsteuerung | Firmware fertig und geflasht (11 Kanäle, Wetter, Mond, Tageslicht), Platine fertig, Leistungsteil noch nicht aufgebaut |
 | Display E32R40T (günstige Variante) | läuft; neues Gehäuse mit Stiftköcher entworfen (2026-12-07), noch nicht gedruckt |
 | Display 4.3B (teure Variante) | Firmware kompiliert, Gerät kommt diese Woche; Gehäuse entworfen, Tischständer wird gedruckt |
-| App Lumidos | Android und Windows gebaut, Windows läuft; Android am Gerät noch nicht getestet |
+| App Lumidos | Android und Windows gebaut und getestet, beide laufen (Android laut Nutzer 2026-12-07) |
 
 ## Ideen
 
@@ -46,7 +46,6 @@ hier abgehakt sind. Neue Funktionen werden vorher besprochen.
 | ☐ | Schwalbenschwanz testen | Tischständer 4.3B mit Spiel 0,02 mm; klemmt es, auf 0,05 mm |
 | ☐ | E32-Gehäuse drucken | 4 Teile, Stift im Köcher testen (`KLEMM_SPIEL`) |
 | ☐ | Teile kaufen | Einschmelzmuttern M3x4x5, M3 × 8 Zylinderkopf, Dübel, Moosgummi (Stückliste) |
-| ☐ | Android-App am Handy testen | |
 | ☐ | Dosierpumpe aufbauen | Teile bestellt; vor echtem Betrieb Obergrenze Kanal 1/2 (testweise 50 ml) klären |
 | ☐ | Leistungsteil Lichtsteuerung aufbauen | MOSFET-Platine, Sicherungen, Netzteil |
 | ☐ | Home Assistant anbinden | für Claude noch nicht erreichbar |

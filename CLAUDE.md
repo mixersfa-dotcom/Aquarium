@@ -153,7 +153,7 @@ Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbst
 - **Wetterort in anderer Zeitzone (gebaut 2026-12-04): „gleiche Uhrzeit, zeitversetzt“.** Um 10:00 hier gilt das Wetter von 10:00 Ortszeit am Wetterort. Die Lichtsteuerung holt alle 15 Minuten (und nach jeder Zeitsynchronisierung) die Bewölkung im Viertelstundenraster (Open-Meteo `minutely_15`, gestern bis morgen) und speichert den Tag mit dem Datum von hier. Zwischen den Viertelstunden wird weich übergeblendet. Diagnose-Sensor „Zeitunterschied Wetterort“.
 - Bei Ausfall der Wetterdaten wird auf einen festen Standard-Tagesverlauf zurückgefallen.
 
-## App (festgelegt 2026-12-02, gebaut 2026-12-05, am Gerät noch nicht getestet)
+## App (festgelegt 2026-12-02, gebaut 2026-12-05, Android und Windows getestet 2026-12-07)
 
 - **Flutter**, zwingend eine gemeinsame Codebasis für Android und iPhone. **Zuerst nur Android**, die iPhone-Version ist zurückgestellt (braucht Mac mit Xcode oder Cloud-Build und ein Apple-Entwicklerkonto; der Entwicklungsrechner läuft mit Windows). **Windows-App (2026-12-06):** gleiche Codebasis, `app/windows/`, Fenster hochkant 420 × 820, `Lumidos.exe`. Installiert nach `%USERPROFILE%\Apps\Lumidos` (nicht AppData: die Claude-App leitet AppData in ihren eigenen Ordner um) mit Desktop-Verknüpfung, kein Installer. Bauen braucht Visual Studio 2022 mit C++ und den Windows-Entwicklermodus.
 - **Nur im Heimnetz**, kein Zugriff von unterwegs.
