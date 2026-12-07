@@ -68,6 +68,7 @@ OLED_B, OLED_H = 29.2, 28.5
 OLED_FENSTER, OLED_VERSATZ = (25.0, 14.0), 2.0
 NOTAUS_LOCH = 16.3
 LED_Z, LED_PLATINE, LED_FENSTER = KOPF_OBEN + 12.0, 10.6, 5.0
+LED_HAUT = 0.2                           # vorn bleibt eine 0,2-mm-Wand stehen, das Licht scheint durch (kein Loch)
 DC_LOCH, DC_X, DC_Y = 12.0, 25.0, 45.0
 SMA_LOCH = 6.5
 
@@ -223,14 +224,14 @@ for fx in ((PUMPEN_X[0] + PUMPEN_X[1]) / 2, (PUMPEN_X[2] + PUMPEN_X[3]) / 2):
     for y0, y1, z0, z1 in ((-1, FUGE, -1, STUFE_Z), (EINZUG - 1, EINZUG + FUGE, STUFE_Z, H + 1)):
         box(fx - FUGE / 2, fx + FUGE / 2, y0, y1, z0, z1, "cut", G)
 
-# Pumpen: Bund, 4 x M3, Kanal-LED
+# Pumpen: Bund, 4 x M3, Kanal-LED (Tasche von innen, vorn 0,2 mm Wand)
 for px in PUMPEN_X:
     zyl(BUND, FRONT + 2, [px, -1, ACHSE_Z], "Y", "cut", G)
     for dx in (-LOCHBILD / 2, LOCHBILD / 2):
         for dz in (-LOCHBILD / 2, LOCHBILD / 2):
             zyl(3.4, FRONT + 2, [px + dx, -1, ACHSE_Z + dz], "Y", "cut", G)
     zyl(LED_PLATINE, 3.5, [px, FRONT - 3.5, LED_Z], "Y", "cut", G)
-    zyl(LED_FENSTER, FRONT + 2, [px, -1, LED_Z], "Y", "cut", G)
+    zyl(LED_FENSTER, FRONT - 3.5 - LED_HAUT + 0.01, [px, LED_HAUT, LED_Z], "Y", "cut", G)   # Lichtkanal bis 0,2 mm vor die Front
 
 # OLED: Tasche von innen, Fenster mit 45°-Fase
 yl = EINZUG + LEISTE

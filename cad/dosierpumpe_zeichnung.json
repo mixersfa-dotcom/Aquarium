@@ -2,13 +2,13 @@
  {
   "command": "drawing.open",
   "params": {
-   "drawing": "02kq05jttbpb5"
+   "drawing": "8d66y1gn4n2v1"
   }
  },
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "99k12hk87ppd2",
+   "view": "8jgdah24g0qdj",
    "kind": {
     "overall": {
      "body": "Gehaeuse",
@@ -25,7 +25,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "99k12hk87ppd2",
+   "view": "8jgdah24g0qdj",
    "kind": {
     "overall": {
      "body": "Gehaeuse",
@@ -42,7 +42,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "99k12hk87ppd2",
+   "view": "8jgdah24g0qdj",
    "kind": {
     "chain": {
      "points": [
@@ -100,7 +100,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "99k12hk87ppd2",
+   "view": "8jgdah24g0qdj",
    "kind": {
     "chain": {
      "points": [
@@ -146,7 +146,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "99k12hk87ppd2",
+   "view": "8jgdah24g0qdj",
    "kind": {
     "faces": {
      "a": [
@@ -170,7 +170,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "99k12hk87ppd2",
+   "view": "8jgdah24g0qdj",
    "kind": {
     "faces": {
      "a": {
@@ -193,7 +193,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "99k12hk87ppd2",
+   "view": "8jgdah24g0qdj",
    "kind": {
     "faces": {
      "a": {
@@ -217,7 +217,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "99k12hk87ppd2",
+   "view": "8jgdah24g0qdj",
    "kind": {
     "faces": {
      "a": [
@@ -242,7 +242,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "99k12hk87ppd2",
+   "view": "8jgdah24g0qdj",
    "kind": {
     "radial": {
      "edge": [
@@ -258,23 +258,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "99k12hk87ppd2",
-   "kind": {
-    "radial": {
-     "edge": [
-      306.0,
-      0,
-      107.0
-     ]
-    }
-   },
-   "decimals": 0
-  }
- },
- {
-  "command": "drawing.dimension.add",
-  "params": {
-   "view": "99k12hk87ppd2",
+   "view": "8jgdah24g0qdj",
    "kind": {
     "radial": {
      "edge": [
@@ -290,7 +274,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "6cp3b5cn6gj2a",
+   "view": "9wae15xtv2qw3",
    "kind": {
     "faces": {
      "a": [
@@ -315,7 +299,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "6cp3b5cn6gj2a",
+   "view": "9wae15xtv2qw3",
    "kind": {
     "faces": {
      "a": [
@@ -340,7 +324,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "6cp3b5cn6gj2a",
+   "view": "9wae15xtv2qw3",
    "kind": {
     "faces": {
      "a": [
@@ -364,7 +348,7 @@
  {
   "command": "drawing.dimension.add",
   "params": {
-   "view": "5rrynr64y99a0",
+   "view": "8mt1hd1naf0td",
    "kind": {
     "radial": {
      "edge": [
@@ -402,7 +386,7 @@
     23
    ],
    "cap_mm": 2.6,
-   "content": "Pumpenköpfe C90A 57 × 57 × 23, Verriegelung rechts, Deckel klappt nach oben (24 mm).\nPlatz zwischen den Köpfen 28, Achsabstand 85. Bedienleiste 15 nach hinten eingerückt.\nOLED-Fenster 25 × 14 mit 45°-Fase, Not-Aus Ø 24,5 (Einbau 16), Kanal-LED Ø 5 bündig.\nDC-Buchse 5,5/2,1 (Einbau Ø 12) im Boden links, 25 von links, 45 von vorn, Stecker von unten.\nZwei Hälften je 176 × 158 × 85 (Drucker 256³), Schattenfugen im Raster 85. Maße in mm."
+   "content": "Pumpenköpfe C90A 57 × 57 × 23, Verriegelung rechts, Deckel klappt nach oben (24 mm).\nPlatz zwischen den Köpfen 28, Achsabstand 85. Bedienleiste 15 nach hinten eingerückt.\nOLED-Fenster 25 × 14 mit 45°-Fase, Not-Aus Ø 24,5 (Einbau 16), Kanal-LED hinter 0,2-mm-Wand (12 über Kopf).\nDC-Buchse 5,5/2,1 (Einbau Ø 12) im Boden links, 25 von links, 45 von vorn, Stecker von unten.\nZwei Hälften je 176 × 158 × 85 (Drucker 256³), Schattenfugen im Raster 85. Maße in mm."
   }
  },
  {

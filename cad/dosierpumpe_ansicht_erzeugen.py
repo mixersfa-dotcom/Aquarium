@@ -38,7 +38,7 @@ EINZUG = 15.0                            # Bedienleiste nach hinten eingerückt
 H = STUFE_Z + 36.0                       # 158
 T = 85.0
 PUMPEN_X = [RAND + KOPF / 2 + i * TEILUNG for i in range(4)]
-LED_Z = KOPF_OBEN + 12.0                 # bündig in der Front, über jedem Kopf
+LED_Z = KOPF_OBEN + 12.0                 # hinter 0,2-mm-Wand, von außen nicht sichtbar
 BEDIEN_Z = (STUFE_Z + H) / 2
 OLED_X, NOTAUS_X = B / 2 - 60.0, B - 55.0
 OLED_FENSTER = (25.0, 14.0)
@@ -143,9 +143,7 @@ platte(EINZUG + 1.5, 2.0, OLED_X - fb / 2, OLED_X + fb / 2, BEDIEN_Z - fh / 2, B
 platte(EINZUG + 1.5, 1.51, OLED_X - fb / 2, OLED_X + fb / 2, BEDIEN_Z - fh / 2, BEDIEN_Z + fh / 2, 1.5, "cut", G,
        richtung="negative", taper=45)
 
-# Kanal-LEDs bündig (Lichtloch Ø 5)
-for px in PUMPEN_X:
-    zyl(5.0, 2.0, [px, -0.5, LED_Z], "Y", "cut", G)
+# Kanal-LEDs liegen hinter einer 0,2-mm-Wand: von außen glatt, nichts zu modellieren
 
 # Netzteil-Buchse im Boden links hinten, Stecker wird von unten eingesteckt
 zyl(DC_LOCH, 6.0, [DC_X, DC_Y, 3.0], [0, 0, -1], "cut", G)

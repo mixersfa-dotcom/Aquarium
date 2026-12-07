@@ -742,10 +742,10 @@
   "command": "solid.cylinder",
   "params": {
    "diameter": 5.0,
-   "height": 8.5,
+   "height": 2.81,
    "base": [
     48.5,
-    -1,
+    0.2,
     107.0
    ],
    "operation": "cut",
@@ -861,10 +861,10 @@
   "command": "solid.cylinder",
   "params": {
    "diameter": 5.0,
-   "height": 8.5,
+   "height": 2.81,
    "base": [
     133.5,
-    -1,
+    0.2,
     107.0
    ],
    "operation": "cut",
@@ -980,10 +980,10 @@
   "command": "solid.cylinder",
   "params": {
    "diameter": 5.0,
-   "height": 8.5,
+   "height": 2.81,
    "base": [
     218.5,
-    -1,
+    0.2,
     107.0
    ],
    "operation": "cut",
@@ -1099,10 +1099,10 @@
   "command": "solid.cylinder",
   "params": {
    "diameter": 5.0,
-   "height": 8.5,
+   "height": 2.81,
    "base": [
     303.5,
-    -1,
+    0.2,
     107.0
    ],
    "operation": "cut",

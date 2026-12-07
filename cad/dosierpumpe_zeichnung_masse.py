@@ -25,7 +25,6 @@ faces(V,{"body":"Pumpenkopf 1","index":5},{"body":"Pumpenkopf 1","index":0},[235
 faces(V,{"body":"Pumpenkopf 1","index":0},[B/2,7,ST],[235,240])
 faces(V,boden,[B/2,7,ST],[221,225])
 dim(V,{"radial":{"edge":[NOT_X+12.25,1,BED_Z]}},dec=1)
-dim(V,{"radial":{"edge":[PX[3]+2.5,0,LED_Z]}})
 dim(V,{"radial":{"edge":[PX[0]+22,-KT-3,KU+K/2]}})
 # Seitenansicht
 front=[100,0,60]
@@ -39,7 +38,7 @@ def note(at,text,cap): cmds.append({"command":"drawing.note.add","params":{"anch
 note([30,37],"Dosierpumpe, 4 Kanäle – Übersicht",5)
 note([30,23],"Pumpenköpfe C90A 57 × 57 × 23, Verriegelung rechts, Deckel klappt nach oben (24 mm).\n"
   "Platz zwischen den Köpfen 28, Achsabstand 85. Bedienleiste 15 nach hinten eingerückt.\n"
-  "OLED-Fenster 25 × 14 mit 45°-Fase, Not-Aus Ø 24,5 (Einbau 16), Kanal-LED Ø 5 bündig.\n"
+  "OLED-Fenster 25 × 14 mit 45°-Fase, Not-Aus Ø 24,5 (Einbau 16), Kanal-LED hinter 0,2-mm-Wand (12 über Kopf).\n"
   "DC-Buchse 5,5/2,1 (Einbau Ø 12) im Boden links, 25 von links, 45 von vorn, Stecker von unten.\n"
   "Zwei Hälften je 176 × 158 × 85 (Drucker 256³), Schattenfugen im Raster 85. Maße in mm.",2.6)
 cmds.append({"command":"drawing.export","params":{"sheet":"Sheet 1","format":"png","path":"bilder/dosierpumpe-zeichnung.png","dpi":150}})
