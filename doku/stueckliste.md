@@ -137,9 +137,9 @@ Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt.
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 1 | Frontplatte links (Druckteil) | `pumpe2-frontplatte-links.stl`: Kanal 1 und 2, LEDs hinter 0,2-mm-Wand. Front aufs Bett, ohne Stützen | Gehäuse | drucken |
+| ☐ | 1 | Frontplatte links (Druckteil) | `pumpe2-frontplatte-links.stl`: Kanal 1 und 2, LEDs hinter 0,2-mm-Wand, 15 mm tief. Front aufs Bett, ohne Stützen | Gehäuse | drucken |
 | ☐ | 1 | Frontplatte rechts (Druckteil) | `pumpe2-frontplatte-rechts.stl`: Kanal 3 und 4. Front aufs Bett, ohne Stützen | Gehäuse | drucken |
-| ☐ | 1 | Mittelteil links (Druckteil) | `pumpe2-mittelteil-links.stl`: OLED-Fenster, DC-Buchse im Boden. Offene Front aufs Bett, Stützen nur unter der Bedienleiste | Gehäuse | drucken |
+| ☐ | 1 | Mittelteil links (Druckteil) | `pumpe2-mittelteil-links.stl`: OLED-Fenster, DC-Buchse im Boden. Vorderkante aufs Bett, ohne Stützen | Gehäuse | drucken |
 | ☐ | 1 | Mittelteil rechts (Druckteil) | `pumpe2-mittelteil-rechts.stl`: Not-Aus (16 mm, Wand 4 mm). Wie links drucken | Gehäuse | drucken |
 | ☐ | 1 | Rückteil links (Druckteil) | `pumpe2-rueckteil-links.stl`: Europlatine. Rückwand aufs Bett | Gehäuse | drucken |
 | ☐ | 1 | Rückteil rechts (Druckteil) | `pumpe2-rueckteil-rechts.stl`: Antennenbohrung. Rückwand aufs Bett | Gehäuse | drucken |

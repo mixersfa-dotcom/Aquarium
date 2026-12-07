@@ -1,12 +1,13 @@
 """Druckmodell des Pumpengehäuses im Stil der Displayhalter (Stand 2026-12-07).
 
 Aufbau wie beim Display (Rahmen + Gehäuse), dazu eine eigene Frontplatte:
-  Frontplatte untere Front mit Pumpenköpfen und Motoren (6,5 mm = Distanzplatte),
-              Kanal-LEDs hinter 0,2-mm-Wand. Druck: Front aufs Bett, keine Stützen.
-              Von innen mit 4 x M3 x 10 je Hälfte an Laschen des Mittelteils.
+  Frontplatte untere Front mit Pumpenköpfen und Motoren (6,5 mm = Distanzplatte)
+              plus 8,5 mm Rand, zusammen 15 mm tief (Trennung bündig mit der
+              Bedienleiste). Kanal-LEDs hinter 0,2-mm-Wand. Druck: Front aufs Bett,
+              keine Stützen. Von innen mit 4 x M3 x 10 je Hälfte (Laschen).
   Mittelteil  Seiten, Boden mit DC-Buchse, Decke, Bedienleiste mit OLED und
-              Not-Aus (15 mm eingerückt). Druck: offene Front aufs Bett, alle
-              Wände senkrecht, Stützen nur unter der Bedienleiste (8,5 mm hoch).
+              Not-Aus (15 mm eingerückt). Druck: Vorderkante aufs Bett, alles
+              liegt bündig auf, keine Stützen.
               Mit Frontplatte steht es allein (Verkabeln).
   Rückteil    25 mm tief, Europlatine 160 x 100 (Lochraster der Pumpensteuerung)
               auf 4 Abstandshaltern, bei abgenommenem Rückteil frei zugänglich.
@@ -93,7 +94,7 @@ SCHRAUBE_L = 10.0
 # Frontplatte (untere Front, 6,5 mm) ist ein eigenes Teil: flach druckbar ohne Stützen.
 # Je Hälfte 4 Laschen innen am Mittelteil, Schraube M3 x 10 von innen (von hinten
 # erreichbar, solange das Rückteil ab ist) in eine Einschmelzmutter in der Platte.
-LASCHE_T = 6.0                           # Laschenlänge in y (hinter der Frontplatte)
+LASCHE_T = 6.0                           # Laschenlänge im Mittelteil (hinter y = EINZUG)
 LASCHE_B = 9.0
 LASCHEN = [(x, z) for x in (17.5, S - 17.5, S + 17.5, B - 17.5) for z in (BODEN + LASCHE_B / 2, STUFE_Z - REGAL - LASCHE_B / 2)]
 r = SAEULE_D / 2 - 0.8                  # Säulen tauchen 0,8 mm in Wand und Boden ein (nicht tangential)
@@ -225,13 +226,14 @@ for sx, sz in SAEULEN:
     y0 = (FRONT if sz < H / 2 else EINZUG + LEISTE) - 0.5   # unten bis in die Frontplatte, oben bis in die Bedienleiste
     zyl(SAEULE_D, T - WAND - y0 + 0.5, [sx, y0, sz], "Y", "join", G)
 
-# Laschen für die Frontplatte, Einschmelzmuttern von hinten in die Platte
+# Laschen über die Trennung (y = EINZUG): vorderer Teil mit Einschmelzmutter gehört zur
+# Frontplatte, hinterer Teil mit Durchgangsloch zum Mittelteil, Schraube von hinten
 for lx, lz in LASCHEN:
     zu = lz - LASCHE_B / 2 - (0.5 if lz < H / 2 else 0)      # Lasche taucht in Boden bzw. Regal ein
     zo = lz + LASCHE_B / 2 + (0 if lz < H / 2 else 0.5)
-    box(lx - LASCHE_B / 2, lx + LASCHE_B / 2, FRONT - 0.5, FRONT + LASCHE_T, zu, zo, "join", G)
-    zyl(M3_DURCH, LASCHE_T + 1, [lx, FRONT - 0.01, lz], "Y", "cut", G)
-    zyl(MUTTER_LOCH_D, MUTTER_LOCH_T, [lx, FRONT - MUTTER_LOCH_T, lz], "Y", "cut", G)
+    box(lx - LASCHE_B / 2, lx + LASCHE_B / 2, FRONT - 0.5, EINZUG + LASCHE_T, zu, zo, "join", G)
+    zyl(M3_DURCH, LASCHE_T + 1, [lx, EINZUG - 0.01, lz], "Y", "cut", G)
+    zyl(MUTTER_LOCH_D, MUTTER_LOCH_T, [lx, EINZUG - MUTTER_LOCH_T, lz], "Y", "cut", G)
 
 # Schattenfugen: rundum (liegt ganz im Rückteil, direkt an der Trennung)
 s = skizze("XZ", TRENN_Y)
@@ -299,7 +301,7 @@ for sx, sz in SAEULEN:
 c("solid.split_body", body=G, plane={"origin": [0, TRENN_Y, 0], "normal": [0, 1, 0]})
 c("body.rename", body=G, name="Rueckteil")
 c("body.rename", body=f"{G} (1)", name="Frontteil")
-c("solid.split_body", body="Frontteil", plane={"origin": [0, FRONT, 0], "normal": [0, 1, 0]})
+c("solid.split_body", body="Frontteil", plane={"origin": [0, EINZUG, 0], "normal": [0, 1, 0]})   # bündig mit der Bedienleiste
 c("body.rename", body="Frontteil", name="Mittelteil")
 c("body.rename", body="Frontteil (1)", name="Frontplatte")
 for k in ("Frontplatte", "Mittelteil", "Rueckteil"):
