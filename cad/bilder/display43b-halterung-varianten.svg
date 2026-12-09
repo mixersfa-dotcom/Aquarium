@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="840" font-family="Arial">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="30" y="32" font-size="20" font-weight="bold">Display 4.3B: zwei Varianten, Schnitt durch den linken Rand (Maßstab ca. 22:1)</text>
+<text x="30" y="56" font-size="13" fill="#555">Front links, nach rechts geht es nach hinten. Oben ist die Außenkante des Gehäuses, nach unten geht es zur Displaymitte.</text>
+<text x="60" y="90" font-size="17" font-weight="bold">A: Klemmrahmen hinter dem Glas</text>
+<rect x="60.0" y="130.0" width="44.0" height="334.4" fill="#9aa3ab" stroke="#222" stroke-width="1"/>
+<rect x="104.0" y="130.0" width="116.6" height="165.0" fill="#9aa3ab" stroke="#222" stroke-width="1"/>
+<rect x="104.0" y="301.6" width="24.2" height="356.4" fill="#bfe3f5" stroke="#222" stroke-width="1"/>
+<rect x="128.2" y="394.0" width="81.4" height="264.0" fill="#2d3540" stroke="#222" stroke-width="1"/>
+<rect x="128.2" y="303.8" width="92.4" height="81.4" fill="#f39c34" stroke="#222" stroke-width="1"/>
+<rect x="220.6" y="130.0" width="125.4" height="217.8" fill="#6c757d" stroke="#222" stroke-width="1"/>
+<circle cx="82.0" cy="297.2" r="3" fill="#000"/>
+<polyline points="82.0,297.2 362.0,163.0 368.0,163.0" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="372.0" y="167.0" font-size="13" fill="#000" font-weight="bold">Rahmen (Lippe vorn)</text>
+<circle cx="116.1" cy="479.8" r="3" fill="#000"/>
+<polyline points="116.1,479.8 362.0,592.0 368.0,592.0" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="372.0" y="596.0" font-size="13" fill="#000" font-weight="bold">Glas (Dicke messen)</text>
+<circle cx="168.9" cy="526.0" r="3" fill="#000"/>
+<polyline points="168.9,526.0 362.0,504.0 368.0,504.0" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="372.0" y="508.0" font-size="13" fill="#000" font-weight="bold">LCD</text>
+<circle cx="174.4" cy="344.5" r="3" fill="#000"/>
+<polyline points="174.4,344.5 362.0,350.0 368.0,350.0" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="372.0" y="354.0" font-size="13" fill="#b35c00" font-weight="bold">NEU: Klemmrahmen 4,5 mm</text>
+<circle cx="283.3" cy="238.9" r="3" fill="#000"/>
+<polyline points="283.3,238.9 362.0,240.0 368.0,240.0" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="372.0" y="244.0" font-size="13" fill="#000" font-weight="bold">Gehäuse (unverändert)</text>
+<line x1="60" y1="118" x2="60" y2="658" stroke="#c00" stroke-dasharray="5 4"/>
+<text x="60" y="114" font-size="12" fill="#c00" text-anchor="middle">Front</text>
+<text x="50" y="688" font-size="13">• Neues Einlegeteil, 4,5 mm hoch, sitzt rund um das LCD auf dem</text>
+<text x="50" y="707" font-size="13">  Glasrand. Das Gehäuse drückt es beim Verschrauben nach vorn,</text>
+<text x="50" y="726" font-size="13">  das Glas klemmt gegen die Lippe.</text>
+<text x="50" y="745" font-size="13">• Display bleibt lösbar, Rahmen und Gehäuse bleiben wie sie sind.</text>
+<text x="50" y="764" font-size="13">• Die Lippe deckt den Glasrand ab (wie bisher).</text>
+<text x="660" y="90" font-size="17" font-weight="bold">B: Abdeckung, Display von vorn eingeklebt</text>
+<rect x="660.0" y="130.0" width="88.0" height="165.0" fill="#9aa3ab" stroke="#222" stroke-width="1"/>
+<rect x="695.2" y="295.0" width="52.8" height="88.0" fill="#9aa3ab" stroke="#222" stroke-width="1"/>
+<rect x="684.2" y="301.6" width="11.0" height="81.4" fill="#e5484d" stroke="#222" stroke-width="1"/>
+<rect x="660.0" y="301.6" width="24.2" height="356.4" fill="#bfe3f5" stroke="#222" stroke-width="1"/>
+<rect x="695.2" y="394.0" width="81.4" height="264.0" fill="#2d3540" stroke="#222" stroke-width="1"/>
+<rect x="748.0" y="130.0" width="198.0" height="165.0" fill="#6c757d" stroke="#222" stroke-width="1"/>
+<circle cx="704.0" cy="212.5" r="3" fill="#000"/>
+<polyline points="704.0,212.5 962.0,163.0 968.0,163.0" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="972.0" y="167.0" font-size="13" fill="#b35c00" font-weight="bold">NEU: Abdeckung vorn</text>
+<circle cx="721.6" cy="339.0" r="3" fill="#000"/>
+<polyline points="721.6,339.0 962.0,427.0 968.0,427.0" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="972.0" y="431.0" font-size="13" fill="#000" font-weight="bold">Auflage für das Klebeband</text>
+<circle cx="689.7" cy="342.3" r="3" fill="#000"/>
+<polyline points="689.7,342.3 962.0,339.0 968.0,339.0" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="972.0" y="343.0" font-size="13" fill="#c00" font-weight="bold">Klebeband VHB 0,5 mm</text>
+<circle cx="672.1" cy="479.8" r="3" fill="#000"/>
+<polyline points="672.1,479.8 962.0,592.0 968.0,592.0" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="972.0" y="596.0" font-size="13" fill="#000" font-weight="bold">Glas bündig mit der Front</text>
+<circle cx="735.9" cy="526.0" r="3" fill="#000"/>
+<polyline points="735.9,526.0 962.0,504.0 968.0,504.0" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="972.0" y="508.0" font-size="13" fill="#000" font-weight="bold">LCD</text>
+<circle cx="847.0" cy="212.5" r="3" fill="#000"/>
+<polyline points="847.0,212.5 962.0,240.0 968.0,240.0" fill="none" stroke="#000" stroke-width="0.8"/>
+<text x="972.0" y="244.0" font-size="13" fill="#000" font-weight="bold">Gehäuse (unverändert)</text>
+<line x1="660" y1="118" x2="660" y2="658" stroke="#c00" stroke-dasharray="5 4"/>
+<text x="660" y="114" font-size="12" fill="#c00" text-anchor="middle">Front</text>
+<text x="650" y="688" font-size="13">• Glas liegt vorn bündig in einer Vertiefung, nichts deckt den</text>
+<text x="650" y="707" font-size="13">  Glasrand ab (wirkt wie ein Tablet).</text>
+<text x="650" y="726" font-size="13">• Klebeband ringsum auf einer Auflage hinter dem Glasrand,</text>
+<text x="650" y="745" font-size="13">  das LCD geht durch die Öffnung nach hinten.</text>
+<text x="650" y="764" font-size="13">• Hält sicher, das Display lässt sich aber nur schwer lösen.</text>
+<text x="650" y="783" font-size="13">• Neue Abdeckung statt des Rahmens, Gehäuse bleibt.</text>
+<text x="30" y="820" font-size="13" fill="#555">Zum Bauen brauche ich vom echten Display: Dicke des Glases allein und Außenmaß des LCD hinter dem Glas (Breite × Höhe).</text>
+</svg>
