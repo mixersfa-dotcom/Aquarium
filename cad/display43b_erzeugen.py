@@ -43,7 +43,8 @@ GLAS_B, GLAS_H = 112.4, 75.1
 SPIEL = 0.3                       # Luft um das Glas
 TASCHE_B, TASCHE_H, TASCHE_R = GLAS_B + 2 * SPIEL, GLAS_H + 2 * SPIEL, 4.3
 VA_B, VA_H = 95.54, 54.36
-VA_DY = (12.31 - 8.43) / 2        # Sichtfläche sitzt 1,94 mm über der Glasmitte
+DISPLAY_DY = 2.0                  # Display 2 mm über der Gehäusemitte, sonst passt der USB-Stecker nicht (2026-12-09)
+VA_DY = DISPLAY_DY + (12.31 - 8.43) / 2   # Sichtfläche sitzt 1,94 mm über der Glasmitte
 FENSTER_RAND = 1.0
 AUSSEN_B, AUSSEN_H, AUSSEN_R = 128.0, 90.0, 6.0
 LIPPE = 2.0
@@ -180,7 +181,7 @@ b("sketch.rectangle.rounded", p0=[-fb / 2, VA_DY - fh / 2], p1=[fb / 2, VA_DY + 
 b("sketch.finish")
 b("solid.extrude", sketch=s_f, distance=FENSTER_FASE + 0.01, direction="negative", taper=45, operation="cut",
   targets=["Rahmen"], name="Fensterfase")
-platte(LIPPE, TASCHE_B, TASCHE_H, TASCHE_R, GLAS_DICK + DICHTUNG, "cut", "Rahmen", name="Glastasche")
+platte(LIPPE, TASCHE_B, TASCHE_H, TASCHE_R, GLAS_DICK + DICHTUNG, "cut", "Rahmen", dy=DISPLAY_DY, name="Glastasche")
 # Einschmelzmuttern von hinten in die Ecken: vorn bleibt die Fläche glatt
 for x, y in ecken:
     b("solid.hole", position=[x, y, RAHMEN_T], diameter=MUTTER_LOCH_D, depth=MUTTER_LOCH_T, targets=["Rahmen"])
@@ -198,8 +199,8 @@ LCD_OEFF_H = GLAS_H - 2 * 0.9            # 73,3: trägt oben/unten nur einen sch
 KLEMM_H = 4.3
 KLEMM_LUFT = 0.2
 platte(LIPPE + GLAS_NUR, TASCHE_B - 2 * KLEMM_LUFT, TASCHE_H - 2 * KLEMM_LUFT, TASCHE_R - KLEMM_LUFT, KLEMM_H,
-       "new", "Klemmrahmen", name="Klemmrahmen")
-platte(LIPPE + GLAS_NUR - 0.5, LCD_OEFF_B, LCD_OEFF_H, 1.0, KLEMM_H + 1.0, "cut", "Klemmrahmen",
+       "new", "Klemmrahmen", dy=DISPLAY_DY, name="Klemmrahmen")
+platte(LIPPE + GLAS_NUR - 0.5, LCD_OEFF_B, LCD_OEFF_H, 1.0, KLEMM_H + 1.0, "cut", "Klemmrahmen", dy=DISPLAY_DY,
        name="Klemmrahmen innen")
 # B: Abdeckung statt des Rahmens, Glas von vorn bündig eingeklebt (VHB 0,5 mm).
 # Glas sitzt an derselben Stelle wie bei A, die Front liegt deshalb bei z = LIPPE.
@@ -207,9 +208,9 @@ KLEBEBAND = 0.5
 MUTTER_LOCH_T_B = 4.0                    # Platte ist nur 5,3 mm dick
 platte(LIPPE, AUSSEN_B, AUSSEN_H, AUSSEN_R, RAHMEN_T - LIPPE, "new", "Abdeckung", name="Abdeckung")
 b("solid.fillet", body="Abdeckung", edges=[[0.0, AUSSEN_H / 2, LIPPE]], radius=FRONT_R)
-platte(LIPPE - 0.5, TASCHE_B, TASCHE_H, TASCHE_R, 0.5 + GLAS_NUR + KLEBEBAND, "cut", "Abdeckung",
+platte(LIPPE - 0.5, TASCHE_B, TASCHE_H, TASCHE_R, 0.5 + GLAS_NUR + KLEBEBAND, "cut", "Abdeckung", dy=DISPLAY_DY,
        name="Glasvertiefung")
-platte(LIPPE + 1.0, LCD_OEFF_B, LCD_OEFF_H, 1.0, RAHMEN_T - LIPPE, "cut", "Abdeckung", name="LCD-Oeffnung")
+platte(LIPPE + 1.0, LCD_OEFF_B, LCD_OEFF_H, 1.0, RAHMEN_T - LIPPE, "cut", "Abdeckung", dy=DISPLAY_DY, name="LCD-Oeffnung")
 for x, y in ecken:
     b("solid.hole", position=[x, y, RAHMEN_T], diameter=MUTTER_LOCH_D, depth=MUTTER_LOCH_T_B,
       targets=["Abdeckung"])
@@ -225,7 +226,7 @@ b("sketch.rectangle.rounded", p0=[-AUSSEN_B / 2 + FUGE, -AUSSEN_H / 2 + FUGE],
   p1=[AUSSEN_B / 2 - FUGE, AUSSEN_H / 2 - FUGE], radius=AUSSEN_R - FUGE)
 b("sketch.finish")
 b("solid.extrude", sketch=s_fuge, distance=FUGE, operation="cut", targets=["Gehaeuse"], name="Schattenfuge")
-platte(RAHMEN_T, ANDRUCK_B, ANDRUCK_H, 2.0, FASE, "cut", "Gehaeuse", taper=45, name="Andruckrand")
+platte(RAHMEN_T, ANDRUCK_B, ANDRUCK_H, 2.0, FASE, "cut", "Gehaeuse", dy=DISPLAY_DY, taper=45, name="Andruckrand")
 platte(RAHMEN_T + FASE, AUSSEN_B - 2 * WAND, AUSSEN_H - 2 * WAND, AUSSEN_R - WAND,
        INNEN_HINTEN - RAHMEN_T - FASE, "cut", "Gehaeuse", name="Innenraum")
 # Ecksäulen: Schraube M3 x 8 von hinten, Kopf tief in der Säule
