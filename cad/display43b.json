@@ -231,6 +231,266 @@
    "params": {
     "name": "s5",
     "plane": "XY",
+    "offset": 3.1399999999999997
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -56.3,
+     -37.64999999999999
+    ],
+    "p1": [
+     56.3,
+     37.64999999999999
+    ],
+    "radius": 4.1
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s5",
+    "distance": 4.3,
+    "operation": "new",
+    "body_name": "Klemmrahmen",
+    "name": "Klemmrahmen"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s6",
+    "plane": "XY",
+    "offset": 2.6399999999999997
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -53.25,
+     -36.65
+    ],
+    "p1": [
+     53.25,
+     36.65
+    ],
+    "radius": 1.0
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s6",
+    "distance": 5.3,
+    "operation": "cut",
+    "targets": [
+     "Klemmrahmen"
+    ],
+    "name": "Klemmrahmen innen"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s7",
+    "plane": "XY",
+    "offset": 2.0
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -64.0,
+     -45.0
+    ],
+    "p1": [
+     64.0,
+     45.0
+    ],
+    "radius": 6.0
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s7",
+    "distance": 5.3,
+    "operation": "new",
+    "body_name": "Abdeckung",
+    "name": "Abdeckung"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Abdeckung",
+    "edges": [
+     [
+      0.0,
+      45.0,
+      2.0
+     ]
+    ],
+    "radius": 2.0
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s8",
+    "plane": "XY",
+    "offset": 1.5
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -56.5,
+     -37.849999999999994
+    ],
+    "p1": [
+     56.5,
+     37.849999999999994
+    ],
+    "radius": 4.3
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s8",
+    "distance": 2.1399999999999997,
+    "operation": "cut",
+    "targets": [
+     "Abdeckung"
+    ],
+    "name": "Glasvertiefung"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s9",
+    "plane": "XY",
+    "offset": 3.0
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -53.25,
+     -36.65
+    ],
+    "p1": [
+     53.25,
+     36.65
+    ],
+    "radius": 1.0
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s9",
+    "distance": 5.3,
+    "operation": "cut",
+    "targets": [
+     "Abdeckung"
+    ],
+    "name": "LCD-Oeffnung"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -58.5,
+     -39.5,
+     7.3
+    ],
+    "diameter": 4.2,
+    "depth": 4.0,
+    "targets": [
+     "Abdeckung"
+    ]
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     -58.5,
+     39.5,
+     7.3
+    ],
+    "diameter": 4.2,
+    "depth": 4.0,
+    "targets": [
+     "Abdeckung"
+    ]
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     58.5,
+     -39.5,
+     7.3
+    ],
+    "diameter": 4.2,
+    "depth": 4.0,
+    "targets": [
+     "Abdeckung"
+    ]
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     58.5,
+     39.5,
+     7.3
+    ],
+    "diameter": 4.2,
+    "depth": 4.0,
+    "targets": [
+     "Abdeckung"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s10",
+    "plane": "XY",
     "offset": 7.3
    }
   },
@@ -255,7 +515,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s5",
+    "sketch": "s10",
     "distance": 21.099999999999998,
     "operation": "new",
     "body_name": "Gehaeuse",
@@ -279,7 +539,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s6",
+    "name": "s11",
     "plane": "XY",
     "offset": 7.3
    }
@@ -319,7 +579,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s6",
+    "sketch": "s11",
     "distance": 1.0,
     "operation": "cut",
     "targets": [
@@ -331,7 +591,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s7",
+    "name": "s12",
     "plane": "XY",
     "offset": 7.3
    }
@@ -357,7 +617,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s7",
+    "sketch": "s12",
     "distance": 7.6,
     "operation": "cut",
     "taper": 45,
@@ -370,7 +630,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s8",
+    "name": "s13",
     "plane": "XY",
     "offset": 14.899999999999999
    }
@@ -396,7 +656,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s8",
+    "sketch": "s13",
     "distance": 10.499999999999998,
     "operation": "cut",
     "targets": [
@@ -548,7 +808,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s9",
+    "name": "s14",
     "plane": "YZ",
     "offset": -65.0
    }
@@ -574,7 +834,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s9",
+    "sketch": "s14",
     "distance": 12.0,
     "operation": "cut",
     "targets": [
@@ -586,7 +846,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s10",
+    "name": "s15",
     "plane": "XZ",
     "offset": -46.0
    }
@@ -738,7 +998,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s10",
+    "sketch": "s15",
     "distance": 3.8999999999999986,
     "operation": "cut",
     "targets": [
@@ -750,7 +1010,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s11",
+    "name": "s16",
     "plane": "XY",
     "offset": 29.4
    }
@@ -916,7 +1176,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s11",
+    "sketch": "s16",
     "distance": 4.5,
     "direction": "negative",
     "operation": "cut",
@@ -929,7 +1189,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s12",
+    "name": "s17",
     "plane": "XY",
     "offset": 28.4
    }
@@ -955,7 +1215,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s12",
+    "sketch": "s17",
     "distance": 6.0,
     "operation": "join",
     "targets": [
@@ -967,7 +1227,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s13",
+    "name": "s18",
     "plane": "XZ",
     "offset": -29.0
    }
@@ -1006,7 +1266,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s13",
+    "sketch": "s18",
     "distance": 51.0,
     "operation": "cut",
     "targets": [
@@ -1069,7 +1329,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s14",
+    "name": "s19",
     "plane": "XY",
     "offset": 34.4
    }
@@ -1095,7 +1355,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s14",
+    "sketch": "s19",
     "distance": 12.73662709149615,
     "operation": "new",
     "body_name": "Wandhalter",
@@ -1149,7 +1409,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s15",
+    "name": "s20",
     "plane": "XZ",
     "offset": -28.0
    }
@@ -1188,7 +1448,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s15",
+    "sketch": "s20",
     "distance": 49.9,
     "operation": "join",
     "targets": [
@@ -1319,7 +1579,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s16",
+    "name": "s21",
     "plane": "XY",
     "offset": 34.4
    }
@@ -1345,7 +1605,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s16",
+    "sketch": "s21",
     "distance": 6.0,
     "operation": "new",
     "body_name": "Tischstaender",
@@ -1355,7 +1615,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s17",
+    "name": "s22",
     "plane": "XZ",
     "offset": -28.0
    }
@@ -1394,7 +1654,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s17",
+    "sketch": "s22",
     "distance": 49.9,
     "operation": "join",
     "targets": [
@@ -1457,7 +1717,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s18",
+    "name": "s23",
     "plane": "YZ"
    }
   },
@@ -1534,7 +1794,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s18",
+    "sketch": "s23",
     "distance": 56.0,
     "direction": "symmetric",
     "operation": "new",
@@ -1573,7 +1833,7 @@
   {
    "command": "sketch.create",
    "params": {
-    "name": "s19",
+    "name": "s24",
     "plane": {
      "origin": [
       0.0,
@@ -1614,7 +1874,7 @@
   {
    "command": "solid.extrude",
    "params": {
-    "sketch": "s19",
+    "sketch": "s24",
     "distance": 5.0,
     "operation": "new",
     "body_name": "Fuss"
@@ -1770,6 +2030,66 @@
     "targets": [
      "Tischstaender"
     ]
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display43b-rahmen.stl",
+    "bodies": [
+     "Rahmen"
+    ],
+    "quality": "fine"
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display43b-klemmrahmen.stl",
+    "bodies": [
+     "Klemmrahmen"
+    ],
+    "quality": "fine"
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display43b-abdeckung.stl",
+    "bodies": [
+     "Abdeckung"
+    ],
+    "quality": "fine"
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display43b-gehaeuse.stl",
+    "bodies": [
+     "Gehaeuse"
+    ],
+    "quality": "fine"
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display43b-wandhalter.stl",
+    "bodies": [
+     "Wandhalter"
+    ],
+    "quality": "fine"
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display43b-tischstaender.stl",
+    "bodies": [
+     "Tischstaender"
+    ],
+    "quality": "fine"
    }
   }
  ]

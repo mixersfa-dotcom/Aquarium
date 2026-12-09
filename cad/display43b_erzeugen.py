@@ -185,6 +185,35 @@ platte(LIPPE, TASCHE_B, TASCHE_H, TASCHE_R, GLAS_DICK + DICHTUNG, "cut", "Rahmen
 for x, y in ecken:
     b("solid.hole", position=[x, y, RAHMEN_T], diameter=MUTTER_LOCH_D, depth=MUTTER_LOCH_T, targets=["Rahmen"])
 
+# ------------------------------------- Halterung des Displays, 2 Varianten
+# Am echten Display gemessen (2026-12-09): Glas allein 1,14 mm, LCD hinter dem
+# Glas 105,7 x 68,6 mm, links/rechts je ca. 3,35 mm Glasrand. Die Lage des LCD
+# oben/unten ist nicht gemessen: die Öffnungen lassen dort bis ±2,3 mm Versatz zu.
+GLAS_NUR = 1.14
+LCD_B, LCD_H = 105.7, 68.6
+LCD_OEFF_B = LCD_B + 2 * 0.4
+LCD_OEFF_H = GLAS_H - 2 * 0.9            # 73,3: trägt oben/unten nur einen schmalen Steg
+# A: Klemmrahmen hinter dem Glas (Einlegeteil, Rahmen und Gehäuse bleiben).
+# Raum bis zum Gehäuse 5,3 - 1,14 = 4,16 mm; 4,3 mm drückt beim Verschrauben 0,14 mm.
+KLEMM_H = 4.3
+KLEMM_LUFT = 0.2
+platte(LIPPE + GLAS_NUR, TASCHE_B - 2 * KLEMM_LUFT, TASCHE_H - 2 * KLEMM_LUFT, TASCHE_R - KLEMM_LUFT, KLEMM_H,
+       "new", "Klemmrahmen", name="Klemmrahmen")
+platte(LIPPE + GLAS_NUR - 0.5, LCD_OEFF_B, LCD_OEFF_H, 1.0, KLEMM_H + 1.0, "cut", "Klemmrahmen",
+       name="Klemmrahmen innen")
+# B: Abdeckung statt des Rahmens, Glas von vorn bündig eingeklebt (VHB 0,5 mm).
+# Glas sitzt an derselben Stelle wie bei A, die Front liegt deshalb bei z = LIPPE.
+KLEBEBAND = 0.5
+MUTTER_LOCH_T_B = 4.0                    # Platte ist nur 5,3 mm dick
+platte(LIPPE, AUSSEN_B, AUSSEN_H, AUSSEN_R, RAHMEN_T - LIPPE, "new", "Abdeckung", name="Abdeckung")
+b("solid.fillet", body="Abdeckung", edges=[[0.0, AUSSEN_H / 2, LIPPE]], radius=FRONT_R)
+platte(LIPPE - 0.5, TASCHE_B, TASCHE_H, TASCHE_R, 0.5 + GLAS_NUR + KLEBEBAND, "cut", "Abdeckung",
+       name="Glasvertiefung")
+platte(LIPPE + 1.0, LCD_OEFF_B, LCD_OEFF_H, 1.0, RAHMEN_T - LIPPE, "cut", "Abdeckung", name="LCD-Oeffnung")
+for x, y in ecken:
+    b("solid.hole", position=[x, y, RAHMEN_T], diameter=MUTTER_LOCH_D, depth=MUTTER_LOCH_T_B,
+      targets=["Abdeckung"])
+
 # -------------------------------------------------------------- Gehäuse
 platte(RAHMEN_T, AUSSEN_B, AUSSEN_H, AUSSEN_R, HINTEN - RAHMEN_T, "new", "Gehaeuse", name="Gehaeuse")
 b("solid.fillet", body="Gehaeuse", edges=[[0.0, AUSSEN_H / 2, HINTEN]], radius=HINTEN_R)
@@ -364,6 +393,10 @@ for x in (-FUSS_B / 2 + 14, FUSS_B / 2 - 14):
           operation="cut", targets=["Tischstaender"])
 
 hier = Path(__file__).parent
+STL = hier / "stl"
+for koerper, datei in [("Rahmen", "rahmen"), ("Klemmrahmen", "klemmrahmen"), ("Abdeckung", "abdeckung"),
+                       ("Gehaeuse", "gehaeuse"), ("Wandhalter", "wandhalter"), ("Tischstaender", "tischstaender")]:
+    b("file.export_stl", path=str(STL / f"display43b-{datei}.stl"), bodies=[koerper], quality="fine")
 (hier / "display43b.json").write_text(json.dumps({"commands": befehle}, indent=1), encoding="utf-8")
 print(f"{len(befehle)} Befehle, Gehäuse {HINTEN:.1f} mm + Sockel {SOCKEL_T:.0f} mm, "
       f"Wandhalter {dicke_unten:.1f}-{dicke_oben:.2f} mm, Tisch bei u = {tisch:.1f}")

@@ -27,6 +27,9 @@ Sie entstehen aus dieser Datei: nach jeder Änderung hier
 | ✓ | Menge | Teil | Datei | Hinweis |
 |---|---|---|---|---|
 | ☐ | 1 | Rahmen | `display43b-rahmen.stl` | mit der Front aufs Druckbett |
+| ☐ | 1 | Klemmrahmen (Variante A) | `display43b-klemmrahmen.stl` | zum Rahmen, liegt hinter dem Glas; flach aufs Druckbett. Entweder A oder B |
+| ☐ | 1 | Abdeckung (Variante B) | `display43b-abdeckung.stl` | statt Rahmen, mit der Front aufs Druckbett; Display wird von vorn eingeklebt |
+| ☐ | 1 | Klebeband | doppelseitig, VHB (z. B. 3M 4910 o. ä.), 0,5 mm dick, ca. 3 mm breit, ca. 40 cm | nur Variante B: Glas auf die Auflage kleben | kaufen (nur bei B) |
 | ☐ | 1 | Gehäuse | `display43b-gehaeuse.stl` | mit dem Sockel aufs Druckbett, ohne Stützen |
 | ☐ | 1 | Wandhalter | `display43b-wandhalter.stl` | Wand oder Schrank, 5° Neigung, Schnellaufnahme |
 | ☐ | 1 | Tischständer | `display43b-tischstaender.stl` | 65°, Mittelsteg und runde Fußplatte, mit dem Fuß aufs Druckbett |
