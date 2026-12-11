@@ -86,7 +86,9 @@ SMA_LOCH = 6.5
 PL_B, PL_H, PL_D = 160.0, 100.0, 1.6
 PL_ABST, PL_Z0, PL_X0 = 8.0, 20.0, 12.5
 PL_LOECHER = [(PL_X0 + dx, PL_Z0 + dz) for dx in (4.0, PL_B - 4.0) for dz in (4.0, PL_H - 4.0)]
+PL_Z0 += 5.5                             # Platine 5,5 mm höher: mind. 3 mm Wand zwischen alten und neuen Bohrungen
 PL_LOECHER += [(PL_X0 + PL_B / 2 + dx, PL_Z0 + PL_H / 2 + dz) for dx in (-72.5, 72.5) for dz in (-47.0, 47.0)]  # zusätzlich Lochbild 145 x 94 (Nutzer 2026-12-11)
+assert all(math.dist(p, q) >= 2.5 + 3.0 for p in PL_LOECHER[:4] for q in PL_LOECHER[4:])
 PL_Y = T - WAND - PL_ABST - PL_D
 
 # ------------------------------------------------------------- Verschraubung Rück-/Frontteil

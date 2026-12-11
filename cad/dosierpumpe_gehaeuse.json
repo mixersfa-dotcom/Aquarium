@@ -1991,7 +1991,7 @@
    "base": [
     20.0,
     74.0,
-    23.0
+    28.5
    ],
    "operation": "join",
    "axis": "Y",
@@ -2008,7 +2008,7 @@
    "base": [
     20.0,
     73.99,
-    23.0
+    28.5
    ],
    "operation": "cut",
    "axis": "Y",
@@ -2025,7 +2025,7 @@
    "base": [
     20.0,
     74.0,
-    117.0
+    122.5
    ],
    "operation": "join",
    "axis": "Y",
@@ -2042,7 +2042,7 @@
    "base": [
     20.0,
     73.99,
-    117.0
+    122.5
    ],
    "operation": "cut",
    "axis": "Y",
@@ -2059,7 +2059,7 @@
    "base": [
     165.0,
     74.0,
-    23.0
+    28.5
    ],
    "operation": "join",
    "axis": "Y",
@@ -2076,7 +2076,7 @@
    "base": [
     165.0,
     73.99,
-    23.0
+    28.5
    ],
    "operation": "cut",
    "axis": "Y",
@@ -2093,7 +2093,7 @@
    "base": [
     165.0,
     74.0,
-    117.0
+    122.5
    ],
    "operation": "join",
    "axis": "Y",
@@ -2110,7 +2110,7 @@
    "base": [
     165.0,
     73.99,
-    117.0
+    122.5
    ],
    "operation": "cut",
    "axis": "Y",
@@ -4749,7 +4749,7 @@
    "corner": [
     12.5,
     72.4,
-    20.0
+    25.5
    ],
    "operation": "new",
    "body_name": "Referenz Platine"
@@ -4764,7 +4764,7 @@
    "corner": [
     16.5,
     42.4,
-    25.0
+    30.5
    ],
    "operation": "new",
    "body_name": "Referenz Bauteile"
