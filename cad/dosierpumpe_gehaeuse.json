@@ -1984,6 +1984,142 @@
   }
  },
  {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 8.0,
+   "base": [
+    20.0,
+    74.0,
+    23.0
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 7.5,
+   "base": [
+    20.0,
+    73.99,
+    23.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 8.0,
+   "base": [
+    20.0,
+    74.0,
+    117.0
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 7.5,
+   "base": [
+    20.0,
+    73.99,
+    117.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 8.0,
+   "base": [
+    165.0,
+    74.0,
+    23.0
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 7.5,
+   "base": [
+    165.0,
+    73.99,
+    23.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 7.0,
+   "height": 8.0,
+   "base": [
+    165.0,
+    74.0,
+    117.0
+   ],
+   "operation": "join",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 2.5,
+   "height": 7.5,
+   "base": [
+    165.0,
+    73.99,
+    117.0
+   ],
+   "operation": "cut",
+   "axis": "Y",
+   "targets": [
+    "Gehaeuse"
+   ]
+  }
+ },
+ {
   "command": "sketch.create",
   "params": {
    "name": "s5",

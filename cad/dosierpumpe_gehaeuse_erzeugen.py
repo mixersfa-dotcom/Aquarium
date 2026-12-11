@@ -10,7 +10,7 @@ Aufbau wie beim Display (Rahmen + Gehäuse), dazu eine eigene Frontplatte:
               liegt bündig auf, keine Stützen.
               Mit Frontplatte steht es allein (Verkabeln).
   Rückteil    25 mm tief, Europlatine 160 x 100 (Lochraster der Pumpensteuerung)
-              auf 4 Abstandshaltern, bei abgenommenem Rückteil frei zugänglich.
+              auf 8 Abstandshaltern (152 x 92 und 145 x 94), bei abgenommenem Rückteil frei zugänglich.
               SMA-Antenne. Druck: Rückwand aufs Bett, keine Stützen.
   Sockel      zwei eigene Teile mit Schwalbenschwanz-Nut (wie Display), je 4 x
               M3 x 8 von innen durch die Rückwand in Einschmelzmuttern im Sockel
@@ -86,6 +86,7 @@ SMA_LOCH = 6.5
 PL_B, PL_H, PL_D = 160.0, 100.0, 1.6
 PL_ABST, PL_Z0, PL_X0 = 8.0, 20.0, 12.5
 PL_LOECHER = [(PL_X0 + dx, PL_Z0 + dz) for dx in (4.0, PL_B - 4.0) for dz in (4.0, PL_H - 4.0)]
+PL_LOECHER += [(PL_X0 + PL_B / 2 + dx, PL_Z0 + PL_H / 2 + dz) for dx in (-72.5, 72.5) for dz in (-47.0, 47.0)]  # zusätzlich Lochbild 145 x 94 (Nutzer 2026-12-11)
 PL_Y = T - WAND - PL_ABST - PL_D
 
 # ------------------------------------------------------------- Verschraubung Rück-/Frontteil
