@@ -1,7 +1,7 @@
 # Ideenliste
 
-Stand: 2026-12-07. Zusammengeführt mit der Ideenliste aus den Chats im
-Claude-Projekt (Stand 07.12.2026), Doppelte gestrichen, gegen den Code
+Stand: 2026-12-14. Zusammengeführt mit der Ideenliste aus den Chats im
+Claude-Projekt (zuletzt Stand 14.12.2026), Doppelte gestrichen, gegen den Code
 geprüft. Diese Datei ist ab jetzt die einzige Ideenliste. Neue Funktionen
 werden vorher besprochen (Plan, Okay, dann bauen).
 
@@ -23,36 +23,47 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 |---|---|---|
 | Luft-im-Schlauch-Sensor | Pumpe | DFRobot SEN0370 zum Test, Plan B Kupferfolie an Touch-Pins. Offen: Test mit Wasser und Dünger, 4 freie Eingänge (evtl. I²C-Erweiterung). |
 | Maximale Laufzeit pro Dosiervorgang je Kanal | Pumpe | Zusätzliche Sicherheitsgrenze. Muss für die volle Tagesmenge reichen (Carbo-Einzelgabe). |
-| Zeitlicher Mindestabstand zwischen Kanälen | Pumpe | z. B. 15 min, die Pumpe staffelt gleichzeitig fällige Gaben selbst. |
+| Zeitlicher Mindestabstand zwischen Kanälen | Pumpe | z. B. 15 min, die Pumpe staffelt gleichzeitig fällige Gaben selbst. Chat 10.12.: zusätzlich je Kanalpaar einstellbar (z. B. 30 min zwischen NPK und Eisen, gegen Ausfällen). |
 | Anti-Tropf-Rücklauf, einstellbar und abschaltbar | Pumpe | Nach jeder Gabe kurz rückwärts, Menge je Kanal einstellbar und in der Mengenrechnung berücksichtigt. |
 | Manuelle Sondergabe | Display, App, Pumpe | Menge wählen, zählt gegen eine eigene Tageshöchstmenge je Kanal, wird von der Restmenge abgezogen. |
-| Dosierplan nach Wochentagen | Pumpe, Display, App | Je Kanal Tage ohne Gabe oder mit anderer Menge (z. B. Wasserwechseltag). **Abgrenzen:** wöchentliche Dosierungen sind zurückgestellt; das hier bleibt eine Tagesdosierung mit Ausnahmen. |
+| Dosierplan nach Wochentagen | Pumpe, Display, App | Je Kanal Tage ohne Gabe oder mit anderer Menge (z. B. Wasserwechseltag, Makro nur Mo/Mi/Fr), Anzeige der nächsten Gabe. **Abgrenzen:** wöchentliche Dosierungen sind zurückgestellt; der Chat-Vorschlag 14.12. „Wochenmenge statt Tagesmenge“ widerspricht dem, hier bleibt es eine Tagesdosierung mit Ausnahmen. |
 | Neustart-Meldung per ntfy | alle | Grund (Stromausfall, Watchdog, Brownout, Update) mit Uhrzeit. |
 | Funkqualität je Gerät, eigene Seite am Display | Display (beide) | RSSI und verlorene Pakete, ntfy bei dauerhaft schlechter Verbindung. Die Ausfallmeldung nach 5 min gibt es schon. |
 | Verbrauchsübersicht je Kanal | App | ml pro Woche/Monat. Reichweite in Tagen gibt es schon (Restmenge). |
-| Zeitraffer-Vorschau des Lichtprogramms | Licht, Display | Nur bei „Feste Zeiten“. Ganzer Tag in ca. 60 s, danach zurück. |
-| CO2-Nachtabschaltung (**für später**) | Licht | Magnetventil über freien Ausgang (GPIO 4/13/14/33), gekoppelt an Licht-an/-aus mit Vorlauf. |
+| Zeitraffer-Vorschau des Lichtprogramms | Licht, Display | Nur bei „Feste Zeiten“. Ganzer Tag aller 11 Kanäle in ca. 60 s am echten Licht, danach zurück. |
+| CO2-Nachtabschaltung (**für später**) | Licht | Magnetventil über freien Ausgang (GPIO 4/13/14/33), gekoppelt an Licht-an/-aus mit Vorlauf (z. B. 1 h vor an, 1 h vor aus). Folgt Lichtprofil, Urlaub und Wasserwechsel-Modus, Zustand am Display. |
+| Sicherung/Wiederherstellung aller Einstellungen (übernommen 11.12.) | Display, App | Alle Sollwerte als JSON über den Web-Server des Displays, App „Sichern“/„Wiederherstellen“. Für Gerätetausch, Neuflashen, Wechsel E32 → 4.3B. |
+| Umschaltbare Lichtprofile (übernommen 11.12.) | Licht, Display, App | Mehrere ganze Tageskurven (z. B. Normal, Algenbekämpfung), aktives Profil im Flash der Lichtsteuerung. Eine „Einfahrphase“ deckt die Eingewöhnung schon ab. |
+| Blockade-Erkennung per StallGuard (übernommen 11.12.) | Pumpe | TMC2209 erkennt Last (abgeknickter Schlauch, blockierter Kopf), Kanal stoppt, ntfy „Kanal X blockiert“. Offen: SG_RESULT über UART lesen; StallGuard ist bei langsamer Stufe (7,5 U/min) unzuverlässig, erst testen. |
+| LED-Ausfallerkennung per Strommessung (übernommen 11.12.) | Licht | Strommesser (z. B. INA226) je Kanal, Meldung „LED-Kanal X defekt“, nebenbei Leistung in Watt. Offen: 11 Messstellen oder weniger, I²C-Pins, Platine. |
+| pH-Messung mit CO2-Sicherheitsabschaltung (übernommen 13.12.) | Licht (oder eigenes Gerät) | pH-Sonde mit Verstärker (PH-4502C oder DFRobot pH V2 über ADS1115), Zwei-Punkt-Kalibrierung (pH 4/7) als Assistent, Verlauf, Alarm über Alarmgrenzen. Unter Sicherheitsgrenze schließt das CO2-Ventil sofort. Setzt die CO2-Steuerung voraus. |
+| Leckage-Melder (übernommen 13.12.) | Pumpe, Display | Unter dem Unterschrank und in einer Auffangwanne der Pumpe. Bei Nässe stoppt die Pumpe alle Kanäle, Vollbild-Warnung am Display, ntfy mit hoher Priorität. Offen: Sensor, Pin (Pumpe hat wenige frei). |
+| 24-h-Verlaufsdiagramm am Display (übernommen 13.12.) | Display (beide) | Eigene Seite, Wassertemperatur und gesamte Lichtleistung, Antippen wechselt die Kurve. Lichtverlauf (Kachel „Licht“) gibt es schon; Temperatur braucht erst den Sensor. |
+| Einschleich-Rampe bei Dosiserhöhung (übernommen 13.12.) | Pumpe, Display | Deutliche Erhöhung der Tagesmenge über X Tage in gleichen Schritten, „Tag 3/7“ am Display, Senkungen sofort. Obergrenze gilt weiter. |
+| Farbtemperatur-Regler (übernommen 14.12.) | App, Display (beide) | Schieber Farbtemperatur (z. B. 4000–10000 K) und Gesamthelligkeit, Mischtabelle rechnet die 11 Kanäle, Einzelkanäle bleiben. Offen: Mischtabelle hängt von den echten LED-Streifen ab. |
+| Urlaubsmodus (übernommen 09.12.) | Licht, Pumpe, Display, App | Licht kürzer/schwächer, Dosierung prozentual weniger (z. B. 50 %), Enddatum mit automatischer Rückkehr, vorher Prüfung, ob die Restmengen reichen. |
 
 ## Ideen: noch nicht entschieden
 
 | Idee | Gerät | Hinweis |
 |---|---|---|
 | Temperatursensor DS18B20 mit Alarm, dazu 24-h-Verlauf | Licht | Alarmregel steht (1,5 °C). Pin frei (GPIO 4/13/14/33, 4,7 kΩ). Offen: Sollwert, Sensor kaufen. |
-| Füllstandssensor (Verdunstung) | Licht | Alarmregel steht (10 %/15 %). Offen: Sensorart, nur warnen oder nachfüllen. |
-| Leckagesensor mit ntfy-Alarm | Pumpe oder Licht | Pin und Sensor offen. |
-| Übertemperaturschutz LED-Leuchte | Licht | Braucht Temperatursensor an der Leuchte. |
-| Fütterungspause und Wartungsmodus | Display (beide) | **Zusammengelegt** (beide pausieren die Dosierung): Fütterung kurz, Wartung mit Arbeitshelligkeit, beide enden automatisch. Bildschirm im Entwurf vorhanden. |
-| Licht-Mittagspause (Siesta) | Licht | Absenkung mittags mit weichen Übergängen. |
+| Füllstandssensor (Verdunstung) bzw. Nachfüllautomatik (ATO) | Licht | Alarmregel steht (10 %/15 %). Chat 14.12.: zwei Schwimmer (Arbeit und Sicherheit), Pumpe aus Osmose-Kanister, maximale Laufzeit je Nachfüllung und Tag als harte Grenze, sonst Sperre und ntfy; nachgefüllte Menge als Verdunstung am Display. |
+| Übertemperaturschutz LED-Leuchte und MOSFETs | Licht | NTC oder DS18B20 am Kühlkörper bzw. an den MOSFETs, ab z. B. 60 °C dimmt die Lichtsteuerung stufenweise, Anzeige am Display, ntfy. |
+| Fütterungspause und Wartungs-/Wasserwechsel-Modus | Display (beide), App | **Zusammengelegt** (pausieren die Dosierung): Fütterung kurz, Wasserwechsel mit Arbeitslicht und unterdrückten Temperatur-/Füllstandsalarmen (z. B. 90 min), beide enden automatisch. Datum des letzten Wasserwechsels merken. Bildschirm im Entwurf vorhanden. |
 | Schlauchwechsel zusätzlich nach Laufzeit | Pumpe | Erinnerung nach Tagen gibt es schon; hier zusätzlich nach Umdrehungen/Betriebsstunden. |
-| Display-Nachtmodus | Display (beide) | Abschalten nach Zeit gibt es schon; offen: automatisch ab Licht-aus. |
-| Bediensperre mit PIN | Display (beide) | Anzeige frei, Einstellungen nur mit PIN. |
-| Sicherung/Wiederherstellung aller Einstellungen | App | |
-| Firmware-Stand aller Geräte anzeigen | Display | Warnung, wenn ESP-NOW-Versionen nicht zusammenpassen. |
-| Wassertest-Werte (NO3, PO4, Fe) eintragen | Display oder App | Letzte Messungen anzeigen. |
-| Wasserwechsel-Erinnerung | Display, App | Niedrige Priorität, abschaltbar. |
+| Bediensperre mit PIN | Display (beide) | Anzeige und Fütterungspause frei; Einstellungen, Kalibrierung, Wasserwechsel und manuelle Pumpenläufe nur mit PIN, sperrt nach z. B. 2 min wieder. Not-Aus bleibt immer frei. |
+| Wassertest-Logbuch | App (oder Display) | NO3, PO4, K, Fe, KH, GH mit Datum, Verlauf als Diagramm neben den Dosiermengen, Erinnerung „Wasser testen“. |
+| Wasserwechsel-Erinnerung | Display, App | Niedrige Priorität, abschaltbar, per ntfy. Passt zum Wasserwechsel-Modus. |
 | Dosier-Log | Display oder App | SD-Karte vorerst ungenutzt. Offen: Flash oder App, wie lange. |
 | Warnton | Display | Nur das E32 hat Lautsprecher. Offen: nur E32 oder externer Summer, Nachtruhe. |
-| Nachholregel nach Stromausfall je Kanal | Pumpe | **Widerspricht der festgelegten Regel** (verpasste Gabe geht in die letzte Gabe des Tages). Nur bauen, wenn die Regel geändert werden soll. |
+| Nachholregel nach Stromausfall je Kanal | Pumpe | **Widerspricht der festgelegten Regel** (verpasste Gabe geht in die letzte Gabe des Tages). Nur bauen, wenn die Regel geändert werden soll. Chat 10.12.: Nachholfenster z. B. 2 h, ntfy-Meldung, Carbo nie nach Licht-an. |
+| Uhrzeit-Rückfall vom Display | Display, Licht | Fällt NTP aus, verteilt das Display die Zeit per ESP-NOW; Geräte zeigen die Zeitquelle. Die Pumpe hat schon ihren DS3231, das 4.3B hat eine RTC PCF85063A an Bord, das E32 keine. Nötig vor allem für die Lichtsteuerung. |
+| Datum der letzten Kalibrierung anzeigen | Pumpe, Display | Rest des Kalibrier-Assistenten (der Assistent selbst ist gebaut). |
+| Status-Ampel über die RGB-LED erweitern | Display E32 | Gibt es schon (rot = Not-Aus, gelb = Pumpe fehlt oder meldet Problem). Offen: gelb auch bei Vorwarnung (Dünger bald leer), blau bei Pause, nachts dimmen. Das 4.3B hat keine RGB-LED. |
+| Futterautomat als eigenes Modul | neues Gerät | Schrittmotor mit Schnecke oder Trommel (3D-Druck), per ESP-NOW vom Display, löst die Fütterungspause aus, im Urlaub weniger. |
+| Strömungspumpen-Steuerung | Licht | 12-V-PWM-Pumpe an freiem Ausgang, Modi konstant/Puls/Zufall, nachts schwächer, bei Fütterung und Wasserwechsel aus. |
+| Leitwert-Messung (EC/TDS) | Licht (oder eigenes Gerät) | z. B. DFRobot Gravity TDS mit Temperaturausgleich (braucht den Temperatursensor), Trend zeigt Anreicherung und fälligen Wasserwechsel. |
 | Display-Entwurf „Testbildschirm“ | Display | `doku/entwurf-testbildschirm/`, Canvas https://claude.ai/artifact/3ZobhvufTMVD3rgDNEhaSv. Nur noch Referenz. |
 
 ## Erledigt (aus beiden Listen)
@@ -60,19 +71,20 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | Idee | gebaut |
 |---|---|
 | Sonnenaufgang-/-untergang-Dimmung | 2026-12-06 (Tageslicht-Einstellungen) |
-| Gewitter-Simulation (nur bei Gewitter am Wetterort, Start aus) | 2026-12-07 |
+| Gewitter-Simulation (nur bei Gewitter am Wetterort, Start aus) | 2026-12-07; Chat-Vorschlag 12.12. „zufällige Abende“ dadurch abgedeckt |
 | Eingewöhnungsprogramm Licht (Helligkeit, optional Dauer) | 2026-12-07 |
 | Anbruchdatum je Flasche (nur Anzeige, ohne Grenze und Hinweis) | 2026-12-07 |
-| Jahreszeitliche Lichtdauer | abgedeckt durch „Wie am Wetterort“ (echte Sonnenzeiten, Zeitverschiebung) |
-| Wolkendimmung nach Wetter | 2026-12-04 |
-| Mondlicht | 2026-12-01 |
+| Jahreszeitliche Lichtdauer (auch Chat 12.12.) | abgedeckt durch „Wie am Wetterort“ (echte Sonnenzeiten, Zeitverschiebung, Carbo folgt) |
+| Wolkendimmung nach Wetter (auch Chat 08.12.) | 2026-12-04, holt die Lichtsteuerung selbst, Untergrenze einstellbar |
+| Mondlicht nach Mondphase (auch Chat 08.12.) | 2026-12-01 |
 | Restmengen-Zähler mit 10-Tage-Vorwarnung | 2026-12-04 |
 | Ansaugen nach Flaschenwechsel | 2026-12-04 |
 | Dünger-Datenbank | 2026-12-05 |
-| Kalibrierung je Geschwindigkeitsstufe | 2026-12-04 |
+| Kalibrier-Assistent, je Geschwindigkeitsstufe (Chat 08.12.) | 2026-12-04 (ohne Datum der letzten Kalibrierung) |
+| Schlauchwechsel-Erinnerung nach Tagen (Chat 11.12.) | in der Firmware; nach Laufzeit/Litern siehe oben |
 | RTC DS3231 an der Pumpe | in der Firmware |
 | Einzelgabe vor Licht-an (Carbo) | 2026-12-04 |
-| Geräte-Ausfallüberwachung | ntfy nach 5 min ohne Funk |
+| Geräte-Watchdog (Chat 08./09.12.) | ntfy nach 5 min ohne Funk, Status am Display |
 | Speicher-Diagnose | 2026-12-03 |
 | App mit Web-Server (`digest`), ntfy-Push | 2026-12-05 |
 
@@ -93,6 +105,10 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | Heizer-/Lüftersteuerung per Relais | 2026-12-02 |
 | HTTP zwischen Display und Geräten | 2026-12-03, ESP-NOW bleibt |
 | Package `zentrale.yaml` als Ganzes | 2026-12-03, nur Speicher-Diagnose übernommen |
+| Licht-Mittagspause (Siesta) | 2026-12-09 |
+| Display-Schlaf-/Nachtmodus ab Licht-aus | 2026-12-09 |
+| Täglicher Statusbericht per ntfy | 2026-12-09 |
+| Firmware-/Protokoll-Versionsabgleich | 2026-12-09 |
 
 ## Offene Aufgaben (To-do)
 
