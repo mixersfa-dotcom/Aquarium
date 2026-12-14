@@ -68,6 +68,12 @@ struct Kanal {
   esphome::number::Number *vorlauf = nullptr;     // Minuten vor Licht-an
   esphome::select::Select *tempo = nullptr;       // 0 = langsam, 1 = mittel, 2 = schnell
   float *rest = nullptr;                          // Restmenge in der Flasche (ml), < 0 = unbekannt
+  // Einschleich-Rampe (Flash): Menge vor der Erhöhung, zuletzt gesehene
+  // Tagesmenge (-1 = noch keine) und Starttag (Tage seit 1970, 0 = keine Rampe).
+  float *r_von = nullptr;
+  float *r_ziel = nullptr;
+  int *r_start = nullptr;
+  float wirk = -1.0f;   // heute wirksame Tagesmenge (Rampe, Urlaub), -1 = noch nicht berechnet
 };
 
 // Dosiergeschwindigkeit in Mikroschritten pro Sekunde (16 Mikroschritte,
@@ -155,9 +161,57 @@ inline int gabe_minute(int erste, int letzte, int n, int i) {
   return erste + (int) lroundf((float) (letzte - erste) * (float) i / (float) (n - 1));
 }
 
+// ---------------------------------------------------------------- Einschleich-Rampe
+// Wird die Tagesmenge um mehr als "schwelle" % über die heute wirksame Menge
+// erhöht, steigt die Menge über "tage" Tage in gleichen Schritten: Tag 1 von 7
+// = alte Menge + 1/7 der Erhöhung, Tag 7 = neue Menge. Eine Senkung oder eine
+// kleine Erhöhung gilt sofort und beendet eine laufende Rampe. Die Rampe
+// dosiert nie mehr als die Tagesmenge; die Obergrenze gilt unverändert.
+
+// Wirksame Menge am Tag "heute" bei laufender Rampe (start > 0).
+inline float rampe_wert(float ziel, float von, int start, int heute, int tage) {
+  if (start <= 0 || tage <= 0) return ziel;
+  const int d = std::max(0, heute - start);
+  if (d >= tage) return ziel;
+  return von + (ziel - von) * (float) (d + 1) / (float) tage;
+}
+
+// Rampe nachführen und die heute wirksame Menge liefern.
+inline float rampe_menge(float x, float &von, float &ziel, int &start, int heute, int tage, float schwelle) {
+  if (std::isnan(x) || x < 0.0f) x = 0.0f;
+  if (ziel < 0.0f) { ziel = x; start = 0; }   // erster Lauf nach dem Flashen: ohne Rampe übernehmen
+  if (fabsf(x - ziel) > 0.0005f) {
+    const float jetzt = rampe_wert(ziel, von, start, heute, tage);
+    if (tage > 0 && x > jetzt * (1.0f + schwelle / 100.0f) + 0.0005f) {
+      von = jetzt;
+      start = heute;
+    } else {
+      start = 0;
+    }
+    ziel = x;
+  }
+  if (start > 0 && (tage <= 0 || heute - start >= tage)) start = 0;   // Rampe fertig
+  return rampe_wert(ziel, von, start, heute, tage);
+}
+
+// Programmtag der Rampe (1 = erster Tag), 0 = keine Rampe.
+inline int rampe_tag(const Kanal &k, int heute) {
+  if (k.r_start == nullptr || *k.r_start <= 0) return 0;
+  return std::max(0, heute - *k.r_start) + 1;
+}
+
+// Urlaubsmodus der Pumpe: bis einschließlich Tag "urlaub_bis" (Tage seit
+// 1970, 0 = aus) wird nur "urlaub_pct" % der Tagesmenge dosiert.
+inline int *urlaub_bis = nullptr;
+inline float *urlaub_pct = nullptr;
+inline bool urlaub_aktiv(int heute) { return urlaub_bis != nullptr && *urlaub_bis > 0 && heute <= *urlaub_bis; }
+
+// Heute wirksame Tagesmenge (vor dem ersten Durchlauf: die Tagesmenge).
+inline float menge_heute(const Kanal &k) { return k.wirk >= 0.0f ? k.wirk : *k.tagesmenge; }
+
 // Menge der Gabe i von n, mit allen Begrenzungen. 0 = nichts zu dosieren.
 inline float gabe_menge(const Kanal &k, int i, int n) {
-  const float x = *k.tagesmenge;
+  const float x = menge_heute(k);
   const float rest_tag = x - *k.heute;
   const float rest_max = *k.maximum - *k.heute;
   float m = (i >= n - 1) ? rest_tag : x / (float) n;
@@ -436,6 +490,51 @@ inline bool tmc_konfigurieren(esphome::uart::UARTComponent *u, uint8_t adresse, 
   }
   ESP_LOGD("tmc", "Treiber %u bestätigt: %d Mikroschritte, %.2f A", adresse, TMC_MIKROSCHRITTE, tmc_ampere(irun));
   return true;
+}
+
+// ----------------------------------------------------------------------
+// Blockade-Erkennung mit StallGuard4 (TMC2209)
+//
+// SG_RESULT (0..510) ist ein Maß für die Restreserve des Motors: je kleiner,
+// desto höher die Last. Ein abgeknickter oder verstopfter Schlauch oder ein
+// blockierter Pumpenkopf lässt den Wert stark fallen. Liegt er während eines
+// Laufs mehrmals hintereinander auf oder unter der Schwelle, wird der Kanal
+// gestoppt und abgeschaltet (Meldung "Kanal x blockiert").
+//
+// Ab Werk AUS (Schwelle 0): Die passende Schwelle hängt von Motor, Strom,
+// Geschwindigkeit und Schlauch ab und muss an der aufgebauten Pumpe ermittelt
+// werden (Sensor "Last (StallGuard)" beim normalen Lauf ablesen, Schwelle
+// deutlich darunter setzen). Bei der langsamen Stufe (7,5 U/min) liefert
+// StallGuard im StealthChop-Betrieb oft keine brauchbaren Werte; dann gilt
+// die Erkennung nur für mittel und schnell.
+// ----------------------------------------------------------------------
+
+static const uint8_t TMC_TCOOLTHRS = 0x14;
+static const uint8_t TMC_SG_RESULT = 0x41;
+static const uint32_t SG_ANLAUF_MS = 1500;   // erst nach dem Beschleunigen prüfen
+static const int SG_TREFFER = 4;             // so viele Messungen hintereinander (je 250 ms)
+
+inline int sg_treffer = 0;
+inline uint32_t sg_letzte_ms = 0;
+inline float sg_wert = NAN;                  // zuletzt gelesener SG_RESULT (für die Anzeige)
+
+// StallGuard für alle Geschwindigkeiten freigeben (TSTEP <= TCOOLTHRS).
+inline void sg_freigeben(esphome::uart::UARTComponent *u, uint8_t adresse) {
+  tmc_schreiben(u, adresse, TMC_TCOOLTHRS, 0xFFFFF);
+}
+
+// Während eines Laufs alle 250 ms aufrufen. true = Blockade erkannt.
+inline bool sg_pruefen(esphome::uart::UARTComponent *u, float schwelle, uint32_t jetzt) {
+  if (lauf.kanal < 0 || lauf.phase != PHASE_LAEUFT) { sg_treffer = 0; return false; }
+  if (jetzt - lauf.t0 < SG_ANLAUF_MS || jetzt - sg_letzte_ms < 250) return false;
+  sg_letzte_ms = jetzt;
+  uint32_t v = 0;
+  if (!tmc_lesen(u, (uint8_t) lauf.kanal, TMC_SG_RESULT, &v)) return false;
+  sg_wert = (float) (v & 0x3FF);
+  if (std::isnan(schwelle) || schwelle <= 0.0f || lauf.stufe == 0) { sg_treffer = 0; return false; }
+  if (sg_wert <= schwelle) sg_treffer++;
+  else sg_treffer = 0;
+  return sg_treffer >= SG_TREFFER;
 }
 
 }  // namespace dosierung

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../stil.dart';
 import '../verbindung.dart';
 import 'hilfen.dart';
+import 'lichtextras.dart';
 import 'lichtprogramme.dart';
 import 'tageslicht.dart';
 
@@ -61,9 +62,17 @@ class LichtSeite extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
           child: Text([wetterZeile(l), if (mond != null) 'Mond: $mond'].join('  ·  '), style: klein),
         ),
+        if (ledFehler(l) != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+            child: Text('⚠ ${ledFehler(l)}', style: const TextStyle(fontSize: 18, color: warnung)),
+          ),
         TageslichtKarte(v: v),
         GewitterKarte(v: v),
         EingewoehnungKarte(v: v),
+        ProfilKarte(v: v),
+        FarbtempKarte(v: v),
+        VerlaufKarte(v: v),
         if (kanaele.isEmpty) const Karte(kinder: [Text('Noch keine Werte von der Lichtsteuerung.', style: klein)]),
         for (var i = 0; i < kanaele.length; i++) _zeile(context, i, kanaele[i] as Map<String, dynamic>),
       ],

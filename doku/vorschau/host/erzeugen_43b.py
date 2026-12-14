@@ -15,7 +15,7 @@ ziel = Path(sys.argv[2]).resolve()
 
 # Schriften und gemeinsame Header
 shutil.copytree(projekt / "fonts", ziel / "fonts", dirs_exist_ok=True)
-for h in ("licht.h", "bedienung.h", "wasser.h", "datum.h"):
+for h in ("licht.h", "bedienung.h", "wasser.h", "datum.h", "farbtemperatur.h", "urlaub.h"):
     shutil.copy(projekt / "include" / h, ziel / "include" / h)
 # funk.h braucht die ESP-NOW-Komponente, die es auf dem PC nicht gibt.
 shutil.copy(Path(__file__).parent / "funk_mock.h", ziel / "include" / "funk.h")
@@ -57,6 +57,13 @@ wf = re.sub(r"\n\s+(provider|remote_id): [^\n]*", "", wf)
 (ziel / "packages" / "wasser.yaml").write_text(wf)
 # Gewitter/Eingewöhnung und Anbruchdatum ohne packet_transport
 for quelle, name in (("licht_programme_funk.yaml", "licht_programme.yaml"), ("anbruch_funk.yaml", "anbruch.yaml")):
+    t = (projekt / "packages" / quelle).read_text()
+    t = t.replace("platform: packet_transport", "platform: template")
+    t = re.sub(r",? (provider|remote_id): [^,}]+", "", t)
+    (ziel / "packages" / name).write_text(t)
+# Urlaub, Lichtprofile und 24-h-Verlauf ohne packet_transport
+for quelle, name in (("urlaub_funk.yaml", "urlaub.yaml"), ("lichtprofile_funk.yaml", "lichtprofile.yaml"),
+                     ("verlauf24.yaml", "verlauf24.yaml")):
     t = (projekt / "packages" / quelle).read_text()
     t = t.replace("platform: packet_transport", "platform: template")
     t = re.sub(r",? (provider|remote_id): [^,}]+", "", t)

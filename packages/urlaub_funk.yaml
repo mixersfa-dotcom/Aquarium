@@ -1,0 +1,89 @@
+# Einschleich-Rampe und Urlaubsmodus zwischen Display, Pumpe und Lichtsteuerung
+# (beide Displays).
+#
+# Display -> Pumpe und Licht (übernommen, wenn der Zähler steigt):
+#   ur_bis    letzter Urlaubstag (Tage seit 1970), 0 = Urlaub beenden
+#   ur_dosis  Dosierung im Urlaub (% der Tagesmenge), nur die Pumpe
+#   ur_licht  Helligkeit im Urlaub (%), nur die Lichtsteuerung
+#   ur_zaehler
+# Pumpe -> Display: je Kanal die heute wirksame Tagesmenge (wirk_s_k) und der
+#   Tag der Einschleich-Rampe (rampe_s_k, 0 = keine), Rampendauer, Urlaub.
+# Licht -> Display: Urlaub (ur_bis_s, ur_pct_s).
+#
+# Die Namen ur_* müssen zusätzlich in der Sendeliste von packet_transport
+# stehen (touch-display.yaml bzw. packages/display43b/funk.yaml).
+
+globals:
+  - id: ur_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: ur_tage_g            # zuletzt gewählte Urlaubsdauer (Tage)
+    type: int
+    restore_value: true
+    initial_value: "14"
+  - id: ur_dosis_g           # zuletzt gewählte Dosierung im Urlaub (%)
+    type: int
+    restore_value: true
+    initial_value: "50"
+  - id: ur_licht_g           # zuletzt gewählte Helligkeit im Urlaub (%)
+    type: int
+    restore_value: true
+    initial_value: "70"
+
+sensor:
+  # An Pumpe und Licht
+  - { platform: template, id: ur_bis, internal: true, update_interval: never }
+  - { platform: template, id: ur_dosis, internal: true, update_interval: never }
+  - { platform: template, id: ur_licht, internal: true, update_interval: never }
+  - platform: template
+    id: ur_zaehler
+    internal: true
+    update_interval: 10s
+    lambda: return id(ur_zaehler_g);
+
+  # Von der Pumpe
+  - { platform: packet_transport, id: p_wirk_k1, provider: aquarium-dosierpumpe, remote_id: wirk_s_k1 }
+  - { platform: packet_transport, id: p_wirk_k2, provider: aquarium-dosierpumpe, remote_id: wirk_s_k2 }
+  - { platform: packet_transport, id: p_wirk_k3, provider: aquarium-dosierpumpe, remote_id: wirk_s_k3 }
+  - { platform: packet_transport, id: p_wirk_k4, provider: aquarium-dosierpumpe, remote_id: wirk_s_k4 }
+  - { platform: packet_transport, id: p_rampe_k1, provider: aquarium-dosierpumpe, remote_id: rampe_s_k1 }
+  - { platform: packet_transport, id: p_rampe_k2, provider: aquarium-dosierpumpe, remote_id: rampe_s_k2 }
+  - { platform: packet_transport, id: p_rampe_k3, provider: aquarium-dosierpumpe, remote_id: rampe_s_k3 }
+  - { platform: packet_transport, id: p_rampe_k4, provider: aquarium-dosierpumpe, remote_id: rampe_s_k4 }
+  - { platform: packet_transport, id: p_rampe_tage, provider: aquarium-dosierpumpe, remote_id: rampe_tage_s }
+  - { platform: packet_transport, id: p_ur_bis, provider: aquarium-dosierpumpe, remote_id: urlaub_bis_s }
+  - { platform: packet_transport, id: p_ur_pct, provider: aquarium-dosierpumpe, remote_id: urlaub_pct_s }
+  # Von der Lichtsteuerung
+  - { platform: packet_transport, id: lp_ur_bis, provider: aquarium-licht, remote_id: ur_bis_s }
+  - { platform: packet_transport, id: lp_ur_pct, provider: aquarium-licht, remote_id: ur_pct_s }
+
+script:
+  # Urlaub senden: tage > 0 = ab heute für so viele Tage (heute zählt mit),
+  # tage = 0 = beenden. Braucht eine gültige Uhrzeit.
+  - id: urlaub_senden
+    mode: queued
+    parameters:
+      tage: int
+      dosis: int
+      licht: int
+    then:
+      - lambda: |-
+          int bis = 0;
+          if (tage > 0) {
+            auto t = id(ntp_zeit).now();
+            if (!t.is_valid() || t.year < 2026) { ESP_LOGW("urlaub", "Keine gültige Uhrzeit, Urlaub nicht gesendet"); return; }
+            bis = datum::tag_nummer(t.year, t.month, t.day_of_month) + std::min(tage, 90) - 1;
+            id(ur_tage_g) = tage;
+            id(ur_dosis_g) = dosis;
+            id(ur_licht_g) = licht;
+          }
+          id(ur_bis).publish_state((float) bis);
+          id(ur_dosis).publish_state((float) std::max(0, std::min(100, dosis)));
+          id(ur_licht).publish_state((float) std::max(10, std::min(100, licht)));
+      - delay: 1s
+      - lambda: |-
+          id(ur_zaehler_g) += 1.0f;
+          id(ur_zaehler).publish_state(id(ur_zaehler_g));
+          ESP_LOGI("urlaub", "Urlaub an Pumpe und Licht: %s, Dosierung %d %%, Licht %d %%",
+                   tage > 0 ? "an" : "beenden", dosis, licht);

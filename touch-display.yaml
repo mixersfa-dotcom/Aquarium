@@ -36,6 +36,8 @@ esphome:
     - include/datum.h
     - include/licht.h
     - include/wasser.h
+    - include/farbtemperatur.h
+    - include/urlaub.h
   on_boot:
     priority: -100
     then:
@@ -55,6 +57,9 @@ packages:
   wasser: !include packages/wasser_funk.yaml
   licht_programme: !include packages/licht_programme_funk.yaml
   anbruch: !include packages/anbruch_funk.yaml
+  urlaub: !include packages/urlaub_funk.yaml
+  lichtprofile: !include packages/lichtprofile_funk.yaml
+  verlauf24: !include packages/verlauf24.yaml
   app: !include packages/app_schnittstelle.yaml
 
 globals:
@@ -704,6 +709,24 @@ packet_transport:
       - ew_dauer
       - ew_aktion
       - ew_zaehler
+      - ur_bis
+      - ur_dosis
+      - ur_licht
+      - ur_zaehler
+      - lpr_nr
+      - lpr_zaehler
+      - lm_k1
+      - lm_k2
+      - lm_k3
+      - lm_k4
+      - lm_k5
+      - lm_k6
+      - lm_k7
+      - lm_k8
+      - lm_k9
+      - lm_k10
+      - lm_k11
+      - lm_zaehler
 
 sensor:
   - platform: template
@@ -1821,8 +1844,14 @@ display:
             id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
           const float heute[DOS_KANAELE] = {
             id(p_heute_k1).state, id(p_heute_k2).state, id(p_heute_k3).state, id(p_heute_k4).state};
-          const float menge[DOS_KANAELE] = {
+          // Heute wirksame Tagesmenge (Einschleich-Rampe, Urlaub), sonst die Tagesmenge
+          const float wirk[DOS_KANAELE] = {id(p_wirk_k1).state, id(p_wirk_k2).state, id(p_wirk_k3).state, id(p_wirk_k4).state};
+          const float tmenge[DOS_KANAELE] = {
             id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state, id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+          float menge[DOS_KANAELE];
+          for (int k = 0; k < DOS_KANAELE; k++) menge[k] = std::isnan(wirk[k]) ? tmenge[k] : wirk[k];
+          const float rtag[DOS_KANAELE] = {id(p_rampe_k1).state, id(p_rampe_k2).state, id(p_rampe_k3).state, id(p_rampe_k4).state};
+          const bool urlaub = !std::isnan(id(p_ur_bis).state) && id(p_ur_bis).state > 0.0f;
           const bool aktiv[DOS_KANAELE] = {
             id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
           const int laeuft = (int) id(p_lauf).state - 1;   // -1 = keiner
@@ -1847,6 +1876,11 @@ display:
               snprintf(zeile, sizeof(zeile), "Kanal %d: %s", k + 1, loesung[k].c_str());
               it.print(RAND, y, id(schrift_klein), kf, TextAlign::TOP_LEFT, zeile);
             }
+            // Einschleich-Rampe oder Urlaub rechts in der Namenszeile
+            char hinweis[32];
+            dosier_hinweis(hinweis, sizeof(hinweis), rtag[k], id(p_rampe_tage).state, urlaub, id(p_ur_pct).state);
+            if (verbunden && aktiv[k] && hinweis[0])
+              it.print(BREITE - RAND, y, id(schrift_klein), FARBE_GRAU, TextAlign::TOP_RIGHT, hinweis);
             // Name nutzt die ganze obere Zeile (bis 20 Zeichen).
             // Menge steht rechts neben dem Balken.
             char werte[32];
@@ -1889,6 +1923,11 @@ display:
           char titel[48];
           if (!verbunden) snprintf(titel, sizeof(titel), "Licht (nicht verbunden)");
           else if (id(lp_test).state) snprintf(titel, sizeof(titel), "Licht: Testlicht");
+          else if (!std::isnan(id(lp_led_fehler).state) && id(lp_led_fehler).state >= 1.0f) {
+            char lf[80];
+            led_fehler_text(lf, sizeof(lf), id(lp_led_fehler).state);
+            snprintf(titel, sizeof(titel), "%s", lf);
+          }
           else if (!id(lp_zeit).state) snprintf(titel, sizeof(titel), "Licht: keine Uhrzeit");
           else if (!id(lp_ort).state) snprintf(titel, sizeof(titel), "Licht: kein Wetterort");
           else if (!id(lp_wetter).state) snprintf(titel, sizeof(titel), "Licht: Standardverlauf");
@@ -2038,12 +2077,127 @@ display:
       # ------------------------------------------- Licht: Gewitter und Eingewöhnung
       - id: seite_licht_mehr
         lambda: |-
-          char gw[64], ew[64];
+          char gw[64], ew[32], pr[32], ft[32], ur[32];
           const bool lv = id(licht_verbunden).state;
           aquarium_ui::gewitter_kopf(gw, sizeof(gw), lv, id(lp_gw_jetzt).state, id(lp_code).state);
           if (lv && id(lp_gw_an).state < 0.5f && id(lp_gw_jetzt).state < 1.5f) snprintf(gw, sizeof(gw), "Simulation aus");
-          aquarium_ui::eingewoehnung_kopf(ew, sizeof(ew), lv, id(lp_ew_tag).state, id(lp_ew_tage).state, id(lp_ew_prozent).state);
-          aquarium_ui::licht_mehr_zeichnen(it, id(schrift_klein), gw, ew);
+          else if (lv && id(lp_gw_jetzt).state > 0.5f) snprintf(gw, sizeof(gw), "läuft gerade");
+          else if (lv) snprintf(gw, sizeof(gw), "an, wartet auf Gewitter");
+          const float tag = id(lp_ew_tag).state;
+          if (!lv) snprintf(ew, sizeof(ew), "nicht verbunden");
+          else if (std::isnan(tag) || tag < 0.0f) snprintf(ew, sizeof(ew), "nicht aktiv");
+          else snprintf(ew, sizeof(ew), "Tag %d/%d, %.0f %%", (int) tag + 1, (int) id(lp_ew_tage).state, id(lp_ew_prozent).state);
+          if (!lv || std::isnan(id(lp_lpr).state)) snprintf(pr, sizeof(pr), "unbekannt");
+          else snprintf(pr, sizeof(pr), "Profil %d aktiv", (int) id(lp_lpr).state + 1);
+          snprintf(ft, sizeof(ft), "zuletzt %d K, %d %%", id(ft_kelvin_g), id(ft_hell_g));
+          const float ub = id(pumpe_verbunden).state ? id(p_ur_bis).state : (lv ? id(lp_ur_bis).state : NAN);
+          if (!std::isnan(ub) && ub > 0.0f) {
+            char d[16];
+            datum::text((int32_t) ub, d, sizeof(d));
+            snprintf(ur, sizeof(ur), "bis %s", d);
+          } else {
+            snprintf(ur, sizeof(ur), "aus");
+          }
+          const char *const texte[6] = {gw, ew, pr, ft, "Tageslicht, Leistung", ur};
+          aquarium_ui::licht_mehr_zeichnen(it, id(schrift_klein), texte);
+      - id: seite_profile
+        lambda: |-
+          const bool lv = id(licht_verbunden).state;
+          const int aktiv = (lv && !std::isnan(id(lp_lpr).state)) ? (int) id(lp_lpr).state : -1;
+          char t[48];
+          if (!lv) snprintf(t, sizeof(t), "Lichtprofil (nicht verbunden)");
+          else if (aktiv < 0) snprintf(t, sizeof(t), "Lichtprofil: unbekannt");
+          else snprintf(t, sizeof(t), "Lichtprofil: Profil %d aktiv", aktiv + 1);
+          aquarium_ui::profile_zeichnen(it, id(schrift_klein), t, aktiv);
+      - id: seite_farbtemp
+        lambda: |-
+          using namespace aquarium_ui;
+          esphome::select::Select *fa[11] = {id(licht_farbe_k1), id(licht_farbe_k2), id(licht_farbe_k3), id(licht_farbe_k4),
+              id(licht_farbe_k5), id(licht_farbe_k6), id(licht_farbe_k7), id(licht_farbe_k8), id(licht_farbe_k9),
+              id(licht_farbe_k10), id(licht_farbe_k11)};
+          esphome::text::Text *na[11] = {id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4),
+              id(licht_name_k5), id(licht_name_k6), id(licht_name_k7), id(licht_name_k8), id(licht_name_k9),
+              id(licht_name_k10), id(licht_name_k11)};
+          int farbe_k[11];
+          for (int k = 0; k < 11; k++) {
+            auto i = fa[k]->active_index();
+            farbe_k[k] = licht_farbe(i.has_value() ? (int) *i : 0, na[k]->state);
+          }
+          float m[11];
+          std::string v;
+          if (!farbtemp::maxima(farbe_k, ft_k_250 * 250.0f, ft_h_5 * 5.0f, m)) {
+            v = "Kein Kanal mit passender Farbe.\nFarbe unter Licht > Kanal wählen.";
+          } else {
+            int n = 0;
+            for (int k = 0; k < 11; k++) {
+              if (m[k] < 0.0f) continue;
+              char z[40];
+              snprintf(z, sizeof(z), "%s%s %.0f %%", n == 0 ? "" : (n % 3 == 0 ? "\n" : ",  "),
+                       licht_name(k + 1, na[k]->state).c_str(), m[k]);
+              v += z;
+              n++;
+            }
+          }
+          farbtemp_zeichnen(it, id(schrift_klein), v);
+      - id: seite_verlauf
+        lambda: |-
+          auto z = id(ntp_zeit).now();
+          const bool watt = id(v24_anzeige) == 1;
+          static float w[288];
+          float maxw = 0.0f, summe = 0.0f;
+          int n = 0;
+          char kopf[80];
+          if (!z.is_valid() || z.year < 2026) {
+            for (auto &x : w) x = NAN;
+            snprintf(kopf, sizeof(kopf), "Verlauf 24 h: keine gültige Uhrzeit");
+          } else {
+            const int jetzt = (z.hour * 60 + z.minute) / 5;
+            const int heute = datum::tag_nummer(z.year, z.month, z.day_of_month);
+            for (int i = 0; i < 288; i++) {
+              const int platz = (jetzt + 1 + i) % 288;
+              const int tag_soll = (platz > jetzt) ? heute - 1 : heute;
+              w[i] = NAN;
+              if (id(v24_tag)[platz] != (uint16_t) tag_soll) continue;
+              if (watt) { if (id(v24_watt)[platz] != 0xFFFF) w[i] = id(v24_watt)[platz] / 10.0f; }
+              else if (id(v24_licht)[platz] >= 0) w[i] = id(v24_licht)[platz];
+              if (!std::isnan(w[i])) { maxw = std::max(maxw, w[i]); summe += w[i]; n++; }
+            }
+            if (n == 0) snprintf(kopf, sizeof(kopf), watt ? "Leistung: keine Messwerte" : "Tageslicht: noch keine Werte");
+            else if (watt) snprintf(kopf, sizeof(kopf), "Leistung: max. %.0f W, %.2f kWh/24 h", maxw, summe * 5.0f / 60.0f / 1000.0f);
+            else snprintf(kopf, sizeof(kopf), "Tageslicht 24 h: höchstens %.0f %%", maxw);
+          }
+          const float oben = watt ? std::max(50.0f, ceilf(maxw / 50.0f) * 50.0f) : 100.0f;
+          aquarium_ui::verlauf_zeichnen(it, id(schrift_klein), kopf, w, 288, oben, watt);
+      - id: seite_urlaub
+        lambda: |-
+          using namespace aquarium_ui;
+          const bool pv = id(pumpe_verbunden).state, lv = id(licht_verbunden).state;
+          char kopf[96], rest[120], bis[48];
+          const bool laeuft = urlaub::status(kopf, sizeof(kopf), pv, lv, id(p_ur_bis).state, id(p_ur_pct).state,
+                                             id(lp_ur_bis).state, id(lp_ur_pct).state);
+          auto z = id(ntp_zeit).now();
+          if (z.is_valid() && z.year >= 2026) {
+            char d[16];
+            datum::text(datum::tag_nummer(z.year, z.month, z.day_of_month) + ur_tage_w - 1, d, sizeof(d));
+            snprintf(bis, sizeof(bis), "Letzter Urlaubstag: %s", d);
+          } else {
+            snprintf(bis, sizeof(bis), "Keine gültige Uhrzeit");
+          }
+          bool ok = true;
+          if (!pv) snprintf(rest, sizeof(rest), "Restmengen unbekannt (Pumpe nicht verbunden)");
+          else {
+            const float r[4] = {id(p_rest_k1).state, id(p_rest_k2).state, id(p_rest_k3).state, id(p_rest_k4).state};
+            const float m[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state, id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+            const bool a[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
+            ok = urlaub::restmengen(r, m, a, ur_dosis_5 * 5.0f, ur_tage_w, rest, sizeof(rest));
+            if (ok) snprintf(rest, sizeof(rest), "Alle Flaschen reichen bis zum Ende.");
+            else {
+              std::string k(rest);
+              const size_t p = k.find(": ");
+              snprintf(rest, sizeof(rest), "Reicht nicht: %s", p == std::string::npos ? k.c_str() : k.substr(p + 2).c_str());
+            }
+          }
+          urlaub_zeichnen(it, id(schrift_klein), kopf, rest, ok, bis, laeuft);
       - id: seite_gewitter
         lambda: |-
           char t[64];
@@ -2344,8 +2498,64 @@ touchscreen:
               id(anzeige).show_page(id(seite_eingewoehnung));
             } else if (wahl == 3) {
               id(anzeige).show_page(id(seite_licht));
+            } else if (wahl == 4) {
+              id(anzeige).show_page(id(seite_profile));
+            } else if (wahl == 5) {
+              farbtemp_start(id(ft_kelvin_g), id(ft_hell_g));
+              id(anzeige).show_page(id(seite_farbtemp));
+            } else if (wahl == 6) {
+              id(anzeige).show_page(id(seite_verlauf));
+            } else if (wahl == 7) {
+              urlaub_start(id(ur_tage_g), id(ur_dosis_g), id(ur_licht_g));
+              id(anzeige).show_page(id(seite_urlaub));
             }
             neu_zeichnen = wahl != 0;
+          } else if (seite == id(seite_profile)) {
+            const int wahl = profile_treffer(x, y);
+            if (wahl == 3) id(anzeige).show_page(id(seite_licht_mehr));
+            else if (wahl >= 0 && id(licht_verbunden).state) {
+              id(profil_senden).execute(wahl);
+              id(lp_lpr).publish_state((float) wahl);   // sofort anzeigen, die Lichtsteuerung bestätigt
+            }
+            neu_zeichnen = wahl >= 0;
+          } else if (seite == id(seite_farbtemp)) {
+            const int unten = einrichten_unten(x, y);
+            if (unten == 1) {
+              id(anzeige).show_page(id(seite_licht_mehr));
+            } else if (unten == 3) {
+              id(farbtemperatur_senden).execute(ft_k_250 * 250, ft_h_5 * 5);
+              id(anzeige).show_page(id(seite_licht_mehr));
+            } else {
+              const int z = ft_zeile(y);
+              const int r = plusminus_richtung(x);
+              if (z >= 0 && r != 0) farbtemp_schritt(z, r);
+            }
+            neu_zeichnen = true;
+          } else if (seite == id(seite_verlauf)) {
+            const int unten = einrichten_unten(x, y);
+            if (unten == 1) id(anzeige).show_page(id(seite_licht_mehr));
+            else if (unten == 2) id(v24_anzeige) = 0;
+            else if (unten == 3) id(v24_anzeige) = 1;
+            else if (y >= V24_Y && y < V24_Y + V24_H) id(v24_anzeige) = 1 - id(v24_anzeige);
+            neu_zeichnen = true;
+          } else if (seite == id(seite_urlaub)) {
+            const int unten = einrichten_unten(x, y);
+            const bool laeuft = (id(pumpe_verbunden).state && id(p_ur_bis).state > 0.0f) ||
+                                (id(licht_verbunden).state && id(lp_ur_bis).state > 0.0f);
+            if (unten == 1) {
+              id(anzeige).show_page(id(seite_licht_mehr));
+            } else if (unten == 2 && laeuft) {
+              id(urlaub_senden).execute(0, 100, 100);
+              id(anzeige).show_page(id(seite_licht_mehr));
+            } else if (unten == 3) {
+              id(urlaub_senden).execute(ur_tage_w, ur_dosis_5 * 5, ur_licht_5 * 5);
+              id(anzeige).show_page(id(seite_licht_mehr));
+            } else {
+              const int z = ur_zeile(y);
+              const int r = plusminus_richtung(x);
+              if (z >= 0 && r != 0) urlaub_schritt(z, r);
+            }
+            neu_zeichnen = true;
           } else if (seite == id(seite_gewitter)) {
             // Plus/Minus, Blitz-Kanäle, unten [Abbrechen] [Vorführen] [Übernehmen]
             const int unten = einrichten_unten(x, y);

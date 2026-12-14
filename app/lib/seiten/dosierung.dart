@@ -46,7 +46,15 @@ class DosierungSeite extends StatelessWidget {
   Widget _karte(BuildContext context, int i, Map<String, dynamic> k, bool laeuft) {
     final aktiv = k['aktiv'] != false;
     final heute = zahl(k['heute']) ?? 0;
-    final menge = zahl(k['menge']) ?? 0;
+    // Heute wirksame Menge (Einschleich-Rampe, Urlaub), sonst die Tagesmenge
+    final menge = zahl(k['wirk']) ?? zahl(k['menge']) ?? 0;
+    final rampeTag = (zahl(k['rampe']) ?? 0).round();
+    final urPct = zahl(v.pumpe['ur_pct']);
+    final hinweis = rampeTag >= 1
+        ? 'Einschleichen $rampeTag/${zt(v.pumpe['rampe_tage'], 0)}'
+        : (zahl(v.pumpe['ur_bis']) ?? 0) > 0 && urPct != null
+            ? 'Urlaub ${zt(urPct, 0)} %'
+            : null;
     final anteil = menge > 0 ? heute / menge : 0.0;
     final fertig = menge > 0 && heute >= menge - 0.005;
     final farbe = kanalFarben[i];
@@ -95,6 +103,7 @@ class DosierungSeite extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text('${ml(heute)} / ${ml(menge)} ml', style: klein),
+            if (hinweis != null) Text(hinweis, style: klein),
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),

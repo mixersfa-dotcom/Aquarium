@@ -1,0 +1,300 @@
+# Lichtsteuerung: Strommessung je Kanal mit INA226 (LED-Ausfallerkennung und
+# Leistung). Eingebunden aus lichtsteuerung.yaml.
+#
+# Hardware (Entscheidung des Nutzers 2026-12-14: 11 Messbausteine, einer je
+# Kanal): INA226-Module im +12-V-Zweig jedes Streifens (nach der Sicherung),
+# Shunt 20 mOhm (bei 2,5 A 50 mV, 0,125 W), Adressen 0x40 bis 0x4A über A0/A1.
+# I2C an GPIO 13 (SDA) und GPIO 14 (SCL), Stecker J5 auf der Platine.
+# Die Module haben eigene Pull-ups; bei 11 Modulen parallel nur an EINEM
+# Modul bestückt lassen (sonst zu starke Pull-ups), siehe doku/verkabelung-lichtsteuerung.md.
+#
+# Ohne bestückte Module bleiben die Werte leer (NAN), es gibt dann keine
+# Fehlermeldungen. Logik: include/licht.h, Namespace strom.
+
+i2c:
+  id: i2c_strom
+  sda: GPIO13
+  scl: GPIO14
+  frequency: 400kHz
+  scan: true
+
+globals:
+  - id: nenn_strom_g         # gelernter Strom je Kanal bei 100 % Pegel (A), 0 = noch nicht gelernt
+    type: std::array<float, 11>
+    restore_value: true
+  - id: strom_zustand_g      # je Kanal: 0 = in Ordnung, 1 = defekt, 2 = nicht aus
+    type: std::array<int, 11>
+
+interval:
+  # Alle 10 s: jede Messung gegen den aktuellen Pegel prüfen.
+  - interval: 10s
+    then:
+      - lambda: |-
+          using namespace licht;
+          esphome::sensor::Sensor *a[KANAELE] = {id(strom_k1), id(strom_k2), id(strom_k3), id(strom_k4), id(strom_k5),
+              id(strom_k6), id(strom_k7), id(strom_k8), id(strom_k9), id(strom_k10), id(strom_k11)};
+          for (int k = 0; k < KANAELE; k++) {
+            if (!a[k]->has_state()) continue;
+            const float pegel = powf(std::min(std::max(id(stufe)[k], 0.0f), 1.0f), 2.2f);   // wie am Ausgang
+            const int alt = id(strom_zustand_g)[k];
+            const int neu = strom::pruefen(k, pegel, fabsf(a[k]->state), id(nenn_strom_g)[k], alt);
+            if (neu == alt) continue;
+            id(strom_zustand_g)[k] = neu;
+            char t[120];
+            if (neu == strom::DEFEKT) {
+              snprintf(t, sizeof(t), "Kanal %d: Strom %.2f A statt etwa %.2f A. Streifen, Stecker oder Sicherung prüfen.",
+                       k + 1, fabsf(a[k]->state), id(nenn_strom_g)[k] * pegel);
+              ESP_LOGW("strom", "%s", t);
+              meldung::melden("LED-Kanal defekt", t, meldung::NORMAL, "bulb");
+            } else if (neu == strom::NICHT_AUS) {
+              snprintf(t, sizeof(t), "Kanal %d: %.2f A, obwohl der Kanal aus ist. MOSFET prüfen.", k + 1, fabsf(a[k]->state));
+              ESP_LOGW("strom", "%s", t);
+              meldung::melden("LED-Kanal geht nicht aus", t, meldung::NORMAL, "warning");
+            } else {
+              ESP_LOGI("strom", "Kanal %d: Strom wieder in Ordnung", k + 1);
+            }
+          }
+
+button:
+  - platform: template
+    name: "Ströme neu einlernen"
+    icon: mdi:current-dc
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(nenn_strom_g).fill(0.0f);
+          id(strom_zustand_g).fill(0);
+          ESP_LOGI("strom", "Nennströme gelöscht, werden neu gelernt (bei mindestens 30 %% Helligkeit)");
+
+binary_sensor:
+  - platform: template
+    name: "LED-Kanal gestört"
+    icon: mdi:lightbulb-alert-outline
+    device_class: problem
+    lambda: |-
+      for (int z : id(strom_zustand_g)) if (z != 0) return true;
+      return false;
+
+text_sensor:
+  - platform: template
+    name: "LED-Störung"
+    icon: mdi:lightbulb-alert-outline
+    update_interval: 30s
+    lambda: |-
+      std::string t;
+      for (int k = 0; k < licht::KANAELE; k++) {
+        const int z = id(strom_zustand_g)[k];
+        if (z == 0) continue;
+        if (!t.empty()) t += ", ";
+        t += "K" + std::to_string(k + 1) + (z == licht::strom::DEFEKT ? " defekt" : " geht nicht aus");
+      }
+      return t.empty() ? std::string("keine") : t;
+
+sensor:
+  # Für das Display: Bit k = Kanal k+1 defekt, Bit 11+k = Kanal k+1 geht nicht aus
+  - platform: template
+    id: led_fehler_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      int m = 0;
+      for (int k = 0; k < licht::KANAELE; k++) {
+        if (id(strom_zustand_g)[k] == licht::strom::DEFEKT) m |= 1 << k;
+        if (id(strom_zustand_g)[k] == licht::strom::NICHT_AUS) m |= 1 << (11 + k);
+      }
+      return (float) m;
+  # Gesamtleistung aller Streifen (W), NAN ohne Messung. Auch für das Display.
+  - platform: template
+    id: leistung_s
+    name: "Lichtleistung"
+    icon: mdi:flash
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      esphome::sensor::Sensor *p[licht::KANAELE] = {id(leistung_k1), id(leistung_k2), id(leistung_k3), id(leistung_k4),
+          id(leistung_k5), id(leistung_k6), id(leistung_k7), id(leistung_k8), id(leistung_k9), id(leistung_k10), id(leistung_k11)};
+      float s = 0.0f;
+      bool etwas = false;
+      for (auto *x : p)
+        if (x->has_state() && !std::isnan(x->state)) { s += fabsf(x->state); etwas = true; }
+      return etwas ? s : NAN;
+  - platform: ina226
+    i2c_id: i2c_strom
+    address: 0x40
+    shunt_resistance: 0.02 ohm
+    max_current: 3A
+    adc_time: 1100us
+    adc_averaging: 128
+    update_interval: 10s
+    current:
+      id: strom_k1
+      name: "Kanal 1 Strom"
+      accuracy_decimals: 2
+    power:
+      id: leistung_k1
+      name: "Kanal 1 Leistung"
+      accuracy_decimals: 1
+  - platform: ina226
+    i2c_id: i2c_strom
+    address: 0x41
+    shunt_resistance: 0.02 ohm
+    max_current: 3A
+    adc_time: 1100us
+    adc_averaging: 128
+    update_interval: 10s
+    current:
+      id: strom_k2
+      name: "Kanal 2 Strom"
+      accuracy_decimals: 2
+    power:
+      id: leistung_k2
+      name: "Kanal 2 Leistung"
+      accuracy_decimals: 1
+  - platform: ina226
+    i2c_id: i2c_strom
+    address: 0x42
+    shunt_resistance: 0.02 ohm
+    max_current: 3A
+    adc_time: 1100us
+    adc_averaging: 128
+    update_interval: 10s
+    current:
+      id: strom_k3
+      name: "Kanal 3 Strom"
+      accuracy_decimals: 2
+    power:
+      id: leistung_k3
+      name: "Kanal 3 Leistung"
+      accuracy_decimals: 1
+  - platform: ina226
+    i2c_id: i2c_strom
+    address: 0x43
+    shunt_resistance: 0.02 ohm
+    max_current: 3A
+    adc_time: 1100us
+    adc_averaging: 128
+    update_interval: 10s
+    current:
+      id: strom_k4
+      name: "Kanal 4 Strom"
+      accuracy_decimals: 2
+    power:
+      id: leistung_k4
+      name: "Kanal 4 Leistung"
+      accuracy_decimals: 1
+  - platform: ina226
+    i2c_id: i2c_strom
+    address: 0x44
+    shunt_resistance: 0.02 ohm
+    max_current: 3A
+    adc_time: 1100us
+    adc_averaging: 128
+    update_interval: 10s
+    current:
+      id: strom_k5
+      name: "Kanal 5 Strom"
+      accuracy_decimals: 2
+    power:
+      id: leistung_k5
+      name: "Kanal 5 Leistung"
+      accuracy_decimals: 1
+  - platform: ina226
+    i2c_id: i2c_strom
+    address: 0x45
+    shunt_resistance: 0.02 ohm
+    max_current: 3A
+    adc_time: 1100us
+    adc_averaging: 128
+    update_interval: 10s
+    current:
+      id: strom_k6
+      name: "Kanal 6 Strom"
+      accuracy_decimals: 2
+    power:
+      id: leistung_k6
+      name: "Kanal 6 Leistung"
+      accuracy_decimals: 1
+  - platform: ina226
+    i2c_id: i2c_strom
+    address: 0x46
+    shunt_resistance: 0.02 ohm
+    max_current: 3A
+    adc_time: 1100us
+    adc_averaging: 128
+    update_interval: 10s
+    current:
+      id: strom_k7
+      name: "Kanal 7 Strom"
+      accuracy_decimals: 2
+    power:
+      id: leistung_k7
+      name: "Kanal 7 Leistung"
+      accuracy_decimals: 1
+  - platform: ina226
+    i2c_id: i2c_strom
+    address: 0x47
+    shunt_resistance: 0.02 ohm
+    max_current: 3A
+    adc_time: 1100us
+    adc_averaging: 128
+    update_interval: 10s
+    current:
+      id: strom_k8
+      name: "Kanal 8 Strom"
+      accuracy_decimals: 2
+    power:
+      id: leistung_k8
+      name: "Kanal 8 Leistung"
+      accuracy_decimals: 1
+  - platform: ina226
+    i2c_id: i2c_strom
+    address: 0x48
+    shunt_resistance: 0.02 ohm
+    max_current: 3A
+    adc_time: 1100us
+    adc_averaging: 128
+    update_interval: 10s
+    current:
+      id: strom_k9
+      name: "Kanal 9 Strom"
+      accuracy_decimals: 2
+    power:
+      id: leistung_k9
+      name: "Kanal 9 Leistung"
+      accuracy_decimals: 1
+  - platform: ina226
+    i2c_id: i2c_strom
+    address: 0x49
+    shunt_resistance: 0.02 ohm
+    max_current: 3A
+    adc_time: 1100us
+    adc_averaging: 128
+    update_interval: 10s
+    current:
+      id: strom_k10
+      name: "Kanal 10 Strom"
+      accuracy_decimals: 2
+    power:
+      id: leistung_k10
+      name: "Kanal 10 Leistung"
+      accuracy_decimals: 1
+  - platform: ina226
+    i2c_id: i2c_strom
+    address: 0x4A
+    shunt_resistance: 0.02 ohm
+    max_current: 3A
+    adc_time: 1100us
+    adc_averaging: 128
+    update_interval: 10s
+    current:
+      id: strom_k11
+      name: "Kanal 11 Strom"
+      accuracy_decimals: 2
+    power:
+      id: leistung_k11
+      name: "Kanal 11 Leistung"
+      accuracy_decimals: 1

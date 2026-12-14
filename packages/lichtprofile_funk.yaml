@@ -1,0 +1,119 @@
+# Lichtprofile und Farbtemperatur zwischen Display und Lichtsteuerung
+# (beide Displays). Gegenstück: packages/licht_urlaub_profile.yaml.
+#
+# Display -> Licht (übernommen, wenn der Zähler steigt):
+#   lpr_nr (0..2), lpr_zaehler           Lichtprofil wechseln
+#   lm_k1..lm_k11 (%, -1 = unverändert), lm_zaehler
+#                                        alle Kanal-Maxima auf einmal
+# Licht -> Display: aktives Profil (lpr_s).
+#
+# Farbtemperatur (include/farbtemperatur.h): aus Kelvin, Helligkeit und den
+# Kanalfarben des Displays werden die Maxima gerechnet und als lm_* gesendet.
+# Braucht die Substitution ui_ns (Namensraum mit licht_farbe()).
+#
+# Die Namen lpr_* und lm_* müssen zusätzlich in der Sendeliste von
+# packet_transport stehen (touch-display.yaml bzw. packages/display43b/funk.yaml).
+
+globals:
+  - id: lpr_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: lm_zaehler_g
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: ft_kelvin_g          # zuletzt gewählte Farbtemperatur (K)
+    type: int
+    restore_value: true
+    initial_value: "6500"
+  - id: ft_hell_g            # zuletzt gewählte Gesamthelligkeit (%)
+    type: int
+    restore_value: true
+    initial_value: "80"
+
+sensor:
+  - { platform: template, id: lpr_nr, internal: true, update_interval: never }
+  - platform: template
+    id: lpr_zaehler
+    internal: true
+    update_interval: 10s
+    lambda: return id(lpr_zaehler_g);
+  - { platform: template, id: lm_k1, internal: true, update_interval: never }
+  - { platform: template, id: lm_k2, internal: true, update_interval: never }
+  - { platform: template, id: lm_k3, internal: true, update_interval: never }
+  - { platform: template, id: lm_k4, internal: true, update_interval: never }
+  - { platform: template, id: lm_k5, internal: true, update_interval: never }
+  - { platform: template, id: lm_k6, internal: true, update_interval: never }
+  - { platform: template, id: lm_k7, internal: true, update_interval: never }
+  - { platform: template, id: lm_k8, internal: true, update_interval: never }
+  - { platform: template, id: lm_k9, internal: true, update_interval: never }
+  - { platform: template, id: lm_k10, internal: true, update_interval: never }
+  - { platform: template, id: lm_k11, internal: true, update_interval: never }
+  - platform: template
+    id: lm_zaehler
+    internal: true
+    update_interval: 10s
+    lambda: return id(lm_zaehler_g);
+  - { platform: packet_transport, id: lp_lpr, provider: aquarium-licht, remote_id: lpr_s }
+
+script:
+  - id: profil_senden
+    mode: queued
+    parameters:
+      nr: int
+    then:
+      - lambda: id(lpr_nr).publish_state((float) std::max(0, std::min(2, nr)));
+      - delay: 1s
+      - lambda: |-
+          id(lpr_zaehler_g) += 1.0f;
+          id(lpr_zaehler).publish_state(id(lpr_zaehler_g));
+          ESP_LOGI("licht", "Lichtprofil %d an die Lichtsteuerung", nr + 1);
+
+  # Alle Maxima senden (11 Werte in %, -1 = unverändert).
+  - id: maxima_senden
+    mode: queued
+    parameters:
+      werte: float[]
+    then:
+      - lambda: |-
+          esphome::template_::TemplateSensor *s[11] = {id(lm_k1), id(lm_k2), id(lm_k3), id(lm_k4), id(lm_k5), id(lm_k6),
+              id(lm_k7), id(lm_k8), id(lm_k9), id(lm_k10), id(lm_k11)};
+          for (int k = 0; k < 11; k++) {
+            const float v = k < (int) werte.size() ? werte[k] : -1.0f;
+            s[k]->publish_state(v < 0.0f ? -1.0f : std::min(100.0f, v));
+          }
+      - delay: 1s
+      - lambda: |-
+          id(lm_zaehler_g) += 1.0f;
+          id(lm_zaehler).publish_state(id(lm_zaehler_g));
+          ESP_LOGI("licht", "Alle Kanal-Maxima an die Lichtsteuerung");
+
+  # Farbtemperatur anwenden: Maxima aus Kelvin, Helligkeit und Kanalfarben.
+  - id: farbtemperatur_senden
+    mode: queued
+    parameters:
+      kelvin: int
+      hell: int
+    then:
+      - lambda: |-
+          esphome::select::Select *fa[11] = {id(licht_farbe_k1), id(licht_farbe_k2), id(licht_farbe_k3), id(licht_farbe_k4),
+              id(licht_farbe_k5), id(licht_farbe_k6), id(licht_farbe_k7), id(licht_farbe_k8), id(licht_farbe_k9),
+              id(licht_farbe_k10), id(licht_farbe_k11)};
+          esphome::text::Text *na[11] = {id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4),
+              id(licht_name_k5), id(licht_name_k6), id(licht_name_k7), id(licht_name_k8), id(licht_name_k9),
+              id(licht_name_k10), id(licht_name_k11)};
+          int farbe[11];
+          for (int k = 0; k < 11; k++) {
+            auto i = fa[k]->active_index();
+            farbe[k] = ${ui_ns}::licht_farbe(i.has_value() ? (int) *i : 0, na[k]->state);
+          }
+          float m[11];
+          if (!farbtemp::maxima(farbe, (float) kelvin, (float) hell, m)) {
+            ESP_LOGW("licht", "Farbtemperatur: kein Kanal mit passender Farbe (Weiß, Warmweiß, Blau, Cyan, Amber, Violett)");
+            return;
+          }
+          id(ft_kelvin_g) = kelvin;
+          id(ft_hell_g) = hell;
+          id(maxima_senden).execute(std::vector<float>(m, m + 11));
+          ESP_LOGI("licht", "Farbtemperatur %d K, Helligkeit %d %%", kelvin, hell);

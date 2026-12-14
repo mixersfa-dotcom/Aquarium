@@ -32,6 +32,8 @@ number:
     on_value:
       - lambda: |-
           ESP_LOGI("licht", "Kanal ${k}: Maximum %.0f %%", x);
+          // Das aktive Lichtprofil folgt jeder Änderung (packages/licht_urlaub_profile.yaml).
+          if (id(profile_init_g) && !std::isnan(x)) id(profile_g)[std::max(0, std::min(2, id(profil_g))) * 11 + ${k} - 1] = x;
 
 select:
   # Kopplung: Der Kanal läuft genau wie der gewählte Kanal (gleiches Maximum,

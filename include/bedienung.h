@@ -669,8 +669,9 @@ inline void dosier_karten_bauen(lv_obj_t *eltern, const lv_font_t *gross, const 
 }
 
 // Eine Karte mit neuen Werten versorgen.
+// hinweis: z. B. "Einschleichen 3/7" oder "Urlaub 50 %" (nur ohne wichtigeren Zustand).
 inline void dosier_karte_setzen(int k, const std::string &loesung, float heute, float menge, bool aktiv, bool laeuft,
-                                bool ueber_max, bool verbunden) {
+                                bool ueber_max, bool verbunden, const char *hinweis = "") {
   if (k < 0 || k >= DOS_KANAELE || dosier_karten[k].karte == nullptr) return;
   DosierKarte &d = dosier_karten[k];
   setze_text(d.name, loesung.empty() ? "nicht eingerichtet" : loesung.c_str());
@@ -714,7 +715,8 @@ inline void dosier_karte_setzen(int k, const std::string &loesung, float heute, 
       setze_textfarbe(d.zustand, GUT);
       ringfarbe = GUT;
     } else {
-      setze_text(d.zustand, "");
+      setze_text(d.zustand, hinweis);
+      setze_textfarbe(d.zustand, GRAU);
     }
   }
   lv_arc_set_value(d.ring, (int32_t) (std::min(std::max(anteil, 0.0f), 1.0f) * 1000.0f));
@@ -991,6 +993,39 @@ inline int echt_berechnen(const int8_t *verlauf, int n, float jetzt, float wert,
   return z;
 }
 
+// LED-Störungen aus der Strommessung (Bitmaske von der Lichtsteuerung:
+// Bit k = Kanal k+1 defekt, Bit 11+k = geht nicht aus). Leer = keine.
+inline void led_fehler_text(char *t, size_t n, float maske) {
+  t[0] = 0;
+  if (std::isnan(maske) || maske < 1.0f) return;
+  const int m = (int) maske;
+  std::string d, a;
+  for (int k = 0; k < 11; k++) {
+    if (m & (1 << k)) d += (d.empty() ? "" : ", ") + std::to_string(k + 1);
+    if (m & (1 << (11 + k))) a += (a.empty() ? "" : ", ") + std::to_string(k + 1);
+  }
+  snprintf(t, n, "%s%s%s%s%s", d.empty() ? "" : "LED-Kanal ", d.c_str(), d.empty() ? "" : " defekt",
+           (!d.empty() && !a.empty()) ? ", " : "", a.empty() ? "" : ("Kanal " + a + " geht nicht aus").c_str());
+}
+
+// Verlauf der letzten 24 Stunden (packages/verlauf24.yaml): werte[0] ist der
+// älteste, werte[n-1] der neueste Platz, NAN = kein Wert. Lücken werden
+// überbrückt. b/h = Größe der Fläche, oben = Wert am oberen Rand.
+static const int V24_MAX = 290;
+inline lv_point_precise_t v24_punkte[V24_MAX];
+inline int v24_berechnen(const float *werte, int n, float oben, int b, int h) {
+  int z = 0;
+  if (oben <= 0.0f) oben = 1.0f;
+  for (int i = 0; i < n && z < V24_MAX; i++) {
+    if (std::isnan(werte[i])) continue;
+    const float w = std::min(std::max(werte[i] / oben, 0.0f), 1.0f);
+    v24_punkte[z].x = (lv_value_precise_t) ((b - 1) * i / (n - 1));
+    v24_punkte[z].y = (lv_value_precise_t) (h - 2 - w * (h - 6));
+    z++;
+  }
+  return z;
+}
+
 // Text "Jetzt: ..." für die Seite Tageslicht (beide Displays gleich).
 inline void tageslicht_jetzt(char *t, size_t n, bool verbunden, float verlauf, float sonne, float an, float aus) {
   if (!verbunden) { snprintf(t, n, "Lichtsteuerung nicht verbunden: Werte unbekannt"); return; }
@@ -1081,6 +1116,16 @@ inline void gewitter_jetzt(char *t, size_t n, bool verbunden, float jetzt, float
   else if (jetzt > 0.5f) snprintf(t, n, "Jetzt: Gewitter am Wetterort, Licht dunkler, Blitze am vollen Tag");
   else if (!std::isnan(code) && licht::ist_gewitter((int) code)) snprintf(t, n, "Jetzt: Gewitter am Wetterort (Simulation aus)");
   else snprintf(t, n, "Jetzt: kein Gewitter am Wetterort");
+}
+
+// Hinweis zur heute wirksamen Tagesmenge einer Dosierkarte: Einschleich-Rampe
+// (Tag von Tage) und Urlaubsmodus. Leer, wenn nichts davon läuft.
+inline void dosier_hinweis(char *t, size_t n, float rampe_tag, float rampe_tage, bool urlaub, float urlaub_pct) {
+  t[0] = 0;
+  if (!std::isnan(rampe_tag) && rampe_tag >= 1.0f && !std::isnan(rampe_tage))
+    snprintf(t, n, "Einschleichen %d/%d", (int) rampe_tag, (int) rampe_tage);
+  else if (urlaub && !std::isnan(urlaub_pct))
+    snprintf(t, n, "Urlaub %.0f %%", urlaub_pct);
 }
 
 // Statuszeile der Eingewöhnungs-Seite. Liefert true, wenn das Programm läuft.

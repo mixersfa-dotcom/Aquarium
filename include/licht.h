@@ -344,4 +344,54 @@ inline float dauer(int tag, int tage, float start_h, float normal_min) {
 
 }  // namespace eingewoehnung
 
+// ------------------------------------------------------------ Strommessung
+//
+// Je Kanal ein INA226 im +12-V-Zweig des Streifens. Der Strom ist bei PWM
+// proportional zum Tastgrad (Ausgangspegel nach der Gamma-Korrektur). Die
+// Lichtsteuerung lernt je Kanal den Strom bei 100 % ("Nennstrom", Flash) und
+// meldet:
+//   - defekt:   Pegel >= 20 %, Strom < 50 % des Erwarteten (Streifen getrennt,
+//               Sicherung, Lötstelle), 3 Messungen hintereinander
+//   - nicht aus: Pegel < 1 %, Strom > 0,1 A und > 10 % des Nennstroms
+//               (MOSFET durchlegiert), 3 Messungen hintereinander
+// Gelernt wird nur bei Pegel >= 30 % und nur nach oben (ein langsam
+// schwächer werdender Streifen soll nicht "normal" werden). Nach einem
+// Streifenwechsel "Ströme neu einlernen".
+namespace strom {
+
+static const int ZAEHLER = 3;
+inline int zu_wenig[KANAELE] = {0};
+inline int zu_viel[KANAELE] = {0};
+
+enum Ergebnis : int { OK = 0, DEFEKT = 1, NICHT_AUS = 2 };
+
+// Eine Messung auswerten. nenn (A bei 100 %) wird nachgelernt.
+// Liefert den Zustand nach dieser Messung (mit Zählern gegen Ausreißer).
+inline int pruefen(int k, float pegel, float ampere, float &nenn, int zustand_alt) {
+  if (std::isnan(ampere) || std::isnan(pegel)) return zustand_alt;
+  if (pegel >= 0.3f && zustand_alt != DEFEKT) {
+    const float r = ampere / pegel;
+    if (r > nenn) nenn = r;
+  }
+  const float erwartet = nenn * pegel;
+  if (nenn > 0.05f && pegel >= 0.2f && ampere < 0.5f * erwartet) {
+    zu_viel[k] = 0;
+    if (++zu_wenig[k] >= ZAEHLER) return DEFEKT;
+    return zustand_alt;
+  }
+  if (pegel < 0.01f && ampere > 0.1f && ampere > 0.1f * nenn) {
+    zu_wenig[k] = 0;
+    if (++zu_viel[k] >= ZAEHLER) return NICHT_AUS;
+    return zustand_alt;
+  }
+  zu_wenig[k] = 0;
+  zu_viel[k] = 0;
+  // Wieder in Ordnung erst bei mindestens 80 % des Erwarteten bzw. aus.
+  if (zustand_alt == DEFEKT && pegel >= 0.2f && ampere < 0.8f * erwartet) return DEFEKT;
+  if (zustand_alt == DEFEKT && pegel < 0.2f) return DEFEKT;   // erst bei mehr Licht neu bewerten
+  return OK;
+}
+
+}  // namespace strom
+
 }  // namespace licht

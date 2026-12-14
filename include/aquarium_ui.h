@@ -1616,33 +1616,204 @@ inline void tageslicht_zeichnen(Display &it, BaseFont *schrift, const char *kopf
 }
 
 // ------------------------------------------------------------ Licht: Mehr
-// Auswahl Gewitter oder Eingewöhnung, darunter [Zurück].
-static const int MEHR_Y0 = 56;
-static const int MEHR_H = 86;
-inline void licht_mehr_zeichnen(Display &it, BaseFont *schrift, const char *gw, const char *ew) {
+// Weitere Lichtprogramme, darunter [Zurück].
+// Sechs Kacheln (2 Spalten, 3 Zeilen): Titel und eine Zustandszeile.
+static const int MEHR_Y0 = 48;
+static const int MEHR_H = 58;
+static const int MEHR_B = (BREITE - 2 * RAND - 8) / 2;
+static const int MEHR_ANZAHL = 6;
+inline void licht_mehr_zeichnen(Display &it, BaseFont *schrift, const char *const text[MEHR_ANZAHL]) {
   it.fill(Color::BLACK);
   it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
-  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, "Licht: Gewitter und Eingewöhnung");
-  const char *titel[2] = {"Gewitter", "Eingewöhnung"};
-  const char *text[2] = {gw, ew};
-  for (int i = 0; i < 2; i++) {
-    const int y = MEHR_Y0 + i * (MEHR_H + 8);
-    it.filled_rectangle(RAND, y, BREITE - 2 * RAND, MEHR_H, FARBE_TASTE);
-    it.print(RAND + 12, y + 24, schrift, Color::WHITE, TextAlign::CENTER_LEFT, titel[i]);
-    it.print(RAND + 12, y + 58, schrift, FARBE_GRAU, TextAlign::CENTER_LEFT, text[i]);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, "Licht: weitere Programme");
+  static const char *const TITEL[MEHR_ANZAHL] = {"Gewitter", "Eingewöhnung", "Lichtprofil", "Farbtemperatur",
+                                                 "Verlauf 24 h", "Urlaub"};
+  for (int i = 0; i < MEHR_ANZAHL; i++) {
+    const int x = RAND + (i % 2) * (MEHR_B + 8), y = MEHR_Y0 + (i / 2) * (MEHR_H + 8);
+    it.filled_rectangle(x, y, MEHR_B, MEHR_H, FARBE_TASTE);
+    it.print(x + 10, y + 16, schrift, Color::WHITE, TextAlign::CENTER_LEFT, TITEL[i]);
+    it.print(x + 10, y + 42, schrift, FARBE_GRAU, TextAlign::CENTER_LEFT, text[i]);
   }
   const int b1 = 8;
   it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE);
   it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
 }
-// 1 = Gewitter, 2 = Eingewöhnung, 3 = Zurück, 0 = nichts
+// 1 = Gewitter, 2 = Eingewöhnung, 3 = Zurück, 4 = Profil, 5 = Farbtemperatur,
+// 6 = Verlauf, 7 = Urlaub, 0 = nichts
 inline int licht_mehr_treffer(int x, int y) {
   if (y >= EU_Y) return (x < 8 + EU_B) ? 3 : 0;
-  for (int i = 0; i < 2; i++) {
-    const int y0 = MEHR_Y0 + i * (MEHR_H + 8);
-    if (y >= y0 && y < y0 + MEHR_H) return i + 1;
+  static const int WAHL[MEHR_ANZAHL] = {1, 2, 4, 5, 6, 7};
+  for (int i = 0; i < MEHR_ANZAHL; i++) {
+    const int x0 = RAND + (i % 2) * (MEHR_B + 8), y0 = MEHR_Y0 + (i / 2) * (MEHR_H + 8);
+    if (x >= x0 && x < x0 + MEHR_B && y >= y0 && y < y0 + MEHR_H) return WAHL[i];
   }
   return 0;
+}
+
+// ------------------------------------------------------------ Lichtprofile
+// Drei große Tasten, das aktive Profil hervorgehoben, unten [Zurück].
+static const int PR_Y = 56;
+static const int PR_H = 90;
+inline void profile_zeichnen(Display &it, BaseFont *schrift, const char *kopf, int aktiv) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, kopf);
+  for (int i = 0; i < 3; i++) {
+    const int x = 8 + i * (EU_B + 8);
+    it.filled_rectangle(x, PR_Y, EU_B, PR_H, i == aktiv ? FARBE_AKTIV : FARBE_TASTE);
+    char t[16];
+    snprintf(t, sizeof(t), "Profil %d", i + 1);
+    it.print(x + EU_B / 2, PR_Y + 30, schrift, Color::WHITE, TextAlign::CENTER, t);
+    it.print(x + EU_B / 2, PR_Y + 62, schrift, i == aktiv ? Color::WHITE : FARBE_GRAU, TextAlign::CENTER,
+             i == aktiv ? "aktiv" : "laden");
+  }
+  it.print(RAND, 160, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Jedes Profil speichert die Maxima aller");
+  it.print(RAND, 182, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "11 Kanäle. Änderungen landen im aktiven");
+  it.print(RAND, 204, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Profil. Antippen lädt ein anderes.");
+  it.filled_rectangle(8, EU_Y, EU_B, EU_H, FARBE_TASTE);
+  it.print(8 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
+}
+// 0..2 = Profil, 3 = Zurück, -1 = nichts
+inline int profile_treffer(int x, int y) {
+  if (y >= EU_Y) return (x < 8 + EU_B) ? 3 : -1;
+  if (y < PR_Y || y >= PR_Y + PR_H) return -1;
+  for (int i = 0; i < 3; i++) {
+    const int bx = 8 + i * (EU_B + 8);
+    if (x >= bx && x < bx + EU_B) return i;
+  }
+  return -1;
+}
+
+// ------------------------------------------------------------ Farbtemperatur
+// Zwei Zeilen mit Plus/Minus, darunter die neuen Maxima, unten
+// [Abbrechen] [Übernehmen] (include/farbtemperatur.h).
+inline int ft_k_250 = 26;     // Farbtemperatur in 250 K (16..40 = 4000..10000 K)
+inline int ft_h_5 = 16;       // Helligkeit in 5 % (2..20)
+static const int FT_Y0 = 44;
+static const int FT_H = 40;
+inline void farbtemp_start(int kelvin, int hell) {
+  ft_k_250 = std::max(16, std::min(40, kelvin / 250));
+  ft_h_5 = std::max(2, std::min(20, hell / 5));
+}
+inline int ft_zeile(int y) {
+  if (y < FT_Y0 || y >= FT_Y0 + 2 * FT_H) return -1;
+  return (y - FT_Y0) / FT_H;
+}
+inline void farbtemp_schritt(int zeile, int r) {
+  if (zeile == 0) ft_k_250 = std::max(16, std::min(40, ft_k_250 + r));
+  else if (zeile == 1) ft_h_5 = std::max(2, std::min(20, ft_h_5 + r));
+}
+// vorschau: bis zu 4 Zeilen, durch '\n' getrennt
+inline void farbtemp_zeichnen(Display &it, BaseFont *schrift, const std::string &vorschau) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, "Licht: Farbtemperatur");
+  char t[16];
+  snprintf(t, sizeof(t), "%d K", ft_k_250 * 250);
+  plusminus_bei(it, schrift, FT_Y0, FT_H, "Farbtemperatur", t);
+  snprintf(t, sizeof(t), "%d %%", ft_h_5 * 5);
+  plusminus_bei(it, schrift, FT_Y0 + FT_H, FT_H, "Helligkeit", t);
+  int y = 134;
+  size_t a = 0;
+  while (a <= vorschau.size() && y < EU_Y - 20) {
+    size_t e = vorschau.find('\n', a);
+    if (e == std::string::npos) e = vorschau.size();
+    it.print(RAND, y, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, vorschau.substr(a, e - a).c_str());
+    y += 22;
+    a = e + 1;
+  }
+  const int b1 = 8, b3 = 8 + 2 * (EU_B + 8);
+  it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE);
+  it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Abbrechen");
+  it.filled_rectangle(b3, EU_Y, EU_B, EU_H, FARBE_TASTE_OK);
+  it.print(b3 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Übernehmen");
+}
+
+// ------------------------------------------------------------ Verlauf 24 h
+// Kurve der letzten 24 Stunden, unten [Zurück] [Tageslicht] [Leistung].
+static const int V24_X = 52, V24_Y = 70, V24_B = 416, V24_H = 140;
+inline void verlauf_zeichnen(Display &it, BaseFont *schrift, const char *kopf, const float *w, int n, float oben,
+                             bool watt) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, kopf);
+  it.rectangle(V24_X, V24_Y, V24_B, V24_H, FARBE_RAHMEN);
+  char t[16];
+  snprintf(t, sizeof(t), watt ? "%.0f W" : "%.0f %%", oben);
+  it.print(V24_X - 4, V24_Y, schrift, FARBE_GRAU, TextAlign::TOP_RIGHT, t);
+  it.print(V24_X - 4, V24_Y + V24_H, schrift, FARBE_GRAU, TextAlign::BOTTOM_RIGHT, "0");
+  it.print(V24_X, V24_Y + V24_H + 4, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "vor 24 h");
+  it.print(V24_X + V24_B / 2, V24_Y + V24_H + 4, schrift, FARBE_GRAU, TextAlign::TOP_CENTER, "12 h");
+  it.print(V24_X + V24_B, V24_Y + V24_H + 4, schrift, FARBE_GRAU, TextAlign::TOP_RIGHT, "jetzt");
+  if (oben <= 0.0f) oben = 1.0f;
+  int px = -1, py = -1;
+  for (int i = 0; i < n; i++) {
+    if (std::isnan(w[i])) continue;
+    const float v = std::min(std::max(w[i] / oben, 0.0f), 1.0f);
+    const int x = V24_X + 1 + (V24_B - 3) * i / (n - 1);
+    const int y = V24_Y + V24_H - 2 - (int) (v * (V24_H - 4));
+    if (px >= 0) {
+      it.line(px, py, x, y, Color(34, 195, 176));
+      it.line(px, py + 1, x, y + 1, Color(34, 195, 176));
+    }
+    px = x;
+    py = y;
+  }
+  const int b1 = 8, b2 = 8 + EU_B + 8, b3 = 8 + 2 * (EU_B + 8);
+  it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE);
+  it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
+  it.filled_rectangle(b2, EU_Y, EU_B, EU_H, watt ? FARBE_TASTE : FARBE_AKTIV);
+  it.print(b2 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Tageslicht");
+  it.filled_rectangle(b3, EU_Y, EU_B, EU_H, watt ? FARBE_AKTIV : FARBE_TASTE);
+  it.print(b3 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Leistung");
+}
+
+// ------------------------------------------------------------ Urlaub
+// Drei Zeilen mit Plus/Minus, darunter die Restmengen-Prüfung, unten
+// [Abbrechen] [Beenden] (nur wenn er läuft) [Starten] bzw. [Übernehmen].
+inline int ur_tage_w = 14;     // 1..60
+inline int ur_dosis_5 = 10;    // Dosierung in 5 % (0..20)
+inline int ur_licht_5 = 14;    // Licht in 5 % (2..20)
+static const int UR_Y0 = 44;
+static const int UR_H = 38;
+inline void urlaub_start(int tage, int dosis, int licht_p) {
+  ur_tage_w = std::max(1, std::min(60, tage));
+  ur_dosis_5 = std::max(0, std::min(20, dosis / 5));
+  ur_licht_5 = std::max(2, std::min(20, licht_p / 5));
+}
+inline int ur_zeile(int y) {
+  if (y < UR_Y0 || y >= UR_Y0 + 3 * UR_H) return -1;
+  return (y - UR_Y0) / UR_H;
+}
+inline void urlaub_schritt(int zeile, int r) {
+  if (zeile == 0) ur_tage_w = std::max(1, std::min(60, ur_tage_w + r));
+  else if (zeile == 1) ur_dosis_5 = std::max(0, std::min(20, ur_dosis_5 + r));
+  else if (zeile == 2) ur_licht_5 = std::max(2, std::min(20, ur_licht_5 + r));
+}
+inline void urlaub_zeichnen(Display &it, BaseFont *schrift, const char *kopf, const char *rest, bool rest_ok,
+                            const char *bis, bool laeuft) {
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, kopf);
+  char t[24];
+  snprintf(t, sizeof(t), "%d %s", ur_tage_w, ur_tage_w == 1 ? "Tag" : "Tage");
+  plusminus_bei(it, schrift, UR_Y0, UR_H, "Dauer", t);
+  snprintf(t, sizeof(t), "%d %%", ur_dosis_5 * 5);
+  plusminus_bei(it, schrift, UR_Y0 + UR_H, UR_H, "Dosierung", t);
+  snprintf(t, sizeof(t), "%d %%", ur_licht_5 * 5);
+  plusminus_bei(it, schrift, UR_Y0 + 2 * UR_H, UR_H, "Licht", t);
+  it.print(RAND, 164, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, bis);
+  it.print(RAND, 188, schrift, rest_ok ? FARBE_GRAU : FARBE_WARNUNG, TextAlign::TOP_LEFT, rest);
+  it.print(RAND, 212, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Licht nur dunkler. Danach von selbst zurück.");
+  const int b1 = 8, b2 = 8 + EU_B + 8, b3 = 8 + 2 * (EU_B + 8);
+  it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE);
+  it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Abbrechen");
+  if (laeuft) {
+    it.filled_rectangle(b2, EU_Y, EU_B, EU_H, FARBE_TASTE);
+    it.print(b2 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Beenden");
+  }
+  it.filled_rectangle(b3, EU_Y, EU_B, EU_H, FARBE_TASTE_OK);
+  it.print(b3 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, laeuft ? "Übernehmen" : "Starten");
 }
 
 // ------------------------------------------------------------ Gewitter
@@ -1723,6 +1894,30 @@ inline void gewitter_zeichnen(Display &it, BaseFont *schrift, const char *kopf) 
     it.filled_rectangle(bx, EU_Y, EU_B, EU_H, FARBEN[i]);
     it.print(bx + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, UNTEN[i]);
   }
+}
+
+// LED-Störungen aus der Strommessung, wie bedienung::led_fehler_text.
+inline void led_fehler_text(char *t, size_t n, float maske) {
+  t[0] = 0;
+  if (std::isnan(maske) || maske < 1.0f) return;
+  const int m = (int) maske;
+  std::string d, a;
+  for (int k = 0; k < 11; k++) {
+    if (m & (1 << k)) d += (d.empty() ? "" : ", ") + std::to_string(k + 1);
+    if (m & (1 << (11 + k))) a += (a.empty() ? "" : ", ") + std::to_string(k + 1);
+  }
+  snprintf(t, n, "%s%s%s%s%s", d.empty() ? "" : "LED-Kanal ", d.c_str(), d.empty() ? "" : " defekt",
+           (!d.empty() && !a.empty()) ? ", " : "", a.empty() ? "" : ("Kanal " + a + " geht nicht aus").c_str());
+}
+
+// Hinweis zur heute wirksamen Tagesmenge (Einschleich-Rampe, Urlaub), wie bei
+// bedienung::dosier_hinweis. Leer, wenn nichts davon läuft.
+inline void dosier_hinweis(char *t, size_t n, float rampe_tag, float rampe_tage, bool urlaub, float urlaub_pct) {
+  t[0] = 0;
+  if (!std::isnan(rampe_tag) && rampe_tag >= 1.0f && !std::isnan(rampe_tage))
+    snprintf(t, n, "Einschl. %d/%d", (int) rampe_tag, (int) rampe_tage);
+  else if (urlaub && !std::isnan(urlaub_pct))
+    snprintf(t, n, "Urlaub %.0f %%", urlaub_pct);
 }
 
 // ------------------------------------------------------------ Eingewöhnung

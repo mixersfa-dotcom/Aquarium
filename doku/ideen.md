@@ -32,16 +32,8 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | Verbrauchsübersicht je Kanal | App | ml pro Woche/Monat. Reichweite in Tagen gibt es schon (Restmenge). |
 | Zeitraffer-Vorschau des Lichtprogramms | Licht, Display | Nur bei „Feste Zeiten“. Ganzer Tag aller 11 Kanäle in ca. 60 s am echten Licht, danach zurück. |
 | CO2-Nachtabschaltung (**für später**) | Licht | Magnetventil über freien Ausgang (GPIO 4/13/14/33), gekoppelt an Licht-an/-aus mit Vorlauf (z. B. 1 h vor an, 1 h vor aus). Folgt Lichtprofil, Urlaub und Wasserwechsel-Modus, Zustand am Display. |
-| Sicherung/Wiederherstellung aller Einstellungen (übernommen 11.12.) | Display, App | Alle Sollwerte als JSON über den Web-Server des Displays, App „Sichern“/„Wiederherstellen“. Für Gerätetausch, Neuflashen, Wechsel E32 → 4.3B. |
-| Umschaltbare Lichtprofile (übernommen 11.12.) | Licht, Display, App | Mehrere ganze Tageskurven (z. B. Normal, Algenbekämpfung), aktives Profil im Flash der Lichtsteuerung. Eine „Einfahrphase“ deckt die Eingewöhnung schon ab. |
-| Blockade-Erkennung per StallGuard (übernommen 11.12.) | Pumpe | TMC2209 erkennt Last (abgeknickter Schlauch, blockierter Kopf), Kanal stoppt, ntfy „Kanal X blockiert“. Offen: SG_RESULT über UART lesen; StallGuard ist bei langsamer Stufe (7,5 U/min) unzuverlässig, erst testen. |
-| LED-Ausfallerkennung per Strommessung (übernommen 11.12.) | Licht | Strommesser (z. B. INA226) je Kanal, Meldung „LED-Kanal X defekt“, nebenbei Leistung in Watt. Offen: 11 Messstellen oder weniger, I²C-Pins, Platine. |
 | pH-Messung mit CO2-Sicherheitsabschaltung (übernommen 13.12.) | Licht (oder eigenes Gerät) | pH-Sonde mit Verstärker (PH-4502C oder DFRobot pH V2 über ADS1115), Zwei-Punkt-Kalibrierung (pH 4/7) als Assistent, Verlauf, Alarm über Alarmgrenzen. Unter Sicherheitsgrenze schließt das CO2-Ventil sofort. Setzt die CO2-Steuerung voraus. |
 | Leckage-Melder (übernommen 13.12.) | Pumpe, Display | Unter dem Unterschrank und in einer Auffangwanne der Pumpe. Bei Nässe stoppt die Pumpe alle Kanäle, Vollbild-Warnung am Display, ntfy mit hoher Priorität. Offen: Sensor, Pin (Pumpe hat wenige frei). |
-| 24-h-Verlaufsdiagramm am Display (übernommen 13.12.) | Display (beide) | Eigene Seite, Wassertemperatur und gesamte Lichtleistung, Antippen wechselt die Kurve. Lichtverlauf (Kachel „Licht“) gibt es schon; Temperatur braucht erst den Sensor. |
-| Einschleich-Rampe bei Dosiserhöhung (übernommen 13.12.) | Pumpe, Display | Deutliche Erhöhung der Tagesmenge über X Tage in gleichen Schritten, „Tag 3/7“ am Display, Senkungen sofort. Obergrenze gilt weiter. |
-| Farbtemperatur-Regler (übernommen 14.12.) | App, Display (beide) | Schieber Farbtemperatur (z. B. 4000–10000 K) und Gesamthelligkeit, Mischtabelle rechnet die 11 Kanäle, Einzelkanäle bleiben. Offen: Mischtabelle hängt von den echten LED-Streifen ab. |
-| Urlaubsmodus (übernommen 09.12.) | Licht, Pumpe, Display, App | Licht kürzer/schwächer, Dosierung prozentual weniger (z. B. 50 %), Enddatum mit automatischer Rückkehr, vorher Prüfung, ob die Restmengen reichen. |
 
 ## Ideen: noch nicht entschieden
 
@@ -70,6 +62,14 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 
 | Idee | gebaut |
 |---|---|
+| Sicherung/Wiederherstellung (App, Zwischenablage, ohne Kalibrierwerte; Dosiermengen nur zum Nachlesen) | 2026-12-14 |
+| Lichtprofile (3 Sätze Kanal-Maxima, aktives Profil im Flash) | 2026-12-14 |
+| Blockade-Erkennung per StallGuard (ab Werk aus, Schwelle an der echten Pumpe einstellen) | 2026-12-14, ungetestet |
+| LED-Ausfallerkennung per INA226 (11 Module, Stecker J5, Leistung in W) | 2026-12-14, ungetestet |
+| 24-h-Verlaufsdiagramm (Tageslicht und Leistung; Temperatur folgt mit dem Sensor) | 2026-12-14 |
+| Einschleich-Rampe (ab +20 % über 7 Tage, Einstellung in Home Assistant) | 2026-12-14 |
+| Farbtemperatur-Regler (aus den Kanalfarben, Rot/Grün/Pink bleiben) | 2026-12-14 |
+| Urlaubsmodus (Licht 70 %, Dosierung 50 %, nur dunkler, Restmengen-Prüfung) | 2026-12-14 |
 | Sonnenaufgang-/-untergang-Dimmung | 2026-12-06 (Tageslicht-Einstellungen) |
 | Gewitter-Simulation (nur bei Gewitter am Wetterort, Start aus) | 2026-12-07; Chat-Vorschlag 12.12. „zufällige Abende“ dadurch abgedeckt |
 | Eingewöhnungsprogramm Licht (Helligkeit, optional Dauer) | 2026-12-07 |

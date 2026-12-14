@@ -39,6 +39,7 @@ substitutions:
   alarm_name: "Lichtsteuerung"
   alarm_frei: "true"
   # Pins festgelegt 2026-12-01: reine Ausgänge, keine Strapping-Pins.
+  # GPIO 13/14: I2C der Strommessung (packages/licht_strom.yaml, 2026-12-14).
   # Kanal 8 bis 11 sind Reserve.
   pin_k1: GPIO16
   pin_k2: GPIO17
@@ -82,6 +83,8 @@ packages:
   kanal9: !include { file: packages/lichtkanal.yaml, vars: { k: "9", pin: "${pin_k9}" } }
   kanal10: !include { file: packages/lichtkanal.yaml, vars: { k: "10", pin: "${pin_k10}" } }
   kanal11: !include { file: packages/lichtkanal.yaml, vars: { k: "11", pin: "${pin_k11}" } }
+  urlaub_profile: !include packages/licht_urlaub_profile.yaml
+  strom: !include packages/licht_strom.yaml
 
 wifi:
   on_connect:
@@ -789,7 +792,7 @@ interval:
             });
             float m = maximum[q]->state;
             if (std::isnan(m)) m = 0.0f;
-            float anteil = m / 100.0f * kurve * faktor * ew;
+            float anteil = m / 100.0f * kurve * faktor * ew * (id(hand_an).state ? 1.0f : id(ur_faktor_g));
             // Mondkanal (und Kanäle, die ihm folgen): nachts Mondlicht.
             if (mk >= 0 && q == mk) {
               if (!id(mond_tagsueber).state && !id(hand_an).state) anteil = 0.0f;
@@ -917,6 +920,11 @@ packet_transport:
       - ew_start_s
       - ew_dauer_s
       - ew_prozent_s
+      - ur_bis_s
+      - ur_pct_s
+      - lpr_s
+      - leistung_s
+      - led_fehler_s
     binary_sensors:
       - wetter_aktuell
       - zeit_ok
@@ -943,7 +951,7 @@ sensor:
     accuracy_decimals: 0
     update_interval: 1s
     lambda: |-
-      const float f = id(hand_an).state ? 1.0f : id(faktor_g) * id(ew_faktor_g);
+      const float f = id(hand_an).state ? 1.0f : id(faktor_g) * id(ew_faktor_g) * id(ur_faktor_g);
       return id(kurve_g) * f * 100.0f;
     filters:
       - delta: 0.5

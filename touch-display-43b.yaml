@@ -37,6 +37,8 @@ esphome:
     - include/datum.h
     - include/licht.h
     - include/wasser.h
+    - include/farbtemperatur.h
+    - include/urlaub.h
     - include/duenger.h
     - include/bedienung.h
   on_boot:
@@ -77,4 +79,7 @@ packages:
   wasser: !include packages/wasser_funk.yaml
   licht_programme: !include packages/licht_programme_funk.yaml
   anbruch: !include packages/anbruch_funk.yaml
+  urlaub: !include packages/urlaub_funk.yaml
+  lichtprofile: !include packages/lichtprofile_funk.yaml
+  verlauf24: !include packages/verlauf24.yaml
   app: !include packages/app_schnittstelle.yaml

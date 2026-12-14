@@ -80,6 +80,24 @@ packet_transport:
       - ew_dauer
       - ew_aktion
       - ew_zaehler
+      - ur_bis
+      - ur_dosis
+      - ur_licht
+      - ur_zaehler
+      - lpr_nr
+      - lpr_zaehler
+      - lm_k1
+      - lm_k2
+      - lm_k3
+      - lm_k4
+      - lm_k5
+      - lm_k6
+      - lm_k7
+      - lm_k8
+      - lm_k9
+      - lm_k10
+      - lm_k11
+      - lm_zaehler
 
 http_request:
   id: web

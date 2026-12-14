@@ -81,6 +81,48 @@ sind GPIO 16 und 17 belegt, dann müssen andere Pins her.
 | 10 | 27 | Q10 (Reserve) |
 | 11 | 32 | Q11 (Reserve) |
 
+I²C der Strommessung (Stecker J5): SDA = GPIO 13, SCL = GPIO 14.
+
+## Strommessung pro Kanal (INA226, 2026-12-14)
+
+Erkennt einen ausgefallenen Streifen (Kanal soll leuchten, zieht aber kaum
+Strom) und einen MOSFET, der nicht mehr abschaltet (Kanal soll aus sein, es
+fließt trotzdem Strom). Meldung per ntfy, am Display und in Home Assistant
+(„LED-Kanal gestört“, „LED-Störung“). Dazu die Lichtleistung in Watt.
+
+- **11 INA226-Module**, eines pro Kanal, **high-side** in der Plus-Leitung
+  zwischen Sicherungsverteiler und Streifen (IN+ zum Verteiler, IN− zum
+  Streifen). VBUS des Moduls an IN− (bei den üblichen Modulen schon verbunden).
+- **Shunt 20 mΩ** (0,02 Ω, mind. 1 W). Viele Module haben 100 mΩ (R100) oder
+  10 mΩ (R010) aufgelötet: Wert ablesen und bei Abweichung `shunt_resistance`
+  in `packages/licht_strom.yaml` anpassen. 100 mΩ ginge auch (2,5 A × 0,1 Ω
+  = 0,25 V Abfall, ~0,6 W Wärme), 20 mΩ verschenkt weniger.
+- **I²C an Stecker J5** der Platine: GND, 3V3, SCL (GPIO 14), SDA (GPIO 13).
+  Eigener Bus, 400 kHz. Die Module hängen parallel (Kabelbaum, kurz halten).
+- **Adressen** 0x40 bis 0x4A über A0/A1 der Module einstellen (Lötbrücken):
+
+  | Kanal | Adresse | A1 | A0 |
+  |---|---|---|---|
+  | 1 | 0x40 | GND | GND |
+  | 2 | 0x41 | GND | VS |
+  | 3 | 0x42 | GND | SDA |
+  | 4 | 0x43 | GND | SCL |
+  | 5 | 0x44 | VS | GND |
+  | 6 | 0x45 | VS | VS |
+  | 7 | 0x46 | VS | SDA |
+  | 8 | 0x47 | VS | SCL |
+  | 9 | 0x48 | SDA | GND |
+  | 10 | 0x49 | SDA | VS |
+  | 11 | 0x4A | SDA | SDA |
+
+- **Pull-ups nur an einem Modul** lassen, an den anderen zehn die 10-kΩ-
+  Widerstände von SDA/SCL entfernen (sonst zusammen ~0,9 kΩ, zu stark).
+- **Einlernen:** Die Firmware merkt sich je Kanal den Strom bei voller
+  Helligkeit (lernt nur nach oben, ab 30 % Helligkeit). Nach dem Tausch eines
+  Streifens „Ströme neu einlernen“ drücken.
+- Fehlen die Module, läuft das Licht normal weiter. Im Log stehen dann
+  I²C-Fehler, die Überwachung meldet nichts.
+
 ## Kanäle koppeln („brücken“)
 
 Jeder Kanal hat in der Firmware die Einstellung „Kanal k gekoppelt an“. Ein

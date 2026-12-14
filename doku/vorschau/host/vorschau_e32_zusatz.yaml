@@ -100,6 +100,22 @@
       - delay: 1500ms
       - logger.log: { format: "SEITE eingewoehnung", level: WARN }
       - delay: 1s
+      - lambda: id(anzeige).show_page(id(seite_profile)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE profile", level: WARN }
+      - delay: 1s
+      - lambda: aquarium_ui::farbtemp_start(6500, 80); id(anzeige).show_page(id(seite_farbtemp)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE farbtemperatur", level: WARN }
+      - delay: 1s
+      - lambda: id(anzeige).show_page(id(seite_verlauf)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE verlauf24", level: WARN }
+      - delay: 1s
+      - lambda: aquarium_ui::urlaub_start(14, 50, 70); id(anzeige).show_page(id(seite_urlaub)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE urlaub", level: WARN }
+      - delay: 1s
       - lambda: id(anzeige).show_page(id(seite_hilfe)); id(anzeige).update();
       - delay: 1500ms
       - logger.log: { format: "SEITE hilfe", level: WARN }

@@ -343,6 +343,79 @@ number:
     mode: box
     disabled_by_default: true
     entity_category: config
+  # Urlaub (Tage 0 = beenden), Lichtprofil (1-3), Farbtemperatur
+  - platform: template
+    id: app_ur_tage
+    name: "App Urlaub Tage"
+    unit_of_measurement: "d"
+    min_value: 0
+    max_value: 60
+    step: 1
+    initial_value: 14
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_ur_dosis
+    name: "App Urlaub Dosierung"
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 5
+    initial_value: 50
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_ur_licht
+    name: "App Urlaub Licht"
+    unit_of_measurement: "%"
+    min_value: 10
+    max_value: 100
+    step: 5
+    initial_value: 70
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_lpr
+    name: "App Lichtprofil"
+    unit_of_measurement: ""
+    min_value: 1
+    max_value: 3
+    step: 1
+    initial_value: 1
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_ft_k
+    name: "App Farbtemperatur"
+    unit_of_measurement: "K"
+    min_value: 4000
+    max_value: 10000
+    step: 250
+    initial_value: 6500
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_ft_h
+    name: "App Farbtemperatur Helligkeit"
+    unit_of_measurement: "%"
+    min_value: 10
+    max_value: 100
+    step: 5
+    initial_value: 80
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
   # Eingewöhnung (Beleuchtung anfangs in h, 0 = normal)
   - platform: template
     id: app_ew_start
@@ -578,6 +651,33 @@ button:
           tage: !lambda return (int) lroundf(id(app_ew_tage).state);
           dauer: !lambda return id(app_ew_dauer).state;
           aktion: 2
+  - platform: template
+    name: "App Urlaub senden"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: urlaub_senden
+          tage: !lambda return (int) lroundf(id(app_ur_tage).state);
+          dosis: !lambda return (int) lroundf(id(app_ur_dosis).state);
+          licht: !lambda return (int) lroundf(id(app_ur_licht).state);
+  - platform: template
+    name: "App Lichtprofil laden"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: profil_senden
+          nr: !lambda return (int) lroundf(id(app_lpr).state) - 1;
+  - platform: template
+    name: "App Farbtemperatur senden"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - script.execute:
+          id: farbtemperatur_senden
+          kelvin: !lambda return (int) lroundf(id(app_ft_k).state);
+          hell: !lambda return (int) lroundf(id(app_ft_h).state);
 
 text_sensor:
   # Alles, was die App von der Pumpe anzeigt, als JSON. Jede Sekunde neu
@@ -607,6 +707,10 @@ text_sensor:
       jn("zeit_ok", id(p_zeit_ok));
       zahl("lauf", id(p_lauf).state);
       zahl("wasser", id(p_wasser).state);
+      // Einschleich-Rampe (Dauer in Tagen, 0 = aus) und Urlaub (bis = Tag seit 1970, 0 = aus)
+      zahl("rampe_tage", id(p_rampe_tage).state);
+      zahl("ur_bis", id(p_ur_bis).state);
+      zahl("ur_pct", id(p_ur_pct).state);
       binary_sensor::BinarySensor *aktiv[4] = {id(p_aktiv_k1), id(p_aktiv_k2), id(p_aktiv_k3), id(p_aktiv_k4)};
       binary_sensor::BinarySensor *kal[4] = {id(p_kal_fehlt_k1), id(p_kal_fehlt_k2), id(p_kal_fehlt_k3), id(p_kal_fehlt_k4)};
       binary_sensor::BinarySensor *ueber[4] = {id(p_ueber_max_k1), id(p_ueber_max_k2), id(p_ueber_max_k3), id(p_ueber_max_k4)};
@@ -619,6 +723,9 @@ text_sensor:
       sensor::Sensor *erste[4] = {id(p_erste_k1), id(p_erste_k2), id(p_erste_k3), id(p_erste_k4)};
       sensor::Sensor *letzte[4] = {id(p_letzte_k1), id(p_letzte_k2), id(p_letzte_k3), id(p_letzte_k4)};
       sensor::Sensor *mpl[4] = {id(p_mpl_k1), id(p_mpl_k2), id(p_mpl_k3), id(p_mpl_k4)};
+      // heute wirksame Tagesmenge (Rampe, Urlaub) und Tag der Rampe (0 = keine)
+      sensor::Sensor *wirk[4] = {id(p_wirk_k1), id(p_wirk_k2), id(p_wirk_k3), id(p_wirk_k4)};
+      sensor::Sensor *rampe[4] = {id(p_rampe_k1), id(p_rampe_k2), id(p_rampe_k3), id(p_rampe_k4)};
       // Anbruchdatum der Flasche: Tage seit 1970 (Ortszeit), 0 = unbekannt
       sensor::Sensor *anbruch[4] = {id(p_anbruch_k1), id(p_anbruch_k2), id(p_anbruch_k3), id(p_anbruch_k4)};
       esphome::template_::TemplateText *namen[4] = {id(loesung_k1), id(loesung_k2), id(loesung_k3), id(loesung_k4)};
@@ -631,6 +738,7 @@ text_sensor:
         zahl("heute", heute[i]->state); zahl("menge", menge[i]->state); zahl("max", maxi[i]->state);
         zahl("rest", rest[i]->state); zahl("tempo", tempo[i]->state); zahl("vorlauf", vorlauf[i]->state);
         zahl("erste", erste[i]->state); zahl("letzte", letzte[i]->state); zahl("anbruch", anbruch[i]->state);
+        zahl("wirk", wirk[i]->state); zahl("rampe", rampe[i]->state);
         {
           // ml pro Liter (nach Wassermenge eingerichtet), sonst -1
           char t[32];
@@ -704,6 +812,14 @@ text_sensor:
       zahl("ew_start", id(lp_ew_start).state);
       zahl("ew_dauer", id(lp_ew_dauer).state);
       zahl("ew_prozent", id(lp_ew_prozent).state);
+      // Urlaub, aktives Profil (0-2), Leistung (W) und LED-Störungen (Bitmaske wie am Display)
+      zahl("ur_bis", id(lp_ur_bis).state);
+      zahl("ur_pct", id(lp_ur_pct).state);
+      zahl("profil", id(lp_lpr).state);
+      zahl("leistung", id(lp_leistung).state);
+      zahl("led_fehler", id(lp_led_fehler).state);
+      zahl("ft_kelvin", id(ft_kelvin_g));
+      zahl("ft_hell", id(ft_hell_g));
       sensor::Sensor *stufe[11] = {id(lp_stufe_k1), id(lp_stufe_k2), id(lp_stufe_k3), id(lp_stufe_k4), id(lp_stufe_k5), id(lp_stufe_k6),
                                    id(lp_stufe_k7), id(lp_stufe_k8), id(lp_stufe_k9), id(lp_stufe_k10), id(lp_stufe_k11)};
       sensor::Sensor *maxi[11] = {id(lp_max_k1), id(lp_max_k2), id(lp_max_k3), id(lp_max_k4), id(lp_max_k5), id(lp_max_k6),
@@ -741,6 +857,37 @@ text_sensor:
         const int v = id(app_verlauf)[i];
         if (v >= 0) { snprintf(t, sizeof(t), "%d", v); j += t; }
       }
+      static std::string alt;
+      if (j == alt) return {};
+      alt = j;
+      return j;
+
+  # Verlauf der letzten 24 Stunden (packages/verlauf24.yaml), ältester Wert
+  # zuerst, je 5 Minuten: "Tageslicht-Werte;Leistung in W", leer = kein Wert.
+  - platform: template
+    name: "App Verlauf 24h"
+    icon: mdi:chart-line
+    disabled_by_default: true
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: |-
+      auto z = id(ntp_zeit).now();
+      if (!z.is_valid() || z.year < 2026) return {};
+      const int jetzt = (z.hour * 60 + z.minute) / 5;
+      const int heute = datum::tag_nummer(z.year, z.month, z.day_of_month);
+      std::string l, w;
+      l.reserve(1200);
+      w.reserve(1500);
+      char t[12];
+      for (int i = 0; i < 288; i++) {
+        const int platz = (jetzt + 1 + i) % 288;
+        const int tag_soll = (platz > jetzt) ? heute - 1 : heute;
+        if (i) { l += ','; w += ','; }
+        if (id(v24_tag)[platz] != (uint16_t) tag_soll) continue;
+        if (id(v24_licht)[platz] >= 0) { snprintf(t, sizeof(t), "%d", id(v24_licht)[platz]); l += t; }
+        if (id(v24_watt)[platz] != 0xFFFF) { snprintf(t, sizeof(t), "%.1f", id(v24_watt)[platz] / 10.0f); w += t; }
+      }
+      std::string j = l + ";" + w;
       static std::string alt;
       if (j == alt) return {};
       alt = j;

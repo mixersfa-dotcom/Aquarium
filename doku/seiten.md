@@ -1,0 +1,121 @@
+# Seiten der Touch-Displays (Blockdiagramm)
+
+Stand: 2026-12-14. Nach jeder Änderung am Display neu erstellen.
+
+Blöcke = Seiten, Pfeile = Wege per Taste. Die **Navigationsleiste** unten
+(Start, Dosierung, Licht, Optionen) erreicht die vier Hauptseiten von überall,
+wo sie sichtbar ist. Zurück-/Abbrechen-Wege sind als Pfeil zur Ausgangsseite
+eingezeichnet, wenn sie woanders hinführen als dorthin, woher man kam.
+
+## Waveshare 4.3B (800 × 480)
+
+```mermaid
+flowchart LR
+  NAV[["Navigationsleiste"]]
+  NAV --> START & DOS & LICHT & OPT
+
+  subgraph Haupt["Hauptseiten"]
+    START["Start"]
+    DOS["Dosierung"]
+    LICHT["Licht"]
+    OPT["Optionen"]
+  end
+
+  START -- "Not-Aus" --> NOTAUS["Not-Aus-Rückfrage"]
+  NOTAUS --> START
+  HILFEBTN(("? oben rechts")) --> HILFE["Hilfe (QR-Code)"]
+
+  DOS -- "Kanal antippen" --> KM["Kanal-Menü"]
+  KM --> EINR["Dosierung einrichten (Assistent)"]
+  KM --> FL["Flasche"]
+  KM --> KAL["Kalibrieren"]
+  KM -- "Kanal aktivieren" --> RF["Rückfrage"]
+  KM -- "Lösungsname" --> TAST["Tastatur"]
+  EINR --> DUE["Dünger-Datenbank"]
+  DUE --> EINR
+  EINR -- "Obergrenze anheben?" --> RF
+  RF --> DOS
+  EINR --> DOS
+  FL --> KM
+  KAL --> KM
+
+  LICHT -- "Kanal antippen" --> LK["Lichtkanal"]
+  LK -- "Name" --> TAST
+  LK --> LICHT
+  LICHT --> TL["Tageslicht"] & MOND["Mondlicht"] & GW["Gewitter"] & EW["Eingewöhnung"]
+  LICHT --> PR["Lichtprofil"]:::neu & FT["Farbtemperatur"]:::neu & V24["Verlauf 24 h"]:::neu
+  TL & MOND & GW & EW & PR & FT & V24 --> LICHT
+
+  OPT --> WAS["Netto-Wassermenge"]
+  OPT --> UR["Urlaub"]:::neu
+  OPT --> GER["Geräte und Funk"]
+  OPT -- "Wetterort" --> TAST
+  WAS & UR & GER --> OPT
+  TAST --> DOS & LK & OPT
+
+  classDef neu fill:#13706A,color:#fff,stroke:#22C3B0
+```
+
+## LCDWIKI E32R40T (480 × 320)
+
+```mermaid
+flowchart LR
+  NAV[["Navigationsleiste"]]
+  NAV --> START & DOS & LICHT & OPT
+
+  subgraph Haupt["Hauptseiten"]
+    START["Start"]
+    DOS["Dosierung"]
+    LICHT["Licht"]
+    OPT["Optionen"]
+  end
+
+  START -- "Not-Aus" --> NOTAUS["Not-Aus-Rückfrage"]
+  NOTAUS --> START
+
+  DOS -- "Kanal antippen" --> KM["Kanal-Menü"]
+  KM --> EINR["Dosierung einrichten (Assistent, mit Dünger-Auswahl)"]
+  KM --> FL["Flasche"]
+  KM --> KAL["Kalibrieren"]
+  KM -- "Kanal aktivieren" --> RF["Rückfrage"]
+  KM -- "Lösungsname" --> TAST["Tastatur"]
+  EINR -- "Obergrenze anheben?" --> RF
+  EINR --> DOS & KM
+  RF --> DOS
+  FL & KAL --> KM
+
+  LICHT -- "Kanal antippen" --> LK["Lichtkanal"]
+  LK -- "Name" --> TAST
+  LK --> LICHT
+  LICHT -- "Sonne" --> TL["Tageslicht"]
+  LICHT --> MOND["Mondlicht"]
+  LICHT -- "Mehr" --> MEHR["Weitere Programme (6 Kacheln)"]
+  TL & MOND --> LICHT
+  MEHR --> GW["Gewitter"] & EW["Eingewöhnung"]
+  MEHR --> PR["Lichtprofil"]:::neu & FT["Farbtemperatur"]:::neu & V24["Verlauf 24 h"]:::neu & UR["Urlaub"]:::neu
+  GW & EW & PR & FT & V24 & UR --> MEHR
+  MEHR -- "Zurück" --> LICHT
+
+  OPT --> AQ["Aquarium"]
+  AQ -- "Wassermenge" --> WF["Wassermenge-Rückfrage"]
+  WF --> AQ
+  OPT --> GER["Geräte und Funk"]
+  OPT --> HILFE["Hilfe (QR-Code)"]
+  OPT -- "Wetterort" --> TAST
+  HILFE --> OPT
+  TAST --> DOS & LK & OPT
+
+  classDef neu fill:#13706A,color:#fff,stroke:#22C3B0
+```
+
+Grün = am 2026-12-14 neu dazugekommen.
+
+## Unterschiede
+
+| | 4.3B | E32R40T |
+|---|---|---|
+| Hilfe | „?“ oben rechts auf jeder Seite | Taste unter Optionen |
+| Weitere Lichtprogramme | Tasten direkt auf der Licht-Seite | Licht > „Mehr“ (6 Kacheln) |
+| Urlaub | Optionen > Urlaub | Licht > Mehr > Urlaub |
+| Dünger-Datenbank | eigene Seite im Assistenten | Auswahl im Assistenten |
+| Netto-Wassermenge | eigene Seite | Optionen > Aquarium mit Rückfrage |

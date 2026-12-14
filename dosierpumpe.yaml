@@ -48,6 +48,12 @@ esphome:
             kanal[3] = {id(motor_k4), &id(heute_k4), &id(erledigt_k4), &id(tagesmenge_g_k4), &id(max_g_k4),
                         {&id(kal0_g_k4), &id(kal1_g_k4), &id(kal2_g_k4)}, id(aktiv_k4), id(richtung_k4), id(anzahl_k4), id(erste_k4), id(letzte_k4),
                         id(zeitart_k4), id(vorlauf_k4), id(tempo_k4), &id(rest_g_k4)};
+            float *r_von[4] = {&id(rampe_von_g_k1), &id(rampe_von_g_k2), &id(rampe_von_g_k3), &id(rampe_von_g_k4)};
+            float *r_ziel[4] = {&id(rampe_ziel_g_k1), &id(rampe_ziel_g_k2), &id(rampe_ziel_g_k3), &id(rampe_ziel_g_k4)};
+            int *r_start[4] = {&id(rampe_start_g_k1), &id(rampe_start_g_k2), &id(rampe_start_g_k3), &id(rampe_start_g_k4)};
+            for (int k = 0; k < 4; k++) { kanal[k].r_von = r_von[k]; kanal[k].r_ziel = r_ziel[k]; kanal[k].r_start = r_start[k]; }
+            dosierung::urlaub_bis = &id(urlaub_bis_g);
+            dosierung::urlaub_pct = &id(urlaub_pct_g);
             dosierung::licht_an = &id(licht_an_g);
             dosierung::verbunden = true;
     # Uhrzeit aus dem RTC holen. Ist das RTC ungestellt oder die Batterie
@@ -147,6 +153,18 @@ globals:
     restore_value: true
     initial_value: "0"
   - id: einrichten_gesehen   # zuletzt gesehener Übernahme-Zähler vom Display
+    type: float
+    restore_value: true
+    initial_value: "-1"
+  - id: urlaub_bis_g         # Urlaubsmodus bis einschließlich (Tage seit 1970), 0 = aus
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: urlaub_pct_g         # Urlaubsmodus: so viel Prozent der Tagesmenge
+    type: float
+    restore_value: true
+    initial_value: "50"
+  - id: urlaub_gesehen       # zuletzt gesehener Urlaubs-Zähler vom Display
     type: float
     restore_value: true
     initial_value: "-1"
@@ -264,6 +282,17 @@ packet_transport:
       - anbruch_s_k2
       - anbruch_s_k3
       - anbruch_s_k4
+      - wirk_s_k1
+      - wirk_s_k2
+      - wirk_s_k3
+      - wirk_s_k4
+      - rampe_s_k1
+      - rampe_s_k2
+      - rampe_s_k3
+      - rampe_s_k4
+      - rampe_tage_s
+      - urlaub_bis_s
+      - urlaub_pct_s
     binary_sensors:
       - notaus_status
       - aktiv_bs_k1
@@ -438,6 +467,69 @@ number:
       - script.execute: berechnen_k3
       - script.execute: berechnen_k4
 
+  # Einschleich-Rampe (include/dosierung.h): Erhöhungen der Tagesmenge um mehr
+  # als die Schwelle steigen über so viele Tage in gleichen Schritten an.
+  # 0 Tage = aus. Senkungen gelten immer sofort.
+  - platform: template
+    id: rampe_tage
+    name: "Einschleichen über"
+    icon: mdi:stairs-up
+    unit_of_measurement: d
+    mode: box
+    min_value: 0
+    max_value: 30
+    step: 1
+    initial_value: 7
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: rampe_schwelle
+    name: "Einschleichen ab Erhöhung um"
+    icon: mdi:percent
+    unit_of_measurement: "%"
+    mode: box
+    min_value: 5
+    max_value: 100
+    step: 5
+    initial_value: 20
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  # Urlaubsmodus: so viel Prozent der Tagesmenge (eingeschaltet wird am Display)
+  - platform: template
+    id: urlaub_pct_n
+    name: "Urlaub Dosierung"
+    icon: mdi:palm-tree
+    unit_of_measurement: "%"
+    mode: box
+    min_value: 0
+    max_value: 100
+    step: 5
+    update_interval: 5s
+    entity_category: config
+    lambda: return id(urlaub_pct_g);
+    set_action:
+      - lambda: |-
+          id(urlaub_pct_g) = std::max(0.0f, std::min(100.0f, x));
+          ESP_LOGW("dosierung", "Urlaub: Dosierung %.0f %% der Tagesmenge", id(urlaub_pct_g));
+
+  # Blockade-Erkennung (StallGuard, include/dosierung.h). 0 = aus (Start).
+  # Erst an der aufgebauten Pumpe einstellen: "Last (StallGuard)" beim
+  # normalen Lauf ablesen und die Schwelle deutlich darunter setzen.
+  - platform: template
+    id: blockade_schwelle
+    name: "Blockade-Schwelle"
+    icon: mdi:pipe-disconnected
+    mode: box
+    min_value: 0
+    max_value: 500
+    step: 1
+    initial_value: 0
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
   # Ansaugen nach dem Flaschenwechsel: höchstens so lange (Sicherheit, falls
   # niemand "Stopp" drückt).
   - platform: template
@@ -543,6 +635,30 @@ interval:
             ESP_LOGI("dosierung", "Neuer Tag %d: Zähler zurückgesetzt", datum);
           }
 
+          // Heute wirksame Tagesmenge: Einschleich-Rampe, dann Urlaubsmodus.
+          const int heute = datum::tag_nummer(t.year, t.month, t.day_of_month);
+          if (id(urlaub_bis_g) > 0 && heute > id(urlaub_bis_g)) {
+            id(urlaub_bis_g) = 0;
+            ESP_LOGW("dosierung", "Urlaubsmodus beendet, wieder volle Tagesmenge");
+            meldung::melden("Urlaub beendet", "Die Dosierpumpe dosiert wieder die volle Tagesmenge.", meldung::NIEDRIG, "palm_tree");
+          }
+          const bool urlaub = urlaub_aktiv(heute);
+          for (int k = 0; k < KANAELE; k++) {
+            Kanal &c = kanal[k];
+            const int alt_start = *c.r_start;
+            float m = rampe_menge(*c.tagesmenge, *c.r_von, *c.r_ziel, *c.r_start, heute,
+                                  (int) id(rampe_tage).state, id(rampe_schwelle).state);
+            if (*c.r_start != alt_start) {
+              if (*c.r_start > 0)
+                ESP_LOGW("dosierung", "Kanal %d: Einschleichen über %.0f Tage von %.2f auf %.2f ml, heute %.2f ml", k + 1,
+                         id(rampe_tage).state, *c.r_von, *c.r_ziel, m);
+              else
+                ESP_LOGI("dosierung", "Kanal %d: Einschleichen beendet, Tagesmenge %.2f ml", k + 1, m);
+            }
+            if (urlaub) m *= *urlaub_pct / 100.0f;
+            c.wirk = m;
+          }
+
           const int jetzt = t.hour * 60 + t.minute;
           for (int k = 0; k < KANAELE; k++) {
             Kanal &c = kanal[k];
@@ -600,6 +716,8 @@ interval:
               return;
             }
             id(treiber_fehler_g) = false;
+            sg_freigeben(id(tmc_uart), (uint8_t) lauf.kanal);
+            sg_treffer = 0;
             // Geschwindigkeit der Vorbereitung verwenden (passt zur Kalibrierung dieses Laufs)
             lauf.geschw = TEMPO_SCHRITTE[lauf.stufe];
             c.motor->set_max_speed(lauf.geschw);
@@ -630,6 +748,21 @@ interval:
             return;
           }
 
+          // Blockade (StallGuard): Kanal stoppen und abschalten. Wieder
+          // einschalten nur bewusst ("Kanal aktivieren" mit Rückfrage am Display).
+          if (sg_pruefen(id(tmc_uart), id(blockade_schwelle).state, millis())) {
+            const int k = lauf.kanal;
+            lauf_abbrechen("Blockade");
+            id(treiber_en).turn_off();
+            c.aktiv->turn_off();
+            char t[120];
+            snprintf(t, sizeof(t), "Kanal %d blockiert (Last %.0f, Schwelle %.0f). Schlauch und Pumpenkopf prüfen, "
+                     "dann den Kanal wieder aktivieren.", k + 1, sg_wert, id(blockade_schwelle).state);
+            ESP_LOGW("sicherheit", "%s", t);
+            meldung::melden("Pumpe blockiert", t, meldung::HOCH, "rotating_light");
+            return;
+          }
+
           // Sicherheitsnetz: deutlich länger als erwartet -> abbrechen.
           const float erwartet_ms = (float) lauf.schritte / lauf.geschw * 1000.0f;
           if (millis() - lauf.t0 > (uint32_t) (erwartet_ms * 2.0f) + 10000) {
@@ -655,6 +788,81 @@ sensor:
     accuracy_decimals: 0
     update_interval: 2s
     lambda: return (float) dosierung::kal_bereit_maske();
+
+  # Last des laufenden Motors (StallGuard SG_RESULT, kleiner = schwerer)
+  - platform: template
+    name: "Last (StallGuard)"
+    icon: mdi:gauge
+    accuracy_decimals: 0
+    update_interval: 2s
+    entity_category: diagnostic
+    lambda: "return dosierung::lauf.kanal >= 0 ? dosierung::sg_wert : NAN;"
+
+  # Einschleich-Rampe und Urlaub, für das Display
+  - platform: template
+    id: rampe_tage_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: return id(rampe_tage).state;
+  - platform: template
+    id: urlaub_bis_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: return (float) id(urlaub_bis_g);
+  - platform: template
+    id: urlaub_pct_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: return id(urlaub_pct_g);
+  - platform: template
+    name: "Urlaub bis"
+    icon: mdi:palm-tree
+    unit_of_measurement: d
+    accuracy_decimals: 0
+    update_interval: 60s
+    entity_category: diagnostic
+    # Tage seit 1970; NAN = Urlaubsmodus aus
+    lambda: "return id(urlaub_bis_g) > 0 ? (float) id(urlaub_bis_g) : NAN;"
+
+  # Urlaubsmodus vom Display: übernommen, wenn der Zähler steigt (wie beim Licht).
+  # ur_bis = letzter Urlaubstag (Tage seit 1970), 0 = beenden; ur_dosis = %.
+  - platform: packet_transport
+    id: d_ur_bis
+    provider: aquarium-display
+    remote_id: ur_bis
+    internal: true
+  - platform: packet_transport
+    id: d_ur_dosis
+    provider: aquarium-display
+    remote_id: ur_dosis
+    internal: true
+  - platform: packet_transport
+    id: d_ur_zaehler
+    provider: aquarium-display
+    remote_id: ur_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(urlaub_gesehen) < 0.0f || x < id(urlaub_gesehen)) { id(urlaub_gesehen) = x; return; }
+          if (x <= id(urlaub_gesehen)) return;
+          id(urlaub_gesehen) = x;
+          const float bis = id(d_ur_bis).state, pct = id(d_ur_dosis).state;
+          if (std::isnan(bis) || std::isnan(pct) || bis < 0.0f || bis > 100000.0f) {
+            ESP_LOGW("dosierung", "Urlaub vom Display unvollständig, nicht übernommen");
+            return;
+          }
+          id(urlaub_pct_g) = std::max(0.0f, std::min(100.0f, roundf(pct / 5.0f) * 5.0f));
+          id(urlaub_bis_g) = (int) bis;
+          char t[16];
+          datum::text(id(urlaub_bis_g), t, sizeof(t));
+          if (id(urlaub_bis_g) > 0)
+            ESP_LOGW("dosierung", "Urlaub vom Display: bis %s, %.0f %% der Tagesmenge", t, id(urlaub_pct_g));
+          else
+            ESP_LOGW("dosierung", "Urlaub vom Display beendet");
 
   # Zähler vom Display (über ESP-NOW).
   - platform: packet_transport
@@ -1083,7 +1291,7 @@ display:
         }
         char heute[12], menge[12];
         snprintf(heute, sizeof(heute), "%.2f", *c.heute);
-        snprintf(menge, sizeof(menge), "%.2f", *c.tagesmenge);
+        snprintf(menge, sizeof(menge), "%.2f", dosierung::menge_heute(c));
         komma(heute);
         komma(menge);
         it.print(64, y, id(schrift_oled), farbe, TextAlign::TOP_RIGHT, heute);
@@ -1130,6 +1338,6 @@ light:
               else if (lauf.kanal == k) farbe = Color(0, 0, 255);
               else if (!zeit) farbe = blink ? Color(255, 160, 0) : Color::BLACK;
               else if (!c.aktiv->state) farbe = Color::BLACK;
-              else if (*c.tagesmenge > 0.0f && *c.heute >= *c.tagesmenge - 0.005f) farbe = Color(0, 255, 0);
+              else if (dosierung::menge_heute(c) > 0.0f && *c.heute >= dosierung::menge_heute(c) - 0.005f) farbe = Color(0, 255, 0);
               it[k] = farbe;
             }

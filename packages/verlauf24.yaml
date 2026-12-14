@@ -1,0 +1,46 @@
+# Verlauf der letzten 24 Stunden (beide Displays, App).
+#
+# Alle 5 Minuten ein Wert je Größe in einem Ring (288 Plätze, Platz =
+# Uhrzeit / 5 min). Zu jedem Platz wird der Tag gemerkt; so zeigt die Kurve
+# genau die letzten 24 Stunden, ältere Werte fallen heraus. Im Flash
+# gesichert, damit ein Neustart die Kurve nicht löscht.
+#   Tageslicht (%):    Wert "Tageslicht" der Lichtsteuerung
+#   Lichtleistung (W): Summe der INA226-Messungen (packages/licht_strom.yaml)
+#   Wassertemperatur:  folgt, sobald es einen Sensor gibt
+# Dazu kommen von der Lichtsteuerung die Gesamtleistung und die LED-Störungen.
+
+globals:
+  - id: v24_licht            # Tageslicht in %, -1 = kein Wert
+    type: std::array<int8_t, 288>
+    restore_value: true
+  - id: v24_watt             # Lichtleistung in 0,1 W, 0xFFFF = kein Wert
+    type: std::array<uint16_t, 288>
+    restore_value: true
+  - id: v24_tag              # Tag des Werts (Tage seit 1970, untere 16 Bit)
+    type: std::array<uint16_t, 288>
+    restore_value: true
+  - id: v24_anzeige          # Verlaufsseite: 0 = Tageslicht, 1 = Lichtleistung
+    type: int
+    initial_value: "0"
+
+sensor:
+  - { platform: packet_transport, id: lp_leistung, provider: aquarium-licht, remote_id: leistung_s }
+  - { platform: packet_transport, id: lp_led_fehler, provider: aquarium-licht, remote_id: led_fehler_s }
+
+interval:
+  - interval: 1min
+    then:
+      - lambda: |-
+          auto t = id(ntp_zeit).now();
+          if (!t.is_valid() || t.year < 2026) return;
+          const int platz = (t.hour * 60 + t.minute) / 5;
+          const uint16_t tag = (uint16_t) datum::tag_nummer(t.year, t.month, t.day_of_month);
+          const bool lv = id(licht_verbunden).state;
+          const float g = id(lp_gesamt).state, w = id(lp_leistung).state;
+          if (id(v24_tag)[platz] != tag) {        // neuer Platz: alten Wert verwerfen
+            id(v24_tag)[platz] = tag;
+            id(v24_licht)[platz] = -1;
+            id(v24_watt)[platz] = 0xFFFF;
+          }
+          if (lv && !std::isnan(g)) id(v24_licht)[platz] = (int8_t) std::max(0, std::min(100, (int) lroundf(g)));
+          if (lv && !std::isnan(w)) id(v24_watt)[platz] = (uint16_t) std::max(0, std::min(65000, (int) lroundf(w * 10.0f)));

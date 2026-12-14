@@ -29,6 +29,7 @@ bt = familie(pl, THT)
 R_THT = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 KLEMME = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 TO220 = "Package_TO_SOT_THT:TO-220-3_Vertical"
+HDR4 = "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
 
 esp_pads = [(i, (19 - i) * 2.54, 0) for i in range(1, 20)] + \
            [(i + 19, (19 - i) * 2.54, 25.4) for i in range(1, 20)]
@@ -92,8 +93,8 @@ for k in range(1, 12):
 
 # ------------------------------------------------------------------ ESP32, Step-down, Dioden
 esp_netze = {
-    # J2 (Pad 1..19): 7 = IO32, 9 = IO25, 10 = IO26, 11 = IO27, 14 GND, 19 5V
-    7: "G11_IO", 9: "G8_IO", 10: "G9_IO", 11: "G10_IO", 14: "GND", 19: "+5V",
+    # J2 (Pad 1..19): 1 = 3V3, 7 = IO32, 9 = IO25, 10 = IO26, 11 = IO27, 12 = IO14, 14 GND, 15 = IO13, 19 5V
+    1: "+3V3", 7: "G11_IO", 9: "G8_IO", 10: "G9_IO", 11: "G10_IO", 12: "SCL", 14: "GND", 15: "SDA", 19: "+5V",
     # J3 (Pad 20..38): 1 GND, 2 IO23, 3 IO22, 6 IO21, 7 GND, 8 IO19, 9 IO18, 11 IO17, 12 IO16
     20: "GND", 21: "G7_IO", 22: "G6_IO", 25: "G5_IO", 26: "GND", 27: "G4_IO", 28: "G3_IO",
     30: "G2_IO", 31: "G1_IO",
@@ -110,10 +111,14 @@ else:
 bt("D4", "D3A", 72, 82, wert="1N5822" if THT else "SS34", netze={"1": "+5V", "2": "+5V_SD"})
 pl.teil("X14", KLEMME, 140, 92, wert="12V Step-down", netze={"1": "+12V_SD_IN"})
 bt("C8", "C100n", 66, 90, rot=90, wert="100nF", netze={"1": "+5V", "2": "GND"})
+# J5: I2C zu den 11 INA226-Modulen der Strommessung (2026-12-14). SDA = IO13, SCL = IO14.
+# Pull-ups sitzen auf den Modulen (nur an einem Modul bestückt lassen).
+pl.teil("J5", HDR4, 66, 66, wert="I2C Strom", netze={"1": "GND", "2": "+3V3", "3": "SCL", "4": "SDA"})
 bt("C9", "C5", 62, 90, rot=90, wert="22uF 16V", netze={"1": "+5V", "2": "GND"})
 # Net-Tie: einziger Übergang von PGND (oben) nach GND (unten), direkt an X12
 pl.teil("NT1", "NetTie:NetTie-2_SMD_Pad2.0mm", 5, 46.5, rot=270, wert="NT1", netze={"1": "PGND", "2": "GND"})
 
+pl.text(70, 62.5, "J5 I2C: GND 3V3 SCL SDA", 0.9)
 pl.text(80, 98, "Lichtsteuerung  Rev A  (%s, 2 oz)" % ("THT" if THT else "SMD"), 1.5)
 pl.text(60, 3, "LED-Minus (K1..K11) - Plus ueber Sicherungsverteiler", 1.2)
 pl.text(78, 33, "PGND (Leistungsmasse) - 27,5 A", 1.5)

@@ -1,0 +1,258 @@
+# Lichtsteuerung: Urlaubsmodus, Lichtprofile und "alle Kanäle auf einmal"
+# (eingebunden aus lichtsteuerung.yaml, Gegenstück auf den Displays:
+# packages/urlaub_funk.yaml und packages/lichtprofile_funk.yaml).
+#
+# Urlaub: bis einschließlich Tag ur_bis (Tage seit 1970) leuchtet das Licht
+#   nur mit "Urlaub Helligkeit" (Start 70 %). Dauer und Zeiten bleiben gleich.
+#   Danach Ende von selbst mit ntfy-Meldung.
+# Lichtprofile: 3 Sätze der 11 Kanal-Maxima im Flash. Das aktive Profil sind
+#   die aktuellen Maxima: jede Änderung eines Maximums landet im aktiven
+#   Profil. Ein Wechsel lädt die gespeicherten Maxima des anderen Profils.
+# Alle Kanäle: lm_k1..lm_k11 (%) setzen alle Maxima auf einmal (Farbtemperatur
+#   vom Display, Wiederherstellung aus der App). -1 = Kanal unverändert.
+
+globals:
+  - id: ur_bis_g             # letzter Urlaubstag (Tage seit 1970), 0 = aus
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: ur_pct_g             # Helligkeit im Urlaub (%)
+    type: float
+    restore_value: true
+    initial_value: "70"
+  - id: ur_faktor_g          # wirksamer Faktor (0..1), 1 = kein Urlaub
+    type: float
+    initial_value: "1"
+  - id: ur_gesehen
+    type: float
+    restore_value: true
+    initial_value: "-1"
+  - id: profil_g             # aktives Lichtprofil 0..2
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: profile_g            # Maxima der 3 Profile, Profil p Kanal k = [p * 11 + k]
+    type: std::array<float, 33>
+    restore_value: true
+  - id: profile_init_g       # false = Profile noch nie aus den Maxima gefüllt
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  - id: lpr_gesehen
+    type: float
+    restore_value: true
+    initial_value: "-1"
+  - id: lm_gesehen
+    type: float
+    restore_value: true
+    initial_value: "-1"
+
+esphome:
+  on_boot:
+    # Erster Start mit Profilen: alle drei aus den aktuellen Maxima füllen.
+    - priority: -100
+      then:
+        - lambda: |-
+            if (id(profile_init_g)) return;
+            esphome::number::Number *mx[licht::KANAELE] = {id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5),
+                id(max_k6), id(max_k7), id(max_k8), id(max_k9), id(max_k10), id(max_k11)};
+            for (int p = 0; p < 3; p++)
+              for (int k = 0; k < licht::KANAELE; k++)
+                id(profile_g)[p * 11 + k] = std::isnan(mx[k]->state) ? 50.0f : mx[k]->state;
+            id(profile_init_g) = true;
+            ESP_LOGI("licht", "Lichtprofile 1 bis 3 aus den aktuellen Maxima angelegt");
+
+interval:
+  # Urlaub: Faktor nachführen, nach dem letzten Tag beenden.
+  - interval: 10s
+    then:
+      - lambda: |-
+          auto t = id(ntp_zeit).now();
+          if (!licht::zeit_gueltig(t)) return;
+          const int heute = datum::tag_nummer(t.year, t.month, t.day_of_month);
+          if (id(ur_bis_g) > 0 && heute > id(ur_bis_g)) {
+            id(ur_bis_g) = 0;
+            ESP_LOGI("licht", "Urlaubsmodus beendet, Licht wieder mit voller Helligkeit");
+            meldung::melden("Urlaub beendet", "Das Licht läuft wieder mit voller Helligkeit.", meldung::NIEDRIG, "palm_tree");
+          }
+          id(ur_faktor_g) = id(ur_bis_g) > 0 ? std::max(0.0f, std::min(100.0f, id(ur_pct_g))) / 100.0f : 1.0f;
+
+number:
+  - platform: template
+    id: ur_pct
+    name: "Urlaub Helligkeit"
+    icon: mdi:palm-tree
+    unit_of_measurement: "%"
+    mode: box
+    min_value: 10
+    max_value: 100
+    step: 5
+    update_interval: 5s
+    entity_category: config
+    lambda: return id(ur_pct_g);
+    set_action:
+      - lambda: |-
+          id(ur_pct_g) = std::max(10.0f, std::min(100.0f, x));
+          ESP_LOGI("licht", "Urlaub: Helligkeit %.0f %%", id(ur_pct_g));
+
+select:
+  - platform: template
+    id: lichtprofil
+    name: "Lichtprofil"
+    icon: mdi:palette-swatch-outline
+    options: ["Profil 1", "Profil 2", "Profil 3"]
+    update_interval: 5s
+    lambda: |-
+      static const char *const N[3] = {"Profil 1", "Profil 2", "Profil 3"};
+      return std::string(N[std::max(0, std::min(2, id(profil_g)))]);
+    set_action:
+      - lambda: |-
+          auto i = id(lichtprofil).index_of(x);
+          if (i.has_value()) id(profil_laden).execute((int) *i);
+
+button:
+  - platform: template
+    name: "Urlaub beenden"
+    icon: mdi:palm-tree
+    on_press:
+      - lambda: |-
+          id(ur_bis_g) = 0;
+          id(ur_faktor_g) = 1.0f;
+          ESP_LOGI("licht", "Urlaubsmodus beendet (von Hand)");
+
+script:
+  # Profil p laden: Maxima setzen (die Änderungen landen dann im neuen Profil).
+  - id: profil_laden
+    mode: queued
+    parameters:
+      p: int
+    then:
+      - lambda: |-
+          if (p < 0 || p > 2 || !id(profile_init_g)) return;
+          esphome::number::Number *mx[licht::KANAELE] = {id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5),
+              id(max_k6), id(max_k7), id(max_k8), id(max_k9), id(max_k10), id(max_k11)};
+          id(profil_g) = p;
+          const std::array<float, 33> gespeichert = id(profile_g);   // Kopie: set_value schreibt zurück
+          for (int k = 0; k < licht::KANAELE; k++)
+            mx[k]->make_call().set_value(std::max(0.0f, std::min(100.0f, gespeichert[p * 11 + k]))).perform();
+          ESP_LOGI("licht", "Lichtprofil %d geladen", p + 1);
+
+sensor:
+  # Für das Display
+  - platform: template
+    id: ur_bis_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: return (float) id(ur_bis_g);
+  - platform: template
+    id: ur_pct_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: return id(ur_pct_g);
+  - platform: template
+    id: lpr_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: return (float) id(profil_g);
+  - platform: template
+    name: "Urlaub bis"
+    icon: mdi:palm-tree
+    unit_of_measurement: d
+    accuracy_decimals: 0
+    update_interval: 60s
+    entity_category: diagnostic
+    # Tage seit 1970; NAN = Urlaubsmodus aus
+    lambda: "return id(ur_bis_g) > 0 ? (float) id(ur_bis_g) : NAN;"
+
+  # Vom Display: Urlaub (ur_bis = letzter Tag, 0 = beenden; ur_licht = %)
+  - platform: packet_transport
+    id: d_ur_bis
+    provider: aquarium-display
+    remote_id: ur_bis
+    internal: true
+  - platform: packet_transport
+    id: d_ur_licht
+    provider: aquarium-display
+    remote_id: ur_licht
+    internal: true
+  - platform: packet_transport
+    id: d_ur_zaehler
+    provider: aquarium-display
+    remote_id: ur_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(ur_gesehen) < 0.0f || x < id(ur_gesehen)) { id(ur_gesehen) = x; return; }
+          if (x <= id(ur_gesehen)) return;
+          id(ur_gesehen) = x;
+          const float bis = id(d_ur_bis).state, pct = id(d_ur_licht).state;
+          if (std::isnan(bis) || std::isnan(pct) || bis < 0.0f || bis > 100000.0f) {
+            ESP_LOGW("licht", "Urlaub vom Display unvollständig, nicht übernommen");
+            return;
+          }
+          id(ur_pct_g) = std::max(10.0f, std::min(100.0f, roundf(pct / 5.0f) * 5.0f));
+          id(ur_bis_g) = (int) bis;
+          if (id(ur_bis_g) == 0) id(ur_faktor_g) = 1.0f;
+          ESP_LOGI("licht", "Vom Display: Urlaub %s, Helligkeit %.0f %%", id(ur_bis_g) > 0 ? "an" : "aus", id(ur_pct_g));
+
+  # Vom Display: Lichtprofil wechseln (lpr_nr 0..2)
+  - platform: packet_transport
+    id: d_lpr_nr
+    provider: aquarium-display
+    remote_id: lpr_nr
+    internal: true
+  - platform: packet_transport
+    id: d_lpr_zaehler
+    provider: aquarium-display
+    remote_id: lpr_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(lpr_gesehen) < 0.0f || x < id(lpr_gesehen)) { id(lpr_gesehen) = x; return; }
+          if (x <= id(lpr_gesehen)) return;
+          id(lpr_gesehen) = x;
+          const float n = id(d_lpr_nr).state;
+          if (std::isnan(n) || n < 0.0f || n > 2.0f) { ESP_LOGW("licht", "Lichtprofil vom Display ungültig"); return; }
+          id(profil_laden).execute((int) lroundf(n));
+
+  # Vom Display: alle Maxima auf einmal (-1 = unverändert)
+  - { platform: packet_transport, id: d_lm_k1, provider: aquarium-display, remote_id: lm_k1, internal: true }
+  - { platform: packet_transport, id: d_lm_k2, provider: aquarium-display, remote_id: lm_k2, internal: true }
+  - { platform: packet_transport, id: d_lm_k3, provider: aquarium-display, remote_id: lm_k3, internal: true }
+  - { platform: packet_transport, id: d_lm_k4, provider: aquarium-display, remote_id: lm_k4, internal: true }
+  - { platform: packet_transport, id: d_lm_k5, provider: aquarium-display, remote_id: lm_k5, internal: true }
+  - { platform: packet_transport, id: d_lm_k6, provider: aquarium-display, remote_id: lm_k6, internal: true }
+  - { platform: packet_transport, id: d_lm_k7, provider: aquarium-display, remote_id: lm_k7, internal: true }
+  - { platform: packet_transport, id: d_lm_k8, provider: aquarium-display, remote_id: lm_k8, internal: true }
+  - { platform: packet_transport, id: d_lm_k9, provider: aquarium-display, remote_id: lm_k9, internal: true }
+  - { platform: packet_transport, id: d_lm_k10, provider: aquarium-display, remote_id: lm_k10, internal: true }
+  - { platform: packet_transport, id: d_lm_k11, provider: aquarium-display, remote_id: lm_k11, internal: true }
+  - platform: packet_transport
+    id: d_lm_zaehler
+    provider: aquarium-display
+    remote_id: lm_zaehler
+    internal: true
+    on_value:
+      - lambda: |-
+          if (std::isnan(x)) return;
+          if (id(lm_gesehen) < 0.0f || x < id(lm_gesehen)) { id(lm_gesehen) = x; return; }
+          if (x <= id(lm_gesehen)) return;
+          id(lm_gesehen) = x;
+          esphome::sensor::Sensor *w[licht::KANAELE] = {id(d_lm_k1), id(d_lm_k2), id(d_lm_k3), id(d_lm_k4), id(d_lm_k5),
+              id(d_lm_k6), id(d_lm_k7), id(d_lm_k8), id(d_lm_k9), id(d_lm_k10), id(d_lm_k11)};
+          esphome::number::Number *mx[licht::KANAELE] = {id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5),
+              id(max_k6), id(max_k7), id(max_k8), id(max_k9), id(max_k10), id(max_k11)};
+          for (int k = 0; k < licht::KANAELE; k++) {
+            if (std::isnan(w[k]->state)) { ESP_LOGW("licht", "Kanalwerte vom Display unvollständig, nicht übernommen"); return; }
+          }
+          for (int k = 0; k < licht::KANAELE; k++) {
+            const float v = w[k]->state;
+            if (v < 0.0f) continue;
+            mx[k]->make_call().set_value(std::min(100.0f, roundf(v))).perform();
+          }
+          ESP_LOGI("licht", "Vom Display: alle Kanal-Maxima gesetzt");

@@ -10,6 +10,8 @@ esphome:
     - include/datum.h
     - include/licht.h
     - include/wasser.h
+    - include/farbtemperatur.h
+    - include/urlaub.h
     - include/bedienung.h
   on_boot:
     - priority: -200
@@ -67,6 +69,9 @@ packages:
   wasser: !include packages/wasser.yaml
   licht_programme: !include packages/licht_programme.yaml
   anbruch: !include packages/anbruch.yaml
+  urlaub: !include packages/urlaub.yaml
+  lichtprofile: !include packages/lichtprofile.yaml
+  verlauf24: !include packages/verlauf24.yaml
 
 script:
   - id: beispielwerte
@@ -233,6 +238,22 @@ script:
       - script.execute: eingewoehnung_oeffnen
       - delay: 1500ms
       - logger.log: { format: "SEITE eingewoehnung", level: WARN }
+      - delay: 1500ms
+      - script.execute: profile_oeffnen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE profile", level: WARN }
+      - delay: 1500ms
+      - script.execute: farbtemp_oeffnen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE farbtemperatur", level: WARN }
+      - delay: 1500ms
+      - script.execute: verlauf_oeffnen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE verlauf24", level: WARN }
+      - delay: 1500ms
+      - script.execute: urlaub_oeffnen
+      - delay: 1500ms
+      - logger.log: { format: "SEITE urlaub", level: WARN }
       - delay: 1500ms
       - lvgl.page.show: seite_optionen
       - delay: 1500ms

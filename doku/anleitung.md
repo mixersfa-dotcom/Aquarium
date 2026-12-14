@@ -213,6 +213,59 @@ Kanalverhältnisse, Wolken und Mondlicht bleiben erhalten. Oben steht z. B.
 Ein Neustart oder Stromausfall setzt das Programm nicht zurück, es zählt in
 Kalendertagen weiter.
 
+### Lichtprofil
+
+Drei Profile, jedes speichert die Maxima aller 11 Kanäle (z. B. „Normal“,
+„Algen“, „Fotos“). Am 4.3B auf der Licht-Seite **„Profil“**, am 4,0"-Display
+unter **Licht > Mehr > Lichtprofil**, in der App die Karte „Lichtprofil“.
+Antippen lädt das Profil sofort. Wer danach ein Maximum ändert, ändert das
+aktive Profil. Die Lichtsteuerung merkt sich das aktive Profil im Flash.
+
+### Farbtemperatur
+
+Ein Regler für die Farbtemperatur (4000–10000 K) und einer für die
+Helligkeit. Daraus werden die Maxima der weißen und blauen Kanäle berechnet:
+kleiner = mehr Warmweiß, größer = mehr Blau. Welcher Kanal was ist, kommt
+aus der **Kanalfarbe** (Warmweiß ca. 3000 K, Weiß 6500 K, Cyan 10000 K,
+Blau 15000 K, Royalblau 20000 K, Violett 25000 K, Amber 2200 K). Rot, Grün,
+Pink und Kanäle ohne Farbe bleiben, wie sie sind. Vor dem Übernehmen zeigt die
+Seite die neuen Werte. Die Werte landen im aktiven Lichtprofil.
+
+### Verlauf 24 h
+
+Kurve der letzten 24 Stunden, alle 5 Minuten ein Punkt. Umschalten
+(antippen oder Tasten) zwischen **Tageslicht** (Tagesverlauf × Wetter) und
+**Lichtleistung** in Watt mit dem Verbrauch in kWh. Die Leistung gibt es nur
+mit der Strommessung (INA226 je Kanal). Die Wassertemperatur kommt dazu,
+sobald ein Sensor eingebaut ist. Der Verlauf liegt im Speicher des Displays
+und beginnt nach einem Neustart von vorn.
+
+### LED-Störung
+
+Mit der Strommessung meldet die Lichtsteuerung **„LED-Kanal 3 defekt“**
+(soll leuchten, zieht aber kaum Strom) oder **„Kanal 3 geht nicht aus“**
+(soll aus sein, es fließt Strom: MOSFET prüfen). Die Meldung steht oben auf
+der Licht-Seite (orange, mit Warnzeichen), kommt per Push und in Home
+Assistant. Nach dem Tausch eines Streifens in Home Assistant „Ströme neu
+einlernen“ drücken.
+
+## Urlaub
+
+Am 4.3B unter **Optionen > Urlaub**, am 4,0"-Display unter **Licht > Mehr >
+Urlaub**, in der App unter Optionen. Einstellen:
+
+| Einstellung | Bedeutung |
+|---|---|
+| Dauer | Tage ab heute, der letzte Urlaubstag steht darunter |
+| Dosierung | Anteil der Tagesmenge (Start 50 %). 0 % = keine Gaben |
+| Licht | Helligkeit (Start 70 %). Nur dunkler, die Zeiten bleiben |
+
+Die Seite prüft, ob die Restmengen der Flaschen bis zum Ende reichen
+(„Reicht nicht: K2 …“ in Orange). **„Starten“** sendet an Pumpe und Licht.
+Nach dem letzten Urlaubstag geht alles von selbst zurück (Push-Meldung).
+„Beenden“ hört sofort auf. Die **Obergrenze bleibt**, sie wird nie
+angehoben. Auf der Dosier-Seite steht bei jedem Kanal „Urlaub 50 %“.
+
 ## Optionen
 
 - **Aquarium**: Wassertyp **Süßwasser** oder **Seewasser**. Er bestimmt,
@@ -233,6 +286,33 @@ Kalendertagen weiter.
   („nie“ möglich). „Jetzt aus“ schaltet sofort ab.
 - **Geräte und Funk**: MAC-Adressen und Verbindung von Pumpe und
   Lichtsteuerung, für Nachbau und Fehlersuche.
+
+## Einschleich-Rampe (Dosierung)
+
+Wird die Tagesmenge deutlich erhöht (ab +20 %), steigt sie nicht sofort,
+sondern über 7 Tage in gleichen Schritten. Beispiel: von 1 auf 2 ml →
+Tag 1 1,14 ml, Tag 2 1,29 ml … Tag 7 2,00 ml. Am Display steht beim Kanal
+„Einschleichen 3/7“, die heute geltende Menge ist die angezeigte Menge.
+Senkungen und kleine Erhöhungen gelten sofort. Dauer (0 = aus) und Schwelle
+stehen in Home Assistant („Einschleichen über“, „Einschleichen ab Erhöhung um“).
+
+## Blockade-Erkennung (Pumpe)
+
+Der Treiber misst die Last des Motors (StallGuard). Ist ein Schlauch
+abgeknickt oder der Pumpenkopf blockiert, stoppt die Pumpe den Kanal,
+schaltet ihn ab und meldet „Kanal 2 blockiert“. Nach der Ursache den Kanal
+wieder aktivieren. **Ab Werk aus.** Zum Einstellen in Home Assistant beim
+normalen Lauf „Last (StallGuard)“ ablesen und „Blockade-Schwelle“ deutlich
+darunter setzen. Bei der langsamen Stufe wird nicht geprüft.
+
+## Sicherung (App)
+
+In der App unter Optionen > Sicherung: **„Kopieren“** legt die Einstellungen
+als Text in die Zwischenablage (in eine Notiz oder Mail einfügen).
+**„Einspielen“** schreibt Licht, Tageslicht, Gewitter, Namen und Wetterort
+zurück. **Keine Kalibrierwerte.** Die Dosiermengen stehen nur zum Nachlesen
+darin und werden danach angezeigt, damit sie im Assistenten neu eingegeben
+werden. So kann eine alte Sicherung die Obergrenze nie anheben.
 
 ## Push-Meldungen (ntfy)
 

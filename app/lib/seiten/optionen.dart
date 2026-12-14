@@ -6,6 +6,8 @@ import '../stil.dart';
 import '../verbindung.dart';
 import 'dosierung.dart' show kanalDaten;
 import 'hilfen.dart';
+import 'lichtextras.dart';
+import 'sicherung.dart';
 
 class OptionenSeite extends StatefulWidget {
   const OptionenSeite({super.key, required this.v, required this.einrichten});
@@ -147,6 +149,8 @@ class _OptionenSeiteState extends State<OptionenSeite> {
             ],
           ],
         ),
+        UrlaubKarte(v: v),
+        SicherungKarte(v: v),
         Karte(
           titel: 'Verbindung',
           kinder: [

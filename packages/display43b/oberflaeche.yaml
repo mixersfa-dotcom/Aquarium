@@ -59,10 +59,13 @@ font:
     id: f_icon_text
     size: 18
     bpp: 4
-    glyphs: "Tageslicht MondGwrEöu"
+    glyphsets: [GF_Latin_Kernel]
+    glyphs: "äöüÄÖÜß"
     extras:
       - file: fonts/materialdesignicons-webfont.ttf
-        glyphs: ["\U000F0594", "\U000F0599", "\U000F0593", "\U000F0E66"]
+        # Tageslicht, Mondlicht, Gewitter, Eingewöhnung, Profil (palette),
+        # Farbtemperatur (thermometer), Verlauf (chart-bar), Urlaub (palm-tree)
+        glyphs: ["\U000F0594", "\U000F0599", "\U000F0593", "\U000F0E66", "\U000F03D8", "\U000F050F", "\U000F0128", "\U000F1055"]
   # Symbole (Material Design Icons) für Navigation und Not-Aus.
   # Schriftdatei liegt im Projekt (fonts/, Lizenz daneben), damit ohne Internet gebaut werden kann.
   - file: fonts/materialdesignicons-webfont.ttf
@@ -1359,21 +1362,48 @@ lvgl:
               - script.execute: eingewoehnung_oeffnen
             widgets:
               - label: { text: "\U000F0E66  Eingewöhnung", text_font: f_icon_text, align: center }
+        - button:
+            x: 16
+            y: 104
+            width: 252
+            height: 44
+            on_click:
+              - script.execute: profile_oeffnen
+            widgets:
+              - label: { id: lbl_bt_profil, text: "\U000F03D8  Profil", text_font: f_icon_text, align: center }
+        - button:
+            x: 274
+            y: 104
+            width: 252
+            height: 44
+            on_click:
+              - script.execute: farbtemp_oeffnen
+            widgets:
+              - label: { text: "\U000F050F  Farbtemperatur", text_font: f_icon_text, align: center }
+        - button:
+            x: 532
+            y: 104
+            width: 252
+            height: 44
+            on_click:
+              - script.execute: verlauf_oeffnen
+            widgets:
+              - label: { text: "\U000F0128  Verlauf 24 h", text_font: f_icon_text, align: center }
         - label:
             id: lbl_licht_kopf
             text: ""
             text_color: 0x8BA1B0
             x: 24
-            y: 106
+            y: 154
             width: 760
             height: 22
             long_mode: dot
         - obj:
             id: licht_liste
             x: 16
-            y: 134
+            y: 180
             width: 768
-            height: 276
+            height: 230
             styles: st_leer
             scrollable: true
             scroll_dir: VER
@@ -2050,6 +2080,301 @@ lvgl:
             widgets:
               - label: { id: lbl_ew_ok, text: "Starten", align: center }
 
+    # ---------------------------------------------------------- Lichtprofile
+    # Drei Sätze der Kanal-Maxima in der Lichtsteuerung. Das aktive Profil
+    # folgt jeder Änderung an den Kanälen.
+    - id: seite_profile
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_pr_jetzt, text: "", text_color: 0x8BA1B0, x: 24, y: 58, width: 760, height: 22, long_mode: dot }
+        - button:
+            id: bt_pr1
+            x: 16
+            y: 100
+            width: 248
+            height: 110
+            on_click:
+              - script.execute: { id: profil_waehlen, nr: 0 }
+            widgets:
+              - label: { id: lbl_pr1, text: "Profil 1", text_font: f22, align: center, text_align: center }
+        - button:
+            id: bt_pr2
+            x: 276
+            y: 100
+            width: 248
+            height: 110
+            on_click:
+              - script.execute: { id: profil_waehlen, nr: 1 }
+            widgets:
+              - label: { id: lbl_pr2, text: "Profil 2", text_font: f22, align: center, text_align: center }
+        - button:
+            id: bt_pr3
+            x: 536
+            y: 100
+            width: 248
+            height: 110
+            on_click:
+              - script.execute: { id: profil_waehlen, nr: 2 }
+            widgets:
+              - label: { id: lbl_pr3, text: "Profil 3", text_font: f22, align: center, text_align: center }
+        - label:
+            text: "Jedes Profil speichert die Maxima aller 11 Kanäle (z. B. Normal, Einfahrphase, Algenbekämpfung). Änderungen an den Kanälen landen immer im aktiven Profil. Ein Tipp auf ein anderes Profil lädt dessen Werte. Tagesverlauf, Wolken, Mond und Eingewöhnung gelten für alle Profile."
+            x: 24
+            y: 230
+            width: 760
+        - button:
+            x: 16
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Zurück", align: center }
+
+    # ---------------------------------------------------------- Farbtemperatur
+    # Aus Farbtemperatur und Helligkeit die Maxima der Kanäle rechnen
+    # (include/farbtemperatur.h, nach den Kanalfarben).
+    - id: seite_farbtemp
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { text: "Farbtemperatur", x: 24, y: 70 }
+        - slider:
+            id: sl_ft_k
+            x: 260
+            y: 76
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: 16
+            max_value: 40
+            value: 26
+            on_value:
+              - script.execute: farbtemp_vorschau
+        - label: { id: lbl_ft_k, text: "", text_font: f22, x: 660, y: 64 }
+        - label: { text: "Helligkeit", x: 24, y: 116 }
+        - slider:
+            id: sl_ft_h
+            x: 260
+            y: 122
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: 2
+            max_value: 20
+            value: 16
+            on_value:
+              - script.execute: farbtemp_vorschau
+        - label: { id: lbl_ft_h, text: "", text_font: f22, x: 660, y: 110 }
+        - label:
+            id: lbl_ft_vorschau
+            text: ""
+            x: 24
+            y: 162
+            width: 760
+            height: 160
+        - label:
+            text: "Grün, Rot, Pink und Kanäle ohne erkannte Farbe bleiben unverändert. Die Kanäle lassen sich danach einzeln nachstellen."
+            text_color: 0x8BA1B0
+            x: 24
+            y: 330
+            width: 760
+        - button:
+            x: 16
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            x: 544
+            y: 408
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - script.execute:
+                  id: farbtemperatur_senden
+                  kelvin: !lambda return lv_slider_get_value(id(sl_ft_k)) * 250;
+                  hell: !lambda return lv_slider_get_value(id(sl_ft_h)) * 5;
+              - lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Übernehmen", align: center }
+
+    # ---------------------------------------------------------- Verlauf 24 h
+    # Letzte 24 Stunden aus packages/verlauf24.yaml. Antippen wechselt die Kurve.
+    - id: seite_verlauf
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_v24_kopf, text: "", text_color: 0x8BA1B0, x: 24, y: 58, width: 760, height: 22, long_mode: dot }
+        - label: { id: lbl_v24_oben, text: "", text_color: 0x8BA1B0, x: 24, y: 92 }
+        - obj:
+            x: 80
+            y: 92
+            width: 690
+            height: 236
+            styles: st_karte
+            scrollable: false
+            pad_all: 0
+            on_click:
+              - lambda: id(v24_anzeige) = 1 - id(v24_anzeige);
+              - script.execute: verlauf_zeigen
+            widgets:
+              - line:
+                  id: v24_linie
+                  points: ["0,230", "1,230"]
+                  line_width: 3
+                  line_color: 0x22C3B0
+                  line_rounded: true
+        - label: { text: "0", text_color: 0x8BA1B0, x: 56, y: 306 }
+        - label: { text: "vor 24 h", text_color: 0x8BA1B0, x: 80, y: 334 }
+        - label: { text: "18 h", text_color: 0x8BA1B0, x: 238, y: 334 }
+        - label: { text: "12 h", text_color: 0x8BA1B0, x: 410, y: 334 }
+        - label: { text: "6 h", text_color: 0x8BA1B0, x: 586, y: 334 }
+        - label: { text: "jetzt", text_color: 0x8BA1B0, x: 728, y: 334 }
+        - label:
+            text: "Wassertemperatur folgt, sobald ein Temperatursensor eingebaut ist."
+            text_color: 0x8BA1B0
+            x: 24
+            y: 366
+            width: 760
+        - button:
+            x: 16
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Zurück", align: center }
+        - button:
+            id: bt_v24_licht
+            x: 288
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              - lambda: id(v24_anzeige) = 0;
+              - script.execute: verlauf_zeigen
+            widgets:
+              - label: { text: "Tageslicht", align: center }
+        - button:
+            id: bt_v24_watt
+            x: 544
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              - lambda: id(v24_anzeige) = 1;
+              - script.execute: verlauf_zeigen
+            widgets:
+              - label: { text: "Lichtleistung", align: center }
+
+    # ---------------------------------------------------------- Urlaub
+    # Dosierung und Licht für einige Tage reduziert, danach von selbst zurück.
+    - id: seite_urlaub
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_ur_jetzt, text: "", text_color: 0x8BA1B0, x: 24, y: 58, width: 760, height: 22, long_mode: dot }
+        - label: { text: "Dauer", x: 24, y: 104 }
+        - slider:
+            id: sl_ur_tage
+            x: 260
+            y: 110
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: 1
+            max_value: 60
+            value: 14
+            on_value:
+              - script.execute: urlaub_vorschau
+        - label: { id: lbl_ur_tage, text: "", text_font: f22, x: 660, y: 98 }
+        - label: { text: "Dosierung", x: 24, y: 150 }
+        - slider:
+            id: sl_ur_dosis
+            x: 260
+            y: 156
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: 0
+            max_value: 20
+            value: 10
+            on_value:
+              - script.execute: urlaub_vorschau
+        - label: { id: lbl_ur_dosis, text: "", text_font: f22, x: 660, y: 144 }
+        - label: { text: "Licht", x: 24, y: 196 }
+        - slider:
+            id: sl_ur_licht
+            x: 260
+            y: 202
+            width: 380
+            height: 14
+            ext_click_area: 16
+            min_value: 2
+            max_value: 20
+            value: 14
+            on_value:
+              - script.execute: urlaub_vorschau
+        - label: { id: lbl_ur_licht, text: "", text_font: f22, x: 660, y: 190 }
+        - label: { id: lbl_ur_rest, text: "", x: 24, y: 236, width: 760 }
+        - label:
+            text: "Die Dosierung gilt als Anteil der Tagesmenge, das Licht wird nur dunkler (Zeiten bleiben). Am Tag nach dem Ende läuft alles wieder normal, mit Push-Meldung. Obergrenzen und Not-Aus gelten wie immer."
+            text_color: 0x8BA1B0
+            x: 24
+            y: 300
+            width: 760
+        - button:
+            id: bt_ur_beenden
+            x: 280
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              - script.execute: { id: urlaub_senden, tage: 0, dosis: 100, licht: 100 }
+              - lvgl.page.show: seite_optionen
+            widgets:
+              - label: { text: "Urlaub beenden", align: center }
+        - button:
+            x: 16
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_optionen
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            x: 544
+            y: 408
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - script.execute:
+                  id: urlaub_senden
+                  tage: !lambda return lv_slider_get_value(id(sl_ur_tage));
+                  dosis: !lambda return lv_slider_get_value(id(sl_ur_dosis)) * 5;
+                  licht: !lambda return lv_slider_get_value(id(sl_ur_licht)) * 5;
+              - lvgl.page.show: seite_optionen
+            widgets:
+              - label: { id: lbl_ur_ok, text: "Starten", align: center }
+
     # ---------------------------------------------------------- Optionen
     - id: seite_optionen
       styles: st_seite
@@ -2170,12 +2495,21 @@ lvgl:
         - button:
             x: 528
             y: 308
-            width: 256
+            width: 120
+            height: 84
+            on_click:
+              - script.execute: urlaub_oeffnen
+            widgets:
+              - label: { text: "\U000F1055\nUrlaub", text_font: f_icon_text, align: center, text_align: center }
+        - button:
+            x: 656
+            y: 308
+            width: 128
             height: 84
             on_click:
               lvgl.page.show: seite_geraete
             widgets:
-              - label: { text: "Geräte und Funk", align: center }
+              - label: { text: "Geräte\nund Funk", align: center, text_align: center }
 
     # ---------------------------------------------------------- Geräte und Funk
     # MAC-Adressen und Kopplungsstatus, für Nachbau und Fehlersuche.
@@ -2342,7 +2676,7 @@ esphome:
             // Alle Seiten für seite_jetzt()
             seiten = {id(seite_start), id(seite_dosierung), id(seite_kanal_menue), id(seite_flasche),
                       id(seite_kalibrieren), id(seite_einrichten), id(seite_duenger), id(seite_rueckfrage), id(seite_notaus_frage),
-                      id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_gewitter), id(seite_eingewoehnung), id(seite_wasser), id(seite_optionen),
+                      id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_gewitter), id(seite_eingewoehnung), id(seite_profile), id(seite_farbtemp), id(seite_verlauf), id(seite_urlaub), id(seite_wasser), id(seite_optionen),
                       id(seite_geraete), id(seite_hilfe), id(seite_tastatur)};
             tastatur_deutsch(id(kb_text)->obj);
             tastatur_zahlen(id(kb_zahl)->obj);
@@ -2422,6 +2756,10 @@ script:
           else if (s == id(seite_tageslicht)->obj) { titel = "Tageslicht"; nav_an = false; }
           else if (s == id(seite_gewitter)->obj) { titel = "Gewitter"; nav_an = false; }
           else if (s == id(seite_eingewoehnung)->obj) { titel = "Eingewöhnung"; nav_an = false; }
+          else if (s == id(seite_profile)->obj) { titel = "Lichtprofile"; nav_an = false; }
+          else if (s == id(seite_farbtemp)->obj) { titel = "Farbtemperatur"; nav_an = false; }
+          else if (s == id(seite_verlauf)->obj) { titel = "Verlauf der letzten 24 Stunden"; nav_an = false; }
+          else if (s == id(seite_urlaub)->obj) { titel = "Urlaub"; nav_an = false; }
           else if (s == id(seite_wasser)->obj) { titel = "Netto-Wassermenge"; nav_an = false; }
           else if (s == id(seite_optionen)->obj) { aktiv = 3; titel = "Optionen"; }
           else if (s == id(seite_geraete)->obj) { aktiv = 3; titel = "Geräte und Funk"; }
@@ -2834,6 +3172,185 @@ script:
           setze_text(id(lbl_ew_jetzt), t);
           sichtbar(id(bt_ew_beenden), laeuft);
           setze_text(id(lbl_ew_ok), laeuft ? "Übernehmen" : "Starten");
+  # ---------------------------------------------------------- Verlauf 24 h
+  - id: verlauf_oeffnen
+    then:
+      - script.execute: verlauf_zeigen
+      - lvgl.page.show: seite_verlauf
+  - id: verlauf_zeigen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          auto z = id(ntp_zeit).now();
+          const bool watt = id(v24_anzeige) == 1;
+          lv_obj_set_style_border_color(id(bt_v24_licht), farbe(watt ? LINIE : AKZENT), 0);
+          lv_obj_set_style_border_width(id(bt_v24_licht), watt ? 1 : 3, 0);
+          lv_obj_set_style_border_color(id(bt_v24_watt), farbe(watt ? AKZENT : LINIE), 0);
+          lv_obj_set_style_border_width(id(bt_v24_watt), watt ? 3 : 1, 0);
+          if (!z.is_valid() || z.year < 2026) {
+            setze_text(id(lbl_v24_kopf), "Keine gültige Uhrzeit: kein Verlauf");
+            sichtbar(id(v24_linie)->obj, false);
+            return;
+          }
+          // Plätze vom ältesten (vor 24 h) bis jetzt; nur Werte der letzten 24 h
+          const int jetzt = (z.hour * 60 + z.minute) / 5;
+          const int heute = datum::tag_nummer(z.year, z.month, z.day_of_month);
+          static float w[288];
+          float maxw = 0.0f, summe = 0.0f;
+          int n = 0;
+          for (int i = 0; i < 288; i++) {
+            const int platz = (jetzt + 1 + i) % 288;
+            const int tag_soll = (platz > jetzt) ? heute - 1 : heute;
+            w[i] = NAN;
+            if (id(v24_tag)[platz] != (uint16_t) tag_soll) continue;
+            if (watt) { if (id(v24_watt)[platz] != 0xFFFF) w[i] = id(v24_watt)[platz] / 10.0f; }
+            else if (id(v24_licht)[platz] >= 0) w[i] = id(v24_licht)[platz];
+            if (!std::isnan(w[i])) { maxw = std::max(maxw, w[i]); summe += w[i]; n++; }
+          }
+          // Oberer Rand: Tageslicht immer 100 %, Leistung auf runde 50 W
+          const float oben = watt ? std::max(50.0f, ceilf(maxw / 50.0f) * 50.0f) : 100.0f;
+          const int pn = v24_berechnen(w, 288, oben, 690, 236);
+          if (pn >= 2) lv_line_set_points(id(v24_linie)->obj, v24_punkte, pn);
+          sichtbar(id(v24_linie)->obj, pn >= 2);
+          char t[120];
+          snprintf(t, sizeof(t), watt ? "%.0f W" : "%.0f %%", oben);
+          setze_text(id(lbl_v24_oben), t);
+          if (n == 0) snprintf(t, sizeof(t), watt ? "Lichtleistung: noch keine Messwerte (Strommessung eingebaut?)"
+                                                  : "Tageslicht: noch keine Werte aufgezeichnet");
+          else if (watt) snprintf(t, sizeof(t), "Lichtleistung: höchstens %.0f W, Verbrauch etwa %.2f kWh in 24 h",
+                                  maxw, summe * 5.0f / 60.0f / 1000.0f);
+          else snprintf(t, sizeof(t), "Tageslicht (Tagesverlauf × Wetter): höchstens %.0f %%", maxw);
+          setze_text(id(lbl_v24_kopf), t);
+  # ---------------------------------------------------------- Lichtprofile
+  - id: profile_oeffnen
+    then:
+      - script.execute: profile_zeigen
+      - lvgl.page.show: seite_profile
+  - id: profil_waehlen
+    parameters:
+      nr: int
+    then:
+      - if:
+          condition:
+            lambda: return id(licht_verbunden).state;
+          then:
+            - script.execute: { id: profil_senden, nr: !lambda return nr; }
+            - lambda: id(lp_lpr).publish_state((float) nr);   # sofort anzeigen, die Lichtsteuerung bestätigt
+            - script.execute: profile_zeigen
+  - id: profile_zeigen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const bool lv = id(licht_verbunden).state;
+          const float a = id(lp_lpr).state;
+          const int aktiv = (lv && !std::isnan(a)) ? (int) a : -1;
+          lv_obj_t *bt[3] = {id(bt_pr1), id(bt_pr2), id(bt_pr3)};
+          lv_obj_t *lb[3] = {id(lbl_pr1), id(lbl_pr2), id(lbl_pr3)};
+          for (int i = 0; i < 3; i++) {
+            char t[40];
+            snprintf(t, sizeof(t), i == aktiv ? SYMBOL_HAKEN " Profil %d\naktiv" : "Profil %d\nladen", i + 1);
+            setze_text(lb[i], t);
+            lv_obj_set_style_border_color(bt[i], farbe(i == aktiv ? AKZENT : LINIE), 0);
+            lv_obj_set_style_border_width(bt[i], i == aktiv ? 3 : 1, 0);
+          }
+          char k[64];
+          if (!lv) snprintf(k, sizeof(k), "Lichtsteuerung nicht verbunden");
+          else if (aktiv < 0) snprintf(k, sizeof(k), "Aktives Profil unbekannt");
+          else snprintf(k, sizeof(k), "Aktiv: Profil %d", aktiv + 1);
+          setze_text(id(lbl_pr_jetzt), k);
+          char b[40];
+          snprintf(b, sizeof(b), "\U000F03D8  Profil %d", aktiv >= 0 ? aktiv + 1 : 1);
+          setze_text(id(lbl_bt_profil), aktiv >= 0 ? b : "\U000F03D8  Profil");
+
+  # ---------------------------------------------------------- Farbtemperatur
+  - id: farbtemp_oeffnen
+    then:
+      - lambda: |-
+          lv_slider_set_value(id(sl_ft_k), (int32_t) std::max(16, std::min(40, id(ft_kelvin_g) / 250)), LV_ANIM_OFF);
+          lv_slider_set_value(id(sl_ft_h), (int32_t) std::max(2, std::min(20, id(ft_hell_g) / 5)), LV_ANIM_OFF);
+      - script.execute: farbtemp_vorschau
+      - lvgl.page.show: seite_farbtemp
+  - id: farbtemp_vorschau
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const int kelvin = lv_slider_get_value(id(sl_ft_k)) * 250, hell = lv_slider_get_value(id(sl_ft_h)) * 5;
+          char t[24];
+          snprintf(t, sizeof(t), "%d K", kelvin);
+          setze_text(id(lbl_ft_k), t);
+          snprintf(t, sizeof(t), "%d %%", hell);
+          setze_text(id(lbl_ft_h), t);
+          esphome::select::Select *fa[11] = {id(licht_farbe_k1), id(licht_farbe_k2), id(licht_farbe_k3), id(licht_farbe_k4),
+              id(licht_farbe_k5), id(licht_farbe_k6), id(licht_farbe_k7), id(licht_farbe_k8), id(licht_farbe_k9),
+              id(licht_farbe_k10), id(licht_farbe_k11)};
+          esphome::text::Text *na[11] = {id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4),
+              id(licht_name_k5), id(licht_name_k6), id(licht_name_k7), id(licht_name_k8), id(licht_name_k9),
+              id(licht_name_k10), id(licht_name_k11)};
+          int farbe_k[11];
+          for (int k = 0; k < 11; k++) {
+            auto i = fa[k]->active_index();
+            farbe_k[k] = licht_farbe(i.has_value() ? (int) *i : 0, na[k]->state);
+          }
+          float m[11];
+          std::string v;
+          if (!farbtemp::maxima(farbe_k, (float) kelvin, (float) hell, m)) {
+            v = "Kein Kanal hat eine passende Farbe. Unter Licht > Kanal die Farbe wählen (Weiß, Warmweiß, Blau, Royalblau, Cyan, Amber, Violett/UV).";
+          } else {
+            v = "Neue Maxima:  ";
+            for (int k = 0; k < 11; k++) {
+              if (m[k] < 0.0f) continue;
+              char z[48];
+              snprintf(z, sizeof(z), "%s%s %.0f %%", v.size() > 14 ? "  ·  " : "",
+                       na[k]->state.empty() ? ("K" + std::to_string(k + 1)).c_str() : na[k]->state.c_str(), m[k]);
+              v += z;
+            }
+          }
+          setze_text(id(lbl_ft_vorschau), v.c_str());
+
+  # ---------------------------------------------------------- Urlaub
+  - id: urlaub_oeffnen
+    then:
+      - lambda: |-
+          lv_slider_set_value(id(sl_ur_tage), (int32_t) std::max(1, std::min(60, id(ur_tage_g))), LV_ANIM_OFF);
+          lv_slider_set_value(id(sl_ur_dosis), (int32_t) std::max(0, std::min(20, id(ur_dosis_g) / 5)), LV_ANIM_OFF);
+          lv_slider_set_value(id(sl_ur_licht), (int32_t) std::max(2, std::min(20, id(ur_licht_g) / 5)), LV_ANIM_OFF);
+      - script.execute: urlaub_vorschau
+      - lvgl.page.show: seite_urlaub
+  - id: urlaub_vorschau
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          const int tage = lv_slider_get_value(id(sl_ur_tage));
+          const int dosis = lv_slider_get_value(id(sl_ur_dosis)) * 5, licht_p = lv_slider_get_value(id(sl_ur_licht)) * 5;
+          char t[160];
+          auto z = id(ntp_zeit).now();
+          if (z.is_valid() && z.year >= 2026) {
+            char d[16];
+            datum::text(datum::tag_nummer(z.year, z.month, z.day_of_month) + tage - 1, d, sizeof(d));
+            snprintf(t, sizeof(t), "%d %s (bis %s)", tage, tage == 1 ? "Tag" : "Tage", d);
+          } else {
+            snprintf(t, sizeof(t), "%d %s", tage, tage == 1 ? "Tag" : "Tage");
+          }
+          setze_text(id(lbl_ur_tage), t);
+          snprintf(t, sizeof(t), "%d %%", dosis);
+          setze_text(id(lbl_ur_dosis), t);
+          snprintf(t, sizeof(t), "%d %%", licht_p);
+          setze_text(id(lbl_ur_licht), t);
+          const bool pv = id(pumpe_verbunden).state, lv = id(licht_verbunden).state;
+          const float rest[4] = {id(p_rest_k1).state, id(p_rest_k2).state, id(p_rest_k3).state, id(p_rest_k4).state};
+          const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state, id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+          const bool aktiv[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
+          if (!pv) snprintf(t, sizeof(t), "Restmengen unbekannt: Pumpe nicht verbunden.");
+          else {
+            const bool ok = urlaub::restmengen(rest, menge, aktiv, (float) dosis, tage, t, sizeof(t));
+            setze_textfarbe(id(lbl_ur_rest), ok ? TEXT : WARNUNG);
+          }
+          setze_text(id(lbl_ur_rest), t);
+          const bool laeuft = urlaub::status(t, sizeof(t), pv, lv, id(p_ur_bis).state, id(p_ur_pct).state,
+                                             id(lp_ur_bis).state, id(lp_ur_pct).state);
+          setze_text(id(lbl_ur_jetzt), t);
+          sichtbar(id(bt_ur_beenden), laeuft);
+          setze_text(id(lbl_ur_ok), laeuft ? "Übernehmen" : "Starten");
   - id: mond_oeffnen
     then:
       - lambda: |-
@@ -3064,12 +3581,19 @@ interval:
           // ------------------------------------------ Dosierung (Start und Dosierseite)
           const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
           const float heute[4] = {id(p_heute_k1).state, id(p_heute_k2).state, id(p_heute_k3).state, id(p_heute_k4).state};
-          const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state, id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+          // Heute wirksame Tagesmenge (Einschleich-Rampe, Urlaub), sonst die Tagesmenge
+          const float wirk[4] = {id(p_wirk_k1).state, id(p_wirk_k2).state, id(p_wirk_k3).state, id(p_wirk_k4).state};
+          const float tmenge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state, id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+          const float rtag[4] = {id(p_rampe_k1).state, id(p_rampe_k2).state, id(p_rampe_k3).state, id(p_rampe_k4).state};
           const bool aktiv[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
           const bool ueber[4] = {id(p_ueber_max_k1).state, id(p_ueber_max_k2).state, id(p_ueber_max_k3).state, id(p_ueber_max_k4).state};
+          const bool urlaub = !std::isnan(id(p_ur_bis).state) && id(p_ur_bis).state > 0.0f;
           for (int k = 0; k < 4; k++) {
-            mini_ring_setzen(k, ls[k], heute[k], menge[k], aktiv[k], ueber[k], pv);
-            dosier_karte_setzen(k, ls[k], heute[k], menge[k], aktiv[k], laeuft == k && pv, ueber[k], pv);
+            const float menge = std::isnan(wirk[k]) ? tmenge[k] : wirk[k];
+            char hinweis[32];
+            dosier_hinweis(hinweis, sizeof(hinweis), rtag[k], id(p_rampe_tage).state, urlaub, id(p_ur_pct).state);
+            mini_ring_setzen(k, ls[k], heute[k], menge, aktiv[k], ueber[k], pv);
+            dosier_karte_setzen(k, ls[k], heute[k], menge, aktiv[k], laeuft == k && pv, ueber[k], pv, hinweis);
           }
 
           // ------------------------------------------ Licht: Wettertext
@@ -3102,12 +3626,20 @@ interval:
             setze_text(id(lbl_mond_symbol), "");
           }
           setze_text(id(lbl_mond), mk);
-          char kopf[200];
-          snprintf(kopf, sizeof(kopf), "%s   ·   %s", t, m);
+          char kopf[200], lf[96];
+          led_fehler_text(lf, sizeof(lf), lv ? id(lp_led_fehler).state : NAN);
+          const float watt = lv ? id(lp_leistung).state : NAN;
+          if (lf[0]) snprintf(kopf, sizeof(kopf), SYMBOL_WARNUNG " %s   ·   %s", lf, t);
+          else if (!std::isnan(watt)) snprintf(kopf, sizeof(kopf), "%s   ·   %.0f W   ·   %s", t, watt, m);
+          else snprintf(kopf, sizeof(kopf), "%s   ·   %s", t, m);
           setze_text(id(lbl_licht_kopf), kopf);
+          setze_textfarbe(id(lbl_licht_kopf), lf[0] ? WARNUNG : GRAU);
           {
             lv_obj_t *sj = seite_jetzt();
             if (sj == id(seite_gewitter)->obj || sj == id(seite_eingewoehnung)->obj) id(programme_status).execute();
+            if (sj == id(seite_profile)->obj) id(profile_zeigen).execute();
+            if (sj == id(seite_verlauf)->obj && zeit.second < 2) id(verlauf_zeigen).execute();
+            if (sj == id(seite_urlaub)->obj) id(urlaub_vorschau).execute();
           }
 
           // ------------------------------------------ Licht: Tageskurve

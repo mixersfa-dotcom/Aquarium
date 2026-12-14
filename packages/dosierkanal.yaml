@@ -51,6 +51,19 @@ globals:
     type: float
     restore_value: true
     initial_value: "100"
+  # Einschleich-Rampe (include/dosierung.h)
+  - id: rampe_von_g_k${k}    # wirksame Menge vor der Erhöhung (ml)
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: rampe_ziel_g_k${k}   # zuletzt gesehene Tagesmenge (ml), -1 = noch keine
+    type: float
+    restore_value: true
+    initial_value: "-1"
+  - id: rampe_start_g_k${k}  # erster Tag der Rampe (Tage seit 1970), 0 = keine Rampe
+    type: int
+    restore_value: true
+    initial_value: "0"
   - id: rest_g_k${k}         # Restmenge in der Flasche (ml), -1 = unbekannt
     type: float
     restore_value: true
@@ -578,6 +591,26 @@ sensor:
     accuracy_decimals: 1
     update_interval: 5s
     lambda: return id(max_g_k${k});
+  # Heute wirksame Tagesmenge (Einschleich-Rampe, Urlaub); auch für das Display
+  - platform: template
+    id: wirk_s_k${k}
+    name: "Kanal ${k} Tagesmenge heute"
+    icon: mdi:beaker-check-outline
+    unit_of_measurement: ml
+    accuracy_decimals: 2
+    update_interval: 5s
+    lambda: return dosierung::menge_heute(dosierung::kanal[${k} - 1]);
+  # Tag der Einschleich-Rampe (1 = erster Tag), 0 = keine Rampe
+  - platform: template
+    id: rampe_s_k${k}
+    name: "Kanal ${k} Einschleichen Tag"
+    icon: mdi:stairs-up
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      auto t = id(ntp_zeit).now();
+      if (!dosierung::zeit_gueltig(t)) return 0.0f;
+      return (float) dosierung::rampe_tag(dosierung::kanal[${k} - 1], datum::tag_nummer(t.year, t.month, t.day_of_month));
   - platform: template
     id: tagesmenge_sensor_k${k}
     internal: true
