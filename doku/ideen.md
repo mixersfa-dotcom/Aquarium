@@ -31,7 +31,7 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | Funkqualität je Gerät, eigene Seite am Display | Display (beide) | RSSI und verlorene Pakete, ntfy bei dauerhaft schlechter Verbindung. Die Ausfallmeldung nach 5 min gibt es schon. |
 | Verbrauchsübersicht je Kanal | App | ml pro Woche/Monat. Reichweite in Tagen gibt es schon (Restmenge). |
 | Zeitraffer-Vorschau des Lichtprogramms | Licht, Display | Nur bei „Feste Zeiten“. Ganzer Tag aller 11 Kanäle in ca. 60 s am echten Licht, danach zurück. |
-| CO2-Nachtabschaltung (**für später**) | Licht | Magnetventil über freien Ausgang (GPIO 4/13/14/33), gekoppelt an Licht-an/-aus mit Vorlauf (z. B. 1 h vor an, 1 h vor aus). Folgt Lichtprofil, Urlaub und Wasserwechsel-Modus, Zustand am Display. |
+| CO2-Nachtabschaltung (**für später**) | Licht | Magnetventil über freien Ausgang (GPIO 4/33; 13/14 jetzt I²C der Strommessung), gekoppelt an Licht-an/-aus mit Vorlauf (z. B. 1 h vor an, 1 h vor aus). Folgt Lichtprofil, Urlaub und Wasserwechsel-Modus, Zustand am Display. |
 | pH-Messung mit CO2-Sicherheitsabschaltung (übernommen 13.12.) | Licht (oder eigenes Gerät) | pH-Sonde mit Verstärker (PH-4502C oder DFRobot pH V2 über ADS1115), Zwei-Punkt-Kalibrierung (pH 4/7) als Assistent, Verlauf, Alarm über Alarmgrenzen. Unter Sicherheitsgrenze schließt das CO2-Ventil sofort. Setzt die CO2-Steuerung voraus. |
 | Leckage-Melder (übernommen 13.12.) | Pumpe, Display | Unter dem Unterschrank und in einer Auffangwanne der Pumpe. Bei Nässe stoppt die Pumpe alle Kanäle, Vollbild-Warnung am Display, ntfy mit hoher Priorität. Offen: Sensor, Pin (Pumpe hat wenige frei). |
 
@@ -39,7 +39,7 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 
 | Idee | Gerät | Hinweis |
 |---|---|---|
-| Temperatursensor DS18B20 mit Alarm, dazu 24-h-Verlauf | Licht | Alarmregel steht (1,5 °C). Pin frei (GPIO 4/13/14/33, 4,7 kΩ). Offen: Sollwert, Sensor kaufen. |
+| Temperatursensor DS18B20 mit Alarm, dazu 24-h-Verlauf | Licht | Alarmregel steht (1,5 °C). Pin frei (GPIO 4/33; 13/14 jetzt I²C der Strommessung, 4,7 kΩ). Offen: Sollwert, Sensor kaufen. |
 | Füllstandssensor (Verdunstung) bzw. Nachfüllautomatik (ATO) | Licht | Alarmregel steht (10 %/15 %). Chat 14.12.: zwei Schwimmer (Arbeit und Sicherheit), Pumpe aus Osmose-Kanister, maximale Laufzeit je Nachfüllung und Tag als harte Grenze, sonst Sperre und ntfy; nachgefüllte Menge als Verdunstung am Display. |
 | Übertemperaturschutz LED-Leuchte und MOSFETs | Licht | NTC oder DS18B20 am Kühlkörper bzw. an den MOSFETs, ab z. B. 60 °C dimmt die Lichtsteuerung stufenweise, Anzeige am Display, ntfy. |
 | Fütterungspause und Wartungs-/Wasserwechsel-Modus | Display (beide), App | **Zusammengelegt** (pausieren die Dosierung): Fütterung kurz, Wasserwechsel mit Arbeitslicht und unterdrückten Temperatur-/Füllstandsalarmen (z. B. 90 min), beide enden automatisch. Datum des letzten Wasserwechsels merken. Bildschirm im Entwurf vorhanden. |
@@ -114,7 +114,11 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 
 | ✓ | Aufgabe | Hinweis |
 |---|---|---|
-| ☐ | 4.3B flashen und testen | per USB-C, vorher Port nennen; E32 dabei ausschalten (gleicher Gerätename) |
+| ☐ | 4.3B Bedienung durchprüfen | geflasht (zuletzt 14.12. per WLAN), Bedienung und neue Seiten noch nicht am Gerät durchgetestet |
+| ☐ | DS3231 an der Pumpe prüfen | meldet „Communication failed“ (14.12.), Verkabelung/Adresse 0x68 prüfen |
+| ☐ | StallGuard-Schwelle einstellen | an der aufgebauten Pumpe „Last (StallGuard)“ ablesen, „Blockade-Schwelle“ darunter |
+| ☐ | INA226-Module kaufen und einbauen | 11 Stück, Adressen 0x40–0x4A, nur ein Satz Pull-ups (`doku/verkabelung-lichtsteuerung.md`) |
+| ☐ | Vorschaubilder neu erzeugen | `doku/vorschau/host/erzeugen.sh` braucht Linux; neue Seiten sind eingetragen |
 | ☐ | 4.3B-Gehäuse am echten Gerät prüfen | USB-C-Lage, Abstand der Ecksäulen, Rastbuckel |
 | ☐ | E32-Gehäuse drucken | 4 Teile, Stift im Köcher testen (`KLEMM_SPIEL`) |
 | ☐ | Teile kaufen | Einschmelzmuttern M3x4x5, M3 × 8 Zylinderkopf, Dübel, Moosgummi (Stückliste) |
