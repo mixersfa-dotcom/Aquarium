@@ -111,8 +111,8 @@ else:
 bt("D4", "D3A", 72, 82, wert="1N5822" if THT else "SS34", netze={"1": "+5V", "2": "+5V_SD"})
 pl.teil("X14", KLEMME, 140, 92, wert="12V Step-down", netze={"1": "+12V_SD_IN"})
 bt("C8", "C100n", 66, 90, rot=90, wert="100nF", netze={"1": "+5V", "2": "GND"})
-# J5: I2C zu den 11 INA226-Modulen der Strommessung (2026-12-14). SDA = IO13, SCL = IO14.
-# Pull-ups sitzen auf den Modulen (nur an einem Modul bestückt lassen).
+# J5: I2C zur Strommess-Platine (pcb/strom_pcb.py, J1 1:1). SDA = IO13, SCL = IO14.
+# Die Pull-ups sitzen auf der Strommess-Platine.
 pl.teil("J5", HDR4, 66, 66, wert="I2C Strom", netze={"1": "GND", "2": "+3V3", "3": "SCL", "4": "SDA"})
 bt("C9", "C5", 62, 90, rot=90, wert="22uF 16V", netze={"1": "+5V", "2": "GND"})
 # Net-Tie: einziger Übergang von PGND (oben) nach GND (unten), direkt an X12

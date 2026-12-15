@@ -86,7 +86,7 @@ Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Disp
 
 ### Leiterplatten (2026-12-01, KiCad 10)
 
-Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbstlöten) und SMD (Hersteller bestückt). Der ESP32-DevKitC V4 steckt auf der Platine. Dosierpumpe 150 × 100 mm, 1 oz; Lichtsteuerung 160 × 100 mm, **2 oz**. Sie entstehen aus Skripten (`pumpe_pcb.py`, `licht_pcb.py`, Freerouting, `pruefen.py`, `fertigung.py`). DRC: 0 echte Verstöße. Änderungen an Pins oder Bauteilen immer in den Skripten machen und die Platinen neu erzeugen, Stückliste mitpflegen. Das Lochraster-Layout in `doku/` bleibt als Alternative.
+Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbstlöten) und SMD (Hersteller bestückt). Dazu die **Strommess-Platine** der Lichtsteuerung (`pcb/strom_pcb.py`, 158 × 46 mm, nur SMD, 11 × INA226 + Shunt 20 mΩ, J1 1:1 an J5; Entscheidung des Nutzers 2026-12-15). Eigene Stückliste aller Platinenteile der Lichtsteuerung: `doku/stueckliste-lichtplatine.md` (mitpflegen). Der ESP32-DevKitC V4 steckt auf der Platine. Dosierpumpe 150 × 100 mm, 1 oz; Lichtsteuerung 160 × 100 mm, **2 oz**. Sie entstehen aus Skripten (`pumpe_pcb.py`, `licht_pcb.py`, Freerouting, `pruefen.py`, `fertigung.py`). DRC: 0 echte Verstöße. Änderungen an Pins oder Bauteilen immer in den Skripten machen und die Platinen neu erzeugen, Stückliste mitpflegen. Das Lochraster-Layout in `doku/` bleibt als Alternative.
 
 ## Architektur
 
@@ -133,7 +133,7 @@ Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbst
   - **Einschleich-Rampe:** Erhöhung ab +20 % über 7 Tage in gleichen Schritten (`dosierung::rampe_menge`), Senkungen sofort, Einstellung nur in Home Assistant, Anzeige „Einschleichen 3/7“.
   - **Urlaub:** Dosierung (Start 50 %) und Licht (Start 70 %, nur dunkler) bis zu einem Enddatum (Tag seit 1970), Rückkehr von selbst mit ntfy, Restmengen-Prüfung. Am 4.3B unter Optionen, am E32 unter Licht > Mehr, App unter Optionen. Übertragung per Zähler (`packages/urlaub_funk.yaml`). Obergrenze bleibt.
   - **Lichtprofile:** 3 Sätze Kanal-Maxima in der Lichtsteuerung (`packages/licht_urlaub_profile.yaml`), Änderungen landen im aktiven Profil. **Farbtemperatur** (`include/farbtemperatur.h`) aus den Kanalfarben, Rot/Grün/Pink bleiben.
-  - **Strommessung:** 11 × INA226 (0x40–0x4A, Shunt 20 mΩ) an GPIO 13/14, Stecker J5 (`packages/licht_strom.yaml`). Meldet „defekt“/„geht nicht aus“, Leistung in W. **24-h-Verlauf** (`packages/verlauf24.yaml`) im RAM des Displays.
+  - **Strommessung:** 11 × INA226 auf eigener Platine (0x40–0x4A, Shunt 20 mΩ) an GPIO 13/14, Stecker J5 (`packages/licht_strom.yaml`). Meldet „defekt“/„geht nicht aus“, Leistung in W. **24-h-Verlauf** (`packages/verlauf24.yaml`) im RAM des Displays.
   - **StallGuard** (`dosierung::sg_pruefen`): Schwelle „Blockade-Schwelle“, 0 = aus (Start), bei Blockade Kanal aus + ntfy. Nicht in der langsamen Stufe.
   - **Sicherung (App):** JSON über die Zwischenablage, ohne Kalibrierwerte. Dosiermengen werden nie zurückgeschrieben (sonst könnte die Obergrenze steigen).
   - StallGuard und INA226 sind ungetestet (keine Hardware).

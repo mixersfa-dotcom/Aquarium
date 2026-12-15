@@ -90,37 +90,26 @@ Strom) und einen MOSFET, der nicht mehr abschaltet (Kanal soll aus sein, es
 fließt trotzdem Strom). Meldung per ntfy, am Display und in Home Assistant
 („LED-Kanal gestört“, „LED-Störung“). Dazu die Lichtleistung in Watt.
 
-- **11 INA226-Module**, eines pro Kanal, **high-side** in der Plus-Leitung
-  zwischen Sicherungsverteiler und Streifen (IN+ zum Verteiler, IN− zum
-  Streifen). VBUS des Moduls an IN− (bei den üblichen Modulen schon verbunden).
-- **Shunt 20 mΩ** (0,02 Ω, mind. 1 W). Viele Module haben 100 mΩ (R100) oder
-  10 mΩ (R010) aufgelötet: Wert ablesen und bei Abweichung `shunt_resistance`
-  in `packages/licht_strom.yaml` anpassen. 100 mΩ ginge auch (2,5 A × 0,1 Ω
-  = 0,25 V Abfall, ~0,6 W Wärme), 20 mΩ verschenkt weniger.
-- **I²C an Stecker J5** der Platine: GND, 3V3, SCL (GPIO 14), SDA (GPIO 13).
-  Eigener Bus, 400 kHz. Die Module hängen parallel (Kabelbaum, kurz halten).
-- **Adressen** 0x40 bis 0x4A über A0/A1 der Module einstellen (Lötbrücken):
-
-  | Kanal | Adresse | A1 | A0 |
-  |---|---|---|---|
-  | 1 | 0x40 | GND | GND |
-  | 2 | 0x41 | GND | VS |
-  | 3 | 0x42 | GND | SDA |
-  | 4 | 0x43 | GND | SCL |
-  | 5 | 0x44 | VS | GND |
-  | 6 | 0x45 | VS | VS |
-  | 7 | 0x46 | VS | SDA |
-  | 8 | 0x47 | VS | SCL |
-  | 9 | 0x48 | SDA | GND |
-  | 10 | 0x49 | SDA | VS |
-  | 11 | 0x4A | SDA | SDA |
-
-- **Pull-ups nur an einem Modul** lassen, an den anderen zehn die 10-kΩ-
-  Widerstände von SDA/SCL entfernen (sonst zusammen ~0,9 kΩ, zu stark).
+- **Strommess-Platine** (`pcb/strom/`, 158 × 46 mm, SMD vom Hersteller
+  bestückt, Entscheidung des Nutzers 2026-12-15): 11 × INA226 mit je einem
+  Shunt 20 mΩ (2512), **high-side** in der Plus-Leitung zwischen
+  Sicherungsverteiler und Streifen. Je Kanal eine Klemme: **links EIN** (von
+  der Sicherung), **rechts AUS** (zum Streifen). VBUS misst auf der Seite AUS.
+  Stückliste: `doku/stueckliste-lichtplatine.md`.
+- **Shunt 20 mΩ:** bei 2,5 A 50 mV Abfall und 0,125 W, bei 4 A (Sicherung)
+  80 mV, knapp unter dem Messbereich des INA226 (81,9 mV).
+- **Adressen fest verdrahtet**, nichts zu löten: Kanal 1 = 0x40 … Kanal 11 =
+  0x4A (A1/A0 an GND, VS, SDA oder SCL, siehe Kopf von `pcb/strom_pcb.py`).
+- **I²C:** Stecker J1 der Strommess-Platine 1:1 an J5 der Lichtplatine
+  (GND, 3V3, SCL = GPIO 14, SDA = GPIO 13), 4-adriges Kabel, höchstens ca.
+  30 cm. Eigener Bus, 400 kHz. Die Pull-ups (4,7 kΩ) sitzen auf der
+  Strommess-Platine, sonst nirgends.
+- **Messleitungen** gehen getrennt von der Unterkante der Shunt-Pads ab
+  (Kelvin-Anschluss), der Laststrom fließt von oben in die Pads.
 - **Einlernen:** Die Firmware merkt sich je Kanal den Strom bei voller
   Helligkeit (lernt nur nach oben, ab 30 % Helligkeit). Nach dem Tausch eines
   Streifens „Ströme neu einlernen“ drücken.
-- Fehlen die Module, läuft das Licht normal weiter. Im Log stehen dann
+- Fehlt die Strommess-Platine, läuft das Licht normal weiter. Im Log stehen dann
   I²C-Fehler, die Überwachung meldet nichts.
 
 ## Kanäle koppeln („brücken“)

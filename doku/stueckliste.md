@@ -164,6 +164,8 @@ Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt.
 
 ## Lichtsteuerung
 
+Alle Teile auf und an den Platinen (Lichtplatine A/B und Strommess-Platine) einzeln: `doku/stueckliste-lichtplatine.md`.
+
 Festgelegt (2026-12-01): 11 Kanäle (Kanal 8–11 Reserve, koppelbar), 12-V-LED-Streifen, gerechnet mit 30 W pro Kanal.
 Pro Kanal ein MOSFET IRLB8721, selbst gelötet auf einer Europlatine. Schaltplan,
 Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
@@ -195,9 +197,9 @@ Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
 | ☐ | 1 | Schottky-Diode | 1N5819 | D3, Verpolschutz vor dem Step-down | kaufen |
 | ☐ | 1 | Schottky-Diode | 1N5822 | D4, Step-down → ESP32 5V (kein Rückspeisen beim Flashen) | kaufen |
 | ☐ | 1 | Gehäuse | mit Kabelverschraubungen | Schutz vor Feuchtigkeit | kaufen |
-| ☐ | 11 | Strommess-Modul | INA226 (I²C), Shunt **20 mΩ** (R020) oder vorhandenen Wert in `packages/licht_strom.yaml` eintragen, Adressen 0x40–0x4A (siehe `doku/verkabelung-lichtsteuerung.md`) | LED-Ausfall und Lichtleistung je Kanal | kaufen |
-| ☐ | 1 | Stiftleiste | 1×4, Raster 2,54 mm | J5, I²C zu den INA226-Modulen | kaufen |
-| ☐ | – | Litze | 4-adrig, 0,14–0,25 mm² (I²C-Kabelbaum zu den Modulen) | Strommessung | kaufen |
+| ☐ | 1 | **Platine Strommessung** | 158 × 46 mm, 11 × INA226 + Shunt 20 mΩ, SMD vom Hersteller bestückt: `pcb/strom/fertigung/strom_gerber.zip`, Teile in `doku/stueckliste-lichtplatine.md` | LED-Ausfall und Lichtleistung je Kanal | bestellen |
+| ☐ | 2 | Stiftleiste | 1×4, Raster 2,54 mm | J5 (Lichtplatine) und J1 (Strommessung) | kaufen |
+| ☐ | 1 | Kabel | 4-adrig mit 2 × Dupont-Buchse 1×4, bis 30 cm | J5 ↔ J1 (I²C) | kaufen |
 
 ## Für beide Geräte
 

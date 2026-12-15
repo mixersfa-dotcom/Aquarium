@@ -1,14 +1,13 @@
 # Lichtsteuerung: Strommessung je Kanal mit INA226 (LED-Ausfallerkennung und
 # Leistung). Eingebunden aus lichtsteuerung.yaml.
 #
-# Hardware (Entscheidung des Nutzers 2026-12-14: 11 Messbausteine, einer je
-# Kanal): INA226-Module im +12-V-Zweig jedes Streifens (nach der Sicherung),
-# Shunt 20 mOhm (bei 2,5 A 50 mV, 0,125 W), Adressen 0x40 bis 0x4A über A0/A1.
-# I2C an GPIO 13 (SDA) und GPIO 14 (SCL), Stecker J5 auf der Platine.
-# Die Module haben eigene Pull-ups; bei 11 Modulen parallel nur an EINEM
-# Modul bestückt lassen (sonst zu starke Pull-ups), siehe doku/verkabelung-lichtsteuerung.md.
+# Hardware: Strommess-Platine pcb/strom/ (2026-12-15) mit 11 x INA226 im
+# +12-V-Zweig jedes Streifens (nach der Sicherung), Shunt 20 mOhm (bei 2,5 A
+# 50 mV, 0,125 W), Adressen 0x40 bis 0x4A fest verdrahtet (Kanal 1 = 0x40).
+# I2C an GPIO 13 (SDA) und GPIO 14 (SCL): J5 der Lichtplatine 1:1 an J1 der
+# Strommess-Platine, Pull-ups 4,7 kOhm dort. Siehe doku/verkabelung-lichtsteuerung.md.
 #
-# Ohne bestückte Module bleiben die Werte leer (NAN), es gibt dann keine
+# Ohne Strommess-Platine bleiben die Werte leer (NAN), es gibt dann keine
 # Fehlermeldungen. Logik: include/licht.h, Namespace strom.
 
 i2c:

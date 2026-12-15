@@ -65,7 +65,7 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | Sicherung/Wiederherstellung (App, Zwischenablage, ohne Kalibrierwerte; Dosiermengen nur zum Nachlesen) | 2026-12-14 |
 | Lichtprofile (3 Sätze Kanal-Maxima, aktives Profil im Flash) | 2026-12-14 |
 | Blockade-Erkennung per StallGuard (ab Werk aus, Schwelle an der echten Pumpe einstellen) | 2026-12-14, ungetestet |
-| LED-Ausfallerkennung per INA226 (11 Module, Stecker J5, Leistung in W) | 2026-12-14, ungetestet |
+| LED-Ausfallerkennung per INA226 (eigene Platine mit 11 × INA226, Stecker J5, Leistung in W) | 2026-12-14, ungetestet |
 | 24-h-Verlaufsdiagramm (Tageslicht und Leistung; Temperatur folgt mit dem Sensor) | 2026-12-14 |
 | Einschleich-Rampe (ab +20 % über 7 Tage, Einstellung in Home Assistant) | 2026-12-14 |
 | Farbtemperatur-Regler (aus den Kanalfarben, Rot/Grün/Pink bleiben) | 2026-12-14 |
@@ -117,7 +117,7 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | ☐ | 4.3B Bedienung durchprüfen | geflasht (zuletzt 14.12. per WLAN), Bedienung und neue Seiten noch nicht am Gerät durchgetestet |
 | ☐ | DS3231 an der Pumpe prüfen | meldet „Communication failed“ (14.12.), Verkabelung/Adresse 0x68 prüfen |
 | ☐ | StallGuard-Schwelle einstellen | an der aufgebauten Pumpe „Last (StallGuard)“ ablesen, „Blockade-Schwelle“ darunter |
-| ☐ | INA226-Module kaufen und einbauen | 11 Stück, Adressen 0x40–0x4A, nur ein Satz Pull-ups (`doku/verkabelung-lichtsteuerung.md`) |
+| ☐ | Strommess-Platine bestellen und anschließen | `pcb/strom/`, SMD bestückt, Teile in `doku/stueckliste-lichtplatine.md`, J1 1:1 an J5 |
 | ☐ | Vorschaubilder neu erzeugen | `doku/vorschau/host/erzeugen.sh` braucht Linux; neue Seiten sind eingetragen |
 | ☐ | 4.3B-Gehäuse am echten Gerät prüfen | USB-C-Lage, Abstand der Ecksäulen, Rastbuckel |
 | ☐ | E32-Gehäuse drucken | 4 Teile, Stift im Köcher testen (`KLEMM_SPIEL`) |

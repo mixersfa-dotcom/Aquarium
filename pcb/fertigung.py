@@ -20,7 +20,7 @@ import pcbnew
 KICAD = r"C:\Users\49172\AppData\Local\Programs\KiCad\10.0\bin\kicad-cli.exe"
 HIER = os.path.dirname(os.path.abspath(__file__))
 PLATINEN = [("pumpe", "Dosierpumpe THT"), ("pumpe_smd", "Dosierpumpe SMD"),
-            ("licht", "Lichtsteuerung THT"), ("licht_smd", "Lichtsteuerung SMD")]
+            ("licht", "Lichtsteuerung THT"), ("licht_smd", "Lichtsteuerung SMD"), ("strom", "Strommessung SMD")]
 EBENEN = "F.Cu,B.Cu,F.Paste,B.Paste,F.Mask,B.Mask,F.SilkS,B.SilkS,Edge.Cuts"
 
 
