@@ -85,6 +85,12 @@ I²C der Strommessung (Stecker J5): SDA = GPIO 13, SCL = GPIO 14.
 
 ## Strommessung pro Kanal (INA226, 2026-12-14)
 
+Verkabelung mit Netzteil, Sicherungsverteiler, Strommess-Platine, Streifen und
+Lichtplatine: [`verkabelung-licht-strom.svg`](verkabelung-licht-strom.svg)
+(erzeugt von `verkabelung_strom_erzeugen.py`).
+
+![Verkabelung Licht und Strommessung](verkabelung-licht-strom.svg)
+
 Erkennt einen ausgefallenen Streifen (Kanal soll leuchten, zieht aber kaum
 Strom) und einen MOSFET, der nicht mehr abschaltet (Kanal soll aus sein, es
 fließt trotzdem Strom). Meldung per ntfy, am Display und in Home Assistant

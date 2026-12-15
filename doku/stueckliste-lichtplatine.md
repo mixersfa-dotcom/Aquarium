@@ -6,6 +6,8 @@ Netzteil, Sicherungsverteiler, Leitungen und Streifen stehen in `doku/stuecklist
 (`pcb/licht_pcb.py`, `pcb/strom_pcb.py`), die CSV-Dateien zum Hochladen liegen in
 `pcb/<platine>/fertigung/<platine>_bom.csv`. Ändert sich ein Skript, diese Liste mitpflegen.
 
+Verkabelung als Bild: [`verkabelung-licht-strom.svg`](verkabelung-licht-strom.svg).
+
 Die LCSC-Nummern sind leer: Teile im Katalog des Herstellers auswählen und gegen
 diese Liste abgleichen (Bauform, Spannung, Toleranz).
 
