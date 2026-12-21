@@ -91,16 +91,16 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
 | ☐ | 4 | Elko | 100 µF, mind. 35 V | je einer an VM/GND jedes Treibers | bestellt (2026-12-05) |
-| ☐ | 2 | Widerstand | 10 kΩ | Pull-up EN (GPIO 13) und Not-Aus (GPIO 34) | bestellt (2026-12-05) |
-| ☐ | 1 | Widerstand | 4,7 kΩ | Ersatz für den EN-Pull-up, falls EN unter 3,0 V liegt | bestellt (2026-12-05) |
-| ☐ | 2 | Widerstand | 1 kΩ | UART-TX zu den Treibern, Not-Aus-Eingang | bestellt (2026-12-05) |
+| ☐ | 2 | Widerstand | 10 kΩ | R2 Pull-up EN (GPIO 13), R4 Pull-up Not-Aus (GPIO 34) | bestellt (2026-12-05) |
+| ☐ | 1 | Widerstand | 4,7 kΩ | Ersatz für R2 (EN-Pull-up), falls EN unter 3,0 V liegt | bestellt (2026-12-05) |
+| ☐ | 2 | Widerstand | 1 kΩ | R1 UART-TX zu den Treibern, R5 Not-Aus-Eingang | bestellt (2026-12-05) |
 | ☐ | 3 | Kondensator | 100 nF (Keramik) | C7 Not-Aus-Eingang, C8 am ESP32-5V, C15 am Pegelwandler | bestellt (2026-12-05) |
 | ☐ | 1 | Elko | 22 µF, 16 V | C9 am 5-V-Pin des ESP32 | bestellt (2026-12-05) |
 | ☐ | 1 | Widerstand | 100 kΩ | R14, Pull-down am Pegelwandler-Eingang (WS2812 ruhig beim Reset) | bestellt (2026-12-05) |
 | ☐ | 1 | Widerstand | 0 Ω | R13 (JP10): GPIO 13 mit EN-Leitung. Für Hardware-Not-Aus entfernen | bestellt (2026-12-05) |
 | ☐ | 1 | Elko | 220 µF, mind. 10 V | an J4, Versorgung der WS2812 | bestellt (2026-12-05) |
 | ☐ | 1 | Pegelwandler | 74AHCT125 (DIP-14, THT) bzw. 74AHCT1G125 (SOT-23-5, SMD) | WS2812-Daten auf 5 V (U7). Ohne U7 Lötbrücke JP1 schließen | bestellt (2026-12-05) |
-| ☐ | 1 | Widerstand | 330 Ω | Datenleitung WS2812 | bestellt (2026-12-05) |
+| ☐ | 1 | Widerstand | 330 Ω | R3, Datenleitung WS2812 | bestellt (2026-12-05) |
 | ☐ | 1 | **Platine Dosierpumpe** | geroutet, 150 × 100 mm, 2 Lagen, 1 oz: `pcb/pumpe/fertigung/pumpe_gerber.zip` (THT) oder `pcb/pumpe_smd/fertigung/pumpe_smd_gerber.zip` (SMD, bestückt). Ersetzt das Lochraster-Layout. Siehe `pcb/README.md` | Aufbau | bestellen |
 | ☐ | 4 × 2 | Buchsenleiste | 1×8, Raster 2,54 mm (Reihenabstand 12,7 mm) | Steckplätze für die TMC2209 | bestellt (2026-12-05) |
 | ☐ | 2 | Buchsenleiste | 1×19, Raster 2,54 mm (DevKitC V4, Abstand 25,4 mm) | Steckplatz ESP32 | bestellt (2026-12-05) |
