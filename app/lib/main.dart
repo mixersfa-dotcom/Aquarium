@@ -173,7 +173,7 @@ class _HauptState extends State<Haupt> {
       builder: (context, _) {
         final v = widget.v;
         final seiten = [
-          StartSeite(v: v),
+          StartSeite(v: v, zuSeite: (i) => setState(() => _seite = i)),
           DosierungSeite(v: v),
           LichtSeite(v: v),
           OptionenSeite(v: v, einrichten: widget.einrichten),

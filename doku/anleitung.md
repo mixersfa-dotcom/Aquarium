@@ -70,6 +70,8 @@ selbst.
   aktuellen Uhrzeit. Antippen öffnet die Seite Licht.
 - Auf dem E32R40T öffnet die Kachel „Dosierpumpe“ die Seite Dosierung und
   die Kachel „Licht“ die Seite Licht.
+- In der App (Handy und Windows) funktionieren Ringe und Licht-Karte wie am
+  4.3B.
 - **Mondphase**: Mondsymbol mit Phase und beleuchtetem Anteil (z. B.
   „abnehmender Mond, 56 %“). Das Display berechnet sie selbst aus dem Datum,
   sie erscheint also auch ohne Verbindung zur Lichtsteuerung. Auf dem

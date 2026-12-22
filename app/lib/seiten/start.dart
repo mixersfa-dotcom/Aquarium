@@ -5,13 +5,17 @@ import 'package:flutter/material.dart';
 
 import '../stil.dart';
 import '../verbindung.dart';
+import 'dosierung.dart';
 import 'hilfen.dart';
 
 const notausGelb = Color(0xFFF2C94C); // Not-Aus aktiv: gelb mit dunkler Schrift
 
 class StartSeite extends StatelessWidget {
-  const StartSeite({super.key, required this.v});
+  const StartSeite({super.key, required this.v, required this.zuSeite});
   final Verbindung v;
+
+  /// Wechselt die Hauptseite (Reihenfolge der Menüleiste: 1 = Dosierung, 2 = Licht).
+  final ValueChanged<int> zuSeite;
 
   Future<void> _notaus(BuildContext context, bool aktiv) async {
     if (!aktiv) {
@@ -111,7 +115,8 @@ class StartSeite extends StatelessWidget {
                 crossAxisSpacing: 10,
                 childAspectRatio: 0.92,
                 children: [
-                  for (var i = 0; i < kanaele.length && i < 4; i++) _kachel(i, kanaele[i] as Map<String, dynamic>),
+                  for (var i = 0; i < kanaele.length && i < 4; i++)
+                    _kachel(context, i, kanaele[i] as Map<String, dynamic>),
                 ],
               ),
           ],
@@ -120,6 +125,7 @@ class StartSeite extends StatelessWidget {
         // ---------------------------------------------------------- Licht
         Karte(
           titel: 'Licht',
+          onTap: () => zuSeite(2),
           kinder: [
             Text('${zt(l['tageslicht'], 0)} %', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w300)),
             const SizedBox(height: 4),
@@ -161,7 +167,8 @@ class StartSeite extends StatelessWidget {
   }
 
   /// Kachel wie auf der Startseite des 4.3B: Ring, Name in Kanalfarbe, Mengen.
-  Widget _kachel(int i, Map<String, dynamic> k) {
+  /// Antippen öffnet das Kanal-Menü, „Zurück“ führt wie am Display auf Dosierung.
+  Widget _kachel(BuildContext context, int i, Map<String, dynamic> k) {
     final aktiv = k['aktiv'] != false;
     final heute = zahl(k['heute']) ?? 0;
     final menge = zahl(k['menge']) ?? 0;
@@ -179,25 +186,39 @@ class StartSeite extends StatelessWidget {
     } else {
       mitte = Text('${(anteil * 100).round()}%', style: normal);
     }
-    return Container(
-      decoration: BoxDecoration(color: karte2, borderRadius: BorderRadius.circular(12)),
-      padding: const EdgeInsets.all(8),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Ring(anteil: aktiv ? anteil : 0, farbe: farbe, groesse: 84, mitte: mitte),
-          const SizedBox(height: 6),
-          Text(
-            kanalName(k, i),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 18, color: aktiv ? lesbar(kanalFarben[i]) : grau),
+    return Material(
+      color: karte2,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          zuSeite(1);
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => KanalMenue(v: v, kanal: i + 1),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Ring(anteil: aktiv ? anteil : 0, farbe: farbe, groesse: 84, mitte: mitte),
+              const SizedBox(height: 6),
+              Text(
+                kanalName(k, i),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 18, color: aktiv ? lesbar(kanalFarben[i]) : grau),
+              ),
+              Text(
+                ueber ? 'über Grenze' : '${ml(heute)}/${ml(menge)} ml',
+                style: TextStyle(fontSize: 18, color: ueber ? warnung : grau),
+              ),
+            ],
           ),
-          Text(
-            ueber ? 'über Grenze' : '${ml(heute)}/${ml(menge)} ml',
-            style: TextStyle(fontSize: 18, color: ueber ? warnung : grau),
-          ),
-        ],
+        ),
       ),
     );
   }
