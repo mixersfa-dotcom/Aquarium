@@ -40,6 +40,8 @@ esphome:
     - include/farbtemperatur.h
     - include/urlaub.h
     - include/duenger.h
+    - include/ersteinrichtung.h
+    - include/wlan_wahl.h
     - include/bedienung.h
   on_boot:
     # Uhrzeit aus der eingebauten RTC, bis NTP da ist.
@@ -82,4 +84,5 @@ packages:
   urlaub: !include packages/urlaub_funk.yaml
   lichtprofile: !include packages/lichtprofile_funk.yaml
   verlauf24: !include packages/verlauf24.yaml
+  ersteinrichtung: !include packages/ersteinrichtung.yaml
   app: !include packages/app_schnittstelle.yaml

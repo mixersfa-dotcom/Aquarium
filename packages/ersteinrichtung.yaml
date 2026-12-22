@@ -1,0 +1,302 @@
+# Ersteinrichtung (beide Touch-Displays): führt beim ersten Start durch WLAN,
+# Wetterort, Aquarium, Namen der Dosier- und Lichtkanäle, Licht-an und
+# Kalibrieren. Später erneut startbar (4.3B: Optionen > Geräte und Funk,
+# E32: Optionen > Hilfe).
+#
+# Dosierung: Hier wird kein Kanal aktiviert und keine Tagesmenge gesetzt. Die
+# Pumpe selbst sperrt Gaben für jeden Kanal, der nicht kalibriert ist
+# (dosierung::kalibriert), und neue Kanäle sind ab Werk ausgeschaltet.
+#
+# Die Oberfläche (touch-display.yaml bzw. display43b/oberflaeche.yaml) liefert:
+#   erst_zeigen, erst_zeichnen, erst_tastatur(ziel), erst_wasser,
+#   erst_tageslicht, erst_kalibrieren(kanal), zeige_start
+# Tastatur-Ziele: 0 Wetterort, 1..4 Lösung, 11..21 Lichtname, 30 WLAN-Passwort.
+
+globals:
+  # Einrichtung abgeschlossen oder mit "Später" verlassen: startet nicht mehr von selbst.
+  - id: erst_fertig
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  # Aktueller Schritt, überlebt den Neustart nach dem WLAN-Wechsel.
+  - id: erst_schritt
+    type: int
+    restore_value: true
+    initial_value: "0"
+  # Ergebnis des letzten WLAN-Wechsels: 0 = keins, 1 = geklappt, 2 = nicht geklappt
+  - id: erst_wlan
+    type: int
+    restore_value: true
+    initial_value: "0"
+  # Einrichtung ist gerade offen (auch auf Unterseiten): "Zurück" führt dann hierher.
+  - id: assi_offen
+    type: bool
+    initial_value: "false"
+  # Hinweis zur letzten Eingabe (z. B. Passwort zu kurz)
+  - id: erst_hinweis
+    type: std::string
+
+script:
+  # Nach dem Start: neues Gerät -> Einrichtung öffnen, bestehende Anlage -> nicht.
+  - id: erst_beim_start
+    then:
+      - lambda: |-
+          if (id(erst_fertig)) return;
+          const bool dn = !id(loesung_k1).state.empty() || !id(loesung_k2).state.empty() ||
+                          !id(loesung_k3).state.empty() || !id(loesung_k4).state.empty();
+          const bool ln = !id(licht_name_k1).state.empty() || !id(licht_name_k2).state.empty() ||
+                          !id(licht_name_k3).state.empty() || !id(licht_name_k4).state.empty() ||
+                          !id(licht_name_k5).state.empty() || !id(licht_name_k6).state.empty() ||
+                          !id(licht_name_k7).state.empty() || !id(licht_name_k8).state.empty() ||
+                          !id(licht_name_k9).state.empty() || !id(licht_name_k10).state.empty() ||
+                          !id(licht_name_k11).state.empty();
+          if (erst::schon_eingerichtet(id(erst_schritt), !id(wetter_ort).state.empty(), dn, ln)) {
+            id(erst_fertig) = true;
+            ESP_LOGI("einrichtung", "Schon eingerichtet, Ersteinrichtung startet nicht");
+            return;
+          }
+          id(erst_zeigen).execute();
+
+  # Von Hand starten (Taste am Display)
+  - id: erst_starten
+    then:
+      - lambda: |-
+          id(erst_schritt) = erst::START;
+          id(erst_wlan) = 0;
+          id(erst_hinweis).clear();
+          id(erst_zeigen).execute();
+
+  # Unten: 1 = Später, 2 = Schritt zurück, 3 = Weiter
+  - id: erst_unten
+    parameters:
+      wahl: int
+    then:
+      - lambda: |-
+          // Während des WLAN-Wechsels nicht verlassen (danach Neustart)
+          if (wlan_wahl::zustand >= wlan_wahl::VERBINDET) return;
+          id(erst_hinweis).clear();
+          if (wahl == 1 || (wahl == 3 && id(erst_schritt) >= erst::LETZTER)) {
+            id(erst_fertig) = true;
+            if (wahl == 3) id(erst_schritt) = erst::START;
+            id(erst_wlan) = 0;
+            id(assi_offen) = false;
+            id(zeige_start).execute();
+            return;
+          }
+          if (wahl != 2 && wahl != 3) return;
+          id(erst_wlan) = 0;
+          id(erst_schritt) = erst::begrenzt(id(erst_schritt) + (wahl == 3 ? 1 : -1));
+          id(erst_aktualisieren).execute();
+
+  # Taste i des aktuellen Schritts angetippt
+  - id: erst_tippen
+    parameters:
+      i: int
+    then:
+      - lambda: |-
+          if (i < 0 || i >= (int) erst::blatt.tasten.size() || wlan_wahl::zustand >= wlan_wahl::VERBINDET) return;
+          id(erst_hinweis).clear();
+          switch (id(erst_schritt)) {
+            case erst::WLAN:
+              if (i == (int) erst::blatt.tasten.size() - 1) {   // letzte Taste: suchen
+                id(erst_wlan) = 0;
+                wlan_wahl::suchen();
+              } else if (i < (int) wlan_wahl::netze.size()) {
+                wlan_wahl::gewaehlt = wlan_wahl::netze[i].name;
+                wlan_wahl::gewaehlt_offen = wlan_wahl::netze[i].offen;
+                id(erst_tastatur).execute(30);
+                return;
+              }
+              break;
+            case erst::ORT:
+              id(erst_tastatur).execute(0);
+              return;
+            case erst::AQUARIUM:
+              if (i == 2) {
+                id(erst_wasser).execute();
+                return;
+              }
+              id(wassertyp).make_call().set_index(i).perform();
+              break;
+            case erst::DOSIERKANAELE:
+              id(erst_tastatur).execute(i + 1);
+              return;
+            case erst::LICHTKANAELE:
+              id(erst_tastatur).execute(i + 11);
+              return;
+            case erst::TAGESLICHT:
+              id(erst_tageslicht).execute();
+              return;
+            case erst::KALIBRIEREN:
+              id(erst_kalibrieren).execute(i + 1);
+              return;
+            default:
+              return;
+          }
+          id(erst_aktualisieren).execute();
+
+  # WLAN-Passwort eingegeben (kommt von der Tastatur, wird nicht protokolliert)
+  - id: erst_wlan_verbinden
+    parameters:
+      passwort: std::string
+    then:
+      - lambda: |-
+          if (!wlan_wahl::passwort_ok(passwort, wlan_wahl::gewaehlt_offen)) {
+            id(erst_hinweis) = "Das Passwort muss 8 bis 63 Zeichen haben.";
+          } else {
+            id(erst_wlan) = 0;
+            wlan_wahl::verbinden(wlan_wahl::gewaehlt, passwort);
+          }
+
+  # Blatt für den aktuellen Schritt füllen, nur bei Änderung neu zeichnen
+  - id: erst_aktualisieren
+    then:
+      - lambda: |-
+          using namespace erst;
+          Blatt b;
+          b.schritt = begrenzt(id(erst_schritt));
+          b.titel = titel(b.schritt);
+          b.weiter = "Weiter";
+          const bool pv = id(pumpe_verbunden).state, lv = id(licht_verbunden).state;
+          const std::string loes[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const bool aktiv[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
+          const bool kf[4] = {id(p_kal_fehlt_k1).state, id(p_kal_fehlt_k2).state, id(p_kal_fehlt_k3).state, id(p_kal_fehlt_k4).state};
+          // Kalibrierstand erst glauben, wenn die Pumpe ihn wirklich gemeldet hat
+          const bool kb[4] = {pv && id(p_kal_fehlt_k1).has_state(), pv && id(p_kal_fehlt_k2).has_state(),
+                              pv && id(p_kal_fehlt_k3).has_state(), pv && id(p_kal_fehlt_k4).has_state()};
+          char t[200];
+          switch (b.schritt) {
+            case START:
+              b.weiter = "Los geht's";
+              b.text = "Das Display fragt jetzt WLAN, Wetterort, Aquarium, Kanalnamen, Licht-an und Kalibrierung ab. "
+                       "Jeder Schritt kann übersprungen und später geändert werden.\n";
+              b.text += std::string("\nDosierpumpe: ") + (pv ? "verbunden" : "nicht verbunden");
+              b.text += std::string("\nLichtsteuerung: ") + (lv ? "verbunden" : "nicht verbunden");
+              if (!pv || !lv) b.text += "\nGeräte einschalten, sie verbinden sich von selbst.";
+              break;
+            case WLAN: {
+              const std::string n = wlan_wahl::name();
+              if (wlan_wahl::zustand == wlan_wahl::VERBINDET)
+                b.text = "Verbinde mit " + wlan_wahl::gewaehlt + " ... (bis 30 s)";
+              else if (wlan_wahl::zustand == wlan_wahl::GEKLAPPT)
+                b.text = "Verbunden und gespeichert. Das Display startet neu, danach geht es hier weiter.";
+              else if (wlan_wahl::zustand == wlan_wahl::FEHLGESCHLAGEN)
+                b.text = "Hat nicht geklappt. Das Display startet neu, danach geht es hier weiter.";
+              else if (!id(erst_hinweis).empty())
+                b.text = id(erst_hinweis);
+              else if (wlan_wahl::zustand == wlan_wahl::SUCHT)
+                b.text = "Suche nach Netzen ...";
+              else if (id(erst_wlan) == 2)
+                b.text = "Keine Verbindung: Passwort prüfen und noch einmal versuchen.";
+              else if (!n.empty())
+                b.text = "Verbunden mit " + n + ".";
+              else
+                b.text = "Nicht verbunden. Netz antippen (2,4 GHz).";
+              if (wlan_wahl::zustand <= wlan_wahl::SUCHT) {
+                b.text += "\nGilt nur für dieses Display. Pumpe und Licht müssen im selben WLAN sein.";
+                for (const auto &z : wlan_wahl::netze) {
+                  snprintf(t, sizeof(t), "%s%s", z.name.c_str(), z.name == n ? " (verbunden)" : (z.offen ? " (offen)" : ""));
+                  b.tasten.push_back({t, z.name == n ? GEWAEHLT : NORMAL});
+                }
+                b.tasten.push_back({wlan_wahl::netze.empty() ? "WLAN suchen" : "Neu suchen", NORMAL});
+              }
+              break;
+            }
+            case ORT: {
+              static const char *const SUCHE[5] = {"", "Sucht ...", "Gefunden.", "Nicht gefunden, anders schreiben?",
+                                                   "Keine Suche: kein WLAN oder Dienst gestört."};
+              const int st = std::max(0, std::min(4, id(ort_status)));
+              const std::string &g = id(ort_gefunden).state, &e = id(wetter_ort).state;
+              b.text = "Das Licht folgt dem Wetter an diesem Ort. Ohne Ort läuft ein fester Tagesverlauf.";
+              if (SUCHE[st][0]) b.text += std::string("\n") + SUCHE[st];
+              if (e.empty()) b.tasten.push_back({"Ort eingeben", NORMAL});
+              else b.tasten.push_back({(st != 3 && !g.empty() ? g : e) + "  (ändern)", st >= 3 ? WARNUNG : GEWAEHLT});
+              break;
+            }
+            case AQUARIUM: {
+              const auto wt = id(wassertyp).active_index();
+              const bool see = wt.has_value() && *wt == 1;
+              b.text = see ? "Seewasser: Die Tagesmenge wird später je Kanal direkt in ml eingegeben."
+                           : "Süßwasser: Dosiert wird nach der Netto-Wassermenge (ohne Kies und Technik).";
+              b.tasten.push_back({see ? "Süßwasser" : "Süßwasser (gewählt)", see ? NORMAL : GEWAEHLT});
+              b.tasten.push_back({see ? "Seewasser (gewählt)" : "Seewasser", see ? GEWAEHLT : NORMAL});
+              if (!see) {
+                const float w = (pv && !std::isnan(id(p_wasser).state)) ? id(p_wasser).state : id(ew_wasser);
+                if (w >= 1.0f) snprintf(t, sizeof(t), "Netto-Wassermenge: %.0f l  (ändern)", w);
+                else snprintf(t, sizeof(t), "Netto-Wassermenge eingeben");
+                b.tasten.push_back({t, NORMAL});
+              }
+              break;
+            }
+            case DOSIERKANAELE:
+              b.text = "Kanal antippen und den Dünger eintragen. Nicht benutzte Kanäle leer lassen.";
+              for (int k = 0; k < 4; k++) {
+                snprintf(t, sizeof(t), "Kanal %d: %s", k + 1, loes[k].empty() ? "leer" : loes[k].c_str());
+                b.tasten.push_back({t, loes[k].empty() ? NORMAL : GEWAEHLT});
+              }
+              break;
+            case LICHTKANAELE: {
+              b.text = "Kanal antippen und benennen, z. B. Weiß oder Blau. Die Farbe wird am Namen erkannt.";
+              const std::string ln[11] = {
+                id(licht_name_k1).state, id(licht_name_k2).state, id(licht_name_k3).state, id(licht_name_k4).state,
+                id(licht_name_k5).state, id(licht_name_k6).state, id(licht_name_k7).state, id(licht_name_k8).state,
+                id(licht_name_k9).state, id(licht_name_k10).state, id(licht_name_k11).state};
+              for (int k = 0; k < 11; k++) {
+                snprintf(t, sizeof(t), "%d: %s", k + 1, ln[k].empty() ? "leer" : ln[k].c_str());
+                b.tasten.push_back({t, ln[k].empty() ? NORMAL : GEWAEHLT});
+              }
+              break;
+            }
+            case TAGESLICHT:
+              ${ui_ns}::tageslicht_jetzt(t, sizeof(t), lv, id(lp_tl_verlauf).state, id(lp_tl_sonne).state,
+                                         id(lp_an).state, id(lp_aus).state);
+              b.text = std::string("Licht-an ist der Beginn des Sonnenaufgangs.\n") + t;
+              b.tasten.push_back({lv ? "Licht-an und Licht-aus einstellen" : "Einstellen (Licht nicht verbunden)",
+                                  lv ? NORMAL : WARNUNG});
+              break;
+            case KALIBRIEREN:
+              b.text = pv ? "Benutzte Kanäle kalibrieren (Messbecher bereithalten). Ohne Kalibrierung dosiert ein Kanal nicht."
+                          : "Pumpe nicht verbunden. Kalibrieren geht auch später unter Dosierung > Kanal antippen.";
+              for (int k = 0; k < 4; k++) {
+                const bool benutzt = !loes[k].empty() || (pv && aktiv[k]);
+                snprintf(t, sizeof(t), "Kanal %d%s%s: %s", k + 1, loes[k].empty() ? "" : " ", loes[k].c_str(),
+                         !kb[k] ? "unbekannt" : (!kf[k] ? "kalibriert" : (benutzt ? "fehlt noch" : "nicht benutzt")));
+                b.tasten.push_back({t, !kb[k] ? NORMAL : (!kf[k] ? GUT : (benutzt ? WARNUNG : NORMAL))});
+              }
+              break;
+            default: {
+              b.weiter = "Fertig";
+              std::string offen;
+              auto dazu = [&offen](const std::string &s) { offen += (offen.empty() ? "" : ", ") + s; };
+              if (!wlan_wahl::verbunden()) dazu("WLAN");
+              if (id(ort_gefunden).state.empty()) dazu("Wetterort");
+              if (!pv) dazu("Pumpe nicht verbunden");
+              if (!lv) dazu("Licht nicht verbunden");
+              for (int k = 0; k < 4; k++)
+                if (kb[k] && kf[k] && (!loes[k].empty() || aktiv[k])) dazu("Kanal " + std::to_string(k + 1) + " kalibrieren");
+              b.text = offen.empty() ? "Alles eingerichtet." : "Noch offen: " + offen + ".";
+              b.text += "\n\nDosiert wird nur, was kalibriert, eingerichtet und aktiviert ist: Unter Dosierung den Kanal "
+                        "antippen, die Tagesmenge einrichten und den Kanal aktivieren.";
+              break;
+            }
+          }
+          if (b == blatt) return;
+          blatt = b;
+          id(erst_zeichnen).execute();
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (!id(assi_offen)) return;
+          wlan_wahl::tick();
+          // Nach jedem WLAN-Wechsel neu starten: So laufen WLAN und ESP-NOW (Not-Aus!)
+          // sicher auf dem richtigen Funkkanal. Schritt und Ergebnis bleiben im Flash.
+          if (wlan_wahl::zustand >= wlan_wahl::GEKLAPPT && millis() - wlan_wahl::seit > 4000) {
+            id(erst_wlan) = wlan_wahl::zustand == wlan_wahl::GEKLAPPT ? 1 : 2;
+            id(erst_fertig) = false;
+            ESP_LOGW("einrichtung", "Neustart nach WLAN-Wechsel");
+            App.safe_reboot();
+            return;
+          }
+          id(erst_aktualisieren).execute();

@@ -2,6 +2,7 @@
 # Gleiche Oberfläche wie die Firmware, Werte sind Beispiele.
 substitutions:
   hilfe_url: "@HILFE_URL@"
+  ui_ns: bedienung
 
 esphome:
   name: vorschau-43b
@@ -12,6 +13,9 @@ esphome:
     - include/wasser.h
     - include/farbtemperatur.h
     - include/urlaub.h
+    - include/duenger.h
+    - include/ersteinrichtung.h
+    - include/wlan_wahl.h
     - include/bedienung.h
   on_boot:
     - priority: -200
@@ -72,6 +76,7 @@ packages:
   urlaub: !include packages/urlaub.yaml
   lichtprofile: !include packages/lichtprofile.yaml
   verlauf24: !include packages/verlauf24.yaml
+  ersteinrichtung: !include packages/ersteinrichtung.yaml
 
 script:
   - id: beispielwerte
@@ -170,6 +175,46 @@ script:
   # danach wird ein Bildschirmfoto gemacht.
   - id: rundgang
     then:
+      - lambda: 'id(pumpe_verbunden).publish_state(false); id(erst_starten).execute();'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_willkommen", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(pumpe_verbunden).publish_state(true); id(p_kal_fehlt_k3).publish_state(true); id(p_kal_fehlt_k4).publish_state(true); id(erst_unten).execute(3); wlan_wahl::suchen();'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_wlan", level: WARN }
+      - delay: 1500ms
+      - lambda: 'wlan_wahl::gewaehlt = "Zuhause"; id(erst_tastatur).execute(30);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_passwort", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_zeigen).execute(); id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_wetterort", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(ew_wasser) = 240; id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_aquarium", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_dosierkanaele", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_lichtkanaele", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_lichtan", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_kalibrieren", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_fertig", level: WARN }
+      - delay: 1500ms
       - lvgl.page.show: seite_start
       - delay: 2500ms
       - logger.log: { format: "SEITE start", level: WARN }

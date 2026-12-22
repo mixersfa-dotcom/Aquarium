@@ -406,7 +406,7 @@ lvgl:
               - label: { id: lbl_notaus_icon, text: "\U000F0028", text_font: f_icon }
               - label: { id: lbl_notaus, text: "NOT-AUS", text_font: f32b }
               - label: { id: lbl_notaus_unter, text: "alle Pumpen stoppen", text_font: f18 }
-        # Dosierung heute
+        # Dosierung heute: einen Ring antippen öffnet das Kanal-Menü
         - obj:
             x: 298
             y: 60
@@ -425,10 +425,11 @@ lvgl:
                   height: 146
                   styles: st_leer
                   scrollable: false
+                  clickable: false
                   layout: { type: flex, flex_flow: row, flex_align_main: space_between, flex_align_cross: center }
                   # Inhalt wird beim Start in C++ erzeugt (include/bedienung.h).
                   widgets: []
-        # Licht
+        # Licht: antippen öffnet die Seite Licht
         - obj:
             x: 298
             y: 264
@@ -436,6 +437,11 @@ lvgl:
             height: 146
             styles: st_karte
             scrollable: false
+            clickable: true
+            pressed:
+              bg_color: 0x223A4F
+            on_click:
+              lvgl.page.show: seite_licht
             widgets:
               - label: { text: "LICHT", styles: st_klein_grau, x: 4, y: 0 }
               - label: { id: lbl_licht_prozent, text: "--", text_font: f44, x: 2, y: 18 }
@@ -472,6 +478,7 @@ lvgl:
                   height: 100
                   styles: st_leer
                   scrollable: false
+                  clickable: false
                   widgets:
                     # Geplanter Verlauf (ohne Wetter) blass, echter Verlauf türkis
                     - line:
@@ -489,6 +496,7 @@ lvgl:
                         hidden: true
                     - obj:
                         id: kurve_punkt
+                        clickable: false
                         width: 12
                         height: 12
                         radius: 6
@@ -859,7 +867,7 @@ lvgl:
             width: 240
             height: 52
             on_click:
-              - script.execute: zeige_kanal_menue
+              - script.execute: { id: erst_oder, ziel: 2 }
             widgets:
               - label: { text: "Zurück", align: center }
         - button:
@@ -1574,7 +1582,7 @@ lvgl:
             width: 240
             height: 52
             on_click:
-              lvgl.page.show: seite_optionen
+              script.execute: { id: erst_oder, ziel: 0 }
             widgets:
               - label: { text: "Abbrechen", align: center }
         - button:
@@ -1592,7 +1600,7 @@ lvgl:
                   id(kal_senden).execute(1, 11, (float) w);
                   id(ew_wasser) = (float) w;
                   ESP_LOGW("dosierung", "Netto-Wassermenge %d l an die Pumpe gesendet (am Display bestätigt)", w);
-              - lvgl.page.show: seite_optionen
+              - script.execute: { id: erst_oder, ziel: 0 }
             widgets:
               - label: { text: "Ja, ändern", align: center }
 
@@ -1830,7 +1838,7 @@ lvgl:
             width: 240
             height: 52
             on_click:
-              lvgl.page.show: seite_licht
+              script.execute: { id: erst_oder, ziel: 1 }
             widgets:
               - label: { text: "Abbrechen", align: center }
         - button:
@@ -1848,7 +1856,7 @@ lvgl:
                   rampe: !lambda return lv_slider_get_value(id(sl_tl_rampe)) * 5;
                   dimm: !lambda return lv_slider_get_value(id(sl_tl_dimm)) * 5;
                   versatz: !lambda return lv_slider_get_value(id(sl_tl_vs)) * 15;
-              - lvgl.page.show: seite_licht
+              - script.execute: { id: erst_oder, ziel: 1 }
             widgets:
               - label: { text: "Übernehmen", align: center }
 
@@ -2544,6 +2552,71 @@ lvgl:
               lvgl.page.show: seite_optionen
             widgets:
               - label: { text: "Zurück", align: center }
+        - button:
+            x: 544
+            y: 360
+            width: 240
+            height: 52
+            on_click:
+              - script.execute: erst_starten
+            widgets:
+              - label: { text: "Ersteinrichtung", align: center }
+
+    # ---------------------------------------------------------- Ersteinrichtung
+    # Inhalt (Titel, Text, Tasten) kommt aus include/ersteinrichtung.h und
+    # packages/ersteinrichtung.yaml. Die Tasten werden einmal beim Start erzeugt.
+    - id: seite_erst
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_erst_titel, text: "", text_font: f22, x: 24, y: 62 }
+        - label:
+            id: lbl_erst_text
+            text: ""
+            x: 24
+            y: 98
+            width: 752
+            long_mode: wrap
+            text_line_space: 4
+        - obj:
+            id: erst_liste
+            x: 16
+            y: 178
+            width: 768
+            height: 220
+            styles: st_leer
+            scrollable: false
+        - button:
+            x: 16
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              - script.execute: { id: erst_unten, wahl: 1 }
+            widgets:
+              - label: { text: "Später", align: center }
+        - button:
+            id: bt_erst_zurueck
+            x: 280
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              - script.execute: { id: erst_unten, wahl: 2 }
+            widgets:
+              - label: { text: "Schritt zurück", align: center }
+        - button:
+            x: 544
+            y: 408
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - script.execute: { id: erst_unten, wahl: 3 }
+            widgets:
+              - label: { id: lbl_erst_weiter, text: "Weiter", align: center }
 
     # ---------------------------------------------------------- Hilfe
     # QR-Code zur ausführlichen Anleitung (doku/anleitung.md) und eine
@@ -2677,7 +2750,7 @@ esphome:
             seiten = {id(seite_start), id(seite_dosierung), id(seite_kanal_menue), id(seite_flasche),
                       id(seite_kalibrieren), id(seite_einrichten), id(seite_duenger), id(seite_rueckfrage), id(seite_notaus_frage),
                       id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_gewitter), id(seite_eingewoehnung), id(seite_profile), id(seite_farbtemp), id(seite_verlauf), id(seite_urlaub), id(seite_wasser), id(seite_optionen),
-                      id(seite_geraete), id(seite_hilfe), id(seite_tastatur)};
+                      id(seite_geraete), id(seite_hilfe), id(seite_tastatur), id(seite_erst)};
             tastatur_deutsch(id(kb_text)->obj);
             tastatur_zahlen(id(kb_zahl)->obj);
             tastatur_zahlen(id(kb_wasser)->obj);
@@ -2686,6 +2759,8 @@ esphome:
             dosier_karten_bauen(id(dos_liste), id(f22)->get_lv_font(), id(f22)->get_lv_font(), id(f18)->get_lv_font());
             licht_zeilen_bauen(id(licht_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
             blitz_tasten_bauen(id(gw_kanal_liste), id(f18)->get_lv_font());
+            erst_tasten_bauen(id(erst_liste), id(f18)->get_lv_font());
+            bei_erst_klick = [](int i) { id(erst_tippen).execute(i); };
             bei_dosier_klick = [](int k) {
               id(menue_kanal) = k;
               id(zeige_kanal_menue).execute();
@@ -2699,6 +2774,7 @@ esphome:
             lv_slider_set_value(id(sl_aus), (int32_t) lroundf(s / 30.0f), LV_ANIM_OFF);
             lv_obj_send_event(id(sl_aus), LV_EVENT_VALUE_CHANGED, nullptr);
         - script.execute: nav_aktualisieren
+        - script.execute: erst_beim_start
 
 # ---------------------------------------------------------------- Skripte
 
@@ -2765,6 +2841,9 @@ script:
           else if (s == id(seite_geraete)->obj) { aktiv = 3; titel = "Geräte und Funk"; }
           else if (s == id(seite_tastatur)->obj) { titel = "Eingabe"; nav_an = false; }
           else if (s == id(seite_hilfe)->obj) { titel = "Hilfe"; nav_an = false; }
+          else if (s == id(seite_erst)->obj) { titel = "Ersteinrichtung"; nav_an = false; }
+          // Auf einer Hauptseite ist die Ersteinrichtung verlassen
+          if (aktiv >= 0) id(assi_offen) = false;
           sichtbar(id(btn_hilfe), s != id(seite_hilfe)->obj);
           // Auf der Startseite steht die Uhrzeit groß in der Karte, oben nicht doppelt.
           sichtbar(id(lbl_uhr), s != id(seite_start)->obj);
@@ -2782,7 +2861,7 @@ script:
     then:
       - lambda: |-
           lv_obj_t *s = bedienung::seite_jetzt();
-          id(hilfe_von) = s == id(seite_dosierung)->obj ? 1 : s == id(seite_licht)->obj ? 2
+          id(hilfe_von) = id(assi_offen) ? 4 : s == id(seite_dosierung)->obj ? 1 : s == id(seite_licht)->obj ? 2
                         : (s == id(seite_optionen)->obj || s == id(seite_geraete)->obj) ? 3 : 0;
       - lvgl.page.show: seite_hilfe
   - id: hilfe_zurueck
@@ -2792,8 +2871,58 @@ script:
             case 1: id(zeige_dosierung).execute(); break;
             case 2: id(zeige_licht).execute(); break;
             case 3: id(zeige_optionen).execute(); break;
+            case 4: id(erst_zeigen).execute(); break;
             default: id(zeige_start).execute(); break;
           }
+  # Ersteinrichtung zeigen (Schritt steht in erst_schritt)
+  - id: erst_zeigen
+    then:
+      - lambda: |-
+          id(assi_offen) = true;
+          erst::blatt = erst::Blatt();   // neu füllen und zeichnen
+          erst::blatt.schritt = -1;
+          id(erst_aktualisieren).execute();
+      - lvgl.page.show: seite_erst
+  - id: erst_zeichnen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          setze_text(id(lbl_erst_titel), erst::blatt.titel.c_str());
+          setze_text(id(lbl_erst_text), erst::blatt.text.c_str());
+          setze_text(id(lbl_erst_weiter), erst::blatt.weiter.c_str());
+          sichtbar(id(bt_erst_zurueck), erst::blatt.schritt > erst::START);
+          erst_tasten_setzen(768);
+  - id: erst_tastatur
+    parameters:
+      ziel: int
+    then:
+      - lambda: id(tastatur_ziel) = ziel;
+      - script.execute: tastatur_oeffnen
+  - id: erst_wasser
+    then:
+      - script.execute: wasser_oeffnen
+  - id: erst_tageslicht
+    then:
+      - script.execute: tageslicht_oeffnen
+  - id: erst_kalibrieren
+    parameters:
+      kanal: int
+    then:
+      - lambda: |-
+          id(menue_kanal) = kanal;
+          bedienung::k_gemessen = 10.0f;
+      - lvgl.page.show: seite_kalibrieren
+  # Unterseite verlassen: in die Ersteinrichtung, wenn sie offen ist, sonst
+  # 0 = Optionen, 1 = Licht, 2 = Kanal-Menü
+  - id: erst_oder
+    parameters:
+      ziel: int
+    then:
+      - lambda: |-
+          if (id(assi_offen)) id(erst_zeigen).execute();
+          else if (ziel == 0) id(zeige_optionen).execute();
+          else if (ziel == 1) id(zeige_licht).execute();
+          else id(zeige_kanal_menue).execute();
   - id: zeige_start
     then:
       - lvgl.page.show: seite_start
@@ -3432,7 +3561,11 @@ script:
           char t[48];
           std::string text;
           int max = 28;
-          if (z == 0) {
+          bedienung::tastatur_passwort(id(kb_text)->obj, z == 30);
+          if (z == 30) {
+            snprintf(t, sizeof(t), "Passwort für %.28s", wlan_wahl::gewaehlt.c_str());
+            max = 63;
+          } else if (z == 0) {
             snprintf(t, sizeof(t), "Wetterort eingeben (z. B. Recife)");
             text = id(wetter_ort).state;
           } else if (z >= 1 && z <= 4) {
@@ -3448,7 +3581,7 @@ script:
           bedienung::setze_text(id(lbl_t_titel), t);
           lv_textarea_set_max_length(id(ta_text), max);
           lv_textarea_set_text(id(ta_text), text.c_str());
-          lv_keyboard_set_mode(id(kb_text)->obj, text.empty() ? LV_KEYBOARD_MODE_TEXT_UPPER : LV_KEYBOARD_MODE_TEXT_LOWER);
+          lv_keyboard_set_mode(id(kb_text)->obj, text.empty() && z != 30 ? LV_KEYBOARD_MODE_TEXT_UPPER : LV_KEYBOARD_MODE_TEXT_LOWER);
       - lvgl.page.show: seite_tastatur
 
   # Tastatur mit OK verlassen: Text speichern
@@ -3456,6 +3589,11 @@ script:
     then:
       - lambda: |-
           std::string text = lv_textarea_get_text(id(ta_text));
+          if (id(tastatur_ziel) == 30) {   // WLAN-Passwort: unverändert weitergeben, nie ins Log
+            lv_textarea_set_text(id(ta_text), "");
+            id(erst_wlan_verbinden).execute(text);
+            return;
+          }
           // Leerzeichen am Anfang und Ende entfernen
           const size_t a = text.find_first_not_of(' ');
           text = (a == std::string::npos) ? "" : text.substr(a, text.find_last_not_of(' ') - a + 1);
@@ -3483,18 +3621,26 @@ script:
     then:
       - if:
           condition:
-            lambda: return id(tastatur_ziel) == 0;
+            lambda: return id(assi_offen);
           then:
-            - lvgl.page.show: seite_optionen
+            - lambda: |-
+                if (id(tastatur_ziel) == 30) lv_textarea_set_text(id(ta_text), "");
+            - script.execute: erst_zeigen
           else:
             - if:
                 condition:
-                  lambda: return id(tastatur_ziel) <= 4;
+                  lambda: return id(tastatur_ziel) == 0;
                 then:
-                  - lvgl.page.show: seite_dosierung
+                  - lvgl.page.show: seite_optionen
                 else:
-                  - script.execute: licht_kanal_vorschau
-                  - lvgl.page.show: seite_licht_kanal
+                  - if:
+                      condition:
+                        lambda: return id(tastatur_ziel) <= 4;
+                      then:
+                        - lvgl.page.show: seite_dosierung
+                      else:
+                        - script.execute: licht_kanal_vorschau
+                        - lvgl.page.show: seite_licht_kanal
 
 # ---------------------------------------------------------------- Aktualisierung
 
@@ -3732,5 +3878,7 @@ interval:
 
           // ------------------------------------------ Bildschirm aus
           const float s = id(aus_nach).state;
-          if (!id(dunkel) && !std::isnan(s) && s > 0.0f && lv_display_get_inactive_time(nullptr) > (uint32_t) (s * 1000.0f))
+          // In der Ersteinrichtung mindestens 10 min an (Messbecher holen, Passwort suchen)
+          const float wach = id(assi_offen) ? std::max(s, 600.0f) : s;
+          if (!id(dunkel) && !std::isnan(s) && s > 0.0f && lv_display_get_inactive_time(nullptr) > (uint32_t) (wach * 1000.0f))
             id(bildschirm_aus).execute();

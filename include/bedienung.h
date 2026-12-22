@@ -15,6 +15,7 @@
 #include "esphome.h"
 #include "licht.h"
 #include "datum.h"
+#include "ersteinrichtung.h"
 #include <cmath>
 #include <functional>
 #include <string>
@@ -740,7 +741,10 @@ inline void mini_ringe_bauen(lv_obj_t *eltern, const lv_font_t *mittel, const lv
     lv_obj_set_flex_flow(spalte, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(spalte, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_row(spalte, 2, 0);
-    lv_obj_remove_flag(spalte, LV_OBJ_FLAG_CLICKABLE);
+    // Antippen öffnet direkt das Kanal-Menü (wie die Karten auf der Seite Dosierung)
+    lv_obj_add_flag(spalte, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_bg_color(spalte, farbe(LINIE), LV_STATE_PRESSED);
+    lv_obj_add_event_cb(spalte, dosier_klick_cb, LV_EVENT_CLICKED, (void *) (intptr_t) (k + 1));
 
     m.ring = lv_arc_create(spalte);
     lv_obj_set_size(m.ring, 80, 80);
@@ -822,7 +826,8 @@ inline void mini_ring_setzen(int k, const std::string &loesung, float heute, flo
 static const lv_buttonmatrix_ctrl_t T_ZEICHEN = (lv_buttonmatrix_ctrl_t) 4;
 static const lv_buttonmatrix_ctrl_t T_STEUER =
     (lv_buttonmatrix_ctrl_t) (6 | LV_BUTTONMATRIX_CTRL_CHECKED | LV_BUTTONMATRIX_CTRL_NO_REPEAT);
-static const lv_buttonmatrix_ctrl_t T_LEER = (lv_buttonmatrix_ctrl_t) 16;
+// Breite höchstens 15: 16 ist in LVGL 9 das Bit "versteckt" (die Leertaste fehlte dadurch).
+static const lv_buttonmatrix_ctrl_t T_LEER = (lv_buttonmatrix_ctrl_t) 15;
 
 static const char *const TASTEN_KLEIN[] = {
     "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "ß", LV_SYMBOL_BACKSPACE, "\n",
@@ -863,6 +868,31 @@ inline void tastatur_deutsch(lv_obj_t *kb) {
   lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_LOWER, TASTEN_KLEIN, TASTEN_CTRL);
   lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_UPPER, TASTEN_GROSS, TASTEN_CTRL);
   lv_keyboard_set_mode(kb, LV_KEYBOARD_MODE_TEXT_UPPER);
+}
+
+// WLAN-Passwort: zusätzlich die Ebene "1#" mit allen Sonderzeichen (ASCII).
+static const char *const TASTEN_PW_KLEIN[] = {
+    "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "ß", LV_SYMBOL_BACKSPACE, "\n",
+    "q", "w", "e", "r", "t", "z", "u", "i", "o", "p", "ü", "\n",
+    "a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä", "\n",
+    "ABC", "y", "x", "c", "v", "b", "n", "m", ",", ".", "-", "\n",
+    LV_SYMBOL_CLOSE, "1#", " ", LV_SYMBOL_LEFT, LV_SYMBOL_OK, ""};
+static const char *const TASTEN_PW_GROSS[] = {
+    "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "ß", LV_SYMBOL_BACKSPACE, "\n",
+    "Q", "W", "E", "R", "T", "Z", "U", "I", "O", "P", "Ü", "\n",
+    "A", "S", "D", "F", "G", "H", "J", "K", "L", "Ö", "Ä", "\n",
+    "abc", "Y", "X", "C", "V", "B", "N", "M", ",", ".", "-", "\n",
+    LV_SYMBOL_CLOSE, "1#", " ", LV_SYMBOL_LEFT, LV_SYMBOL_OK, ""};
+static const char *const TASTEN_PW_ZEICHEN[] = {
+    "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", LV_SYMBOL_BACKSPACE, "\n",
+    "!", "\"", "#", "$", "%", "&", "/", "(", ")", "=", "?", "\n",
+    "+", "*", "-", "_", ".", ",", ":", ";", "'", "~", "^", "\n",
+    "abc", "<", ">", "|", "[", "]", "{", "}", "\\", "`", "@", "\n",
+    LV_SYMBOL_CLOSE, "ABC", " ", LV_SYMBOL_LEFT, LV_SYMBOL_OK, ""};
+inline void tastatur_passwort(lv_obj_t *kb, bool an) {
+  lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_LOWER, an ? TASTEN_PW_KLEIN : TASTEN_KLEIN, TASTEN_CTRL);
+  lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_UPPER, an ? TASTEN_PW_GROSS : TASTEN_GROSS, TASTEN_CTRL);
+  if (an) lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_SPECIAL, TASTEN_PW_ZEICHEN, TASTEN_CTRL);
 }
 
 inline void tastatur_zahlen(lv_obj_t *kb) {
@@ -1107,6 +1137,50 @@ inline int blitz_maske() {
   for (int k = 0; k < LICHT_KANAELE; k++)
     if (blitz_tasten[k] != nullptr && lv_obj_has_state(blitz_tasten[k], LV_STATE_CHECKED)) m |= 1 << k;
   return m;
+}
+
+// ------------------------------------------------------------ Ersteinrichtung
+// Zwölf Tasten, je Schritt neu angeordnet (1 bis 3 Spalten, höchstens 4 Zeilen).
+inline lv_obj_t *erst_tasten[erst::TASTEN_MAX];
+inline std::function<void(int)> bei_erst_klick;
+inline void erst_klick_cb(lv_event_t *e) {
+  if (bei_erst_klick) bei_erst_klick((int) (intptr_t) lv_event_get_user_data(e));
+}
+inline void erst_tasten_bauen(lv_obj_t *eltern, const lv_font_t *schrift) {
+  for (int i = 0; i < erst::TASTEN_MAX; i++) {
+    lv_obj_t *b = lv_button_create(eltern);
+    lv_obj_set_style_shadow_width(b, 0, 0);
+    lv_obj_set_style_radius(b, 12, 0);
+    lv_obj_set_style_border_side(b, LV_BORDER_SIDE_LEFT, 0);
+    lv_obj_set_style_bg_color(b, farbe(LINIE), LV_STATE_PRESSED);
+    lv_obj_t *l = label(b, schrift, TEXT, "");
+    lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+    lv_obj_align(l, LV_ALIGN_LEFT_MID, 0, 0);
+    lv_obj_add_event_cb(b, erst_klick_cb, LV_EVENT_CLICKED, (void *) (intptr_t) i);
+    sichtbar(b, false);
+    erst_tasten[i] = b;
+  }
+}
+inline void erst_tasten_setzen(int breite) {
+  const auto &l = erst::blatt.tasten;
+  const int n = std::min((int) l.size(), erst::TASTEN_MAX);
+  const int sp = erst::spalten(n);
+  const int b = (breite - (sp - 1) * 8) / sp;
+  for (int i = 0; i < erst::TASTEN_MAX; i++) {
+    lv_obj_t *t = erst_tasten[i];
+    if (t == nullptr) continue;
+    sichtbar(t, i < n);
+    if (i >= n) continue;
+    lv_obj_set_pos(t, (i % sp) * (b + 8), (i / sp) * 55);
+    lv_obj_set_size(t, b, 48);
+    const auto a = l[i].art;
+    lv_obj_set_style_bg_color(t, farbe(KARTE2), 0);
+    lv_obj_set_style_border_width(t, a == erst::NORMAL ? 0 : 6, 0);
+    lv_obj_set_style_border_color(t, farbe(a == erst::WARNUNG ? WARNUNG : (a == erst::GUT ? GUT : AKZENT)), 0);
+    lv_obj_t *lb = lv_obj_get_child(t, 0);
+    lv_obj_set_size(lb, b - 44, 22);
+    setze_text(lb, l[i].text.c_str());
+  }
 }
 
 // Statuszeile der Gewitter-Seite (beide Displays gleich).

@@ -15,10 +15,14 @@ ziel = Path(sys.argv[2]).resolve()
 
 # Schriften und gemeinsame Header
 shutil.copytree(projekt / "fonts", ziel / "fonts", dirs_exist_ok=True)
-for h in ("licht.h", "bedienung.h", "wasser.h", "datum.h", "farbtemperatur.h", "urlaub.h"):
+for h in ("licht.h", "bedienung.h", "wasser.h", "datum.h", "farbtemperatur.h", "urlaub.h",
+          "duenger.h", "ersteinrichtung.h", "wlan_wahl.h"):
     shutil.copy(projekt / "include" / h, ziel / "include" / h)
 # funk.h braucht die ESP-NOW-Komponente, die es auf dem PC nicht gibt.
 shutil.copy(Path(__file__).parent / "funk_mock.h", ziel / "include" / "funk.h")
+
+# Ersteinrichtung unverändert (WLAN-Teil hat eigene Beispielnetze)
+shutil.copy(projekt / "packages" / "ersteinrichtung.yaml", ziel / "packages" / "ersteinrichtung.yaml")
 
 # Einstellungen und Oberfläche unverändert
 for n in ("einstellungen.yaml", "oberflaeche.yaml"):

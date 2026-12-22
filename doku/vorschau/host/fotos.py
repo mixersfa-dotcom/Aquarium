@@ -15,7 +15,7 @@ time.sleep(1.5)
 env = dict(os.environ, DISPLAY=":77", SDL_VIDEO_WINDOW_POS="0,0")
 p = subprocess.Popen([programm], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True,
                      cwd=os.path.dirname(programm))
-ende = time.time() + 120
+ende = time.time() + 240
 try:
     for zeile in p.stdout:
         m = re.search(r"SEITE (\w+)", zeile)

@@ -62,6 +62,7 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 
 | Idee | gebaut |
 |---|---|
+| Ersteinrichtungs-Assistent am Display (WLAN, Ort, Aquarium, Namen, Licht-an, Kalibrieren; Chat 22.12.) | 2026-12-22, beide Displays, noch nicht geflasht; WLAN-Wechsel am Gerät ungetestet |
 | Sicherung/Wiederherstellung (App, Zwischenablage, ohne Kalibrierwerte; Dosiermengen nur zum Nachlesen) | 2026-12-14 |
 | Lichtprofile (3 Sätze Kanal-Maxima, aktives Profil im Flash) | 2026-12-14 |
 | Blockade-Erkennung per StallGuard (ab Werk aus, Schwelle an der echten Pumpe einstellen) | 2026-12-14, ungetestet |
@@ -118,7 +119,8 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | ☐ | DS3231 an der Pumpe prüfen | meldet „Communication failed“ (14.12.), Verkabelung/Adresse 0x68 prüfen |
 | ☐ | StallGuard-Schwelle einstellen | an der aufgebauten Pumpe „Last (StallGuard)“ ablesen, „Blockade-Schwelle“ darunter |
 | ☐ | Strommess-Platine bestellen und anschließen | `pcb/strom/`, SMD bestückt, Teile in `doku/stueckliste-lichtplatine.md`, J1 1:1 an J5 |
-| ☐ | Vorschaubilder neu erzeugen | `doku/vorschau/host/erzeugen.sh` braucht Linux; neue Seiten sind eingetragen |
+| ☑ | Vorschaubilder neu erzeugen | erledigt 2026-12-22 (alle Seiten beider Displays) |
+| ☐ | Ersteinrichtung am Gerät testen | vor allem WLAN-Suche und -Wechsel, danach Funk zu Pumpe und Licht prüfen (Not-Aus!) |
 | ☐ | 4.3B-Gehäuse am echten Gerät prüfen | USB-C-Lage, Abstand der Ecksäulen, Rastbuckel |
 | ☐ | E32-Gehäuse drucken | 4 Teile, Stift im Köcher testen (`KLEMM_SPIEL`) |
 | ☐ | Teile kaufen | Einschmelzmuttern M3x4x5, M3 × 8 Zylinderkopf, Dübel, Moosgummi (Stückliste) |

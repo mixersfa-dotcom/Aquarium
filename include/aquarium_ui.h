@@ -158,6 +158,18 @@ inline const char *wochentag(const ESPTime &zeit) {
 
 // ------------------------------------------------------------ Not-Aus
 
+// Statuskacheln der Startseite (Lage wie in touch-display.yaml, seite_start):
+// 0 = Dosierpumpe, 1 = Licht, 2 = WLAN, -1 = keine.
+static const int START_KACHEL_Y = 185;
+static const int START_KACHEL_H = 76;
+inline int start_kachel_treffer(int x, int y) {
+  const int kb = (BREITE - 4 * 8) / 3;
+  if (y < START_KACHEL_Y || y >= START_KACHEL_Y + START_KACHEL_H) return -1;
+  for (int i = 0; i < 3; i++)
+    if (x >= 8 + i * (kb + 8) && x < 8 + i * (kb + 8) + kb) return i;
+  return -1;
+}
+
 // Großer Not-Aus-Knopf auf der Startseite, rechte Hälfte.
 static const int NOTAUS_X = 250;
 static const int NOTAUS_Y = 48;
@@ -2002,8 +2014,112 @@ inline void hilfe_text(Display &it, BaseFont *schrift) {
   const int zb = (BREITE - 3 * RAND) / 2;
   it.filled_rectangle(RAND, HILFE_ZURUECK_Y, zb, 44, FARBE_TASTE);
   it.print(RAND + zb / 2, HILFE_ZURUECK_Y + 22, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
+  it.filled_rectangle(2 * RAND + zb, HILFE_ZURUECK_Y, zb, 44, FARBE_TASTE);
+  it.print(2 * RAND + zb + zb / 2, HILFE_ZURUECK_Y + 22, schrift, Color::WHITE, TextAlign::CENTER, "Ersteinrichtung");
 }
-inline bool hilfe_zurueck_treffer(int y) { return y >= HILFE_ZURUECK_Y - 4; }
+// 0 = daneben, 1 = Zurück, 2 = Ersteinrichtung
+inline int hilfe_unten(int x, int y) {
+  if (y < HILFE_ZURUECK_Y - 4) return 0;
+  return x < BREITE / 2 ? 1 : 2;
+}
+
+// ------------------------------------------------------------ Ersteinrichtung
+// Inhalt aus include/ersteinrichtung.h. Tasten in 1 bis 3 Spalten, höchstens
+// 4 Zeilen, unten [Später] [Schritt zurück] [Weiter].
+static const int ERST_Y0 = 120;
+static const int ERST_H = 32;
+
+// Text an Wortgrenzen umbrechen ("\n" = neue Zeile). Liefert die nächste y-Position.
+inline int text_umbruch(Display &it, BaseFont *schrift, int x, int y, int breite, Color farbe, const std::string &text,
+                         int y_max = HOEHE) {
+  std::string zeile;
+  auto passt = [&](const std::string &s) {
+    int x1, y1, w, h;
+    it.get_text_bounds(0, 0, s.c_str(), schrift, TextAlign::TOP_LEFT, &x1, &y1, &w, &h);
+    return w <= breite;
+  };
+  auto ausgeben = [&]() {
+    if (!zeile.empty() && y + 24 <= y_max) it.print(x, y, schrift, farbe, TextAlign::TOP_LEFT, zeile.c_str());
+    y += zeile.empty() ? 12 : 24;
+    zeile.clear();
+  };
+  size_t i = 0;
+  while (i <= text.size()) {
+    size_t e = text.find_first_of(" \n", i);
+    if (e == std::string::npos) e = text.size();
+    const std::string wort = text.substr(i, e - i);
+    if (!wort.empty()) {
+      const std::string neu = zeile.empty() ? wort : zeile + " " + wort;
+      if (!zeile.empty() && !passt(neu)) {
+        ausgeben();
+        zeile = wort;
+      } else {
+        zeile = neu;
+      }
+    }
+    if (e >= text.size()) break;
+    if (text[e] == '\n') ausgeben();
+    i = e + 1;
+  }
+  if (!zeile.empty()) ausgeben();
+  return y;
+}
+
+// Text kürzen, bis er in die Breite passt.
+inline std::string text_kuerzen(Display &it, BaseFont *schrift, const std::string &text, int breite) {
+  std::string s = text;
+  int x1, y1, w, h;
+  it.get_text_bounds(0, 0, s.c_str(), schrift, TextAlign::TOP_LEFT, &x1, &y1, &w, &h);
+  while (w > breite && !s.empty()) {
+    utf8_loeschen(s);
+    it.get_text_bounds(0, 0, (s + "..").c_str(), schrift, TextAlign::TOP_LEFT, &x1, &y1, &w, &h);
+  }
+  return s.size() == text.size() ? s : s + "..";
+}
+
+inline void erst_taste_lage(int i, int n, int &x, int &y, int &b) {
+  const int sp = erst::spalten(n);
+  b = (BREITE - 2 * 8 - (sp - 1) * 6) / sp;
+  x = 8 + (i % sp) * (b + 6);
+  y = ERST_Y0 + (i / sp) * ERST_H;
+}
+
+inline void erst_zeichnen(Display &it, BaseFont *schrift) {
+  const auto &bl = erst::blatt;
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, bl.titel.c_str());
+  text_umbruch(it, schrift, RAND, 46, BREITE - 2 * RAND, Color::WHITE, bl.text,
+               bl.tasten.empty() ? EU_Y : ERST_Y0);
+  const int n = std::min((int) bl.tasten.size(), erst::TASTEN_MAX);
+  for (int i = 0; i < n; i++) {
+    int x, y, b;
+    erst_taste_lage(i, n, x, y, b);
+    it.filled_rectangle(x, y, b, ERST_H - 4, FARBE_TASTE);
+    const auto a = bl.tasten[i].art;
+    if (a != erst::NORMAL)
+      it.filled_rectangle(x, y, 5, ERST_H - 4, a == erst::WARNUNG ? FARBE_WARNUNG : (a == erst::GUT ? FARBE_OK : FARBE_AKTIV));
+    it.print(x + 11, y + (ERST_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT,
+             text_kuerzen(it, schrift, bl.tasten[i].text, b - 16).c_str());
+  }
+  const char *const unten[3] = {"Später", "Schritt zurück", bl.weiter.c_str()};
+  for (int i = 0; i < 3; i++) {
+    if (i == 1 && bl.schritt <= erst::START) continue;
+    const int x = 8 + i * (EU_B + 8);
+    it.filled_rectangle(x, EU_Y, EU_B, EU_H, i == 2 ? FARBE_TASTE_OK : FARBE_TASTE);
+    it.print(x + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, unten[i]);
+  }
+}
+// -1 = keine Taste
+inline int erst_treffer(int px, int py) {
+  const int n = std::min((int) erst::blatt.tasten.size(), erst::TASTEN_MAX);
+  for (int i = 0; i < n; i++) {
+    int x, y, b;
+    erst_taste_lage(i, n, x, y, b);
+    if (px >= x && px < x + b && py >= y - 2 && py < y + ERST_H - 2) return i;
+  }
+  return -1;
+}
 
 // ------------------------------------------------------------ Tastatur
 
@@ -2011,8 +2127,9 @@ inline bool hilfe_zurueck_treffer(int y) { return y >= HILFE_ZURUECK_Y - 4; }
 // 11 bis 21 = Name von Lichtkanal 1 bis 11.
 static const int ZIEL_ORT = 0;
 static const int ZIEL_LICHT = 10;
+static const int ZIEL_WLAN = 30;   // WLAN-Passwort: alle Sonderzeichen, nichts wird gekürzt
 
-enum TastenArt : uint8_t { T_ZEICHEN, T_UMSCHALT, T_LOESCHEN, T_LEER, T_OK, T_ABBRUCH };
+enum TastenArt : uint8_t { T_ZEICHEN, T_UMSCHALT, T_LOESCHEN, T_LEER, T_OK, T_ABBRUCH, T_SONDER };
 enum TastaturErgebnis : uint8_t { E_NICHTS, E_GEAENDERT, E_OK, E_ABBRUCH };
 
 struct Taste {
@@ -2020,6 +2137,7 @@ struct Taste {
   const char *klein;
   const char *gross;
   TastenArt art;
+  const char *sonder;   // Zeichen auf der Ebene "#+=" (nur WLAN-Passwort)
 };
 
 static const int TAST_Y = 92;   // Oberkante der ersten Tastenreihe
@@ -2032,13 +2150,20 @@ inline std::string t_puffer;
 inline int t_ziel = ZIEL_ORT;
 inline size_t t_max = 28;
 inline bool t_gross = false;
+inline bool t_sonder = false;
+inline bool t_passwort() { return t_ziel == ZIEL_WLAN; }
 
 // Tastenbelegung (QWERTZ mit Umlauten). Wird beim ersten Aufruf aufgebaut.
 inline const std::vector<Taste> &tasten() {
-  static std::vector<Taste> liste;
+  static std::vector<Taste> listen[2];
+  std::vector<Taste> &liste = listen[t_passwort() ? 1 : 0];
   if (!liste.empty()) return liste;
 
   static const char *const R0[11] = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "ß"};
+  static const char *const R0S[11] = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "`"};
+  static const char *const R1S[11] = {"!", "\"", "#", "$", "%", "&", "/", "(", ")", "=", "?"};
+  static const char *const R2S[11] = {"+", "*", "-", "_", ".", ",", ":", ";", "'", "~", "^"};
+  static const char *const R3S[8] = {"<", ">", "|", "[", "]", "{", "}", "\\"};
   static const char *const R1K[11] = {"q", "w", "e", "r", "t", "z", "u", "i", "o", "p", "ü"};
   static const char *const R1G[11] = {"Q", "W", "E", "R", "T", "Z", "U", "I", "O", "P", "Ü"};
   static const char *const R2K[11] = {"a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä"};
@@ -2046,31 +2171,36 @@ inline const std::vector<Taste> &tasten() {
   static const char *const R3K[8] = {"y", "x", "c", "v", "b", "n", "m", "-"};
   static const char *const R3G[8] = {"Y", "X", "C", "V", "B", "N", "M", "-"};
 
-  auto reihe = [](int r, const char *const *klein, const char *const *gross, int n, int x0) {
+  auto reihe = [&liste](int r, const char *const *klein, const char *const *gross, const char *const *sonder, int n, int x0) {
     for (int i = 0; i < n; i++)
-      liste.push_back({x0 + i * TAST_B, TAST_Y + r * TAST_H, TAST_B, TAST_H, klein[i], gross[i], T_ZEICHEN});
+      liste.push_back({x0 + i * TAST_B, TAST_Y + r * TAST_H, TAST_B, TAST_H, klein[i], gross[i], T_ZEICHEN, sonder[i]});
   };
 
-  reihe(0, R0, R0, 11, TAST_X0);
-  reihe(1, R1K, R1G, 11, TAST_X0);
-  reihe(2, R2K, R2G, 11, TAST_X0);
+  reihe(0, R0, R0, R0S, 11, TAST_X0);
+  reihe(1, R1K, R1G, R1S, 11, TAST_X0);
+  reihe(2, R2K, R2G, R2S, 11, TAST_X0);
 
   const int y3 = TAST_Y + 3 * TAST_H;
-  liste.push_back({TAST_X0, y3, 65, TAST_H, "", "", T_UMSCHALT});
-  reihe(3, R3K, R3G, 8, TAST_X0 + 65);
-  liste.push_back({TAST_X0 + 65 + 8 * TAST_B, y3, 65, TAST_H, "", "", T_LOESCHEN});
+  liste.push_back({TAST_X0, y3, 65, TAST_H, "", "", T_UMSCHALT, ""});
+  reihe(3, R3K, R3G, R3S, 8, TAST_X0 + 65);
+  liste.push_back({TAST_X0 + 65 + 8 * TAST_B, y3, 65, TAST_H, "", "", T_LOESCHEN, ""});
 
   const int y4 = TAST_Y + 4 * TAST_H;
   int x = TAST_X0;
-  liste.push_back({x, y4, 100, TAST_H, "Abbr.", "Abbr.", T_ABBRUCH});
+  liste.push_back({x, y4, 100, TAST_H, "Abbr.", "Abbr.", T_ABBRUCH, "Abbr."});
   x += 100;
-  liste.push_back({x, y4, TAST_B, TAST_H, ",", ",", T_ZEICHEN});
+  liste.push_back({x, y4, TAST_B, TAST_H, ",", ",", T_ZEICHEN, "@"});
   x += TAST_B;
-  liste.push_back({x, y4, TAST_B, TAST_H, ".", ".", T_ZEICHEN});
+  liste.push_back({x, y4, TAST_B, TAST_H, ".", ".", T_ZEICHEN, "."});
   x += TAST_B;
-  liste.push_back({x, y4, 188, TAST_H, "Leerzeichen", "Leerzeichen", T_LEER});
+  if (t_passwort()) {
+    liste.push_back({x, y4, 68, TAST_H, "#+=", "#+=", T_SONDER, "abc"});
+    liste.push_back({x + 68, y4, 120, TAST_H, "Leerz.", "Leerz.", T_LEER, "Leerz."});
+  } else {
+    liste.push_back({x, y4, 188, TAST_H, "Leerzeichen", "Leerzeichen", T_LEER, "Leerzeichen"});
+  }
   x += 188;
-  liste.push_back({x, y4, 100, TAST_H, "OK", "OK", T_OK});
+  liste.push_back({x, y4, 100, TAST_H, "OK", "OK", T_OK, "OK"});
   return liste;
 }
 
@@ -2080,11 +2210,13 @@ inline void tastatur_oeffnen(int ziel, const std::string &text, size_t max) {
   t_puffer = text;
   t_max = max;
   while (utf8_laenge(t_puffer) > t_max) utf8_loeschen(t_puffer);
-  t_gross = t_puffer.empty();  // erster Buchstabe groß
+  t_gross = t_puffer.empty() && !t_passwort();  // erster Buchstabe groß
+  t_sonder = false;
 }
 
 // Ergebnis ohne Leerzeichen am Anfang und Ende.
 inline std::string tastatur_ergebnis() {
+  if (t_passwort()) return t_puffer;   // Leerzeichen gehören zum Passwort
   const size_t a = t_puffer.find_first_not_of(' ');
   if (a == std::string::npos) return "";
   const size_t e = t_puffer.find_last_not_of(' ');
@@ -2098,19 +2230,24 @@ inline TastaturErgebnis tastatur_taste(int x, int y) {
     switch (t.art) {
       case T_ZEICHEN:
         if (utf8_laenge(t_puffer) >= t_max) return E_NICHTS;
-        t_puffer += t_gross ? t.gross : t.klein;
+        t_puffer += t_sonder ? t.sonder : (t_gross ? t.gross : t.klein);
         t_gross = false;
         return E_GEAENDERT;
       case T_LEER:
-        if (utf8_laenge(t_puffer) >= t_max || t_puffer.empty() || t_puffer.back() == ' ') return E_NICHTS;
+        if (utf8_laenge(t_puffer) >= t_max) return E_NICHTS;
+        if (!t_passwort() && (t_puffer.empty() || t_puffer.back() == ' ')) return E_NICHTS;
         t_puffer += ' ';
         return E_GEAENDERT;
+      case T_SONDER:
+        t_sonder = !t_sonder;
+        return E_GEAENDERT;
       case T_UMSCHALT:
+        t_sonder = false;
         t_gross = !t_gross;
         return E_GEAENDERT;
       case T_LOESCHEN:
         utf8_loeschen(t_puffer);
-        if (t_puffer.empty()) t_gross = true;
+        if (t_puffer.empty() && !t_passwort()) t_gross = true;
         return E_GEAENDERT;
       case T_OK:
         return E_OK;
@@ -2125,8 +2262,10 @@ inline TastaturErgebnis tastatur_taste(int x, int y) {
 inline void tastatur_zeichnen(Display &it, BaseFont *schrift) {
   it.fill(Color::BLACK);
 
-  char titel[48];
-  if (t_ziel == ZIEL_ORT) {
+  char titel[64];
+  if (t_passwort()) {
+    snprintf(titel, sizeof(titel), "Passwort: %.32s", wlan_wahl::gewaehlt.c_str());
+  } else if (t_ziel == ZIEL_ORT) {
     snprintf(titel, sizeof(titel), "Wetterort eingeben");
   } else if (t_ziel > ZIEL_LICHT) {
     snprintf(titel, sizeof(titel), "Licht Kanal %d: Name eingeben", t_ziel - ZIEL_LICHT);
@@ -2139,13 +2278,24 @@ inline void tastatur_zeichnen(Display &it, BaseFont *schrift) {
   snprintf(zaehler, sizeof(zaehler), "%u/%u", (unsigned) utf8_laenge(t_puffer), (unsigned) t_max);
   it.print(BREITE - RAND, KOPF_H / 2, schrift, FARBE_GRAU, TextAlign::CENTER_RIGHT, zaehler);
 
-  // Eingabezeile mit Schreibmarke
+  // Eingabezeile mit Schreibmarke. Zu lange Texte (Passwort): nur das Ende zeigen.
+  std::string sicht = t_puffer;
+  {
+    int x1, y1, w = 0, h;
+    if (!sicht.empty()) it.get_text_bounds(0, 0, sicht.c_str(), schrift, TextAlign::TOP_LEFT, &x1, &y1, &w, &h);
+    while (w > BREITE - 36 && !sicht.empty()) {
+      size_t n = 1;
+      while (n < sicht.size() && (static_cast<unsigned char>(sicht[n]) & 0xC0) == 0x80) n++;
+      sicht.erase(0, n);
+      it.get_text_bounds(0, 0, sicht.c_str(), schrift, TextAlign::TOP_LEFT, &x1, &y1, &w, &h);
+    }
+  }
   it.rectangle(6, 46, BREITE - 12, 40, FARBE_RAHMEN);
   int marke_x = 14;
   if (!t_puffer.empty()) {
     int x1, y1, w, h;
-    it.get_text_bounds(14, 66, t_puffer.c_str(), schrift, TextAlign::CENTER_LEFT, &x1, &y1, &w, &h);
-    it.print(14, 66, schrift, Color::WHITE, TextAlign::CENTER_LEFT, t_puffer.c_str());
+    it.get_text_bounds(14, 66, sicht.c_str(), schrift, TextAlign::CENTER_LEFT, &x1, &y1, &w, &h);
+    it.print(14, 66, schrift, Color::WHITE, TextAlign::CENTER_LEFT, sicht.c_str());
     marke_x = x1 + w + 2;
   }
   it.filled_rectangle(marke_x, 54, 2, 24, FARBE_AKTIV);
@@ -2154,7 +2304,7 @@ inline void tastatur_zeichnen(Display &it, BaseFont *schrift) {
   for (const auto &t : tasten()) {
     Color hg = FARBE_TASTE;
     if (t.art == T_OK) hg = FARBE_TASTE_OK;
-    else if (t.art == T_UMSCHALT && t_gross) hg = FARBE_AKTIV;
+    else if ((t.art == T_UMSCHALT && t_gross) || (t.art == T_SONDER && t_sonder)) hg = FARBE_AKTIV;
     it.filled_rectangle(t.x + 2, t.y + 2, t.b - 4, t.h - 4, hg);
 
     const int mx = t.x + t.b / 2;
@@ -2168,7 +2318,7 @@ inline void tastatur_zeichnen(Display &it, BaseFont *schrift) {
       it.filled_triangle(mx - 15, my, mx - 4, my - 10, mx - 4, my + 10, Color::WHITE);
       it.filled_rectangle(mx - 4, my - 5, 17, 10, Color::WHITE);
     } else {
-      it.print(mx, my, schrift, Color::WHITE, TextAlign::CENTER, t_gross ? t.gross : t.klein);
+      it.print(mx, my, schrift, Color::WHITE, TextAlign::CENTER, t_sonder ? t.sonder : (t_gross ? t.gross : t.klein));
     }
   }
 }

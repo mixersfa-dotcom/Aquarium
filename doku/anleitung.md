@@ -21,6 +21,34 @@ Die Geräte funken direkt miteinander (ESP-NOW), ohne Router. Jedes Gerät
 arbeitet auch allein weiter, wenn WLAN, Home Assistant oder ein anderes Gerät
 ausfällt.
 
+## Ersteinrichtung
+
+Ein neues Display startet beim ersten Einschalten mit der Ersteinrichtung.
+Sieben Schritte, jeder lässt sich mit „Weiter“ überspringen:
+
+1. **WLAN**: „WLAN suchen“, Netz antippen, Passwort eingeben (Sonderzeichen am
+   4.3B mit „1#“, am E32R40T mit „#+=“). Danach startet das Display neu und
+   macht hier weiter. Klappt es nicht, gilt wieder das bisherige WLAN. Das
+   gilt **nur für das Display**: Pumpe und Lichtsteuerung haben eigene
+   Zugangsdaten und müssen im selben WLAN sein, sonst reißt der Funk ab.
+   Nach dem Aufspielen einer geänderten Firmware gelten wieder die
+   Zugangsdaten aus `secrets.yaml`.
+2. **Wetterort**
+3. **Aquarium**: Süß- oder Seewasser, Netto-Wassermenge
+4. **Dosierkanäle** benennen (nicht benutzte leer lassen)
+5. **Lichtkanäle** benennen
+6. **Licht-an** und Licht-aus
+7. **Kalibrieren** der benutzten Dosierkanäle
+
+Die Einrichtung aktiviert keinen Kanal und setzt keine Tagesmenge. Ein
+Kanal dosiert erst, wenn er kalibriert, eingerichtet und aktiviert ist.
+
+„Später“ verlässt die Einrichtung, sie startet dann nicht mehr von selbst.
+Erneut starten: am 4.3B **Optionen → Geräte und Funk → Ersteinrichtung**, am
+E32R40T **Optionen → Hilfe → Ersteinrichtung**. Auf einem schon
+eingerichteten Display (Name oder Wetterort gesetzt) startet sie nicht von
+selbst.
+
 ## Bedienung allgemein
 
 - Unten wechseln vier Tasten zwischen Start, Dosierung, Licht und Optionen.
@@ -37,8 +65,11 @@ ausfällt.
 - **Dosierung heute**: ein Ring pro Kanal. Grün mit Haken = Tagesmenge
   erreicht, orange mit Warnzeichen und „über Grenze“ = berechnete Menge liegt
   über der Obergrenze. Ausgeschaltete Kanäle erscheinen grau mit „aus“.
+  Einen Ring antippen öffnet direkt das Kanal-Menü dieses Kanals.
 - **Licht**: aktuelle Helligkeit, Wetter und die Tageskurve mit der
-  aktuellen Uhrzeit.
+  aktuellen Uhrzeit. Antippen öffnet die Seite Licht.
+- Auf dem E32R40T öffnet die Kachel „Dosierpumpe“ die Seite Dosierung und
+  die Kachel „Licht“ die Seite Licht.
 - **Mondphase**: Mondsymbol mit Phase und beleuchtetem Anteil (z. B.
   „abnehmender Mond, 56 %“). Das Display berechnet sie selbst aus dem Datum,
   sie erscheint also auch ohne Verbindung zur Lichtsteuerung. Auf dem

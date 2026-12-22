@@ -1,6 +1,6 @@
 # Seiten der Touch-Displays (Blockdiagramm)
 
-Stand: 2026-12-14. Nach jeder Änderung am Display neu erstellen.
+Stand: 2026-12-22. Nach jeder Änderung am Display neu erstellen.
 
 Blöcke = Seiten, Pfeile = Wege per Taste. Die **Navigationsleiste** unten
 (Start, Dosierung, Licht, Optionen) erreicht die vier Hauptseiten von überall,
@@ -23,6 +23,8 @@ flowchart LR
 
   START -- "Not-Aus" --> NOTAUS["Not-Aus-Rückfrage"]
   NOTAUS --> START
+  START -- "Ring antippen" --> KM
+  START -- "Licht-Kachel" --> LICHT
   HILFEBTN(("? oben rechts")) --> HILFE["Hilfe (QR-Code)"]
 
   DOS -- "Kanal antippen" --> KM["Kanal-Menü"]
@@ -53,6 +55,12 @@ flowchart LR
   WAS & UR & GER --> OPT
   TAST --> DOS & LK & OPT
 
+  SYS(("erster Start")) --> ERST["Ersteinrichtung (7 Schritte)"]:::neu
+  GER -- "Ersteinrichtung" --> ERST
+  ERST --> WAS & TL & KAL & TAST
+  WAS & TL & KAL & TAST -. "wenn Einrichtung offen" .-> ERST
+  ERST -- "Später / Fertig" --> START
+
   classDef neu fill:#13706A,color:#fff,stroke:#22C3B0
 ```
 
@@ -72,6 +80,8 @@ flowchart LR
 
   START -- "Not-Aus" --> NOTAUS["Not-Aus-Rückfrage"]
   NOTAUS --> START
+  START -- "Kachel Dosierpumpe" --> DOS
+  START -- "Kachel Licht" --> LICHT
 
   DOS -- "Kanal antippen" --> KM["Kanal-Menü"]
   KM --> EINR["Dosierung einrichten (Assistent, mit Dünger-Auswahl)"]
@@ -105,10 +115,16 @@ flowchart LR
   HILFE --> OPT
   TAST --> DOS & LK & OPT
 
+  SYS(("erster Start")) --> ERST["Ersteinrichtung (7 Schritte)"]:::neu
+  HILFE -- "Ersteinrichtung" --> ERST
+  ERST --> AQ & TL & KAL & TAST
+  AQ & TL & KAL & TAST -. "wenn Einrichtung offen" .-> ERST
+  ERST -- "Später / Fertig" --> START
+
   classDef neu fill:#13706A,color:#fff,stroke:#22C3B0
 ```
 
-Grün = am 2026-12-14 neu dazugekommen.
+Grün = am 2026-12-14 neu dazugekommen, Ersteinrichtung am 2026-12-22.
 
 ## Unterschiede
 
@@ -119,3 +135,4 @@ Grün = am 2026-12-14 neu dazugekommen.
 | Urlaub | Optionen > Urlaub | Licht > Mehr > Urlaub |
 | Dünger-Datenbank | eigene Seite im Assistenten | Auswahl im Assistenten |
 | Netto-Wassermenge | eigene Seite | Optionen > Aquarium mit Rückfrage |
+| Ersteinrichtung starten | Optionen > Geräte und Funk | Optionen > Hilfe |

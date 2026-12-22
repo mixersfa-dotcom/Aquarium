@@ -31,6 +31,8 @@ esphome:
   friendly_name: ${freundlicher_name}
   includes:
     - include/duenger.h
+    - include/ersteinrichtung.h
+    - include/wlan_wahl.h
     - include/aquarium_ui.h
     - include/funk.h
     - include/datum.h
@@ -42,6 +44,7 @@ esphome:
     priority: -100
     then:
       - script.execute: helligkeit_setzen
+      - script.execute: erst_beim_start
 
 esp32:
   board: esp32dev
@@ -60,6 +63,7 @@ packages:
   urlaub: !include packages/urlaub_funk.yaml
   lichtprofile: !include packages/lichtprofile_funk.yaml
   verlauf24: !include packages/verlauf24.yaml
+  ersteinrichtung: !include packages/ersteinrichtung.yaml
   app: !include packages/app_schnittstelle.yaml
 
 globals:
@@ -1275,6 +1279,67 @@ binary_sensor:
     remote_id: ueber_max_bs_k4
 
 script:
+  # Ersteinrichtung (Inhalt: packages/ersteinrichtung.yaml)
+  - id: zeige_start
+    then:
+      - lambda: id(anzeige).show_page(id(seite_start)); id(anzeige).update();
+  - id: erst_zeigen
+    then:
+      - lambda: |-
+          id(assi_offen) = true;
+          id(letzte_beruehrung) = millis();   // gilt als Bedienung: Display ist wach
+          if (id(gedimmt)) {
+            id(gedimmt) = false;
+            id(helligkeit_setzen).execute();
+          }
+          id(anzeige).show_page(id(seite_erst));
+          erst::blatt.schritt = -1;   // neu füllen und zeichnen
+          id(erst_aktualisieren).execute();
+  - id: erst_zeichnen
+    then:
+      - lambda: if (id(anzeige).get_active_page() == id(seite_erst)) id(anzeige).update();
+  - id: erst_tastatur
+    parameters:
+      ziel: int
+    then:
+      - lambda: |-
+          using namespace aquarium_ui;
+          esphome::text::Text *ls[4] = {id(loesung_k1), id(loesung_k2), id(loesung_k3), id(loesung_k4)};
+          esphome::text::Text *ln[11] = {
+            id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4), id(licht_name_k5),
+            id(licht_name_k6), id(licht_name_k7), id(licht_name_k8), id(licht_name_k9), id(licht_name_k10),
+            id(licht_name_k11)};
+          if (ziel == ZIEL_WLAN) tastatur_oeffnen(ziel, "", 63);
+          else if (ziel == ZIEL_ORT) tastatur_oeffnen(ziel, id(wetter_ort).state, 28);
+          else if (ziel > ZIEL_LICHT) tastatur_oeffnen(ziel, ln[(ziel - ZIEL_LICHT - 1) % 11]->state, 10);
+          else tastatur_oeffnen(ziel, ls[(ziel - 1) & 3]->state, 20);
+          id(anzeige).show_page(id(seite_tastatur));
+          id(anzeige).update();
+  - id: erst_wasser
+    then:
+      - lambda: |-
+          aquarium_ui::wasser_start(id(pumpe_verbunden).state ? id(p_wasser).state : NAN);
+          if (aquarium_ui::wa_pumpe == 0 && id(ew_wasser) >= 1.0f) aquarium_ui::wa_wert = (int) lroundf(id(ew_wasser));
+          id(anzeige).show_page(id(seite_aquarium));
+          id(anzeige).update();
+  - id: erst_tageslicht
+    then:
+      - lambda: |-
+          const bool lv = id(licht_verbunden).state;
+          aquarium_ui::tageslicht_start(lv ? id(lp_tl_verlauf).state : NAN, lv ? id(lp_tl_versatz).state : NAN,
+                                        lv ? id(lp_tl_an).state : NAN, lv ? id(lp_tl_aus).state : NAN,
+                                        lv ? id(lp_rampe).state : NAN, lv ? id(lp_tl_dimm).state : NAN);
+          id(anzeige).show_page(id(seite_tageslicht));
+          id(anzeige).update();
+  - id: erst_kalibrieren
+    parameters:
+      kanal: int
+    then:
+      - lambda: |-
+          id(menue_kanal) = kanal;
+          aquarium_ui::k_gemessen = 10.0f;
+          id(anzeige).show_page(id(seite_kalibrieren));
+          id(anzeige).update();
   # Wetterort per Namen suchen (Open-Meteo-Ortssuche, ohne API-Schlüssel).
   # Gefunden: Koordinaten merken, an die Lichtsteuerung senden (erst die
   # Werte, 1 s später den Zähler, damit die Werte sicher vorher ankommen).
@@ -1649,8 +1714,11 @@ interval:
           if (id(gedimmt)) return;
           float sekunden = id(dimmen_nach).state;
           if (std::isnan(sekunden)) sekunden = 60.0f;
+          // In der Ersteinrichtung mindestens 10 min an (Messbecher holen, Passwort suchen)
+          if (id(assi_offen)) sekunden = std::max(sekunden, 600.0f);
           if (millis() - id(letzte_beruehrung) < (uint32_t) (sekunden * 1000.0f)) return;
           id(gedimmt) = true;
+          id(assi_offen) = false;
           id(helligkeit_setzen).execute();
           if (id(anzeige).get_active_page() != id(seite_start)) {
             id(anzeige).show_page(id(seite_start));
@@ -1669,7 +1737,7 @@ font:
   - file: "gfonts://Roboto"
     id: schrift_klein
     size: 20
-    glyphs: "!?\"%()+=,-_.:/° 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
+    glyphs: "!?\"%()+=,-_.:/°#$&'*;<>@[]^`{|}~\\ 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß"
   - file: "gfonts://Roboto"
     id: schrift_uhr
     size: 80
@@ -1755,8 +1823,8 @@ display:
 
           // Drei Statuskacheln. Pumpe und Licht sind noch nicht angebunden.
           const int kb = (BREITE - 4 * 8) / 3;
-          const int ky = 185;
-          const int kh = 76;
+          const int ky = START_KACHEL_Y;
+          const int kh = START_KACHEL_H;
           // Zustand der Dosierpumpe
           char pumpe[24];
           Color pumpe_farbe = FARBE_GRAU;
@@ -2210,6 +2278,11 @@ display:
                                                               id(lp_ew_tage).state, id(lp_ew_prozent).state);
           aquarium_ui::eingewoehnung_zeichnen(it, id(schrift_klein), t, laeuft);
 
+      # ------------------------------------------------- Ersteinrichtung
+      - id: seite_erst
+        lambda: |-
+          aquarium_ui::erst_zeichnen(it, id(schrift_klein));
+
       # ----------------------------------------------------------- Hilfe
       - id: seite_hilfe
         lambda: |-
@@ -2245,7 +2318,12 @@ display:
           kopfzeile(it, id(schrift_klein), "Aquarium", zeit, id(pumpe_verbunden).state && id(p_notaus).state);
           const auto idx = id(wassertyp).active_index();
           aquarium_seite(it, id(schrift_klein), idx.has_value() ? (int) *idx : 0);
-          navigation(it, id(schrift_klein), 3);
+          if (id(assi_offen)) {
+            it.filled_rectangle(8, NAV_Y + 4, 260, HOEHE - NAV_Y - 8, FARBE_TASTE);
+            it.print(138, (NAV_Y + HOEHE) / 2, id(schrift_klein), Color::WHITE, TextAlign::CENTER, "Zurück zur Einrichtung");
+          } else {
+            navigation(it, id(schrift_klein), 3);
+          }
 
       # ---------------------------------------- Rückfrage Wassermenge
       - id: seite_wasser_frage
@@ -2390,8 +2468,22 @@ touchscreen:
               id(anzeige).show_page(id(seite_aquarium));
               neu_zeichnen = true;
             }
+          } else if (seite == id(seite_erst)) {
+            const int unten = einrichten_unten(x, y);
+            if (unten == 2 && id(erst_schritt) <= erst::START) return;
+            if (unten != 0) id(erst_unten).execute(unten);
+            else id(erst_tippen).execute(erst_treffer(x, y));
+            return;   // die Skripte zeichnen selbst
           } else if (seite == id(seite_tastatur)) {
             const auto ergebnis = tastatur_taste(x, y);
+            if (t_ziel == ZIEL_WLAN && (ergebnis == E_OK || ergebnis == E_ABBRUCH)) {
+              // WLAN-Passwort: unverändert weitergeben, nie ins Log
+              const std::string pw = tastatur_ergebnis();
+              t_puffer.clear();
+              if (ergebnis == E_OK) id(erst_wlan_verbinden).execute(pw);
+              id(erst_zeigen).execute();
+              return;
+            }
             if (ergebnis == E_OK || ergebnis == E_ABBRUCH) {
               if (ergebnis == E_OK) {
                 const std::string text = tastatur_ergebnis();
@@ -2411,6 +2503,7 @@ touchscreen:
                   ESP_LOGI("eingabe", "Kanal %d Lösung gesetzt: '%s'", t_ziel, text.c_str());
                 }
               }
+              if (id(assi_offen)) { id(erst_zeigen).execute(); return; }
               if (t_ziel == ZIEL_ORT) id(anzeige).show_page(id(seite_optionen));
               else if (t_ziel > ZIEL_LICHT) id(anzeige).show_page(id(seite_licht_kanal));
               else id(anzeige).show_page(id(seite_dosierung));
@@ -2454,6 +2547,7 @@ touchscreen:
               static const float SCHRITT[4] = {-1.0f, -0.1f, 0.1f, 1.0f};
               kal_wert_aendern(SCHRITT[wahl - 3]);
             } else if (wahl == 7) {
+              if (id(assi_offen)) { id(erst_zeigen).execute(); return; }
               id(anzeige).show_page(id(seite_kanal_menue));
             } else if (wahl == 8 && verb) {
               id(kal_senden).execute(k + 1, 7, k_gemessen);
@@ -2475,10 +2569,12 @@ touchscreen:
             // Plus/Minus in den fünf Zeilen, unten [Abbrechen] und [Übernehmen]
             const int unten = einrichten_unten(x, y);
             if (unten == 1) {
+              if (id(assi_offen)) { id(erst_zeigen).execute(); return; }
               id(anzeige).show_page(id(seite_licht));
             } else if (unten == 3) {
               id(tageslicht_senden).execute(tl_verlauf_w, tl_an_halb * 30, tl_aus_halb * 30, tl_rampe_5 * 5, tl_dimm_5 * 5,
                                             tl_versatz_q * 15);
+              if (id(assi_offen)) { id(erst_zeigen).execute(); return; }
               id(anzeige).show_page(id(seite_licht));
             } else {
               const int z = tl_zeile(y);
@@ -2604,7 +2700,9 @@ touchscreen:
             }
             neu_zeichnen = true;
           } else if (seite == id(seite_hilfe)) {
-            if (hilfe_zurueck_treffer(y)) {
+            const int wahl = hilfe_unten(x, y);
+            if (wahl == 2) { id(erst_starten).execute(); return; }
+            if (wahl == 1) {
               id(anzeige).show_page(id(seite_optionen));
               neu_zeichnen = true;
             }
@@ -2737,10 +2835,19 @@ touchscreen:
             neu_zeichnen = true;
           } else {
             const int nav = navigation_treffer(x, y);
+            if (nav >= 0 && id(assi_offen) && seite == id(seite_aquarium)) {
+              id(erst_zeigen).execute();
+              return;
+            }
             if (nav >= 0) {
               esphome::display::DisplayPage *ziele[NAV_TASTEN] = {
                 id(seite_start), id(seite_dosierung), id(seite_licht), id(seite_optionen)};
               id(anzeige).show_page(ziele[nav]);
+              neu_zeichnen = true;
+            } else if (seite == id(seite_start) && start_kachel_treffer(x, y) >= 0 &&
+                       start_kachel_treffer(x, y) <= 1) {
+              // Kachel Dosierpumpe -> Seite Dosierung, Kachel Licht -> Seite Licht
+              id(anzeige).show_page(start_kachel_treffer(x, y) == 0 ? id(seite_dosierung) : id(seite_licht));
               neu_zeichnen = true;
             } else if (seite == id(seite_aquarium)) {
               const int wahl = aquarium_treffer(x, y);

@@ -47,6 +47,47 @@
           }
   - id: rundgang
     then:
+      - lambda: 'id(pumpe_verbunden).publish_state(false); id(erst_starten).execute();'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_willkommen", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(pumpe_verbunden).publish_state(true); id(p_kal_fehlt_k3).publish_state(true); id(p_kal_fehlt_k4).publish_state(true); id(erst_unten).execute(3); wlan_wahl::suchen();'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_wlan", level: WARN }
+      - delay: 1500ms
+      - lambda: 'wlan_wahl::gewaehlt = "Zuhause"; id(erst_tastatur).execute(30);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_passwort", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_zeigen).execute(); id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_wetterort", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(ew_wasser) = 240; id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_aquarium", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_dosierkanaele", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_lichtkanaele", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_lichtan", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_kalibrieren", level: WARN }
+      - delay: 1500ms
+      - lambda: 'id(erst_unten).execute(3);'
+      - delay: 3s
+      - logger.log: { format: "SEITE erst_fertig", level: WARN }
+      - delay: 1500ms
+      - lambda: id(assi_offen) = false; id(anzeige).show_page(id(seite_start)); id(anzeige).update();
       - delay: 1500ms
       - logger.log: { format: "SEITE start", level: WARN }
       - delay: 1s

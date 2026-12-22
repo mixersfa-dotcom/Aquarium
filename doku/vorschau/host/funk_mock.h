@@ -1,6 +1,9 @@
 #pragma once
 #include "esphome.h"
 #include <string>
+#include <cstdlib>
+// Zufallszahl des ESP32 (Gewitter), auf dem PC nachgebildet
+inline uint32_t esp_random() { return ((uint32_t) rand() << 16) ^ (uint32_t) rand(); }
 namespace kopplung {
 inline uint64_t partner_mac = 0x246F28A1B2C3ULL;
 inline uint64_t licht_mac = 0x246F28D4E5F6ULL;

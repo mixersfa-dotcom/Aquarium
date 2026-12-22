@@ -12,7 +12,8 @@ projekt = Path(sys.argv[1]).resolve()
 ziel = Path(sys.argv[2]).resolve()
 (ziel / "include").mkdir(parents=True, exist_ok=True)
 shutil.copytree(projekt / "fonts", ziel / "fonts", dirs_exist_ok=True)
-for h in ("licht.h", "aquarium_ui.h", "wasser.h", "datum.h", "farbtemperatur.h", "urlaub.h"):
+for h in ("licht.h", "aquarium_ui.h", "wasser.h", "datum.h", "farbtemperatur.h", "urlaub.h",
+          "duenger.h", "ersteinrichtung.h", "wlan_wahl.h"):
     shutil.copy(projekt / "include" / h, ziel / "include" / h)
 shutil.copy(Path(__file__).parent / "funk_mock.h", ziel / "include" / "funk.h")
 
@@ -43,6 +44,7 @@ ersetzen("packages", """packages:
   urlaub: !include packages/urlaub.yaml
   lichtprofile: !include packages/lichtprofile.yaml
   verlauf24: !include packages/verlauf24.yaml
+  ersteinrichtung: !include packages/ersteinrichtung.yaml
 
 logger:
   level: INFO
@@ -104,6 +106,8 @@ y = y.replace("      - script.execute: helligkeit_setzen\n",
               "      - script.execute: helligkeit_setzen\n      - delay: 1s\n      - script.execute: beispielwerte\n"
               "      - delay: 1s\n      - script.execute: rundgang\n", 1)
 (ziel / "vorschau.yaml").write_text(y)
+(ziel / "packages").mkdir(parents=True, exist_ok=True)
+shutil.copy(projekt / "packages" / "ersteinrichtung.yaml", ziel / "packages" / "ersteinrichtung.yaml")
 # Tageslicht-Funk (packages/tageslicht_funk.yaml) ohne packet_transport
 tl = (projekt / "packages" / "tageslicht_funk.yaml").read_text()
 tl = tl.replace("platform: packet_transport", "platform: template")
