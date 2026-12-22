@@ -177,6 +177,7 @@ Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbst
 - **Schnittstelle: ESPHome-Web-Server** am Display (Version 3) mit Anmeldung Art **`digest`**, Live-Updates über `/events`. Benutzer und Passwort nur in `secrets.yaml` (`web_benutzer`, `web_passwort`). Umgesetzt in `packages/app_schnittstelle.yaml` (beide Display-Varianten): Werte über „App …“-Zahlen setzen, dann „App …“-Taste. Empfangene Werte von Pumpe und Licht gehen als JSON in „App Status Pumpe/Licht“ (interne Entitäten bleiben verborgen, auch das ntfy-Thema). App-Quellen in `app/` (Flutter 3.50, SDK unter `~/dev/flutter`, Android-SDK unter `~/dev/android-sdk`). Verworfen: native API (keine Dart-/Flutter-Bibliothek gefunden), MQTT (braucht Broker).
 - **Gerätesuche:** mDNS (`aquarium-display.local`), Rückfall manuelle Eingabe der Adresse. Feste Adressen im Router.
 - Die App steuert alles: Wetterort (schreibt den Ortsnamen ins Textfeld am Display, das Display sucht und sendet die Koordinaten), alle 11 Lichtkanäle, alle 4 Dosierkanäle.
+- **Zurück zum Start (2026-12-22, nur App, Entscheidung des Nutzers: Displays bleiben wie sie sind):** ohne Bedienung nach einstellbarer Zeit auf die Startseite (Optionen, je Gerät gespeichert, Start 20 s, 0 = aus); Unterseiten, Dialoge und Textfelder mindestens 2 min. Test: `app/test/ruhezeit_test.dart`.
 - Die App kann keine Sicherheitsgrenze umgehen. Zahlenwerte der Dosierung haben Mindest- und Höchstwerte in der ESPHome-Konfiguration.
 
 ## Alarme (festgelegt 2026-12-02/03, Push gebaut 2026-12-05)

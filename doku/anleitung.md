@@ -376,6 +376,10 @@ Adresse aus dem Router eintragen. Benutzer und Passwort stehen in
   feste Zeiten, Dauer, Wolkendimmung), Gewitter und Eingewöhnung. Die Kurve
   auf der Startseite zeigt den geplanten Verlauf blass und den echten
   Verlauf türkis.
+- **Zurück zum Start** (Optionen): Ohne Bedienung springt die App nach der
+  eingestellten Zeit auf die Startseite (aus, 10 s bis 5 min, Start 20 s).
+  Unterseiten, Rückfragen und Textfelder bleiben mindestens 2 Minuten offen.
+  Die Einstellung gilt nur für das jeweilige Gerät (Handy oder PC).
 
 Die App kann keine Sicherheitsgrenze umgehen, die Pumpe prüft alles selbst.
 

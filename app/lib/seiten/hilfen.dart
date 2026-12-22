@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../stil.dart';
 import '../verbindung.dart';
 
+/// „Zurück zum Start nach“ in Sekunden, 0 = aus. Gilt nur für dieses Gerät.
+final startNach = ValueNotifier<int>(20);
+
 double? zahl(dynamic w) => w is num ? w.toDouble() : null;
 
 /// Zahl mit Komma, ohne überflüssige Nullen. Fehlt der Wert: „–“.

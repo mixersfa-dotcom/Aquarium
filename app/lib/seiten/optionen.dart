@@ -1,6 +1,7 @@
 // Optionen wie am Display: Wetterort, Aquarium (Wassertyp), Verbindung.
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../stil.dart';
 import '../verbindung.dart';
@@ -151,6 +152,32 @@ class _OptionenSeiteState extends State<OptionenSeite> {
         ),
         UrlaubKarte(v: v),
         SicherungKarte(v: v),
+        Karte(
+          titel: 'Zurück zum Start',
+          kinder: [
+            DropdownButtonFormField<int>(
+              initialValue: startNach.value,
+              decoration: const InputDecoration(labelText: 'Ohne Bedienung nach'),
+              dropdownColor: karte2,
+              style: normal,
+              items: const [
+                DropdownMenuItem(value: 0, child: Text('aus')),
+                DropdownMenuItem(value: 10, child: Text('10 s')),
+                DropdownMenuItem(value: 20, child: Text('20 s')),
+                DropdownMenuItem(value: 30, child: Text('30 s')),
+                DropdownMenuItem(value: 60, child: Text('1 min')),
+                DropdownMenuItem(value: 120, child: Text('2 min')),
+                DropdownMenuItem(value: 300, child: Text('5 min')),
+              ],
+              onChanged: (s) async {
+                startNach.value = s!;
+                await (await SharedPreferences.getInstance()).setInt('start_nach', s);
+              },
+            ),
+            const SizedBox(height: 8),
+            const Text('Gilt nur für dieses Gerät. Unterseiten und Eingaben bleiben mindestens 2 min offen.', style: klein),
+          ],
+        ),
         Karte(
           titel: 'Verbindung',
           kinder: [

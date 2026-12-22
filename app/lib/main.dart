@@ -2,7 +2,9 @@
 // Aussehen wie das Display 4.3B (siehe stil.dart).
 
 import 'dart:async';
+import 'dart:math';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -60,6 +62,7 @@ class _StartState extends State<Start> {
 
   Future<void> _laden() async {
     final p = await SharedPreferences.getInstance();
+    startNach.value = p.getInt('start_nach') ?? startNach.value;
     final adresse = p.getString('adresse');
     final benutzer = p.getString('benutzer');
     final passwort = await _tresor.read(key: 'passwort');
@@ -131,6 +134,8 @@ class Haupt extends StatefulWidget {
 class _HauptState extends State<Haupt> {
   int _seite = 0;
   late final Timer _uhr;
+  late final Timer _ruheUhr;
+  int _ruhe = 0; // Sekunden ohne Bedienung
 
   static const _titel = ['Lumidos', 'Dosierung', 'Licht', 'Optionen'];
 
@@ -138,11 +143,39 @@ class _HauptState extends State<Haupt> {
   void initState() {
     super.initState();
     _uhr = Timer.periodic(const Duration(seconds: 15), (_) => setState(() {}));
+    _ruheUhr = Timer.periodic(const Duration(seconds: 1), (_) => _ruhePruefen());
+    // Global, damit auch Unterseiten und Dialoge als Bedienung zählen
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_beruehrt);
+    HardwareKeyboard.instance.addHandler(_getippt);
+  }
+
+  void _beruehrt(PointerEvent _) => _ruhe = 0;
+
+  bool _getippt(KeyEvent _) {
+    _ruhe = 0;
+    return false;
+  }
+
+  /// Ohne Bedienung zurück zur Startseite. Unterseiten, Dialoge und Textfelder
+  /// bleiben mindestens 2 min offen, sonst gingen Eingaben verloren (Messbecher ablesen).
+  void _ruhePruefen() {
+    _ruhe++;
+    final nach = startNach.value;
+    if (nach == 0) return;
+    final nav = Navigator.of(context);
+    final eingabe = nav.canPop() || FocusManager.instance.primaryFocus?.context?.widget is EditableText;
+    if (_ruhe < (eingabe ? max(nach, 120) : nach)) return;
+    if (_seite == 0 && !nav.canPop()) return;
+    nav.popUntil((r) => r.isFirst);
+    setState(() => _seite = 0);
   }
 
   @override
   void dispose() {
     _uhr.cancel();
+    _ruheUhr.cancel();
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_beruehrt);
+    HardwareKeyboard.instance.removeHandler(_getippt);
     super.dispose();
   }
 
