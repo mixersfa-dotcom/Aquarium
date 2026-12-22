@@ -14,9 +14,6 @@ eigene STL-Dateien in `stl/`.
 | `stl/pumpe-distanzplatte.stl` | Distanzplatte Motor–Pumpenkopf, 6,5 mm (nur ohne Pumpengehäuse nötig) |
 | `pumpengehaeuse.sc` | SolidCraft-Datei Pumpengehäuse, mit Platzhaltern für Köpfe, Motoren, Not-Aus, OLED und Platine |
 | `pumpengehaeuse_erzeugen.py` | Erzeugt `pumpengehaeuse.json`. Alle Maße stehen oben in der Datei. |
-| `stl/pumpe-gehaeuse-links.stl` | Pumpengehäuse, linke Hälfte (Kanal 1–2, Not-Aus, DC-Buchse) |
-| `stl/pumpe-gehaeuse-rechts.stl` | Pumpengehäuse, rechte Hälfte (Kanal 3–4, OLED, Antenne) |
-| `stl/pumpe-deckel-links.stl`, `stl/pumpe-deckel-rechts.stl` | Deckel des Pumpengehäuses |
 | `display43b.sc` | SolidCraft-Datei Gehäuse für das Waveshare 4.3B (Rahmen, Gehäuse, Wandhalter, Tischständer) |
 | `display43b_erzeugen.py` | Erzeugt `display43b.json`. Alle Maße stehen oben in der Datei. |
 | `stl/display43b-rahmen.stl` | 4.3B: Rahmen vorn, hält das Glas |

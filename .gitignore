@@ -25,3 +25,7 @@ pcb/**/.history/
 
 # Kompilier-Logs
 comp_*.log
+
+# Flash-Logs und Ablage zum Löschen
+ota_*.log
+_to_delete/
