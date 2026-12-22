@@ -1,4 +1,5 @@
 import 'package:aquarium_app/main.dart';
+import 'package:aquarium_app/seiten/dosierung.dart';
 import 'package:aquarium_app/seiten/hilfen.dart';
 import 'package:aquarium_app/stil.dart';
 import 'package:aquarium_app/verbindung.dart';
@@ -69,5 +70,31 @@ void main() {
     expect(startNach.value, 0);
     await t.pump(const Duration(minutes: 10));
     expect(seite(t), 3);
+  });
+
+  testWidgets('Dosierkarten schneiden die Statuszeile nicht ab', (t) async {
+    t.view.physicalSize = const Size(400, 1400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final v = Verbindung(adresse: 'test', benutzer: '', passwort: '')
+      ..pumpe = {
+        'rampe_tage': 7,
+        'k': [
+          for (var i = 0; i < 4; i++) {'heute': 0, 'menge': 2.1, 'rampe': 1, 'kal_fehlt': true},
+        ],
+      };
+    await t.pumpWidget(
+      MaterialApp(
+        theme: thema(),
+        home: Scaffold(body: DosierungSeite(v: v)),
+      ),
+    );
+    expect(t.takeException(), null);
+    final status = find.text('Kalibrierung fehlt');
+    expect(status, findsNWidgets(4));
+    for (var i = 0; i < 4; i++) {
+      final karte = find.ancestor(of: status.at(i), matching: find.byType(InkWell)).first;
+      expect(t.getRect(status.at(i)).bottom, lessThan(t.getRect(karte).bottom));
+    }
   });
 }

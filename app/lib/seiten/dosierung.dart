@@ -4,6 +4,8 @@
 // durchsetzen. Eine höhere Obergrenze gibt es nur nach ausdrücklicher
 // Rückfrage („Obergrenze anheben? … Ist die Menge richtig?“).
 
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../stil.dart';
@@ -30,15 +32,29 @@ class DosierungSeite extends StatelessWidget {
       );
     }
     final lauf = (zahl(v.pumpe['lauf']) ?? 0).round();
-    return GridView.count(
+    final n = min(kanaele.length, 4);
+    // Höhe nach Inhalt (kein festes Raster), sonst wird die Statuszeile abgeschnitten
+    return ListView(
       padding: const EdgeInsets.all(12),
-      crossAxisCount: 2,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 0.66,
       children: [
-        for (var i = 0; i < kanaele.length && i < 4; i++)
-          _karte(context, i, kanaele[i] as Map<String, dynamic>, lauf == i + 1),
+        for (var i = 0; i < n; i += 2)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  for (var j = i; j < i + 2; j++)
+                    Expanded(
+                      child: j < n
+                          ? _karte(context, j, kanaele[j] as Map<String, dynamic>, lauf == j + 1)
+                          : const SizedBox(),
+                    ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -113,6 +129,7 @@ class DosierungSeite extends StatelessWidget {
                 style: TextStyle(fontSize: 18, color: sf),
               ),
             ),
+            const SizedBox(height: 12),
           ],
         ),
       ),
