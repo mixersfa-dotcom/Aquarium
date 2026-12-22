@@ -79,7 +79,8 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 |---|---|---|---|---|---|
 | ☐ | 1 | Netzteil | 12 V, mind. 2 A (3 A mit Reserve) | Motoren | vorhanden (2026-12-05) |
 | ☐ | 1 | DC-Einbaubuchse | passend zum Netzteilstecker (meist 5,5/2,1 mm), Einbau Ø 12 | Anschluss, im Boden links (25 von links, 45 von vorn), Stecker von unten (Entwurf 2026-12-07) | bestellt (2026-12-05) |
-| ☐ | 1 | Sicherung mit Halter | Feinsicherung 3 A träge, 5×20 mm | Schutz der 12-V-Leitung | bestellt (2026-12-05) |
+| ☐ | 1 | Sicherung | Feinsicherung 3 A träge, 5×20 mm | Schutz der 12-V-Leitung | bestellt (2026-12-05) |
+| ☑ | 1 | Sicherungshalter zum Einbau | Gewinde Ø 12 mm, mit Kabeln, passend für 5×20 mm (prüfen) | sitzt links im Rückteil, Sicherung von außen wechselbar; beide Kabel in die Löcher von F1 gelötet (kein Halter auf der Platine) | vorhanden, eingebaut (2026-12-22) |
 | ☐ | 1 | Step-down-Wandler | **THT-Platine:** Modul 12 V → 5 V, mind. 1 A (MP1584 oder LM2596), auf 5,3 V stellen, Poti mit Lack sichern, Anschluss über 4 Drähte (U6: IN+, IN−, OUT+, OUT−). **SMD-Platine:** diskret mit TPS54202 (kein Modul nötig) | Versorgung ESP32 und LEDs | bestellt (2026-12-05) |
 | ☐ | 1 | Schottky-Diode | SB560 (5 A, 60 V), SMD: SS54 | D1, Verpolschutz in der 12-V-Zuleitung | bestellt (2026-12-05) |
 | ☐ | 1 | Schottky-Diode | 1N5822 (3 A, 40 V), SMD: SS34 | D2, Step-down → ESP32 5V (kein Rückspeisen beim Flashen) | bestellt (2026-12-05) |
@@ -132,11 +133,15 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 
 Neues Design (2026-12-07, `cad/dosierpumpe_gehaeuse_erzeugen.py`), aufgebaut wie die
 Displayhalter: Frontteil (Pumpenköpfe, Motoren, OLED, Not-Aus, DC-Buchse im Boden) und
-Rückteil (Europlatine 160 × 100, Antenne), von hinten verschraubt; die Trennung ist die
+Rückteil (Pumpenplatine 150 × 100, Sicherungshalter, Uhrmodul, Antenne innen), von hinten verschraubt; die Trennung ist die
 Schattenfuge. Hinten zwei Sockel mit Schwalbenschwanz-Nut für Wandhalter oder Tischständer.
 Außenmaß 352 × 85 × 158 mm (B × T × H), 28 mm zwischen den Pumpenköpfen. Front- und
 Rückteil in der Mitte geteilt (je 176 mm, Drucker 256 × 256 × 256). Dateien in `cad/stl/`.
-Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt.
+Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt. Bilder: `cad/bilder/pumpe2-innen.png`, `pumpe2-aussen.png`.
+
+**Stand 2026-12-22:** Wer schon gedruckt hat, braucht nur das **Rückteil links** neu. Die übrigen Teile
+passen weiter (neu sind dort nur Tropfrille und kürzere Lüftungsschlitze; das alte Antennenloch im
+Rückteil rechts zukleben). `pumpe2-rueckteil-links.3mf` enthält noch das alte Teil.
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
@@ -144,8 +149,8 @@ Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt.
 | ☐ | 1 | Frontplatte rechts (Druckteil) | `pumpe2-frontplatte-rechts.stl`: Kanal 3 und 4. Front aufs Bett, ohne Stützen | Gehäuse | drucken |
 | ☐ | 1 | Mittelteil links (Druckteil) | `pumpe2-mittelteil-links.stl`: OLED-Fenster, DC-Buchse im Boden. Vorderkante aufs Bett, ohne Stützen | Gehäuse | drucken |
 | ☐ | 1 | Mittelteil rechts (Druckteil) | `pumpe2-mittelteil-rechts.stl`: Not-Aus (16 mm, Wand 4 mm). Wie links drucken | Gehäuse | drucken |
-| ☐ | 1 | Rückteil links (Druckteil) | `pumpe2-rueckteil-links.stl`: Europlatine. Rückwand aufs Bett | Gehäuse | drucken |
-| ☐ | 1 | Rückteil rechts (Druckteil) | `pumpe2-rueckteil-rechts.stl`: Antennenbohrung. Rückwand aufs Bett | Gehäuse | drucken |
+| ☐ | 1 | Rückteil links (Druckteil) | `pumpe2-rueckteil-links.stl`: Platine (Lochbild 142 × 92), Sicherungshalter, Uhrmodul, offener Antennenhalter. Rückwand aufs Bett | Gehäuse | drucken |
+| ☐ | 1 | Rückteil rechts (Druckteil) | `pumpe2-rueckteil-rechts.stl`: leer, ohne Antennenloch. Rückwand aufs Bett | Gehäuse | drucken |
 | ☐ | 2 | Sockel (Druckteil) | `pumpe2-sockel-links.stl`, `pumpe2-sockel-rechts.stl`: Schwalbenschwanz-Nut. Nut nach oben, ohne Stützen | Gehäuse | drucken |
 | ☐ | 1 | Wandhalter (Druckteil) | `pumpe2-wandhalter.stl`, 242 mm breit, zwei Schienen mit Rastbuckeln | Wandmontage | drucken |
 | ☐ | 1 | Tischständer Unterteil (Druckteil) | `pumpe2-tischstaender-unterteil.stl`: Fuß (Kante R2), 2 geschwungene Stege wie am Display, Platte mit seitlichen Leisten. Fuß aufs Bett | Aufstellen | drucken |
@@ -156,11 +161,12 @@ Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt.
 | ☐ | 16 | Schraube | M3 × 10, Zylinderkopf ISO 4762 | 8 Rückteil von hinten, 8 Frontplatte von innen | kaufen |
 | ☐ | 8 | Schraube | M3 × 8, Zylinderkopf ISO 4762 | Sockel von innen an die Rückwand (vor der Platine) | kaufen |
 | ☐ | 6 | Schraube + Mutter | M3 × 12 mit Mutter | Hälften am Mittelflansch verbinden (je 2 in Frontplatte, Mittelteil, Rückteil; die im Rückteil vor der Platine einsetzen) | bestellt (2026-12-05) |
-| ☐ | 4 | Schraube | M3 × 6, für Kunststoff (selbstschneidend) | Europlatine 160 × 100 am Rückteil (Löcher 4 mm vom Rand selbst bohren) | bestellt (2026-12-05) |
+| ☐ | 4 | Schraube | M3 × 6, für Kunststoff (selbstschneidend) | Pumpenplatine 150 × 100 am Rückteil (Lochbild 142 × 92) | bestellt (2026-12-05) |
 | ☐ | 4 | Schraube + Dübel | Ø 4 mm, Senkkopf | Wandhalter an der Wand | kaufen |
 | ☐ | 4 | Gummifüße | selbstklebend, Ø 10 mm | Tischständer | bestellt (2026-12-05) |
 | ☐ | 1 | Steckverbinder-Set | JST-XH 2,54 mm (2-, 3-, 4-polig) mit Crimpkontakten | Kabel Frontteil ↔ Platine trennbar (Motoren, OLED, Not-Aus, LEDs) | kaufen |
-| ☐ | 1 | Antennen-Pigtail | U.FL (IPEX) auf SMA-Buchse, Einbau Ø 6,5 mm | Antenne außen am Rückteil | vorhanden (2026-12-05) |
+| ☐ | 1 | Antennen-Pigtail | U.FL (IPEX) auf SMA-Buchse, Einbau Ø 6,5 mm | Antenne innen unter der Platine (höchstens 120 mm lang, Ø 13), Buchse in den offenen Halter schieben und mit der Mutter festziehen | vorhanden (2026-12-05) |
+| ☐ | 1 | Kabelbinder | 2,5 mm breit | Uhrmodul DS3231 (ZS-042, 38 × 22 mm) im Halter sichern; vorher den Sockel anschrauben, eine Schraube liegt dahinter | prüfen |
 
 ## Lichtsteuerung
 

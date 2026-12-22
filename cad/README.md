@@ -19,7 +19,7 @@ eigene STL-Dateien in `stl/`.
 | `stl/display43b-rahmen.stl` | 4.3B: Rahmen vorn, hält das Glas |
 | `stl/display43b-klemmrahmen.stl` | 4.3B Variante A: Klemmrahmen 4,3 mm, liegt hinter dem Glas um das LCD und klemmt das Glas gegen die Lippe |
 | `stl/display43b-abdeckung.stl` | 4.3B Variante B: Abdeckung statt Rahmen, Glas von vorn bündig eingeklebt (VHB 0,5 mm) |
-| `stl/display43b-gehaeuse.stl` | 4.3B: Gehäuse hinten mit Schwalbenschwanz-Nut und USB-C-Öffnung |
+| `stl/display43b-gehaeuse.stl` | 4.3B: Gehäuse hinten mit Schwalbenschwanz-Nut und USB-C-Öffnung in einer Aussparung (44 × 8 mm, nach hinten offen, `bilder/display43b-usb-aussparung.png`) |
 | `stl/display43b-wandhalter.stl` | 4.3B: Wandhalter (Wand oder Schrank), 5° Neigung, Schnellaufnahme |
 | `stl/display43b-tischstaender.stl` | 4.3B: Tischständer 65°, geschwungener Mittelsteg, runde Fußplatte, Schnellaufnahme |
 | `display_e32.sc` | SolidCraft-Datei Gehäuse für das E32R40T im Stil des 4.3B (Rahmen, Gehäuse, Wandhalter, Tischständer) |

@@ -9,9 +9,10 @@ Aufbau wie beim Display (Rahmen + Gehäuse), dazu eine eigene Frontplatte:
               Not-Aus (15 mm eingerückt). Druck: Vorderkante aufs Bett, alles
               liegt bündig auf, keine Stützen.
               Mit Frontplatte steht es allein (Verkabeln).
-  Rückteil    25 mm tief, Europlatine 160 x 100 (Lochraster der Pumpensteuerung)
-              auf 8 Abstandshaltern (152 x 92 und 145 x 94), bei abgenommenem Rückteil frei zugänglich.
-              SMA-Antenne. Druck: Rückwand aufs Bett, keine Stützen.
+  Rückteil    25 mm tief, Pumpenplatine 150 x 100 auf 4 Abstandshaltern
+              (Lochbild 142 x 92), bei abgenommenem Rückteil frei zugänglich.
+              Darüber Halter für das Uhrmodul. Sicherungshalter links in der Seitenwand (an F1 angelötet).
+              Antenne innen unter der Platine, offene Gabel für die SMA-Buchse. Druck: Rückwand aufs Bett, keine Stützen.
   Sockel      zwei eigene Teile mit Schwalbenschwanz-Nut (wie Display), je 4 x
               M3 x 8 von innen durch die Rückwand in Einschmelzmuttern im Sockel
               (vor der Platine anschrauben). Druck: Nut nach oben, Flanken 30°.
@@ -80,16 +81,30 @@ NOTAUS_LOCH = 16.3
 LED_Z, LED_PLATINE, LED_FENSTER = KOPF_OBEN + 12.0, 10.6, 5.0
 LED_HAUT = 0.2                           # vorn bleibt eine 0,2-mm-Wand stehen, das Licht scheint durch (kein Loch)
 DC_LOCH, DC_X, DC_Y = 12.0, 25.0, 45.0
-SMA_LOCH = 6.5
+# Antenne innen unter der Platine (Nutzer 2026-12-22): Gabel an Rückwand und Boden, vorn offen,
+# SMA-Buchse einschieben und mit der Mutter festziehen. Antenne liegt waagerecht, höchstens 120 mm lang.
+SMA_SCHLITZ, ANT_X, ANT_Z = 6.5, 34.0, 13.5
+ANT_OBEN, ANT_T, ANT_LANG, ANT_D = 22.5, 3.5, 120.0, 13.0
+SEITE_Y = 71.5                           # Mitte der Rückteil-Tiefe (61 bis 82) für den Sicherungshalter
+SICH_LOCH, SICH_KRAGEN, SICH_INNEN = 12.3, 15.4, 22.0   # Einbauhalter Gewinde Ø 12, Kragen, Tiefe hinter der Wand
+SICH_MUTTER, SICH_Z = 17.0, 136.0        # Mutter über Eck (geschätzt), Höhe über der Platine
+SCHLITZ_Z = [(25 + i * 15.75, 37 + i * 15.75) for i in range(5)]   # 12 mm lang: beim Druck kurze Brücken statt 75 mm
+TROPF_Y, TROPF_T = 3.0, 2.0              # Tropfrille vorn unter der Front, hinten 45° (druckt ohne Stützen)
+DC_RILLE_D, DC_RILLE_T = (20.0, 23.0), 1.2   # Tropfrille um die DC-Buchse
 
-# ------------------------------------------------------------- Europlatine (Rückteil links)
-PL_B, PL_H, PL_D = 160.0, 100.0, 1.6
-PL_ABST, PL_Z0, PL_X0 = 8.0, 20.0, 12.5
-PL_LOECHER = [(PL_X0 + dx, PL_Z0 + dz) for dx in (4.0, PL_B - 4.0) for dz in (4.0, PL_H - 4.0)]
-PL_Z0 += 5.5                             # Platine 5,5 mm höher: mind. 3 mm Wand zwischen alten und neuen Bohrungen
-PL_LOECHER += [(PL_X0 + PL_B / 2 + dx, PL_Z0 + PL_H / 2 + dz) for dx in (-72.5, 72.5) for dz in (-47.0, 47.0)]  # zusätzlich Lochbild 145 x 94 (Nutzer 2026-12-11)
-assert all(math.dist(p, q) >= 2.5 + 3.0 for p in PL_LOECHER[:4] for q in PL_LOECHER[4:])
+# ------------------------------------------------------------- Pumpenplatine (Rückteil links)
+PL_B, PL_H, PL_D = 150.0, 100.0, 1.6
+PL_ABST, PL_Z0, PL_X0 = 8.0, 25.5, 17.5
+PL_LOECHER = [(PL_X0 + dx, PL_Z0 + dz) for dx in (4.0, PL_B - 4.0) for dz in (4.0, PL_H - 4.0)]   # 142 x 92 (pcb/pumpe_pcb.py)
 PL_Y = T - WAND - PL_ABST - PL_D
+
+# ------------------------------------------------------------- Uhrmodul DS3231 (ZS-042) über der Platine
+# Eckpfosten statt Schrauben (Löcher je nach Modul verschieden), Batterie zur Rückwand,
+# Stiftleiste nach links. Kabelbinder durch zwei Ösen, hinter der Batterie herum.
+RTC_B, RTC_H, RTC_SPIEL = 38.0, 22.0, 0.3
+RTC_X, RTC_Z, RTC_ABST = 138.0, 140.5, 10.0
+RTC_POSTEN, RTC_WAND, RTC_RAND = 3.0, 1.6, 2.5   # Auflage in der Ecke, Wand außen, Rand über der Auflage
+RTC_OESE_B, RTC_OESE_D = 10.0, 2.4
 
 # ------------------------------------------------------------- Verschraubung Rück-/Frontteil
 SAEULE_D = 9.0
@@ -149,6 +164,12 @@ assert SOCKEL_ZM + PLATTE_OBEN - TISCH_Z <= DRUCKER
 assert TS_SCHRAUBE_Z - TS_HUB - 4 > TISCH_Z + FUSS_T + TS_LUFT + 10 and TS_SCHRAUBE_Z + 10 < TS_TRENN_Z
 assert PL_X0 + PL_B < S - WAND and PL_Z0 > BODEN + SAEULE_D and PL_Z0 + PL_H < H - DECKE - SAEULE_D
 assert HALTER_X0 > DC_X + DC_LOCH, "Tischständer stört den DC-Stecker"
+assert SICH_Z - SICH_MUTTER / 2 > PL_Z0 + PL_H and SICH_Z + SICH_MUTTER / 2 < H - DECKE - SAEULE_D, "Sicherungshalter"
+assert RTC_Z - RTC_H / 2 - RTC_SPIEL - RTC_OESE_D > PL_Z0 + PL_H and RTC_Z + RTC_H / 2 + RTC_SPIEL + RTC_WAND < H - DECKE, "Uhrmodul"
+assert RTC_X + RTC_B / 2 + RTC_SPIEL + RTC_WAND < S - WAND - SAEULE_D, "Uhrmodul an der Ecksäule"
+assert ANT_X + ANT_T + ANT_LANG < S - WAND - SAEULE_D, "Antenne stößt an die Ecksäule"
+assert max(ANT_OBEN, ANT_Z + ANT_D / 2) < PL_Z0 and ANT_Z - ANT_D / 2 > BODEN, "Antenne stößt an Platine oder Boden"
+assert TRENN_Y + FUGE < SEITE_Y - SICH_MUTTER / 2 and SEITE_Y + SICH_MUTTER / 2 < T - WAND, "Sicherungshalter Tiefe"
 
 cmds = []
 n_sk = 0
@@ -284,16 +305,43 @@ box(OLED_X - fb / 2, OLED_X + fb / 2, EINZUG - 1, yl, fz - fh / 2, fz + fh / 2, 
 platte(EINZUG + 1.5, 1.51, OLED_X - fb / 2, OLED_X + fb / 2, fz - fh / 2, fz + fh / 2, 1.0, "cut", G,
        richtung="negative", taper=45)
 zyl(NOTAUS_LOCH, LEISTE + 2, [NOTAUS_X, EINZUG - 1, BEDIEN_Z], "Y", "cut", G)
+zyl(DC_RILLE_D[1], DC_RILLE_T, [DC_X, DC_Y, 0], "Z", "cut", G)               # Tropfrille: Ring ausschneiden, Mitte wieder füllen
+zyl(DC_RILLE_D[0], DC_RILLE_T + 0.5, [DC_X, DC_Y, 0], "Z", "join", G)
 zyl(DC_LOCH, BODEN + 2, [DC_X, DC_Y, -1], "Z", "cut", G)
-zyl(SMA_LOCH, WAND + 2, [B - 35.0, T - WAND - 1, 110.0], "Y", "cut", G)
+ANT_Y = SEITE_Y
+box(ANT_X, ANT_X + ANT_T, ANT_Y - 7.0, T - WAND + 0.5, BODEN - 0.5, ANT_OBEN, "join", G)     # Gabel
+box(ANT_X - 1, ANT_X + ANT_T + 1, ANT_Y - 8.0, ANT_Y, ANT_Z - SMA_SCHLITZ / 2, ANT_Z + SMA_SCHLITZ / 2, "cut", G)
+zyl(SMA_SCHLITZ, ANT_T + 2, [ANT_X - 1, ANT_Y, ANT_Z], "X", "cut", G)
+zyl(SICH_LOCH, WAND + 2, [-1, SEITE_Y, SICH_Z], "X", "cut", G)               # Sicherungshalter von außen, Mutter innen
+s = skizze("YZ", -1)                                                        # YZ: Skizzen-x = +Y, Skizzen-y = +Z
+c("sketch.line", points=[[TROPF_Y, -1], [TROPF_Y, TROPF_T], [TROPF_Y + 1, TROPF_T], [TROPF_Y + 4, -1], [TROPF_Y, -1]])
+c("sketch.finish")
+c("solid.extrude", sketch=s, distance=B + 2, operation="cut", targets=[G])                             # Dünger tropft hier ab, statt nach hinten zu laufen
 for wx in (-1, B - WAND - 1):                                               # Lüftung seitlich
     for sy in (30, 38, 46, 54, 66, 72):
-        box(wx, wx + WAND + 2, sy, sy + 3, 25, 100, "cut", G)
+        for z0, z1 in SCHLITZ_Z:
+            box(wx, wx + WAND + 2, sy, sy + 3, z0, z1, "cut", G)
 
 # Abstandshalter der Platine an der Rückwand
 for lx, lz in PL_LOECHER:
     zyl(7.0, PL_ABST, [lx, T - WAND - PL_ABST, lz], "Y", "join", G)
     zyl(2.5, PL_ABST - 0.5, [lx, T - WAND - PL_ABST - 0.01, lz], "Y", "cut", G)
+
+# Halter für das Uhrmodul
+y_auf = T - WAND - RTC_ABST                                                 # Auflage der Modulplatine
+for sx in (-1, 1):
+    for sz in (-1, 1):
+        ex, ez = RTC_X + sx * (RTC_B / 2 + RTC_SPIEL), RTC_Z + sz * (RTC_H / 2 + RTC_SPIEL)
+        ax0, ax1 = sorted((ex - sx * RTC_POSTEN, ex + sx * RTC_WAND))
+        az0, az1 = sorted((ez - sz * RTC_POSTEN, ez + sz * RTC_WAND))
+        box(ax0, ax1, y_auf - RTC_RAND, T - WAND + 0.5, az0, az1, "join", G)
+box(RTC_X - RTC_B / 2 - RTC_SPIEL, RTC_X + RTC_B / 2 + RTC_SPIEL, y_auf - RTC_RAND - 1, y_auf,
+    RTC_Z - RTC_H / 2 - RTC_SPIEL, RTC_Z + RTC_H / 2 + RTC_SPIEL, "cut", G)
+for sz in (-1, 1):
+    ez = RTC_Z + sz * (RTC_H / 2 + RTC_SPIEL)
+    az0, az1 = sorted((ez, ez + sz * RTC_OESE_D))
+    box(RTC_X - RTC_OESE_B / 2, RTC_X + RTC_OESE_B / 2, T - WAND - 5.0, T - WAND + 0.5, az0, az1, "join", G)
+    box(RTC_X - 2.5, RTC_X + 2.5, T - WAND - 3.0, T - WAND, az0 - 0.1, az1 + 0.1, "cut", G)
 
 # Sockel mit Schwalbenschwanz-Nut (unten offen, oben Anschlag), Mulden für die Rastbuckel
 nb, nt = NUT_B / 2, NUT_B / 2 + NUT_T * SCHWALBE
@@ -417,6 +465,16 @@ box(OLED_X - 14.35, OLED_X + 14.35, yl - 2, yl + 2.1, BEDIEN_Z - 13.9, BEDIEN_Z 
 box(PL_X0, PL_X0 + PL_B, PL_Y, PL_Y + PL_D, PL_Z0, PL_Z0 + PL_H, "new", name="Referenz Platine")
 box(PL_X0 + 4, PL_X0 + PL_B - 4, PL_Y - 30, PL_Y, PL_Z0 + 5, PL_Z0 + PL_H - 5, "new", name="Referenz Bauteile")
 zyl(11.0, 15.0, [DC_X, DC_Y, BODEN], "Z", "new", name="Referenz DC-Buchse")
+zyl(SICH_MUTTER, 3.0, [WAND, SEITE_Y, SICH_Z], "X", "new", name="Referenz Sicherung Mutter")
+zyl(12.0, SICH_INNEN - 3.0, [WAND + 3.0, SEITE_Y, SICH_Z], "X", "new", name="Referenz Sicherung")
+zyl(SICH_KRAGEN, 11.0, [-11.0, SEITE_Y, SICH_Z], "X", "new", name="Referenz Sicherung Kappe")
+box(RTC_X - RTC_B / 2, RTC_X + RTC_B / 2, y_auf - 1.6, y_auf, RTC_Z - RTC_H / 2, RTC_Z + RTC_H / 2, "new",
+    name="Referenz Uhrmodul")
+zyl(20.0, 6.5, [RTC_X + 4, y_auf, RTC_Z], "Y", "new", name="Referenz Uhr Batterie")
+box(RTC_X - RTC_B / 2 - 22, RTC_X - RTC_B / 2, y_auf - 4.6, y_auf - 1.6, RTC_Z - 7.6, RTC_Z + 7.6, "new",
+    name="Referenz Uhr Stecker")
+zyl(8.0, 12.0, [ANT_X - 12.0, ANT_Y, ANT_Z], "X", "new", name="Referenz Antennenkabel")
+zyl(ANT_D, ANT_LANG, [ANT_X + ANT_T, ANT_Y, ANT_Z], "X", "new", name="Referenz Antenne")
 zyl(11.0, 40.0, [DC_X, DC_Y, 0], [0, 0, -1], "new", name="Referenz DC-Stecker")
 
 # ================================================================ Export

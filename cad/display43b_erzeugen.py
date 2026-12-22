@@ -237,6 +237,17 @@ for x, y in ecken:
 for x, y in ecken:
     b("solid.hole", position=[x, y, HINTEN], type="counterbore", diameter=M3_DURCH,
       cb_diameter=KOPF_D, cb_depth=HINTEN - RAHMEN_T - SCHRAUBE_GRIFF, bridge=0.2, targets=["Gehaeuse"])
+# Griffmulde um die USB-Buchse (2026-12-22): die Buchse sitzt ca. 11 mm hinter der Außenwand, der
+# Stecker verschwand im Gehäuse. Zum Rahmen und nach hinten offen: nur senkrechte Wände, ohne Stützen druckbar.
+MULDE_Y, MULDE_B, MULDE_X, MULDE_R = 2.0, 44.0, 56.0, 3.0      # Mitte, Breite, Tiefe bis x, Ecken innen
+my0, my1 = MULDE_Y - MULDE_B / 2, MULDE_Y + MULDE_B / 2
+assert max(-my0, my1) + 2.0 < ECKE_Y - SAEULE_D / 2, "Griffmulde schneidet die Ecksäulen"
+kasten("Gehaeuse", -AUSSEN_B / 2 + WAND - 0.5, -MULDE_X + 2.0, my0 - 2, my1 + 2, RAHMEN_T, INNEN_HINTEN + 0.5, op="join")
+s_m = skizze(plane="XY", offset=RAHMEN_T - 0.5)
+b("sketch.rectangle.rounded", p0=[-AUSSEN_B / 2 - 10, my0], p1=[-MULDE_X, my1], radius=MULDE_R)
+b("sketch.finish")
+b("solid.extrude", sketch=s_m, distance=HINTEN - RAHMEN_T + 1.5, operation="cut", targets=["Gehaeuse"], name="Griffmulde")
+b("solid.fillet", body="Gehaeuse", edges=[[-AUSSEN_B / 2, y, 16.0] for y in (my0, my1)], radius=1.5)
 # USB-C (von hinten gesehen links), Öffnung mit runden Ecken
 s_usb = skizze(plane="YZ", offset=-AUSSEN_B / 2 - 1)     # Skizze: x = +Y, y = +Z, Normale +X
 b("sketch.rectangle.rounded", p0=[-4.5, 9.0], p1=[8.5, 17.0], radius=2.0)

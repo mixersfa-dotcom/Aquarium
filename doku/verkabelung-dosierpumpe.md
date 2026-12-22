@@ -99,6 +99,8 @@ GND: Netzteil, Step-down, ESP32, alle Treiber, OLED, LEDs gemeinsam
 - **D1 (Verpolschutz):** Steckt ein Netzteil mit falscher Polung, sperrt die
   Diode. Sonst wären alle vier Treiber und der Step-down sofort kaputt.
   Verlust ca. 0,35 W bei 0,7 A, an VM bleiben ca. 11,5 V.
+- **F1:** Einbau-Sicherungshalter in der linken Gehäusewand, seine beiden Kabel
+  sind in die Löcher von F1 gelötet (Stand 2026-12-22).
 - **D2 (Rückspeiseschutz):** Beim Flashen steckt USB, während der Step-down
   läuft. Ohne D2 arbeiten beide Quellen gegeneinander. Hinter D2 liegen ca.
   4,9 V an, das reicht für ESP32 und LEDs.
