@@ -61,7 +61,7 @@ Neues Gehäuse im Stil des 4.3B. Die alten Teile `display-*.stl` bleiben als Alt
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4 (USB-C, Antenne) aus dem 3er-Pack, siehe Lichtsteuerung | Steuerung | bestellt (2026-12-01) |
+| ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4 (USB-C, Antenne) aus dem 3er-Pack, siehe Lichtsteuerung. Erster defekt (2026-12-22, verkehrt eingesteckt), jetzt die Reserve. **USB zur Schraubklemme, 3V3 neben der Antenne** | Steuerung | vorhanden |
 | ☐ | 4 | Schrittmotortreiber | BIGTREETECH TMC2209 V1.3 | Motoransteuerung per UART | vorhanden |
 | ☐ | 4 | Kühlkörper für TMC2209 | klein, selbstklebend (liegen oft bei) | Wärme | vorhanden (2026-12-05) |
 | ☐ | 1 | RTC-Modul | DS3231 (I2C), mit Halter für CR2032 | Uhrzeit ohne WLAN | bestellt (2026-11-30) |
@@ -173,7 +173,7 @@ Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4, USB-C, mit Antennen-Kit (3er-Pack: 1 Licht, 1 Pumpe, 1 Reserve) | Steuerung | bestellt (2026-12-01) |
+| ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4, USB-C, mit Antennen-Kit (3er-Pack: 1 Licht, 1 Pumpe, 1 Reserve). **Pumpen-ESP32 defekt (2026-12-22, verkehrt herum eingesteckt), Reserve kommt in die Pumpe** | Steuerung | vorhanden, keine Reserve mehr |
 | ☐ | 11 | MOSFET | IRLB8721 (TO-220, THT-Platine) bzw. IRLR8721 (DPAK, SMD-Platine), Logic-Level, 30 V | schaltet je einen Streifen | kaufen |
 | ☐ | 11 | Widerstand | **220 Ω** (statt 100 Ω: langsameres Abschalten, weniger Spannungsspitze durch die Leitungsinduktivität) | GPIO → Gate | kaufen |
 | ☐ | 11 | Widerstand | 10 kΩ | Gate → GND, Licht beim Start aus | kaufen |
