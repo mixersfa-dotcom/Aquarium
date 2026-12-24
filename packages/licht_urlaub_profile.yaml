@@ -232,6 +232,7 @@ sensor:
   - { platform: packet_transport, id: d_lm_k9, provider: aquarium-display, remote_id: lm_k9, internal: true }
   - { platform: packet_transport, id: d_lm_k10, provider: aquarium-display, remote_id: lm_k10, internal: true }
   - { platform: packet_transport, id: d_lm_k11, provider: aquarium-display, remote_id: lm_k11, internal: true }
+  - { platform: packet_transport, id: d_lm_pruef, provider: aquarium-display, remote_id: lm_pruef, internal: true }
   - platform: packet_transport
     id: d_lm_zaehler
     provider: aquarium-display
@@ -242,14 +243,21 @@ sensor:
           if (std::isnan(x)) return;
           if (id(lm_gesehen) < 0.0f || x < id(lm_gesehen)) { id(lm_gesehen) = x; return; }
           if (x <= id(lm_gesehen)) return;
-          id(lm_gesehen) = x;
           esphome::sensor::Sensor *w[licht::KANAELE] = {id(d_lm_k1), id(d_lm_k2), id(d_lm_k3), id(d_lm_k4), id(d_lm_k5),
               id(d_lm_k6), id(d_lm_k7), id(d_lm_k8), id(d_lm_k9), id(d_lm_k10), id(d_lm_k11)};
           esphome::number::Number *mx[licht::KANAELE] = {id(max_k1), id(max_k2), id(max_k3), id(max_k4), id(max_k5),
               id(max_k6), id(max_k7), id(max_k8), id(max_k9), id(max_k10), id(max_k11)};
-          for (int k = 0; k < licht::KANAELE; k++) {
-            if (std::isnan(w[k]->state)) { ESP_LOGW("licht", "Kanalwerte vom Display unvollständig, nicht übernommen"); return; }
+          // Alles oder nichts: Passt die Prüfsumme nicht, bleiben die alten Werte,
+          // bis das Display alles vollständig wiederholt hat (alle 5 s).
+          float p[licht::KANAELE + 1];
+          bool vollstaendig = true;
+          for (int k = 0; k < licht::KANAELE; k++) { p[k] = w[k]->state; vollstaendig &= !std::isnan(p[k]); }
+          p[licht::KANAELE] = x;
+          if (!vollstaendig || id(d_lm_pruef).state != pruefsumme::aus(p, licht::KANAELE + 1)) {
+            ESP_LOGW("licht", "Kanalwerte vom Display noch unvollständig, warte auf Wiederholung");
+            return;
           }
+          id(lm_gesehen) = x;
           for (int k = 0; k < licht::KANAELE; k++) {
             const float v = w[k]->state;
             if (v < 0.0f) continue;

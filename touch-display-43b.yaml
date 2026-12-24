@@ -38,6 +38,9 @@ esphome:
     - include/licht.h
     - include/wasser.h
     - include/farbtemperatur.h
+    - include/pruefsumme.h
+    - include/standschutz.h
+    - include/lichtgruppen.h
     - include/urlaub.h
     - include/duenger.h
     - include/ersteinrichtung.h
@@ -83,6 +86,8 @@ packages:
   anbruch: !include packages/anbruch_funk.yaml
   urlaub: !include packages/urlaub_funk.yaml
   lichtprofile: !include packages/lichtprofile_funk.yaml
+  lichtgruppen: !include packages/lichtgruppen.yaml
+  pumpe_befehl: !include packages/pumpe_befehl.yaml
   verlauf24: !include packages/verlauf24.yaml
   ersteinrichtung: !include packages/ersteinrichtung.yaml
   app: !include packages/app_schnittstelle.yaml

@@ -63,6 +63,8 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | Idee | gebaut |
 |---|---|
 | Ersteinrichtungs-Assistent am Display (WLAN, Ort, Aquarium, Namen, Licht-an, Kalibrieren; Chat 22.12.) | 2026-12-22, beide Displays, noch nicht geflasht; WLAN-Wechsel am Gerät ungetestet |
+| Lichtkanal kopieren (mit Faktor) und Lichtgruppen | 2026-12-24, 4.3B und Licht geflasht, E32 noch nicht, am Gerät ungetestet |
+| Standschutz für selten genutzte Pumpenkanäle, Prüfsumme für alle Befehle an die Pumpe | 2026-12-24, geflasht, an der Pumpe ungetestet |
 | Sicherung/Wiederherstellung (App, Zwischenablage, ohne Kalibrierwerte; Dosiermengen nur zum Nachlesen) | 2026-12-14 |
 | Lichtprofile (3 Sätze Kanal-Maxima, aktives Profil im Flash) | 2026-12-14 |
 | Blockade-Erkennung per StallGuard (ab Werk aus, Schwelle an der echten Pumpe einstellen) | 2026-12-14, ungetestet |

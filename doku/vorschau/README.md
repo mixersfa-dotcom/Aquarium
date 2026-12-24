@@ -32,7 +32,7 @@ ausgeschaltet (beim E32R40T).
 | `display43b_hilfe.png` | Hilfe mit QR-Code |
 | `display43b_tastatur.png` | Tastatur (Wetterort) |
 | `display43b_erst_*.png` (10 Bilder) | Ersteinrichtung: willkommen, wlan, passwort, wetterort, aquarium, dosierkanaele, lichtkanaele, lichtan, kalibrieren, fertig |
-| `display43b_gewitter.png`, `display43b_eingewoehnung.png`, `display43b_profile.png`, `display43b_farbtemperatur.png`, `display43b_verlauf24.png`, `display43b_urlaub.png` | weitere Programme |
+| `display43b_gewitter.png`, `display43b_eingewoehnung.png`, `display43b_profile.png`, `display43b_farbtemperatur.png`, `display43b_verlauf24.png`, `display43b_urlaub.png`, `display43b_kopieren.png`, `display43b_gruppen.png`, `display43b_standschutz.png` | weitere Programme |
 
 ## Touch-Display E32R40T (480 × 320)
 
@@ -49,7 +49,7 @@ ausgeschaltet (beim E32R40T).
 | `e32r40t_hilfe.png` | Hilfe mit QR-Code |
 | `e32r40t_duenger.png` | Dünger aus Liste |
 | `e32r40t_erst_*.png` (10 Bilder) | Ersteinrichtung: willkommen, wlan, passwort, wetterort, aquarium, dosierkanaele, lichtkanaele, lichtan, kalibrieren, fertig |
-| `e32r40t_gewitter.png`, `e32r40t_eingewoehnung.png`, `e32r40t_profile.png`, `e32r40t_farbtemperatur.png`, `e32r40t_verlauf24.png`, `e32r40t_urlaub.png` | weitere Programme |
+| `e32r40t_gewitter.png`, `e32r40t_eingewoehnung.png`, `e32r40t_profile.png`, `e32r40t_farbtemperatur.png`, `e32r40t_verlauf24.png`, `e32r40t_urlaub.png`, `e32r40t_kopieren.png`, `e32r40t_gruppen.png`, `e32r40t_standschutz.png` | weitere Programme |
 | `e32r40t_licht_mehr.png` | Licht > Mehr |
 
 ## OLED der Dosierpumpe (128 × 64, zweifarbig gelb/blau)
@@ -77,3 +77,7 @@ gelb (Zustand, Uhrzeit), die unteren 48 blau (Kanäle).
   (Skript `rundgang`, jede Seite meldet sich mit „SEITE name“ im Log).
 - OLED: aus dem Projektordner `python doku/vorschau/quellen/oled.py`
   (braucht die Roboto-Schrift, die nach dem Kompilieren unter `.esphome/font/` liegt).
+
+Die Bilder `*_kopieren`, `*_gruppen` und `*_standschutz` (2026-12-24) sind auf einem PC ohne SDL
+entstanden: E32 aus dem echten Zeichencode, 4.3B aus der Seitenbeschreibung nachgebaut.
+Beim nächsten Lauf von `host/erzeugen.sh` werden sie ersetzt.

@@ -1,0 +1,77 @@
+// Prüft die Rechenlogik ohne Hardware: Kopieren, Gruppen, Prüfsumme, Standschutz-Zustand.
+// Visual Studio: cl /std:c++20 /EHsc /utf-8 /I include test\logik_test.cpp && logik_test.exe
+#undef NDEBUG
+#include <cassert>
+#include <cstdint>
+#include <cstdio>
+#include "lichtgruppen.h"
+#include "pruefsumme.h"
+#include "standschutz.h"
+
+int main() {
+  namespace lg = lichtgruppe;
+  float jetzt[11] = {80, 40, 20, 100, 0, 0, 0, 0, 0, 0, NAN}, neu[11];
+  // Kopieren: 100 %, 60 %, über 100 % (gekappt), Quelle und Nichtziele unverändert
+  lg::kopie(jetzt, 0, 0b111, 100, neu);
+  assert(neu[0] == -1 && neu[1] == 80 && neu[2] == 80 && neu[3] == -1);
+  lg::kopie(jetzt, 0, 0b110, 60, neu);
+  assert(neu[1] == 48 && neu[2] == 48);
+  lg::kopie(jetzt, 0, 0b110, 150, neu);
+  assert(neu[1] == 100 && lg::gekappt(80, 150) && !lg::gekappt(80, 125));
+  lg::kopie(jetzt, 10, 0b110, 100, neu);   // Quelle unbekannt: nichts senden
+  assert(neu[1] == -1);
+
+  // Gruppe 80:40:20 auf 1 % und zurück: Verhältnis bleibt
+  float leer[11], basis[11], b2[11];
+  for (float &x : leer) x = -1;
+  lg::basis_waehlen(jetzt, leer, 0b111, basis);
+  for (int h : {1, 0, 3, 55, 100}) {
+    lg::werte(basis, 0b111, h, neu);
+    assert(lg::helligkeit(neu, 0b111) == h && neu[3] == -1);
+    for (int k = 0; k < 11; k++) assert(neu[k] <= 100);
+    lg::basis_waehlen(neu, basis, 0b111, b2);
+    assert(b2[0] == 80 && b2[1] == 40 && b2[2] == 20);
+  }
+  lg::werte(basis, 0b111, 100, neu);
+  assert(neu[0] == 100 && neu[1] == 50 && neu[2] == 25);
+  neu[1] = 90;                             // einzeln verstellt: aktuelle Werte gelten
+  lg::basis_waehlen(neu, basis, 0b111, b2);
+  assert(b2[0] == 100 && b2[1] == 90 && b2[2] == 25);
+  lg::werte(jetzt, 0b110000, 30, neu);     // alle 0: gleiche Werte
+  assert(neu[4] == 30 && neu[5] == 30);
+
+  // Seite Gruppen: Maximum noch unbekannt oder keine Verbindung -> nicht senden
+  int masken[4] = {0b11, 1 << 10, 0b100, 0};
+  for (int k = 0; k < 11; k++) lg::jetzt[k] = jetzt[k];
+  lg::verbunden = true;
+  lg::gruppe_start(0, masken, leer);
+  assert(lg::bereit() && lg::hell == 80 && lg::gesperrt(2) == "Gruppe 3");
+  lg::umschalten(2, leer);                 // gehört zu Gruppe 3: bleibt draußen
+  assert(lg::maske == 0b11);
+  lg::gruppe_start(1, masken, leer);
+  assert(!lg::bereit());
+  lg::kopieren_start(0);
+  assert(!lg::bereit());                   // kein Ziel gewählt
+  lg::koppel[1] = 1;
+  lg::umschalten(1, leer);                 // gekoppelt: gesperrt
+  lg::umschalten(0, leer);                 // Quelle selbst: gesperrt
+  assert(lg::maske == 0);
+  lg::umschalten(3, leer);
+  assert(lg::bereit());
+  lg::verbunden = false;
+  assert(!lg::bereit());
+
+  // Prüfsumme: jeder Wert zählt, NAN ist erlaubt, passt genau in einen float
+  const float a = pruefsumme::aus({1, 2, NAN, 7});
+  assert(a == pruefsumme::aus({1, 2, NAN, 7}) && a != pruefsumme::aus({1, 2, NAN, 8}) && a != pruefsumme::aus({1, 3, NAN, 7}));
+  assert(a >= 0 && a <= 8388607.0f && a == (float) (uint32_t) a);
+
+  // Standschutz: packen und lesen
+  for (int t : {1, 7, 60})
+    for (int i = 0; i < 4; i++) {
+      auto z = standschutz::lesen(standschutz::packen(i & 1, i & 2, t));
+      assert(z.bekannt && z.an == bool(i & 1) && z.abbruch == bool(i & 2) && z.tage == t);
+    }
+  assert(!standschutz::lesen(NAN).bekannt && standschutz::tage_ok(0) == 1 && standschutz::tage_ok(999) == 60);
+  puts("alles in Ordnung");
+}

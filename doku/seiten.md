@@ -1,6 +1,6 @@
 # Seiten der Touch-Displays (Blockdiagramm)
 
-Stand: 2026-12-22. Nach jeder Änderung am Display neu erstellen.
+Stand: 2026-12-24. Nach jeder Änderung am Display neu erstellen.
 
 Blöcke = Seiten, Pfeile = Wege per Taste. Die **Navigationsleiste** unten
 (Start, Dosierung, Licht, Optionen) erreicht die vier Hauptseiten von überall,
@@ -33,9 +33,13 @@ flowchart LR
   KM --> KAL["Kalibrieren"]
   KM -- "Kanal aktivieren" --> RF["Rückfrage"]
   KM -- "Lösungsname" --> TAST["Tastatur"]
+  KM --> SS["Standschutz"]:::neu
+  SS -- "Einschalten" --> RF
+  SS --> KM
   EINR --> DUE["Dünger-Datenbank"]
   DUE --> EINR
   EINR -- "Obergrenze anheben?" --> RF
+  RF -- "Standschutz abbrechen" --> SS
   RF --> DOS
   EINR --> DOS
   FL --> KM
@@ -43,17 +47,20 @@ flowchart LR
 
   LICHT -- "Kanal antippen" --> LK["Lichtkanal"]
   LK -- "Name" --> TAST
+  LK -- "Kopieren auf" --> KOP["Kanal kopieren"]:::neu
+  KOP --> LICHT & LK
   LK --> LICHT
   LICHT --> TL["Tageslicht"] & MOND["Mondlicht"] & GW["Gewitter"] & EW["Eingewöhnung"]
-  LICHT --> PR["Lichtprofil"]:::neu & FT["Farbtemperatur"]:::neu & V24["Verlauf 24 h"]:::neu
-  TL & MOND & GW & EW & PR & FT & V24 --> LICHT
+  LICHT --> PR["Lichtprofil"]:::neu & FT["Farbtemperatur"]:::neu & V24["Verlauf 24 h"]:::neu & GRP["Gruppen"]:::neu
+  GRP -- "Umbenennen" --> TAST
+  TL & MOND & GW & EW & PR & FT & V24 & GRP --> LICHT
 
   OPT --> WAS["Netto-Wassermenge"]
   OPT --> UR["Urlaub"]:::neu
   OPT --> GER["Geräte und Funk"]
   OPT -- "Wetterort" --> TAST
   WAS & UR & GER --> OPT
-  TAST --> DOS & LK & OPT
+  TAST --> DOS & LK & GRP & OPT
 
   SYS(("erster Start")) --> ERST["Ersteinrichtung (7 Schritte)"]:::neu
   GER -- "Ersteinrichtung" --> ERST
@@ -89,21 +96,28 @@ flowchart LR
   KM --> KAL["Kalibrieren"]
   KM -- "Kanal aktivieren" --> RF["Rückfrage"]
   KM -- "Lösungsname" --> TAST["Tastatur"]
+  KM --> SS["Standschutz"]:::neu
+  SS -- "Einschalten" --> RF
+  SS --> KM
   EINR -- "Obergrenze anheben?" --> RF
   EINR --> DOS & KM
+  RF -- "Standschutz abbrechen" --> SS
   RF --> DOS
   FL & KAL --> KM
 
   LICHT -- "Kanal antippen" --> LK["Lichtkanal"]
   LK -- "Name" --> TAST
+  LK -- "Kopieren auf" --> KOP["Kanal kopieren"]:::neu
+  KOP --> LICHT & LK
   LK --> LICHT
   LICHT -- "Sonne" --> TL["Tageslicht"]
   LICHT --> MOND["Mondlicht"]
-  LICHT -- "Mehr" --> MEHR["Weitere Programme (6 Kacheln)"]
+  LICHT -- "Mehr" --> MEHR["Weitere Programme (7 Kacheln)"]
   TL & MOND --> LICHT
   MEHR --> GW["Gewitter"] & EW["Eingewöhnung"]
-  MEHR --> PR["Lichtprofil"]:::neu & FT["Farbtemperatur"]:::neu & V24["Verlauf 24 h"]:::neu & UR["Urlaub"]:::neu
-  GW & EW & PR & FT & V24 & UR --> MEHR
+  MEHR --> PR["Lichtprofil"]:::neu & FT["Farbtemperatur"]:::neu & V24["Verlauf 24 h"]:::neu & UR["Urlaub"]:::neu & GRP["Gruppen"]:::neu
+  GRP -- "Umbenennen" --> TAST
+  GW & EW & PR & FT & V24 & UR & GRP --> MEHR
   MEHR -- "Zurück" --> LICHT
 
   OPT --> AQ["Aquarium"]
@@ -113,7 +127,7 @@ flowchart LR
   OPT --> HILFE["Hilfe (QR-Code)"]
   OPT -- "Wetterort" --> TAST
   HILFE --> OPT
-  TAST --> DOS & LK & OPT
+  TAST --> DOS & LK & GRP & OPT
 
   SYS(("erster Start")) --> ERST["Ersteinrichtung (7 Schritte)"]:::neu
   HILFE -- "Ersteinrichtung" --> ERST
@@ -124,14 +138,15 @@ flowchart LR
   classDef neu fill:#13706A,color:#fff,stroke:#22C3B0
 ```
 
-Grün = am 2026-12-14 neu dazugekommen, Ersteinrichtung am 2026-12-22.
+Grün = am 2026-12-14 neu dazugekommen, Ersteinrichtung am 2026-12-22,
+Kopieren, Gruppen und Standschutz am 2026-12-24.
 
 ## Unterschiede
 
 | | 4.3B | E32R40T |
 |---|---|---|
 | Hilfe | „?“ oben rechts auf jeder Seite | Taste unter Optionen |
-| Weitere Lichtprogramme | Tasten direkt auf der Licht-Seite | Licht > „Mehr“ (6 Kacheln) |
+| Weitere Lichtprogramme | Tasten direkt auf der Licht-Seite | Licht > „Mehr“ (7 Kacheln) |
 | Urlaub | Optionen > Urlaub | Licht > Mehr > Urlaub |
 | Dünger-Datenbank | eigene Seite im Assistenten | Auswahl im Assistenten |
 | Netto-Wassermenge | eigene Seite | Optionen > Aquarium mit Rückfrage |

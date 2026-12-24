@@ -62,6 +62,7 @@ esphome:
   includes:
     - include/datum.h
     - include/licht.h
+    - include/pruefsumme.h
     - include/funk.h
 
 esp32:

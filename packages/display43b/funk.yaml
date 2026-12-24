@@ -48,6 +48,7 @@ packet_transport:
       - es_erste
       - es_letzte
       - es_vorlauf
+      - es_pruef
       - es_uebernahme
       - l_breite
       - l_laenge
@@ -83,6 +84,7 @@ packet_transport:
       - ur_bis
       - ur_dosis
       - ur_licht
+      - ur_pruef
       - ur_zaehler
       - lpr_nr
       - lpr_zaehler
@@ -97,6 +99,7 @@ packet_transport:
       - lm_k9
       - lm_k10
       - lm_k11
+      - lm_pruef
       - lm_zaehler
 
 http_request:
@@ -695,8 +698,7 @@ script:
           id(es_vorlauf).publish_state(e_licht_aktiv() ? (float) e_vorlauf : -1.0f);
       - delay: 1s
       - lambda: |-
-          id(uebernahme_g) += 1.0f;
-          id(es_uebernahme).publish_state(id(uebernahme_g));
+          id(uebernahme_zaehlen).execute();
           ESP_LOGW("dosierung", "%s Kanal %d an die Pumpe gesendet",
                    bedienung::e_modus == 1 ? "Obergrenze" : "Einrichtung", bedienung::e_kanal);
 
@@ -718,8 +720,7 @@ script:
           id(es_max).publish_state(-1.0f);
       - delay: 1s
       - lambda: |-
-          id(uebernahme_g) += 1.0f;
-          id(es_uebernahme).publish_state(id(uebernahme_g));
+          id(uebernahme_zaehlen).execute();
           static const char *const NAME[5] = {"Kalibrierlauf starten", "gemessene Menge übernehmen",
                                               "Ansaugen starten", "Ansaugen stoppen", "Flasche gewechselt"};
           ESP_LOGW("dosierung", "Kanal %d: %s an die Pumpe gesendet", kanal,
@@ -737,8 +738,7 @@ script:
           id(es_max).publish_state(-1.0f);
       - delay: 1s
       - lambda: |-
-          id(uebernahme_g) += 1.0f;
-          id(es_uebernahme).publish_state(id(uebernahme_g));
+          id(uebernahme_zaehlen).execute();
           ESP_LOGW("dosierung", "Kanal %d: Geschwindigkeit %d an die Pumpe gesendet", kanal, stufe);
   - id: kanal_schalten
     mode: single
@@ -753,8 +753,7 @@ script:
           id(es_max).publish_state(-1.0f);
       - delay: 1s
       - lambda: |-
-          id(uebernahme_g) += 1.0f;
-          id(es_uebernahme).publish_state(id(uebernahme_g));
+          id(uebernahme_zaehlen).execute();
           ESP_LOGW("dosierung", "Kanal %d %s an die Pumpe gesendet", kanal, aktiv ? "aktivieren" : "deaktivieren");
 
   # Maximum eines Lichtkanals an die Lichtsteuerung senden.

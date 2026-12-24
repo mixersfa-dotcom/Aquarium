@@ -12,6 +12,9 @@ esphome:
     - include/licht.h
     - include/wasser.h
     - include/farbtemperatur.h
+    - include/pruefsumme.h
+    - include/standschutz.h
+    - include/lichtgruppen.h
     - include/urlaub.h
     - include/duenger.h
     - include/ersteinrichtung.h
@@ -75,6 +78,8 @@ packages:
   anbruch: !include packages/anbruch.yaml
   urlaub: !include packages/urlaub.yaml
   lichtprofile: !include packages/lichtprofile.yaml
+  lichtgruppen: !include packages/lichtgruppen.yaml
+  pumpe_befehl: !include packages/pumpe_befehl.yaml
   verlauf24: !include packages/verlauf24.yaml
   ersteinrichtung: !include packages/ersteinrichtung.yaml
 
@@ -283,6 +288,18 @@ script:
       - script.execute: eingewoehnung_oeffnen
       - delay: 1500ms
       - logger.log: { format: "SEITE eingewoehnung", level: WARN }
+      - delay: 1500ms
+      - lambda: id(licht_kanal) = 1; id(kopieren_oeffnen).execute(); lichtgruppe::maske = 6; lichtgruppe::regler(60); id(lichtgruppe_zeigen).execute();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE kopieren", level: WARN }
+      - delay: 1500ms
+      - lambda: id(gruppen_oeffnen).execute(); lichtgruppe::umschalten(0, id(grp_basis_g).data()); lichtgruppe::umschalten(1, id(grp_basis_g).data()); id(lichtgruppe_zeigen).execute();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE gruppen", level: WARN }
+      - delay: 1500ms
+      - lambda: id(menue_kanal) = 2; id(p_stand_k2).publish_state(standschutz::packen(true, false, 14)); id(standschutz_oeffnen).execute();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE standschutz", level: WARN }
       - delay: 1500ms
       - script.execute: profile_oeffnen
       - delay: 1500ms

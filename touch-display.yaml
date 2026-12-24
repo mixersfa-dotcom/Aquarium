@@ -39,6 +39,9 @@ esphome:
     - include/licht.h
     - include/wasser.h
     - include/farbtemperatur.h
+    - include/pruefsumme.h
+    - include/standschutz.h
+    - include/lichtgruppen.h
     - include/urlaub.h
   on_boot:
     priority: -100
@@ -62,6 +65,8 @@ packages:
   anbruch: !include packages/anbruch_funk.yaml
   urlaub: !include packages/urlaub_funk.yaml
   lichtprofile: !include packages/lichtprofile_funk.yaml
+  lichtgruppen: !include packages/lichtgruppen.yaml
+  pumpe_befehl: !include packages/pumpe_befehl.yaml
   verlauf24: !include packages/verlauf24.yaml
   ersteinrichtung: !include packages/ersteinrichtung.yaml
   app: !include packages/app_schnittstelle.yaml
@@ -681,6 +686,7 @@ packet_transport:
       - es_erste
       - es_letzte
       - es_vorlauf
+      - es_pruef
       - es_uebernahme
       - l_breite
       - l_laenge
@@ -716,6 +722,7 @@ packet_transport:
       - ur_bis
       - ur_dosis
       - ur_licht
+      - ur_pruef
       - ur_zaehler
       - lpr_nr
       - lpr_zaehler
@@ -730,6 +737,7 @@ packet_transport:
       - lm_k9
       - lm_k10
       - lm_k11
+      - lm_pruef
       - lm_zaehler
 
 sensor:
@@ -1524,8 +1532,7 @@ script:
           id(es_vorlauf).publish_state(e_licht_aktiv() ? (float) e_vorlauf : -1.0f);
       - delay: 1s
       - lambda: |-
-          id(uebernahme_g) += 1.0f;
-          id(es_uebernahme).publish_state(id(uebernahme_g));
+          id(uebernahme_zaehlen).execute();
           ESP_LOGW("dosierung", "%s Kanal %d an die Pumpe gesendet",
                    aquarium_ui::e_modus == 1 ? "Obergrenze" : "Einrichtung", aquarium_ui::e_kanal);
   # Kanal an der Pumpe ein- oder ausschalten (Art 4), gleicher Übernahme-Weg.
@@ -1546,8 +1553,7 @@ script:
           id(es_max).publish_state(-1.0f);
       - delay: 1s
       - lambda: |-
-          id(uebernahme_g) += 1.0f;
-          id(es_uebernahme).publish_state(id(uebernahme_g));
+          id(uebernahme_zaehlen).execute();
           static const char *const NAME[5] = {"Kalibrierlauf starten", "gemessene Menge übernehmen",
                                               "Ansaugen starten", "Ansaugen stoppen", "Flasche gewechselt"};
           ESP_LOGW("dosierung", "Kanal %d: %s an die Pumpe gesendet", kanal,
@@ -1565,8 +1571,7 @@ script:
           id(es_max).publish_state(-1.0f);
       - delay: 1s
       - lambda: |-
-          id(uebernahme_g) += 1.0f;
-          id(es_uebernahme).publish_state(id(uebernahme_g));
+          id(uebernahme_zaehlen).execute();
           ESP_LOGW("dosierung", "Kanal %d: Geschwindigkeit %d an die Pumpe gesendet", kanal, stufe);
   - id: kanal_schalten
     mode: single
@@ -1581,8 +1586,7 @@ script:
           id(es_max).publish_state(-1.0f);
       - delay: 1s
       - lambda: |-
-          id(uebernahme_g) += 1.0f;
-          id(es_uebernahme).publish_state(id(uebernahme_g));
+          id(uebernahme_zaehlen).execute();
           ESP_LOGW("dosierung", "Kanal %d %s an die Pumpe gesendet", kanal, aktiv ? "aktivieren" : "deaktivieren");
   # Not-Aus und Freigabe an die Pumpe (Zähler erhöhen).
   - id: notaus_senden
@@ -2166,8 +2170,20 @@ display:
           } else {
             snprintf(ur, sizeof(ur), "aus");
           }
-          const char *const texte[6] = {gw, ew, pr, ft, "Tageslicht, Leistung", ur};
+          int gn = 0;
+          for (int m : id(grp_maske_g)) gn += m != 0;
+          char gr[32];
+          snprintf(gr, sizeof(gr), "%d von 4 belegt", gn);
+          const char *const texte[aquarium_ui::MEHR_ANZAHL] = {gw, ew, pr, ft, "Tageslicht, Leistung", ur, gr};
           aquarium_ui::licht_mehr_zeichnen(it, id(schrift_klein), texte);
+      - id: seite_lichtgruppe     # Kanal kopieren und Lichtgruppen
+        lambda: |-
+          aquarium_ui::lichtgruppe_zeichnen(it, id(schrift_klein));
+      - id: seite_standschutz
+        lambda: |-
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          id(standschutz_lesen).execute(standschutz::kanal);
+          aquarium_ui::standschutz_zeichnen(it, id(schrift_klein), ls[(standschutz::kanal - 1) & 3], id(pumpe_verbunden).state);
       - id: seite_profile
         lambda: |-
           const bool lv = id(licht_verbunden).state;
@@ -2304,10 +2320,17 @@ display:
           const int k = id(menue_kanal);
           const bool aktiv[4] = {id(p_aktiv_k1).state, id(p_aktiv_k2).state, id(p_aktiv_k3).state, id(p_aktiv_k4).state};
           const float tempo[4] = {id(p_tempo_k1).state, id(p_tempo_k2).state, id(p_tempo_k3).state, id(p_tempo_k4).state};
+          id(standschutz_lesen).execute(k);
+          const auto &sz = standschutz::zustand;
+          char stand[40];
+          if (!id(pumpe_verbunden).state || !sz.bekannt) snprintf(stand, sizeof(stand), "Standschutz");
+          else if (sz.abbruch) snprintf(stand, sizeof(stand), "Standschutz unterbrochen!");
+          else if (sz.an) snprintf(stand, sizeof(stand), "Standschutz: %d %s", sz.tage, sz.tage == 1 ? "Tag" : "Tage");
+          else snprintf(stand, sizeof(stand), "Standschutz: aus");
           aquarium_ui::kanal_menue(it, id(schrift_klein), k, loesung[(k - 1) & 3], aktiv[(k - 1) & 3],
                                    id(pumpe_verbunden).state, tempo[(k - 1) & 3],
                                    (k == 1 && id(p_kal_fehlt_k1).state) || (k == 2 && id(p_kal_fehlt_k2).state) ||
-                                   (k == 3 && id(p_kal_fehlt_k3).state) || (k == 4 && id(p_kal_fehlt_k4).state));
+                                   (k == 3 && id(p_kal_fehlt_k3).state) || (k == 4 && id(p_kal_fehlt_k4).state), stand);
 
       # -------------------------------------------------------- Aquarium
       - id: seite_aquarium
@@ -2498,6 +2521,10 @@ touchscreen:
                     id(licht_name_k8), id(licht_name_k9), id(licht_name_k10), id(licht_name_k11)};
                   lname[t_ziel - ZIEL_LICHT - 1]->make_call().set_value(text).perform();
                   ESP_LOGI("eingabe", "Licht Kanal %d Name gesetzt: '%s'", t_ziel - ZIEL_LICHT, text.c_str());
+                } else if (t_ziel > ZIEL_GRUPPE) {
+                  esphome::text::Text *gn[4] = {id(grp_name_1), id(grp_name_2), id(grp_name_3), id(grp_name_4)};
+                  gn[(t_ziel - ZIEL_GRUPPE - 1) & 3]->make_call().set_value(text).perform();
+                  id(lichtwerte_lesen).execute();
                 } else if (t_ziel >= 1 && t_ziel <= DOS_KANAELE) {
                   loesung[t_ziel - 1]->make_call().set_value(text).perform();
                   ESP_LOGI("eingabe", "Kanal %d Lösung gesetzt: '%s'", t_ziel, text.c_str());
@@ -2505,6 +2532,7 @@ touchscreen:
               }
               if (id(assi_offen)) { id(erst_zeigen).execute(); return; }
               if (t_ziel == ZIEL_ORT) id(anzeige).show_page(id(seite_optionen));
+              else if (t_ziel > ZIEL_GRUPPE) id(anzeige).show_page(id(seite_lichtgruppe));
               else if (t_ziel > ZIEL_LICHT) id(anzeige).show_page(id(seite_licht_kanal));
               else id(anzeige).show_page(id(seite_dosierung));
             }
@@ -2558,9 +2586,10 @@ touchscreen:
             const int antwort = frage_treffer(x, y);
             if (antwort == 1) {
               e_max_neu = -1.0f;
-              id(anzeige).show_page(b_aktion == 2 ? id(seite_kanal_menue) : id(seite_einrichten));
+              id(anzeige).show_page(b_aktion == 2 ? id(seite_kanal_menue) : (b_aktion == 3 ? id(seite_standschutz) : id(seite_einrichten)));
             } else if (antwort == 2) {
               if (b_aktion == 2) id(kanal_schalten).execute(e_kanal, true);
+              else if (b_aktion == 3) id(standschutz_senden).execute(standschutz::kanal, true, standschutz::tage_w);
               else id(einrichtung_senden).execute();
               id(anzeige).show_page(id(seite_dosierung));
             }
@@ -2604,8 +2633,48 @@ touchscreen:
             } else if (wahl == 7) {
               urlaub_start(id(ur_tage_g), id(ur_dosis_g), id(ur_licht_g));
               id(anzeige).show_page(id(seite_urlaub));
+            } else if (wahl == 8) {
+              id(lichtwerte_lesen).execute();
+              lichtgruppe::gruppe_start(0, id(grp_maske_g).data(), id(grp_basis_g).data());
+              id(anzeige).show_page(id(seite_lichtgruppe));
             }
             neu_zeichnen = wahl != 0;
+          } else if (seite == id(seite_lichtgruppe)) {
+            // Kacheln, Plus/Minus, unten [Abbrechen] [Umbenennen] (nur Gruppen) [Übernehmen]
+            namespace lg = lichtgruppe;
+            const int unten = einrichten_unten(x, y);
+            const int t = lichtgruppe_treffer(x, y);
+            const int r = plusminus_richtung(x);
+            if (unten == 1 || (unten == 3 && lg::bereit())) {
+              if (unten == 3) id(lichtgruppe_uebernehmen).execute();
+              id(anzeige).show_page(!lg::kopieren ? id(seite_licht_mehr) : (unten == 1 ? id(seite_licht_kanal) : id(seite_licht)));
+            } else if (unten == 2 && !lg::kopieren) {
+              tastatur_oeffnen(ZIEL_GRUPPE + 1 + lg::gruppe, lg::gname[lg::gruppe], 14);
+              id(anzeige).show_page(id(seite_tastatur));
+            } else if (t == 11 && !lg::kopieren) {
+              id(lichtwerte_lesen).execute();
+              lg::gruppe_start((lg::gruppe + 1) % lg::GRUPPEN, id(grp_maske_g).data(), id(grp_basis_g).data());
+            } else if (t >= 0 && t < 11) {
+              lg::umschalten(t, id(grp_basis_g).data());
+            } else if (lichtgruppe_pm_treffer(y) && r != 0) {
+              lg::regler((lg::kopieren ? lg::faktor : lg::hell) + 5 * r);
+            }
+            neu_zeichnen = true;
+          } else if (seite == id(seite_standschutz)) {
+            const int unten = einrichten_unten(x, y);
+            const bool verb = id(pumpe_verbunden).state;
+            if (unten == 1) {
+              id(anzeige).show_page(id(seite_kanal_menue));
+            } else if (unten == 3 && verb && !standschutz::zustand.an) {
+              rueckfrage_standschutz(standschutz::kanal);
+              id(anzeige).show_page(id(seite_rueckfrage));
+            } else if (verb && standschutz::zustand.an && unten >= 2) {
+              id(standschutz_senden).execute(standschutz::kanal, unten == 3, standschutz::tage_w);
+              id(anzeige).show_page(id(seite_kanal_menue));
+            } else if (y >= SS_PM_Y && y < SS_PM_Y + SS_PM_H) {
+              standschutz::tage_aendern(plusminus_richtung(x));
+            }
+            neu_zeichnen = true;
           } else if (seite == id(seite_profile)) {
             const int wahl = profile_treffer(x, y);
             if (wahl == 3) id(anzeige).show_page(id(seite_licht_mehr));
@@ -2727,6 +2796,10 @@ touchscreen:
               fs[(lk_kanal - 1) % LICHT_KANAELE]->make_call().set_index(lk_farbe).perform();
               id(licht_kanal_senden).execute();
               id(anzeige).show_page(id(seite_licht));
+            } else if (licht_kanal_kopie_treffer(x, y)) {
+              id(lichtwerte_lesen).execute();
+              lichtgruppe::kopieren_start((lk_kanal - 1) % LICHT_KANAELE);
+              id(anzeige).show_page(id(seite_lichtgruppe));
             } else if (licht_kanal_pm_treffer(y) && plusminus_richtung(x) != 0) {
               licht_kanal_schritt(plusminus_richtung(x));
             } else if (licht_kanal_fb_treffer(y) && plusminus_richtung(x) != 0) {
@@ -2734,7 +2807,7 @@ touchscreen:
             }
             neu_zeichnen = true;
           } else if (seite == id(seite_kanal_menue)) {
-            const int wahl = kanal_menue_treffer(y);
+            const int wahl = kanal_menue_treffer(x, y);
             const int k = id(menue_kanal) - 1;
             const float max_pumpe[4] = {id(p_max_k1).state, id(p_max_k2).state, id(p_max_k3).state, id(p_max_k4).state};
             const float max_alt = id(pumpe_verbunden).state ? max_pumpe[k] : NAN;
@@ -2793,6 +2866,10 @@ touchscreen:
               id(anzeige).show_page(id(seite_tastatur));
             } else if (wahl == 7) {
               id(anzeige).show_page(id(seite_dosierung));
+            } else if (wahl == 8) {
+              id(standschutz_lesen).execute(k + 1);
+              standschutz::start(k + 1, standschutz::zustand);
+              id(anzeige).show_page(id(seite_standschutz));
             }
             neu_zeichnen = wahl != 0;
           } else if (seite == id(seite_einrichten) && e_liste) {

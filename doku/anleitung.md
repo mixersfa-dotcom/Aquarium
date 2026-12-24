@@ -152,6 +152,23 @@ Eine Kanal-Karte antippen öffnet das Menü:
 3. **Kanal deaktivieren / aktivieren**: Deaktivieren wirkt sofort,
    Aktivieren erst nach einer Rückfrage.
 4. **Lösung umbenennen**: Name des Düngers (z. B. „Eisen“).
+5. **Standschutz**: für Kanäle, die selten laufen. Ab Werk aus. Steht der
+   Kanal so viele Tage still wie eingestellt (Start 7, 1 bis 60), drehen die
+   Rollen langsam ein kleines Stück zurück und genauso weit wieder vor
+   (1/12 Umdrehung, etwa 0,3 ml). Das hilft gegen Verkleben des Schlauchs,
+   aber nicht gegen eine dauerhafte Verformung: Bei langen Pausen den
+   Pumpenkopf öffnen.
+   - Vor dem Einschalten fragt das Display, ob das **Schlauchende über dem
+     Wasser** hängt. Im Wasser würde beim Zurückdrehen Aquarienwasser
+     angesaugt.
+   - Funktioniert auch bei deaktivierten Kanälen. Tagesmenge und Restmenge
+     ändern sich nicht. Jede Gabe, jedes Füllen und Ansaugen startet die
+     Standzeit neu.
+   - Er läuft nur mit gültiger Uhrzeit, nicht bei Not-Aus, nicht in den
+     ersten 10 Minuten nach dem Einschalten und nicht kurz vor einer Gabe.
+   - „Unterbrochen“ (Not-Aus oder Stromausfall mittendrin): Es wird nichts
+     nachgeholt. Die nächste Gabe kann etwa 0,3 ml zu klein sein, nie zu
+     groß. Der Hinweis verschwindet, sobald der Kanal wieder fördert.
 
 Die Pumpe dosiert nur mit gültiger Uhrzeit (NTP oder Uhrenmodul). Die
 Tagesmenge wird nie überschritten.
@@ -253,6 +270,26 @@ Drei Profile, jedes speichert die Maxima aller 11 Kanäle (z. B. „Normal“,
 unter **Licht > Mehr > Lichtprofil**, in der App die Karte „Lichtprofil“.
 Antippen lädt das Profil sofort. Wer danach ein Maximum ändert, ändert das
 aktive Profil. Die Lichtsteuerung merkt sich das aktive Profil im Flash.
+
+### Kanal kopieren
+
+Kanal antippen, dann **„Kopieren auf“**. Zielkanäle antippen und den Faktor
+einstellen (5 bis 200 %, Start 100 %): neues Maximum = Maximum der Quelle ×
+Faktor. Jede Kachel zeigt „alt > neu“. Mehr als 100 % geht nicht, dann steht
+„auf 100 % begrenzt“ dabei. Alle Kanäle folgen demselben Tagesverlauf, deshalb
+bleiben Licht-an und alle Zeiten gleich. Gekoppelte Kanäle („folgt K3“) sind
+gesperrt. Erst „Übernehmen“ sendet, und zwar alle Kanäle zusammen: Geht beim
+Funk etwas verloren, bleibt alles beim Alten, bis die Werte vollständig sind.
+
+### Gruppen
+
+Bis zu vier Gruppen, um mehrere Kanäle gemeinsam heller oder dunkler zu
+stellen. Am 4.3B auf der Licht-Seite **„Gruppen“**, am 4,0"-Display unter
+**Licht > Mehr > Gruppen** (rechts unten in den Kacheln: nächste Gruppe).
+Kanäle antippen, Helligkeit einstellen, „Übernehmen“. Die Helligkeit gilt für
+den hellsten Kanal, die anderen folgen im gleichen Verhältnis, auch nach
+0 %. Ein Kanal gehört zu höchstens einer Gruppe. Gruppen und Namen liegen im
+Display, die Werte landen im aktiven Lichtprofil.
 
 ### Farbtemperatur
 

@@ -17,6 +17,8 @@
 
 #include "esphome.h"
 #include "datum.h"
+#include "lichtgruppen.h"
+#include "standschutz.h"
 #include <string>
 #include <vector>
 
@@ -456,6 +458,7 @@ inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eig
 static const int MENUE_N = 7;
 static const int MENUE_Y[MENUE_N] = {44, 82, 120, 158, 196, 234, 272};
 static const int MENUE_H = 38;
+static const int MENUE_LINKS_B = 150;
 
 // Kopfzeile in Kanalfarbe mit Kanalnummer und Lösungsname.
 inline void kanal_kopf(Display &it, BaseFont *schrift, int kanal, const std::string &loesung, const char *zusatz) {
@@ -473,7 +476,7 @@ inline const char *tempo_text(float stufe) {
 }
 
 inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::string &loesung, bool aktiv,
-                        bool verbunden, float tempo = NAN, bool kal_fehlt = false) {
+                        bool verbunden, float tempo = NAN, bool kal_fehlt = false, const char *stand = "Standschutz") {
   it.fill(Color::BLACK);
   kanal_kopf(it, schrift, kanal, loesung, "");
   const char *schalter = !verbunden ? "Kanal ein/aus (nicht verbunden)" : (aktiv ? "Kanal deaktivieren" : "Kanal aktivieren");
@@ -487,16 +490,21 @@ inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::st
     if (i == 0) f = FARBE_AKTIV;
     if (i == 2 && verbunden && !aktiv) f = FARBE_TASTE_OK;
     if (i == 3 && verbunden && kal_fehlt) f = FARBE_WARNUNG;
-    it.filled_rectangle(RAND, MENUE_Y[i], BREITE - 2 * RAND, MENUE_H - 4, f);
-    it.print(BREITE / 2, MENUE_Y[i] + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXTE[i]);
+    // Letzte Zeile geteilt: links "Zurück", rechts "Standschutz"
+    const int b = i == MENUE_N - 1 ? MENUE_LINKS_B : BREITE - 2 * RAND;
+    it.filled_rectangle(RAND, MENUE_Y[i], b, MENUE_H - 4, f);
+    it.print(RAND + b / 2, MENUE_Y[i] + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXTE[i]);
   }
+  const int x = RAND + MENUE_LINKS_B + 8, b = BREITE - RAND - x, y = MENUE_Y[MENUE_N - 1];
+  it.filled_rectangle(x, y, b, MENUE_H - 4, FARBE_TASTE);
+  it.print(x + b / 2, y + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, stand);
 }
 
 // 0 = daneben, 1 = einrichten, 2 = Obergrenze, 3 = ein/aus, 4 = Geschwindigkeit und Kalibrieren,
-// 5 = Flasche und Ansaugen, 6 = umbenennen, 7 = zurück
-inline int kanal_menue_treffer(int y) {
+// 5 = Flasche und Ansaugen, 6 = umbenennen, 7 = zurück, 8 = Standschutz
+inline int kanal_menue_treffer(int x, int y) {
   for (int i = 0; i < MENUE_N; i++)
-    if (y >= MENUE_Y[i] && y < MENUE_Y[i] + MENUE_H) return i + 1;
+    if (y >= MENUE_Y[i] && y < MENUE_Y[i] + MENUE_H) return i == MENUE_N - 1 && x >= RAND + MENUE_LINKS_B + 4 ? 8 : i + 1;
   return 0;
 }
 
@@ -793,6 +801,19 @@ inline void seewasser_start(int kanal, float menge_alt) {
 }
 
 // Rückfrage vor dem Aktivieren eines Kanals (Deaktivieren geht ohne).
+// Standschutz einschalten (b_aktion 3)
+inline void rueckfrage_standschutz(int kanal) {
+  char t[64];
+  e_kanal = kanal;
+  b_aktion = 3;
+  snprintf(t, sizeof(t), "Standschutz Kanal %d einschalten?", kanal);
+  b_titel = t;
+  b_zeile1 = "Im Wasser würde beim Zurückdrehen";
+  b_zeile2 = "Aquarienwasser angesaugt.";
+  b_zeile3 = "Hängt das Schlauchende über dem Wasser?";
+  b_ja = "Ja, einschalten";
+}
+
 inline void rueckfrage_aktivieren(int kanal) {
   char t[64];
   e_kanal = kanal;
@@ -1424,6 +1445,12 @@ static const int LK_PM_Y = 86;    // Zeile "Maximum"
 static const int LK_PM_H = 50;
 static const int LK_FB_Y = 140;   // Zeile "Farbe"
 static const int LK_FB_H = 50;
+static const int LK_KOPIE_X = 300;  // Taste "Kopieren auf"
+static const int LK_KOPIE_Y = 198;
+static const int LK_KOPIE_H = 44;
+inline bool licht_kanal_kopie_treffer(int x, int y) {
+  return x >= LK_KOPIE_X && y >= LK_KOPIE_Y && y < LK_KOPIE_Y + LK_KOPIE_H;
+}
 inline bool licht_kanal_pm_treffer(int y) { return y >= LK_PM_Y && y < LK_PM_Y + LK_PM_H; }
 inline bool licht_kanal_fb_treffer(int y) { return y >= LK_FB_Y && y < LK_FB_Y + LK_FB_H; }
 
@@ -1465,14 +1492,15 @@ inline void licht_kanal_zeichnen(Display &it, BaseFont *schrift, const std::stri
            TextAlign::CENTER, t);
 
   if (gekoppelt > 0) {
-    snprintf(t, sizeof(t), "Gekoppelt an Kanal %d: läuft wie dieser.", gekoppelt);
-    it.print(RAND, 204, schrift, FARBE_WARNUNG, TextAlign::TOP_LEFT, t);
-  } else if (lk_farbe == 0) {
-    it.print(RAND, 204, schrift, FARBE_GRAU, TextAlign::TOP_LEFT,
-             f > 0 ? "Farbe aus dem Namen erkannt." : "auto: Farbe kommt aus dem Namen.");
+    snprintf(t, sizeof(t), "Folgt Kanal %d", gekoppelt);
+    it.print(RAND, 208, schrift, FARBE_WARNUNG, TextAlign::TOP_LEFT, t);
   } else {
-    it.print(RAND, 204, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Maximum: bei vollem Tag ohne Wolken.");
+    it.print(RAND, 208, schrift, FARBE_GRAU, TextAlign::TOP_LEFT,
+             lk_farbe != 0 ? "Maximum: bei vollem Tag" : (f > 0 ? "Farbe aus dem Namen" : "auto: Farbe aus dem Namen"));
   }
+  it.filled_rectangle(LK_KOPIE_X, LK_KOPIE_Y, BREITE - RAND - LK_KOPIE_X, LK_KOPIE_H, FARBE_TASTE);
+  it.print((LK_KOPIE_X + BREITE - RAND) / 2, LK_KOPIE_Y + LK_KOPIE_H / 2, schrift, Color::WHITE, TextAlign::CENTER,
+           "Kopieren auf");
 
   static const char *const UNTEN[3] = {"Abbrechen", "Umbenennen", "Übernehmen"};
   static const Color FARBEN[3] = {FARBE_TASTE, FARBE_TASTE, FARBE_TASTE_OK};
@@ -1629,34 +1657,34 @@ inline void tageslicht_zeichnen(Display &it, BaseFont *schrift, const char *kopf
 
 // ------------------------------------------------------------ Licht: Mehr
 // Weitere Lichtprogramme, darunter [Zurück].
-// Sechs Kacheln (2 Spalten, 3 Zeilen): Titel und eine Zustandszeile.
+// Sieben Kacheln (2 Spalten, 4 Zeilen): Titel und eine Zustandszeile.
 static const int MEHR_Y0 = 48;
-static const int MEHR_H = 58;
+static const int MEHR_H = 44;
 static const int MEHR_B = (BREITE - 2 * RAND - 8) / 2;
-static const int MEHR_ANZAHL = 6;
+static const int MEHR_ANZAHL = 7;
 inline void licht_mehr_zeichnen(Display &it, BaseFont *schrift, const char *const text[MEHR_ANZAHL]) {
   it.fill(Color::BLACK);
   it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
   it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, "Licht: weitere Programme");
   static const char *const TITEL[MEHR_ANZAHL] = {"Gewitter", "Eingewöhnung", "Lichtprofil", "Farbtemperatur",
-                                                 "Verlauf 24 h", "Urlaub"};
+                                                 "Verlauf 24 h", "Urlaub", "Gruppen"};
   for (int i = 0; i < MEHR_ANZAHL; i++) {
-    const int x = RAND + (i % 2) * (MEHR_B + 8), y = MEHR_Y0 + (i / 2) * (MEHR_H + 8);
+    const int x = RAND + (i % 2) * (MEHR_B + 8), y = MEHR_Y0 + (i / 2) * (MEHR_H + 6);
     it.filled_rectangle(x, y, MEHR_B, MEHR_H, FARBE_TASTE);
-    it.print(x + 10, y + 16, schrift, Color::WHITE, TextAlign::CENTER_LEFT, TITEL[i]);
-    it.print(x + 10, y + 42, schrift, FARBE_GRAU, TextAlign::CENTER_LEFT, text[i]);
+    it.print(x + 10, y + 12, schrift, Color::WHITE, TextAlign::CENTER_LEFT, TITEL[i]);
+    it.print(x + 10, y + 32, schrift, FARBE_GRAU, TextAlign::CENTER_LEFT, text[i]);
   }
   const int b1 = 8;
   it.filled_rectangle(b1, EU_Y, EU_B, EU_H, FARBE_TASTE);
   it.print(b1 + EU_B / 2, EU_Y + EU_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
 }
 // 1 = Gewitter, 2 = Eingewöhnung, 3 = Zurück, 4 = Profil, 5 = Farbtemperatur,
-// 6 = Verlauf, 7 = Urlaub, 0 = nichts
+// 6 = Verlauf, 7 = Urlaub, 8 = Gruppen, 0 = nichts
 inline int licht_mehr_treffer(int x, int y) {
   if (y >= EU_Y) return (x < 8 + EU_B) ? 3 : 0;
-  static const int WAHL[MEHR_ANZAHL] = {1, 2, 4, 5, 6, 7};
+  static const int WAHL[MEHR_ANZAHL] = {1, 2, 4, 5, 6, 7, 8};
   for (int i = 0; i < MEHR_ANZAHL; i++) {
-    const int x0 = RAND + (i % 2) * (MEHR_B + 8), y0 = MEHR_Y0 + (i / 2) * (MEHR_H + 8);
+    const int x0 = RAND + (i % 2) * (MEHR_B + 8), y0 = MEHR_Y0 + (i / 2) * (MEHR_H + 6);
     if (x >= x0 && x < x0 + MEHR_B && y >= y0 && y < y0 + MEHR_H) return WAHL[i];
   }
   return 0;
@@ -2127,6 +2155,7 @@ inline int erst_treffer(int px, int py) {
 // 11 bis 21 = Name von Lichtkanal 1 bis 11.
 static const int ZIEL_ORT = 0;
 static const int ZIEL_LICHT = 10;
+static const int ZIEL_GRUPPE = 40; // 41 bis 44 = Name der Lichtgruppe 1 bis 4
 static const int ZIEL_WLAN = 30;   // WLAN-Passwort: alle Sonderzeichen, nichts wird gekürzt
 
 enum TastenArt : uint8_t { T_ZEICHEN, T_UMSCHALT, T_LOESCHEN, T_LEER, T_OK, T_ABBRUCH, T_SONDER };
@@ -2321,6 +2350,87 @@ inline void tastatur_zeichnen(Display &it, BaseFont *schrift) {
       it.print(mx, my, schrift, Color::WHITE, TextAlign::CENTER, t_sonder ? t.sonder : (t_gross ? t.gross : t.klein));
     }
   }
+}
+
+// Drei Tasten unten, leerer Text = keine Taste.
+inline void tasten_unten(Display &it, BaseFont *schrift, const char *a, const char *b, const char *c, bool ok = true) {
+  const char *const T[3] = {a, b, c};
+  for (int i = 0; i < 3; i++) {
+    if (T[i][0] == 0) continue;
+    const int bx = 8 + i * (EU_B + 8);
+    it.filled_rectangle(bx, EU_Y, EU_B, EU_H, i == 2 && ok ? FARBE_TASTE_OK : FARBE_TASTE);
+    it.print(bx + EU_B / 2, EU_Y + EU_H / 2, schrift, i == 2 && !ok ? FARBE_GRAU : Color::WHITE, TextAlign::CENTER, T[i]);
+  }
+}
+
+// ------------------------------------------------------------ Kanäle kopieren, Gruppen
+// 4 × 3 Kacheln: 11 Kanäle mit "alt > neu", die zwölfte schaltet auf der
+// Seite Gruppen zur nächsten Gruppe. Gewählt = gefüllt mit weißem Rahmen.
+// Zustand in include/lichtgruppen.h.
+static const int LG_Y0 = 44, LG_H = 46, LG_B = (BREITE - 5 * 8) / 4;
+static const int LG_PM_Y = 188, LG_PM_H = 36;
+
+inline void lichtgruppe_zeichnen(Display &it, BaseFont *schrift) {
+  namespace lg = lichtgruppe;
+  it.fill(Color::BLACK);
+  it.filled_rectangle(0, 0, BREITE, KOPF_H, FARBE_KOPF);
+  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT,
+           text_kuerzen(it, schrift, lg::titel(), BREITE - 2 * RAND).c_str());
+  for (int i = 0; i < 12; i++) {
+    const int x = 8 + (i % 4) * (LG_B + 8), y = LG_Y0 + (i / 4) * (LG_H + 2);
+    if (i == 11) {
+      if (lg::kopieren) break;
+      it.filled_rectangle(x, y, LG_B, LG_H, FARBE_AKTIV);
+      char t[16];
+      snprintf(t, sizeof(t), "Gruppe %d/%d", lg::gruppe + 1, lg::GRUPPEN);
+      it.print(x + 4, y + 12, schrift, Color::WHITE, TextAlign::CENTER_LEFT, t);
+      it.print(x + 4, y + 33, schrift, Color::WHITE, TextAlign::CENTER_LEFT, "nächste >");
+      break;
+    }
+    const bool an = lg::maske & (1 << i);
+    const bool frei = an || lg::gesperrt(i).empty();
+    const int f = lg::farbe[i];
+    if (an) it.filled_rectangle(x, y, LG_B, LG_H, FARBE_TASTE_OK);
+    it.rectangle(x, y, LG_B, LG_H, an ? Color::WHITE : FARBE_RAHMEN);
+    it.print(x + 4, y + 12, schrift, an ? Color::WHITE : (!frei ? FARBE_GRAU : (f > 0 ? LICHT_FARBE_RGB[f] : Color::WHITE)),
+             TextAlign::CENTER_LEFT, text_kuerzen(it, schrift, lg::name[i], LG_B - 8).c_str());
+    it.print(x + 4, y + 33, schrift, an ? Color::WHITE : FARBE_GRAU, TextAlign::CENTER_LEFT, lg::kachel_text(i).c_str());
+  }
+  char t[16];
+  snprintf(t, sizeof(t), "%d %%", lg::kopieren ? lg::faktor : lg::hell);
+  plusminus_bei(it, schrift, LG_PM_Y, LG_PM_H, lg::kopieren ? "Faktor" : "Helligkeit", t);
+  bool warn;
+  const std::string h = lg::hinweis(warn);
+  it.print(RAND, 226, schrift, warn ? FARBE_WARNUNG : FARBE_GRAU, TextAlign::TOP_LEFT, h.c_str());
+  tasten_unten(it, schrift, "Abbrechen", lg::kopieren ? "" : "Umbenennen", "Übernehmen", lg::bereit());
+}
+// 0..10 = Kanal, 11 = nächste Gruppe, -1 = nichts
+inline int lichtgruppe_treffer(int x, int y) {
+  if (x < 8 || y < LG_Y0 || y >= LG_Y0 + 3 * (LG_H + 2)) return -1;
+  return std::min(3, (x - 8) / (LG_B + 8)) + 4 * ((y - LG_Y0) / (LG_H + 2));
+}
+inline bool lichtgruppe_pm_treffer(int y) { return y >= LG_PM_Y && y < LG_PM_Y + LG_PM_H; }
+
+// ------------------------------------------------------------ Standschutz
+static const int SS_PM_Y = 100, SS_PM_H = 44;
+inline void standschutz_zeichnen(Display &it, BaseFont *schrift, const std::string &loesung, bool verbunden) {
+  namespace ss = standschutz;
+  it.fill(Color::BLACK);
+  kanal_kopf(it, schrift, ss::kanal, loesung, ", Standschutz");
+  char t[80];
+  ss::zustand_text(t, sizeof(t), verbunden, ss::zustand);
+  it.print(RAND, 48, schrift, verbunden ? Color::WHITE : FARBE_WARNUNG, TextAlign::TOP_LEFT, t);
+  ss::bewegt_text(t, sizeof(t), ss::bewegt_tag);
+  it.print(RAND, 72, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, t);
+  snprintf(t, sizeof(t), "%d %s", ss::tage_w, ss::tage_w == 1 ? "Tag" : "Tage");
+  plusminus_bei(it, schrift, SS_PM_Y, SS_PM_H, "Standzeit", t);
+  if (ss::zustand.abbruch)
+    text_umbruch(it, schrift, RAND, 152, BREITE - 2 * RAND, FARBE_WARNUNG,
+                 "Letzter Lauf unterbrochen. Die nächste Gabe kann etwa 0,3 ml zu klein sein.", EU_Y);
+  else
+    text_umbruch(it, schrift, RAND, 152, BREITE - 2 * RAND, FARBE_GRAU,
+                 "Nach so langem Stillstand drehen die Rollen kurz zurück und wieder vor. Es wird nichts dosiert.", EU_Y);
+  tasten_unten(it, schrift, "Zurück", ss::zustand.an ? "Ausschalten" : "", ss::zustand.an ? "Übernehmen" : "Einschalten", verbunden);
 }
 
 }  // namespace aquarium_ui

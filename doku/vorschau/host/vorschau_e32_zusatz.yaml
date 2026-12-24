@@ -141,6 +141,18 @@
       - delay: 1500ms
       - logger.log: { format: "SEITE eingewoehnung", level: WARN }
       - delay: 1s
+      - lambda: id(lichtwerte_lesen).execute(); lichtgruppe::kopieren_start(0); lichtgruppe::maske = 6; lichtgruppe::regler(60); id(anzeige).show_page(id(seite_lichtgruppe)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE kopieren", level: WARN }
+      - delay: 1s
+      - lambda: lichtgruppe::gruppe_start(0, id(grp_maske_g).data(), id(grp_basis_g).data()); lichtgruppe::umschalten(0, id(grp_basis_g).data()); lichtgruppe::umschalten(1, id(grp_basis_g).data()); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE gruppen", level: WARN }
+      - delay: 1s
+      - lambda: id(p_stand_k2).publish_state(standschutz::packen(true, false, 14)); id(standschutz_lesen).execute(2); standschutz::start(2, standschutz::zustand); id(anzeige).show_page(id(seite_standschutz)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE standschutz", level: WARN }
+      - delay: 1s
       - lambda: id(anzeige).show_page(id(seite_profile)); id(anzeige).update();
       - delay: 1500ms
       - logger.log: { format: "SEITE profile", level: WARN }

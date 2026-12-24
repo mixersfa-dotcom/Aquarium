@@ -22,12 +22,17 @@ substitutions:
   # Push-Meldungen (packages/alarme.yaml): nur senden, wenn kein Motor läuft
   alarm_name: "Dosierpumpe"
   alarm_frei: "dosierung::lauf.kanal < 0"
+  # Standschutz: Sekunden je Standtag. Nur zum Testen kleiner, z. B.
+  # "esphome -s standschutz_tag_s 60 run dosierpumpe.yaml" (Tage werden Minuten).
+  standschutz_tag_s: "86400"
 
 esphome:
   name: ${geraetename}
   friendly_name: ${freundlicher_name}
   includes:
     - include/datum.h
+    - include/pruefsumme.h
+    - include/standschutz.h
     - include/dosierung.h
     - include/funk.h
   on_boot:
@@ -52,6 +57,12 @@ esphome:
             float *r_ziel[4] = {&id(rampe_ziel_g_k1), &id(rampe_ziel_g_k2), &id(rampe_ziel_g_k3), &id(rampe_ziel_g_k4)};
             int *r_start[4] = {&id(rampe_start_g_k1), &id(rampe_start_g_k2), &id(rampe_start_g_k3), &id(rampe_start_g_k4)};
             for (int k = 0; k < 4; k++) { kanal[k].r_von = r_von[k]; kanal[k].r_ziel = r_ziel[k]; kanal[k].r_start = r_start[k]; }
+            bool *st_an[4] = {&id(stand_an_g_k1), &id(stand_an_g_k2), &id(stand_an_g_k3), &id(stand_an_g_k4)};
+            int *st_tage[4] = {&id(stand_tage_g_k1), &id(stand_tage_g_k2), &id(stand_tage_g_k3), &id(stand_tage_g_k4)};
+            uint32_t *st_bewegt[4] = {&id(bewegt_g_k1), &id(bewegt_g_k2), &id(bewegt_g_k3), &id(bewegt_g_k4)};
+            for (int k = 0; k < 4; k++) { kanal[k].stand_an = st_an[k]; kanal[k].stand_tage = st_tage[k]; kanal[k].bewegt = st_bewegt[k]; }
+            dosierung::stand_laeuft = &id(stand_laeuft_g);
+            dosierung::stand_abbruch = &id(stand_abbruch_g);
             dosierung::urlaub_bis = &id(urlaub_bis_g);
             dosierung::urlaub_pct = &id(urlaub_pct_g);
             dosierung::licht_an = &id(licht_an_g);
@@ -64,6 +75,7 @@ esphome:
             id: rtc_zeit
     - priority: -100
       then:
+        - lambda: dosierung::standschutz_nach_start();
         - light.turn_on:
             id: status_leds
             brightness: 30%
@@ -150,6 +162,14 @@ globals:
     initial_value: "false"
   - id: wasser_g             # Netto-Wassermenge des Aquariums (l), 0 = nicht gesetzt
     type: float
+    restore_value: true
+    initial_value: "0"
+  - id: stand_laeuft_g       # Standschutz läuft gerade auf Kanal 1..4, 0 = keiner
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: stand_abbruch_g      # Standschutz unterbrochen (Bit 0 = Kanal 1), bis der Kanal wieder fördert
+    type: int
     restore_value: true
     initial_value: "0"
   - id: einrichten_gesehen   # zuletzt gesehener Übernahme-Zähler vom Display
@@ -278,6 +298,14 @@ packet_transport:
       - mpl_s_k2
       - mpl_s_k3
       - mpl_s_k4
+      - stand_s_k1
+      - bewegt_s_k1
+      - stand_s_k2
+      - bewegt_s_k2
+      - stand_s_k3
+      - bewegt_s_k3
+      - stand_s_k4
+      - bewegt_s_k4
       - anbruch_s_k1
       - anbruch_s_k2
       - anbruch_s_k3
@@ -622,6 +650,7 @@ interval:
           if (id(notaus_taster).state && !id(not_aus_g)) id(not_aus).turn_on();
 
           auto t = id(ntp_zeit).now();
+          unix_jetzt = zeit_gueltig(t) ? (uint32_t) t.timestamp : 0;
           if (!zeit_gueltig(t)) return;   // ohne gültige Uhrzeit keine Dosierung
 
           // Tageswechsel: Zähler zurücksetzen. Nichts wird übertragen.
@@ -695,6 +724,9 @@ interval:
             }
           }
 
+          // Standschutz zuletzt: Eine fällige Gabe hat immer Vorrang.
+          if (!id(not_aus_g)) standschutz_pruefen(jetzt, ${standschutz_tag_s});
+
   # Laufenden Vorgang überwachen und starten.
   - interval: 50ms
     then:
@@ -724,7 +756,9 @@ interval:
             ESP_LOGI("dosierung", "Kanal %d: Geschwindigkeit %s (%.0f Schritte/s, %.0f Schritte/ml)", lauf.kanal + 1,
                      TEMPO_NAME[lauf.stufe], lauf.geschw, lauf.kal);
             lauf.start = c.motor->current_position;
-            const int32_t ziel = lauf.start + (c.richtung->state ? -lauf.schritte : lauf.schritte);
+            // Vorwärts, außer beim Standschutz: der fährt zuerst zurück.
+            const bool minus = c.richtung->state != (lauf.art == ART_STANDSCHUTZ);
+            const int32_t ziel = lauf.start + (minus ? -lauf.schritte : lauf.schritte);
             id(treiber_en).turn_on();
             c.motor->set_target(ziel);
             lauf.phase = PHASE_LAEUFT;
@@ -738,8 +772,22 @@ interval:
             ESP_LOGW("dosierung", "Kanal %d: Ansaugen nach %.0f s beendet (Zeitgrenze)", lauf.kanal + 1, lauf.limit_ms / 1000.0f);
           }
 
+          if (lauf.art == ART_STANDSCHUTZ && c.motor->has_reached_target()) {
+            if (!lauf.vor) {             // hinten angekommen: genau zum Startpunkt zurück
+              lauf.vor = true;
+              c.motor->set_target(lauf.start);
+              return;
+            }
+            id(treiber_en).turn_off();
+            id(stand_laeuft_g) = 0;
+            ESP_LOGI("dosierung", "Kanal %d: Standschutz fertig", lauf.kanal + 1);
+            lauf = Lauf();
+            return;
+          }
+
           if (c.motor->has_reached_target()) {
             id(treiber_en).turn_off();
+            bewegt_merken(lauf.kanal);
             const float gefoerdert = lauf_gefoerdert();
             rest_abziehen(lauf.kanal, gefoerdert);
             ESP_LOGI("dosierung", "Kanal %d: %s fertig, %.2f ml. Heute gesamt %.2f ml", lauf.kanal + 1,
@@ -840,6 +888,11 @@ sensor:
     remote_id: ur_dosis
     internal: true
   - platform: packet_transport
+    id: d_ur_pruef           # Prüfsumme (include/pruefsumme.h)
+    provider: aquarium-display
+    remote_id: ur_pruef
+    internal: true
+  - platform: packet_transport
     id: d_ur_zaehler
     provider: aquarium-display
     remote_id: ur_zaehler
@@ -849,6 +902,10 @@ sensor:
           if (std::isnan(x)) return;
           if (id(urlaub_gesehen) < 0.0f || x < id(urlaub_gesehen)) { id(urlaub_gesehen) = x; return; }
           if (x <= id(urlaub_gesehen)) return;
+          if (id(d_ur_pruef).state != pruefsumme::aus({id(d_ur_bis).state, id(d_ur_dosis).state, x})) {
+            ESP_LOGW("dosierung", "Urlaub vom Display noch unvollständig, warte auf Wiederholung");
+            return;
+          }
           id(urlaub_gesehen) = x;
           const float bis = id(d_ur_bis).state, pct = id(d_ur_dosis).state;
           if (std::isnan(bis) || std::isnan(pct) || bis < 0.0f || bis > 100000.0f) {
@@ -970,7 +1027,8 @@ sensor:
   # 3 = Seewasser (Tagesmenge direkt, Obergrenze = Tagesmenge), 4 = Kanal ein/aus,
   # 5 = Geschwindigkeit (Stufe in es_aktiv), 6 = Kalibrierlauf starten,
   # 7 = gemessene Menge übernehmen (Menge in es_menge), 8 = Ansaugen starten,
-  # 9 = Ansaugen stoppen, 10 = Flasche gewechselt (Füllmenge in es_menge).
+  # 9 = Ansaugen stoppen, 10 = Flasche gewechselt (Füllmenge in es_menge),
+  # 11 = Netto-Wassermenge (es_menge), 12 = Standschutz (es_aktiv ein/aus, es_menge Tage).
   - platform: packet_transport
     id: d_art
     provider: aquarium-display
@@ -1004,6 +1062,11 @@ sensor:
             id(licht_an_g) = m;
           }
   - platform: packet_transport
+    id: d_pruef              # Prüfsumme über alle es_-Werte und den Zähler
+    provider: aquarium-display
+    remote_id: es_pruef
+    internal: true
+  - platform: packet_transport
     id: d_uebernahme
     provider: aquarium-display
     remote_id: es_uebernahme
@@ -1013,6 +1076,15 @@ sensor:
           if (std::isnan(x)) return;
           if (id(einrichten_gesehen) < 0.0f || x < id(einrichten_gesehen)) { id(einrichten_gesehen) = x; return; }
           if (x <= id(einrichten_gesehen)) return;
+          // Nur vollständige Befehle ausführen, nie mit alten Werten. Der Zähler
+          // gilt erst dann als gesehen, das Display wiederholt alles alle 5 s.
+          // Reihenfolge wie in packages/pumpe_befehl.yaml.
+          if (id(d_pruef).state != pruefsumme::aus({id(d_wasser).state, id(d_empf).state, id(d_bezug).state,
+                id(d_anzahl).state, id(d_kanal).state, id(d_art).state, id(d_max).state, id(d_menge).state,
+                id(d_aktiv).state, id(d_erste).state, id(d_letzte).state, id(d_vorlauf).state, x})) {
+            ESP_LOGW("dosierung", "Befehl vom Display noch unvollständig, warte auf Wiederholung");
+            return;
+          }
           id(einrichten_gesehen) = x;
           const int k = (int) id(d_kanal).state - 1;
           if (k < 0 || k > 3) { ESP_LOGW("dosierung", "Übernahme vom Display: ungültiger Kanal"); return; }
@@ -1028,6 +1100,19 @@ sensor:
           }
           if (art == 9) {
             dosierung::ansaugen_stoppen(k);
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+          // Art 12: Standschutz ein/aus (es_aktiv) und Standzeit in Tagen (es_menge)
+          if (art == 12) {
+            const float an = id(d_aktiv).state, tage = id(d_menge).state;
+            if (std::isnan(an) || std::isnan(tage)) { ESP_LOGW("dosierung", "Standschutz vom Display ungültig"); return; }
+            dosierung::Kanal &c = dosierung::kanal[k];
+            *c.stand_tage = standschutz::tage_ok(tage);
+            // Beim Einschalten beginnt die Standzeit neu, die Pumpe läuft nicht sofort los.
+            if (an > 0.5f && !*c.stand_an) *c.bewegt = dosierung::unix_jetzt;
+            *c.stand_an = an > 0.5f;
+            ESP_LOGW("dosierung", "Kanal %d: Standschutz %s, nach %d Tagen", k + 1, *c.stand_an ? "an" : "aus", *c.stand_tage);
             id(quittung_bis) = millis() + 1500;
             return;
           }
@@ -1218,7 +1303,7 @@ text_sensor:
       using namespace dosierung;
       if (id(not_aus_g)) return {"NOT-AUS"};
       if (lauf.kanal >= 0) {
-        static const char *const ARTEN[4] = {"dosiert", "füllt", "kalibriert", "saugt an"};
+        static const char *const ARTEN[5] = {"dosiert", "füllt", "kalibriert", "saugt an", "Standschutz"};
         char text[32];
         snprintf(text, sizeof(text), "Kanal %d %s", lauf.kanal + 1, ARTEN[lauf.art]);
         return {text};
@@ -1266,7 +1351,7 @@ display:
       else if (id(treiber_fehler_g)) snprintf(zustand, sizeof(zustand), "Treiberfehler");
       else if (!zeit_gueltig(t)) snprintf(zustand, sizeof(zustand), "Keine Uhrzeit");
       else if (lauf.kanal >= 0) {
-        static const char *const ARTEN[4] = {"Dosiert", "Füllt", "Kalibriert", "Saugt an"};
+        static const char *const ARTEN[5] = {"Dosiert", "Füllt", "Kalibriert", "Saugt an", "Standschutz"};
         snprintf(zustand, sizeof(zustand), "%s K%d", ARTEN[lauf.art], lauf.kanal + 1);
       } else {
         for (int k = 0; k < KANAELE; k++) {

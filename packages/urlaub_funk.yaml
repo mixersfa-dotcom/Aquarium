@@ -36,6 +36,7 @@ sensor:
   - { platform: template, id: ur_bis, internal: true, update_interval: never }
   - { platform: template, id: ur_dosis, internal: true, update_interval: never }
   - { platform: template, id: ur_licht, internal: true, update_interval: never }
+  - { platform: template, id: ur_pruef, internal: true, update_interval: never }   # für die Pumpe
   - platform: template
     id: ur_zaehler
     internal: true
@@ -84,6 +85,7 @@ script:
       - delay: 1s
       - lambda: |-
           id(ur_zaehler_g) += 1.0f;
+          id(ur_pruef).publish_state(pruefsumme::aus({id(ur_bis).state, id(ur_dosis).state, id(ur_zaehler_g)}));
           id(ur_zaehler).publish_state(id(ur_zaehler_g));
           ESP_LOGI("urlaub", "Urlaub an Pumpe und Licht: %s, Dosierung %d %%, Licht %d %%",
                    tage > 0 ? "an" : "beenden", dosis, licht);

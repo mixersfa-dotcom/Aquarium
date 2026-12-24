@@ -30,6 +30,12 @@
 //    nie erst nach Licht-an gestartet. Ist die Licht-an-Zeit unbekannt, wird
 //    nicht dosiert. Ist die Gabe des Tages gelaufen, gibt es keine zweite, auch
 //    wenn sich Licht-an verschiebt.
+//  - Standschutz (je Kanal, ab Werk aus): Steht ein Kanal lange still, fahren
+//    die Rollen langsam STAND_SCHRITTE zurück und genau so viele wieder vor.
+//    Erst zurück, damit nie etwas ins Aquarium gefördert wird. Zählt weder zur
+//    Tagesmenge noch zur Restmenge. Nach einem Abbruch oder Stromausfall wird
+//    der fehlende Vorwärtsweg NICHT nachgeholt: Die nächste Gabe kann dadurch
+//    höchstens um diesen Weg (etwa 0,3 ml) zu klein sein, nie zu groß.
 
 #pragma once
 
@@ -47,8 +53,16 @@ static const int MIN_JAHR = 2026;            // ältere Uhrzeit gilt als ungült
 static const uint32_t FLASH_WARTEZEIT_MS = 3000;  // > flash_write_interval
 static const float KAL_START = 1000.0f;      // Startwert für Füllen/Kalibrierlauf ohne Kalibrierung
 
-enum Art : int { ART_DOSIS = 0, ART_FUELLEN = 1, ART_KALIBRIEREN = 2, ART_ANSAUGEN = 3 };
-static const char *const ART_NAME[4] = {"Dosis", "Füllen", "Kalibrierlauf", "Ansaugen"};
+// Standschutz: Der Pumpenkopf C90A hat 6 Rollen, die Druckstellen liegen 60°
+// auseinander. 30° (1/12 Umdrehung) stellen jede Rolle genau dazwischen.
+// Fester Weg, absichtlich nicht einstellbar.
+static const int32_t STAND_SCHRITTE = 267;
+static const uint32_t STAND_NACH_START_MS = 600000;   // nicht in den ersten 10 min nach dem Start
+static const uint32_t STAND_SPERRE_MS = 3600000;      // nach einem Fehlstart erst in 1 h wieder
+static const int STAND_ABSTAND_MIN = 5;               // so viele Minuten vor einer Gabe nicht mehr
+
+enum Art : int { ART_DOSIS = 0, ART_FUELLEN = 1, ART_KALIBRIEREN = 2, ART_ANSAUGEN = 3, ART_STANDSCHUTZ = 4 };
+static const char *const ART_NAME[5] = {"Dosis", "Füllen", "Kalibrierlauf", "Ansaugen", "Standschutz"};
 enum Phase : int { PHASE_LEER = 0, PHASE_WARTEN = 1, PHASE_LAEUFT = 2 };
 
 // Verweise auf die ESPHome-Objekte eines Kanals (in on_boot gesetzt).
@@ -73,6 +87,10 @@ struct Kanal {
   float *r_von = nullptr;
   float *r_ziel = nullptr;
   int *r_start = nullptr;
+  // Standschutz (Flash): ein/aus, Standzeit in Tagen, letzte Bewegung (Unix-Zeit, 0 = unbekannt)
+  bool *stand_an = nullptr;
+  int *stand_tage = nullptr;
+  uint32_t *bewegt = nullptr;
   float wirk = -1.0f;   // heute wirksame Tagesmenge (Rampe, Urlaub), -1 = noch nicht berechnet
 };
 
@@ -135,8 +153,22 @@ struct Lauf {
   int stufe = 2;          // Geschwindigkeitsstufe dieses Laufs
   float kal = KAL_START;  // Schritte pro ml dieses Laufs
   uint32_t limit_ms = 0;  // Ansaugen: höchstens so lange (ms)
+  bool vor = false;       // Standschutz: false = fährt zurück, true = fährt wieder vor
+  uint32_t bewegt_alt = 0;  // Standschutz: Zeitpunkt vor diesem Lauf
 };
 inline Lauf lauf;
+
+inline uint32_t unix_jetzt = 0;            // gültige Uhrzeit (Unix), 0 = keine
+inline int *stand_laeuft = nullptr;        // Flash: Kanal 1..4 mit laufendem Standschutz, 0 = keiner
+inline int *stand_abbruch = nullptr;       // Flash: Kanäle mit abgebrochenem Standschutz (Bit k)
+inline uint32_t stand_sperre[KANAELE] = {0, 0, 0, 0};  // millis() des letzten Fehlstarts, 0 = keine Sperre
+
+// Der Kanal hat sich vorwärts bewegt (Gabe, Füllen, Ansaugen, Kalibrierlauf):
+// Standzeit beginnt neu, ein gemeldeter Abbruch des Standschutzes ist erledigt.
+inline void bewegt_merken(int k) {
+  if (unix_jetzt != 0) *kanal[k].bewegt = unix_jetzt;
+  *stand_abbruch &= ~(1 << k);
+}
 
 // Letzter Kalibrierlauf je Kanal: mit welcher Stufe und welchem Wert er lief.
 // "Kalibrierung übernehmen" rechnet damit und speichert in genau diese Stufe.
@@ -219,6 +251,60 @@ inline float gabe_menge(const Kanal &k, int i, int n) {
   m = std::min(m, rest_max);
   if (std::isnan(m) || m < MIN_GABE_ML) return 0.0f;
   return m;
+}
+
+// Steht in den nächsten "minuten" Minuten (oder schon jetzt) eine Gabe an?
+// Kurz vor Mitternacht immer ja, dann beginnt der neue Tag.
+inline bool gabe_bald(int jetzt, int minuten) {
+  if (jetzt + minuten >= 1440) return true;
+  for (auto &c : kanal) {
+    if (!c.aktiv->state) continue;
+    const int n = anzahl_gaben(c), i = *c.erledigt;
+    if (i >= n) continue;
+    const int soll = vor_licht(c) ? licht_gabe_minute(*licht_an, vorlauf_min(c))
+                                  : gabe_minute(zeit_minute(c.erste), zeit_minute(c.letzte), n, i);
+    if (soll >= 0 && soll <= jetzt + minuten) return true;
+  }
+  return false;
+}
+
+// Standschutz starten, falls ein Kanal lange genug stillstand. "einheit" =
+// Sekunden pro Tag (nur zum Testen kleiner). Aufruf nur bei gültiger Uhrzeit,
+// ohne Not-Aus und NACH dem Zeitplan, damit eine fällige Gabe Vorrang hat.
+inline void standschutz_pruefen(int jetzt_min, uint32_t einheit) {
+  if (lauf.kanal >= 0 || unix_jetzt == 0) return;
+  for (int k = 0; k < KANAELE; k++) {
+    Kanal &c = kanal[k];
+    // Zeitpunkt unbekannt oder in der Zukunft: ab jetzt zählen
+    if (*c.bewegt == 0 || *c.bewegt > unix_jetzt) *c.bewegt = unix_jetzt;
+  }
+  if (esphome::millis() < STAND_NACH_START_MS || gabe_bald(jetzt_min, STAND_ABSTAND_MIN)) return;
+  for (int k = 0; k < KANAELE; k++) {
+    Kanal &c = kanal[k];
+    if (!*c.stand_an || unix_jetzt - *c.bewegt < (uint32_t) *c.stand_tage * einheit) continue;
+    if (stand_sperre[k] != 0 && esphome::millis() - stand_sperre[k] < STAND_SPERRE_MS) continue;
+    lauf = Lauf();
+    lauf.kanal = k;
+    lauf.art = ART_STANDSCHUTZ;
+    lauf.schritte = STAND_SCHRITTE;
+    lauf.stufe = 0;   // immer langsam
+    lauf.phase = PHASE_WARTEN;
+    lauf.t0 = esphome::millis();
+    // Vorab in den Flash: Ein Stromausfall wird so erkannt und nicht wiederholt.
+    lauf.bewegt_alt = *c.bewegt;
+    *c.bewegt = unix_jetzt;
+    *stand_laeuft = k + 1;
+    ESP_LOGI("dosierung", "Kanal %d: Standschutz vorbereitet (%d Schritte zurück und vor)", k + 1, (int) STAND_SCHRITTE);
+    return;
+  }
+}
+
+// Nach dem Start: War ein Standschutz beim Ausschalten noch nicht fertig?
+inline void standschutz_nach_start() {
+  if (*stand_laeuft < 1 || *stand_laeuft > KANAELE) return;
+  ESP_LOGW("dosierung", "Kanal %d: Standschutz durch Neustart unterbrochen, wird nicht nachgeholt", *stand_laeuft);
+  *stand_abbruch |= 1 << (*stand_laeuft - 1);
+  *stand_laeuft = 0;
 }
 
 // Vorgang vorbereiten. Bei einer Dosis wird die Menge sofort gebucht.
@@ -358,7 +444,20 @@ inline void lauf_abbrechen(const char *grund) {
     if (c.motor != nullptr) c.motor->set_target(c.motor->current_position);
   if (lauf.kanal < 0) return;
   Kanal &c = kanal[lauf.kanal];
+  if (lauf.art == ART_STANDSCHUTZ) {
+    if (lauf.phase == PHASE_LAEUFT) {
+      *stand_abbruch |= 1 << lauf.kanal;
+    } else {   // noch nicht bewegt: später neu versuchen
+      *c.bewegt = lauf.bewegt_alt;
+      stand_sperre[lauf.kanal] = std::max<uint32_t>(1, esphome::millis());
+    }
+    *stand_laeuft = 0;
+    ESP_LOGW("dosierung", "Kanal %d: Standschutz abgebrochen (%s), wird nicht nachgeholt", lauf.kanal + 1, grund);
+    lauf = Lauf();
+    return;
+  }
   const float gefoerdert = lauf_gefoerdert();
+  if (lauf.phase == PHASE_LAEUFT) bewegt_merken(lauf.kanal);
   if (lauf.art == ART_DOSIS) {
     const float nicht_gefoerdert = lauf.ml - gefoerdert;
     if (nicht_gefoerdert > 0.0f) *c.heute -= nicht_gefoerdert;

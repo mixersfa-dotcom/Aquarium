@@ -138,6 +138,11 @@ Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbst
   - **StallGuard** (`dosierung::sg_pruefen`): Schwelle „Blockade-Schwelle“, 0 = aus (Start), bei Blockade Kanal aus + ntfy. Nicht in der langsamen Stufe.
   - **Sicherung (App):** JSON über die Zwischenablage, ohne Kalibrierwerte. Dosiermengen werden nie zurückgeschrieben (sonst könnte die Obergrenze steigen).
   - StallGuard und INA226 sind ungetestet (keine Hardware).
+- **Gebaut 2026-12-24** (Pläne vom Nutzer freigegeben; Pumpe, Licht und 4.3B am 2026-12-24 geflasht, E32 noch nicht, Funktionen am Gerät noch ungetestet):
+  - **Standschutz** (`include/standschutz.h`, Ablauf in `include/dosierung.h`): je Kanal, Start aus, Standzeit 7 Tage (1–60). Erst zurück, dann gleich weit vor, langsam, fest **267 Schritte = 30°** (Pumpenkopf C90A mit 6 Rollen, laut Nutzer), nicht einstellbar. Einschalten nur am Display mit Rückfrage „Schlauchende über dem Wasser?“. Zählt nicht zu Tages- oder Restmenge, wird nie nachgeholt (nächste Gabe höchstens ca. 0,3 ml zu klein, nie zu groß). Test mit kurzen Zeiten: `esphome -s standschutz_tag_s 60 …`. Ein späterer Luftsensor muss den Standschutz ignorieren.
+  - **Prüfsumme** (`include/pruefsumme.h`): Befehle an die Pumpe (`es_pruef`, `ur_pruef`) und alle Lichtmaxima (`lm_pruef`) gelten nur vollständig, sonst wartet der Empfänger auf die Wiederholung (5 s). **Pumpe, Lichtsteuerung und Display deshalb immer zusammen aktualisieren.** Neue Skripte an die Pumpe rufen `uebernahme_zaehlen` auf (`packages/pumpe_befehl.yaml`).
+  - **Lichtkanal kopieren und Gruppen** (`include/lichtgruppen.h`, `packages/lichtgruppen.yaml`): nur Maxima, nie Zeiten. Höchstens 4 Gruppen, sie liegen auf dem Display.
+  - Rechenlogik testen: `test/logik_test.cpp` (Aufruf im Kopf der Datei).
 
 ## Sicherheitsregeln für die Dosierung
 

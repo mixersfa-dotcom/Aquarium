@@ -278,6 +278,19 @@ inline void seewasser_start(int kanal, float menge_alt) {
   e_menge = std::isnan(menge_alt) ? 0.0f : menge_alt;
 }
 // Rückfrage vor dem Aktivieren eines Kanals (Deaktivieren geht ohne).
+// Standschutz einschalten (b_aktion 3)
+inline void rueckfrage_standschutz(int kanal) {
+  char t[64];
+  e_kanal = kanal;
+  b_aktion = 3;
+  snprintf(t, sizeof(t), "Standschutz für Kanal %d einschalten?", kanal);
+  b_titel = t;
+  b_zeile1 = "Das Schlauchende muss über dem Wasser hängen. Im Wasser würde";
+  b_zeile2 = "beim Zurückdrehen Aquarienwasser angesaugt.";
+  b_zeile3 = "Hängt das Schlauchende frei über dem Wasser?";
+  b_ja = "Ja, einschalten";
+}
+
 inline void rueckfrage_aktivieren(int kanal) {
   char t[64];
   e_kanal = kanal;
@@ -1089,6 +1102,50 @@ inline void tl_stil(bool wetterort, lv_obj_t *titel_vs, lv_obj_t *titel_an, lv_o
   tl_zeile_stil(wetterort, titel_an, wert_an, regler_an);
   tl_zeile_stil(wetterort, titel_aus, wert_aus, regler_aus);
 }
+
+// ------------------------------------------------------------ Kanäle kopieren, Gruppen
+//
+// Elf Kacheln mit Kanalname und "alt > neu". Gewählt = gefüllt mit hellem
+// Rahmen. Zustand in include/lichtgruppen.h, beide Seiten nutzen dieselben Kacheln.
+struct GruppenKachel { lv_obj_t *kachel, *name, *wert; };
+struct GruppenKacheln { GruppenKachel k[LICHT_KANAELE]; };
+inline std::function<void(int)> bei_gruppen_klick;   // Kanal 0..10
+
+inline void gruppen_klick_cb(lv_event_t *e) {
+  if (bei_gruppen_klick) bei_gruppen_klick((int) (intptr_t) lv_event_get_user_data(e));
+}
+inline void gruppen_kacheln_bauen(GruppenKacheln &g, lv_obj_t *eltern, const lv_font_t *schrift) {
+  for (int k = 0; k < LICHT_KANAELE; k++) {
+    GruppenKachel &z = g.k[k];
+    z.kachel = karte(eltern, KARTE);
+    lv_obj_set_size(z.kachel, 121, 66);
+    lv_obj_set_style_pad_all(z.kachel, 6, 0);
+    lv_obj_add_flag(z.kachel, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(z.kachel, gruppen_klick_cb, LV_EVENT_CLICKED, (void *) (intptr_t) k);
+    z.name = label(z.kachel, schrift, TEXT, "");
+    lv_label_set_long_mode(z.name, LV_LABEL_LONG_DOT);
+    lv_obj_set_size(z.name, lv_pct(100), 22);
+    z.wert = label(z.kachel, schrift, GRAU, "");
+    lv_obj_align(z.wert, LV_ALIGN_BOTTOM_LEFT, 0, 0);
+  }
+}
+inline void gruppen_kacheln_setzen(GruppenKacheln &g) {
+  for (int k = 0; k < LICHT_KANAELE; k++) {
+    GruppenKachel &z = g.k[k];
+    const bool an = lichtgruppe::maske & (1 << k);
+    const bool frei = an || lichtgruppe::gesperrt(k).empty();
+    const uint32_t hg = an ? 0x13706A : KARTE;
+    const int f = lichtgruppe::farbe[k];
+    lv_obj_set_style_bg_color(z.kachel, farbe(hg), 0);
+    lv_obj_set_style_border_width(z.kachel, 2, 0);
+    lv_obj_set_style_border_color(z.kachel, farbe(an ? AKZENT : LINIE), 0);
+    setze_text(z.name, lichtgruppe::name[k].c_str());
+    setze_textfarbe(z.name, an ? TEXT : (!frei ? GRAU : (f > 0 ? lesbar(LICHT_FARBE_HEX[f], KARTE) : TEXT)));
+    setze_text(z.wert, lichtgruppe::kachel_text(k).c_str());
+    setze_textfarbe(z.wert, an ? TEXT : GRAU);
+  }
+}
+inline GruppenKacheln kopier_kacheln, gruppen_kacheln;
 
 // ------------------------------------------------------------ Gewitter
 //

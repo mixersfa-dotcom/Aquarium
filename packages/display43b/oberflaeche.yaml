@@ -64,8 +64,8 @@ font:
     extras:
       - file: fonts/materialdesignicons-webfont.ttf
         # Tageslicht, Mondlicht, Gewitter, Eingewöhnung, Profil (palette),
-        # Farbtemperatur (thermometer), Verlauf (chart-bar), Urlaub (palm-tree)
-        glyphs: ["\U000F0594", "\U000F0599", "\U000F0593", "\U000F0E66", "\U000F03D8", "\U000F050F", "\U000F0128", "\U000F1055"]
+        # Farbtemperatur (thermometer), Verlauf (chart-bar), Urlaub (palm-tree), Gruppen (lightbulb-group)
+        glyphs: ["\U000F0594", "\U000F0599", "\U000F0593", "\U000F0E66", "\U000F03D8", "\U000F050F", "\U000F0128", "\U000F1055", "\U000F1253"]
   # Symbole (Material Design Icons) für Navigation und Not-Aus.
   # Schriftdatei liegt im Projekt (fonts/, Lizenz daneben), damit ohne Internet gebaut werden kann.
   - file: fonts/materialdesignicons-webfont.ttf
@@ -654,6 +654,15 @@ lvgl:
               lvgl.page.show: seite_dosierung
             widgets:
               - label: { text: "Zurück", align: center }
+        - button:
+            x: 406
+            y: 360
+            width: 366
+            height: 52
+            on_click:
+              - script.execute: standschutz_oeffnen
+            widgets:
+              - label: { id: lbl_menue_stand, text: "Standschutz", align: center }
 
     # ---------------------------------------------------------- Flasche wechseln und ansaugen
     - id: seite_flasche
@@ -1267,6 +1276,7 @@ lvgl:
                     - lambda: |-
                         bedienung::e_max_neu = -1.0f;
                         if (bedienung::b_aktion == 2) id(zeige_kanal_menue).execute();
+                        else if (bedienung::b_aktion == 3) id(standschutz_oeffnen).execute();
                         else id(zurueck_zum_assistenten).execute();
                   widgets:
                     - label: { text: "Abbrechen", align: center }
@@ -1280,6 +1290,7 @@ lvgl:
                   on_click:
                     - lambda: |-
                         if (bedienung::b_aktion == 2) id(kanal_schalten).execute(bedienung::e_kanal, true);
+                        else if (bedienung::b_aktion == 3) id(standschutz_senden).execute(standschutz::kanal, true, standschutz::tage_w);
                         else id(einrichtung_senden).execute();
                     - lvgl.page.show: seite_dosierung
                   widgets:
@@ -1373,25 +1384,34 @@ lvgl:
         - button:
             x: 16
             y: 104
-            width: 252
+            width: 186
             height: 44
             on_click:
               - script.execute: profile_oeffnen
             widgets:
               - label: { id: lbl_bt_profil, text: "\U000F03D8  Profil", text_font: f_icon_text, align: center }
         - button:
-            x: 274
+            x: 210
             y: 104
-            width: 252
+            width: 186
             height: 44
             on_click:
               - script.execute: farbtemp_oeffnen
             widgets:
               - label: { text: "\U000F050F  Farbtemperatur", text_font: f_icon_text, align: center }
         - button:
-            x: 532
+            x: 404
             y: 104
-            width: 252
+            width: 186
+            height: 44
+            on_click:
+              - script.execute: gruppen_oeffnen
+            widgets:
+              - label: { text: "\U000F1253  Gruppen", text_font: f_icon_text, align: center }
+        - button:
+            x: 598
+            y: 104
+            width: 186
             height: 44
             on_click:
               - script.execute: verlauf_oeffnen
@@ -1470,6 +1490,15 @@ lvgl:
             border_width: 0
             bg_opa: cover
             bg_color: 0xE8F0F4
+        - button:
+            x: 580
+            y: 208
+            width: 204
+            height: 52
+            on_click:
+              - script.execute: kopieren_oeffnen
+            widgets:
+              - label: { text: "Kopieren auf …", align: center }
         - label:
             id: lbl_lk_hinweis
             text: ""
@@ -1518,6 +1547,241 @@ lvgl:
               - lvgl.page.show: seite_licht
             widgets:
               - label: { text: "Übernehmen", align: center }
+
+    # ---------------------------------------------- Licht: Kanal kopieren
+    # Maximum eines Kanals mit Faktor auf andere Kanäle (include/lichtgruppen.h).
+    - id: seite_kopieren
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_kp_titel, text: "", x: 24, y: 60, width: 752, height: 28, long_mode: dot, text_font: f22 }
+        - obj:
+            id: kp_liste
+            x: 16
+            y: 100
+            width: 768
+            height: 140
+            styles: st_leer
+            scrollable: false
+            layout: { type: flex, flex_flow: row_wrap, pad_row: 8, pad_column: 8 }
+            widgets: []
+        - label: { text: "Faktor", x: 24, y: 268 }
+        - slider:
+            id: sl_kp
+            x: 180
+            y: 274
+            width: 440
+            height: 14
+            ext_click_area: 20
+            min_value: 1
+            max_value: 40
+            value: 1
+            on_value:
+              - script.execute: lichtgruppe_regler
+        - label: { id: lbl_kp_wert, text: "", text_font: f22, x: 650, y: 264 }
+        - label: { id: lbl_kp_hinweis, text: "", x: 24, y: 320, width: 752, height: 22, long_mode: dot }
+        - button:
+            x: 16
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              - lvgl.page.show: seite_licht_kanal
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            x: 544
+            y: 408
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - lambda: |-
+                  if (!lichtgruppe::bereit()) return;
+                  id(lichtgruppe_uebernehmen).execute();
+                  id(zeige_licht).execute();
+            widgets:
+              - label: { text: "Übernehmen", align: center }
+
+    # ---------------------------------------------- Licht: Gruppen
+    # Vier Gruppen, gemeinsame Helligkeit, das Verhältnis der Kanäle bleibt.
+    - id: seite_gruppen
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - button:
+            x: 16
+            y: 54
+            width: 186
+            height: 48
+            id: bt_gr0
+            on_click:
+              - script.execute: { id: gruppe_zeigen, g: 0 }
+            widgets:
+              - label: { id: lbl_gr0, text: "Gruppe 1", width: 170, height: 22, long_mode: dot, text_align: center, align: center }
+        - button:
+            x: 210
+            y: 54
+            width: 186
+            height: 48
+            id: bt_gr1
+            on_click:
+              - script.execute: { id: gruppe_zeigen, g: 1 }
+            widgets:
+              - label: { id: lbl_gr1, text: "Gruppe 2", width: 170, height: 22, long_mode: dot, text_align: center, align: center }
+        - button:
+            x: 404
+            y: 54
+            width: 186
+            height: 48
+            id: bt_gr2
+            on_click:
+              - script.execute: { id: gruppe_zeigen, g: 2 }
+            widgets:
+              - label: { id: lbl_gr2, text: "Gruppe 3", width: 170, height: 22, long_mode: dot, text_align: center, align: center }
+        - button:
+            x: 598
+            y: 54
+            width: 186
+            height: 48
+            id: bt_gr3
+            on_click:
+              - script.execute: { id: gruppe_zeigen, g: 3 }
+            widgets:
+              - label: { id: lbl_gr3, text: "Gruppe 4", width: 170, height: 22, long_mode: dot, text_align: center, align: center }
+        - obj:
+            id: gr_liste
+            x: 16
+            y: 114
+            width: 768
+            height: 140
+            styles: st_leer
+            scrollable: false
+            layout: { type: flex, flex_flow: row_wrap, pad_row: 8, pad_column: 8 }
+            widgets: []
+        - label: { text: "Helligkeit", x: 24, y: 276 }
+        - slider:
+            id: sl_gr
+            x: 180
+            y: 282
+            width: 440
+            height: 14
+            ext_click_area: 20
+            min_value: 0
+            max_value: 100
+            value: 0
+            on_value:
+              - script.execute: lichtgruppe_regler
+        - label: { id: lbl_gr_wert, text: "", text_font: f22, x: 650, y: 272 }
+        - label: { id: lbl_gr_hinweis, text: "", x: 24, y: 326, width: 752, height: 22, long_mode: dot }
+        - button:
+            x: 16
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              - lvgl.page.show: seite_licht
+            widgets:
+              - label: { text: "Abbrechen", align: center }
+        - button:
+            x: 280
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              - lambda: id(tastatur_ziel) = 41 + lichtgruppe::gruppe;
+              - script.execute: tastatur_oeffnen
+            widgets:
+              - label: { text: "Umbenennen", align: center }
+        - button:
+            x: 544
+            y: 408
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - lambda: |-
+                  if (!lichtgruppe::bereit()) return;
+                  id(lichtgruppe_uebernehmen).execute();
+                  id(zeige_licht).execute();
+            widgets:
+              - label: { text: "Übernehmen", align: center }
+
+    # ---------------------------------------------- Pumpe: Standschutz
+    - id: seite_standschutz
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - label: { id: lbl_ss_titel, text: "", x: 24, y: 60, width: 752, height: 28, long_mode: dot, text_font: f22 }
+        - label: { id: lbl_ss_zustand, text: "", x: 24, y: 100, width: 752, height: 22, long_mode: dot }
+        - label: { id: lbl_ss_bewegt, text: "", x: 24, y: 128, width: 752, height: 22, long_mode: dot, text_color: 0x8BA1B0 }
+        - label: { text: "Standzeit", x: 24, y: 180 }
+        - slider:
+            id: sl_ss
+            x: 180
+            y: 186
+            width: 440
+            height: 14
+            ext_click_area: 20
+            min_value: 1
+            max_value: 60
+            value: 7
+            on_value:
+              - script.execute: standschutz_zeigen
+        - label: { id: lbl_ss_tage, text: "", text_font: f22, x: 650, y: 176 }
+        - label:
+            text: "Steht die Pumpe so lange still, drehen die Rollen kurz zurück und genauso weit wieder vor. Das hilft gegen Verkleben, nicht gegen eine dauerhafte Verformung. Es wird nichts dosiert, Tagesmenge und Restmenge bleiben."
+            text_color: 0x8BA1B0
+            x: 24
+            y: 226
+            width: 752
+        - label: { id: lbl_ss_warnung, text: "", text_color: 0xF2A93B, x: 24, y: 320, width: 752 }
+        - button:
+            x: 16
+            y: 408
+            width: 240
+            height: 52
+            on_click:
+              - script.execute: zeige_kanal_menue
+            widgets:
+              - label: { text: "Zurück", align: center }
+        - button:
+            x: 280
+            y: 408
+            width: 240
+            height: 52
+            id: bt_ss_aus
+            on_click:
+              - lambda: |-
+                  if (!id(pumpe_verbunden).state) return;
+                  id(standschutz_senden).execute(standschutz::kanal, false, standschutz::tage_w);
+                  id(zeige_kanal_menue).execute();
+            widgets:
+              - label: { text: "Ausschalten", align: center }
+        - button:
+            x: 544
+            y: 408
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - lambda: |-
+                  if (!id(pumpe_verbunden).state) return;
+                  if (standschutz::zustand.an) {   // schon an: nur die Standzeit ändern
+                    id(standschutz_senden).execute(standschutz::kanal, true, standschutz::tage_w);
+                    id(zeige_kanal_menue).execute();
+                  } else {
+                    bedienung::rueckfrage_standschutz(standschutz::kanal);
+                    id(rueckfrage_fuellen).execute();
+                  }
+            widgets:
+              - label: { id: lbl_ss_ok, text: "Einschalten", align: center }
 
     # ------------------------------------------------- Netto-Wassermenge
     # Gilt für alle Kanäle, die nach Wassermenge eingerichtet sind. Vor dem
@@ -2750,7 +3014,7 @@ esphome:
             seiten = {id(seite_start), id(seite_dosierung), id(seite_kanal_menue), id(seite_flasche),
                       id(seite_kalibrieren), id(seite_einrichten), id(seite_duenger), id(seite_rueckfrage), id(seite_notaus_frage),
                       id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_gewitter), id(seite_eingewoehnung), id(seite_profile), id(seite_farbtemp), id(seite_verlauf), id(seite_urlaub), id(seite_wasser), id(seite_optionen),
-                      id(seite_geraete), id(seite_hilfe), id(seite_tastatur), id(seite_erst)};
+                      id(seite_geraete), id(seite_hilfe), id(seite_tastatur), id(seite_erst), id(seite_kopieren), id(seite_gruppen), id(seite_standschutz)};
             tastatur_deutsch(id(kb_text)->obj);
             tastatur_zahlen(id(kb_zahl)->obj);
             tastatur_zahlen(id(kb_wasser)->obj);
@@ -2759,6 +3023,13 @@ esphome:
             dosier_karten_bauen(id(dos_liste), id(f22)->get_lv_font(), id(f22)->get_lv_font(), id(f18)->get_lv_font());
             licht_zeilen_bauen(id(licht_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
             blitz_tasten_bauen(id(gw_kanal_liste), id(f18)->get_lv_font());
+            gruppen_kacheln_bauen(kopier_kacheln, id(kp_liste), id(f18)->get_lv_font());
+            gruppen_kacheln_bauen(gruppen_kacheln, id(gr_liste), id(f18)->get_lv_font());
+            bei_gruppen_klick = [](int k) {
+              lichtgruppe::umschalten(k, id(grp_basis_g).data());
+              if (!lichtgruppe::kopieren) lv_slider_set_value(id(sl_gr), lichtgruppe::hell, LV_ANIM_OFF);
+              id(lichtgruppe_zeigen).execute();
+            };
             erst_tasten_bauen(id(erst_liste), id(f18)->get_lv_font());
             bei_erst_klick = [](int i) { id(erst_tippen).execute(i); };
             bei_dosier_klick = [](int k) {
@@ -2828,6 +3099,9 @@ script:
           else if (s == id(seite_notaus_frage)->obj) { titel = "Not-Aus"; nav_an = false; }
           else if (s == id(seite_licht)->obj) { aktiv = 2; titel = "Licht"; }
           else if (s == id(seite_licht_kanal)->obj) { titel = "Licht"; nav_an = false; }
+          else if (s == id(seite_kopieren)->obj) { titel = "Lichtkanal kopieren"; nav_an = false; }
+          else if (s == id(seite_gruppen)->obj) { titel = "Lichtgruppen"; nav_an = false; }
+          else if (s == id(seite_standschutz)->obj) { titel = "Standschutz"; nav_an = false; }
           else if (s == id(seite_mond)->obj) { titel = "Mondlicht"; nav_an = false; }
           else if (s == id(seite_tageslicht)->obj) { titel = "Tageslicht"; nav_an = false; }
           else if (s == id(seite_gewitter)->obj) { titel = "Gewitter"; nav_an = false; }
@@ -2974,6 +3248,12 @@ script:
                    !verb ? "nicht verbunden" : ((std::isnan(ts) || ts < 0 || ts > 2) ? "unbekannt" : TN[(int) ts]),
                    verb && kf[(k - 1) & 3] ? " (fehlt)" : "");
           bedienung::setze_text(id(lbl_menue_tempo), tt);
+          id(standschutz_lesen).execute(k);
+          const auto &sz = standschutz::zustand;
+          if (verb && sz.abbruch) snprintf(tt, sizeof(tt), SYMBOL_WARNUNG " Standschutz: unterbrochen");
+          else if (verb && sz.an) snprintf(tt, sizeof(tt), "Standschutz: nach %d %s", sz.tage, sz.tage == 1 ? "Tag" : "Tagen");
+          else snprintf(tt, sizeof(tt), verb && sz.bekannt ? "Standschutz: aus" : "Standschutz");
+          bedienung::setze_text(id(lbl_menue_stand), tt);
       - lvgl.page.show: seite_kanal_menue
 
   # Seite Flasche und Ansaugen aktualisieren
@@ -3203,6 +3483,87 @@ script:
           id(dd_farbe)->set_selected_index(idx.has_value() ? *idx : 0, LV_ANIM_OFF);
       - script.execute: licht_kanal_vorschau
       - lvgl.page.show: seite_licht_kanal
+
+  # ---------------------------------------------------------- Kopieren und Gruppen
+  - id: kopieren_oeffnen
+    then:
+      - script.execute: lichtwerte_lesen
+      - lambda: |-
+          lichtgruppe::kopieren_start((id(licht_kanal) - 1) % 11);
+          lv_slider_set_value(id(sl_kp), lichtgruppe::faktor / 5, LV_ANIM_OFF);
+      - script.execute: lichtgruppe_zeigen
+      - lvgl.page.show: seite_kopieren
+  - id: gruppen_oeffnen
+    then:
+      - script.execute: { id: gruppe_zeigen, g: 0 }
+      - lvgl.page.show: seite_gruppen
+  - id: gruppe_zeigen
+    parameters:
+      g: int
+    then:
+      - script.execute: lichtwerte_lesen
+      - lambda: |-
+          lichtgruppe::gruppe_start(g, id(grp_maske_g).data(), id(grp_basis_g).data());
+          lv_slider_set_value(id(sl_gr), lichtgruppe::hell, LV_ANIM_OFF);
+      - script.execute: lichtgruppe_zeigen
+  - id: lichtgruppe_regler
+    then:
+      - lambda: |-
+          lichtgruppe::regler(lichtgruppe::kopieren ? lv_slider_get_value(id(sl_kp)) * 5 : lv_slider_get_value(id(sl_gr)));
+      - script.execute: lichtgruppe_zeigen
+  - id: lichtgruppe_zeigen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          namespace lg = lichtgruppe;
+          char t[16];
+          snprintf(t, sizeof(t), "%d %%", lg::kopieren ? lg::faktor : lg::hell);
+          bool warn;
+          const std::string h = lg::hinweis(warn);
+          setze_text(lg::kopieren ? id(lbl_kp_wert) : id(lbl_gr_wert), t);
+          lv_obj_t *hl = lg::kopieren ? id(lbl_kp_hinweis) : id(lbl_gr_hinweis);
+          setze_text(hl, warn ? (SYMBOL_WARNUNG " " + h).c_str() : h.c_str());
+          setze_textfarbe(hl, warn ? WARNUNG : GRAU);
+          gruppen_kacheln_setzen(lg::kopieren ? kopier_kacheln : gruppen_kacheln);
+          if (lg::kopieren) { setze_text(id(lbl_kp_titel), lg::titel().c_str()); return; }
+          lv_obj_t *bt[4] = {id(bt_gr0), id(bt_gr1), id(bt_gr2), id(bt_gr3)};
+          lv_obj_t *lb[4] = {id(lbl_gr0), id(lbl_gr1), id(lbl_gr2), id(lbl_gr3)};
+          for (int i = 0; i < 4; i++) {
+            setze_text(lb[i], lg::gruppen_name(i).c_str());
+            lv_obj_set_style_border_color(bt[i], farbe(i == lg::gruppe ? AKZENT : LINIE), 0);
+            lv_obj_set_style_border_width(bt[i], i == lg::gruppe ? 3 : 1, 0);
+          }
+
+  # ---------------------------------------------------------- Standschutz
+  - id: standschutz_oeffnen
+    then:
+      - script.execute: { id: standschutz_lesen, k: !lambda "return id(menue_kanal);" }
+      - lambda: |-
+          standschutz::start(id(menue_kanal), standschutz::zustand);
+          lv_slider_set_value(id(sl_ss), standschutz::tage_w, LV_ANIM_OFF);
+      - script.execute: standschutz_zeigen
+      - lvgl.page.show: seite_standschutz
+  - id: standschutz_zeigen
+    then:
+      - script.execute: { id: standschutz_lesen, k: !lambda "return standschutz::kanal;" }
+      - lambda: |-
+          using namespace bedienung;
+          namespace ss = standschutz;
+          ss::tage_w = lv_slider_get_value(id(sl_ss));
+          char t[80];
+          snprintf(t, sizeof(t), "Kanal %d", ss::kanal);
+          setze_text(id(lbl_ss_titel), t);
+          setze_textfarbe(id(lbl_ss_titel), lesbar(kanal_farbe(ss::kanal), HINTERGRUND));
+          ss::zustand_text(t, sizeof(t), id(pumpe_verbunden).state, ss::zustand);
+          setze_text(id(lbl_ss_zustand), t);
+          ss::bewegt_text(t, sizeof(t), ss::bewegt_tag);
+          setze_text(id(lbl_ss_bewegt), t);
+          snprintf(t, sizeof(t), "%d %s", ss::tage_w, ss::tage_w == 1 ? "Tag" : "Tage");
+          setze_text(id(lbl_ss_tage), t);
+          setze_text(id(lbl_ss_warnung), ss::zustand.abbruch
+                     ? SYMBOL_WARNUNG " Letzter Lauf unterbrochen. Die nächste Gabe kann etwa 0,3 ml zu klein sein." : "");
+          sichtbar(id(bt_ss_aus), ss::zustand.an);
+          setze_text(id(lbl_ss_ok), ss::zustand.an ? "Übernehmen" : "Einschalten");
 
   # Mondlicht-Seite mit den aktuellen Werten der Lichtsteuerung öffnen
   - id: tageslicht_oeffnen
@@ -3568,6 +3929,10 @@ script:
           } else if (z == 0) {
             snprintf(t, sizeof(t), "Wetterort eingeben (z. B. Recife)");
             text = id(wetter_ort).state;
+          } else if (z >= 41 && z <= 44) {
+            snprintf(t, sizeof(t), "Name der Lichtgruppe %d", z - 40);
+            text = lichtgruppe::gname[z - 41];
+            max = 14;
           } else if (z >= 1 && z <= 4) {
             snprintf(t, sizeof(t), "Kanal %d: Name der Lösung", z);
             text = ls[z - 1]->state;
@@ -3607,6 +3972,9 @@ script:
             id(wetter_ort).make_call().set_value(text).perform();
             ESP_LOGI("eingabe", "Wetterort gesetzt: '%s'", text.c_str());
             id(ort_suchen).execute();
+          } else if (z >= 41 && z <= 44) {
+            esphome::text::Text *gn[4] = {id(grp_name_1), id(grp_name_2), id(grp_name_3), id(grp_name_4)};
+            gn[z - 41]->make_call().set_value(text).perform();
           } else if (z >= 1 && z <= 4) {
             ls[z - 1]->make_call().set_value(text).perform();
             ESP_LOGI("eingabe", "Kanal %d Lösung: '%s'", z, text.c_str());
@@ -3639,8 +4007,17 @@ script:
                       then:
                         - lvgl.page.show: seite_dosierung
                       else:
-                        - script.execute: licht_kanal_vorschau
-                        - lvgl.page.show: seite_licht_kanal
+                        - if:
+                            condition:
+                              lambda: return id(tastatur_ziel) > 40;
+                            then:
+                              # nur den Namen neu lesen, die Auswahl bleibt
+                              - script.execute: lichtwerte_lesen
+                              - script.execute: lichtgruppe_zeigen
+                              - lvgl.page.show: seite_gruppen
+                            else:
+                              - script.execute: licht_kanal_vorschau
+                              - lvgl.page.show: seite_licht_kanal
 
 # ---------------------------------------------------------------- Aktualisierung
 
@@ -3784,6 +4161,7 @@ interval:
             lv_obj_t *sj = seite_jetzt();
             if (sj == id(seite_gewitter)->obj || sj == id(seite_eingewoehnung)->obj) id(programme_status).execute();
             if (sj == id(seite_profile)->obj) id(profile_zeigen).execute();
+            if (sj == id(seite_standschutz)->obj) id(standschutz_zeigen).execute();
             if (sj == id(seite_verlauf)->obj && zeit.second < 2) id(verlauf_zeigen).execute();
             if (sj == id(seite_urlaub)->obj) id(urlaub_vorschau).execute();
           }

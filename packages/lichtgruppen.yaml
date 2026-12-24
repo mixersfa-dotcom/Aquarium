@@ -1,0 +1,73 @@
+# Lichtkanäle kopieren und Gruppen (beide Displays), Logik in
+# include/lichtgruppen.h. Gruppen liegen nur auf dem Display. Gesendet wird
+# alles auf einmal mit maxima_senden (packages/lichtprofile_funk.yaml): Die
+# Lichtsteuerung übernimmt alle Kanäle zusammen oder keinen.
+# Braucht die Substitution ui_ns.
+
+globals:
+  - id: grp_maske_g          # Kanäle je Gruppe (Bit 0 = Kanal 1)
+    type: std::array<int, 4>
+    restore_value: true
+    initial_value: "{0, 0, 0, 0}"
+  - id: grp_basis_g          # Grundwert je Kanal in seiner Gruppe (%), -1 = in keiner
+    type: std::array<float, 11>
+    restore_value: true
+    initial_value: "{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}"
+
+text:
+  - &gruppenname
+    platform: template
+    id: grp_name_1
+    name: "Lichtgruppe 1"
+    icon: mdi:group
+    mode: text
+    max_length: 40
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+  - { <<: *gruppenname, id: grp_name_2, name: "Lichtgruppe 2" }
+  - { <<: *gruppenname, id: grp_name_3, name: "Lichtgruppe 3" }
+  - { <<: *gruppenname, id: grp_name_4, name: "Lichtgruppe 4" }
+
+script:
+  # Namen, Farben, Maxima und Kopplungen der Kanäle bereitstellen
+  - id: lichtwerte_lesen
+    then:
+      - lambda: |-
+          namespace lg = lichtgruppe;
+          text::Text *na[11] = {id(licht_name_k1), id(licht_name_k2), id(licht_name_k3), id(licht_name_k4), id(licht_name_k5),
+              id(licht_name_k6), id(licht_name_k7), id(licht_name_k8), id(licht_name_k9), id(licht_name_k10), id(licht_name_k11)};
+          select::Select *fa[11] = {id(licht_farbe_k1), id(licht_farbe_k2), id(licht_farbe_k3), id(licht_farbe_k4),
+              id(licht_farbe_k5), id(licht_farbe_k6), id(licht_farbe_k7), id(licht_farbe_k8), id(licht_farbe_k9),
+              id(licht_farbe_k10), id(licht_farbe_k11)};
+          sensor::Sensor *mx[11] = {id(lp_max_k1), id(lp_max_k2), id(lp_max_k3), id(lp_max_k4), id(lp_max_k5), id(lp_max_k6),
+              id(lp_max_k7), id(lp_max_k8), id(lp_max_k9), id(lp_max_k10), id(lp_max_k11)};
+          sensor::Sensor *ko[11] = {id(lp_koppel_k1), id(lp_koppel_k2), id(lp_koppel_k3), id(lp_koppel_k4), id(lp_koppel_k5),
+              id(lp_koppel_k6), id(lp_koppel_k7), id(lp_koppel_k8), id(lp_koppel_k9), id(lp_koppel_k10), id(lp_koppel_k11)};
+          text::Text *gn[4] = {id(grp_name_1), id(grp_name_2), id(grp_name_3), id(grp_name_4)};
+          lg::verbunden = id(licht_verbunden).state;
+          for (int k = 0; k < 11; k++) {
+            auto i = fa[k]->active_index();
+            lg::name[k] = ${ui_ns}::licht_name(k + 1, na[k]->state);
+            lg::farbe[k] = ${ui_ns}::licht_farbe(i.has_value() ? (int) *i : 0, na[k]->state);
+            lg::jetzt[k] = lg::verbunden ? mx[k]->state : NAN;
+            lg::koppel[k] = std::isnan(ko[k]->state) ? 0 : (int) ko[k]->state;
+          }
+          for (int g = 0; g < 4; g++) lg::gname[g] = gn[g]->state;
+
+  # Vorschau übernehmen: Gruppe merken (nur Seite Gruppen) und alles senden
+  - id: lichtgruppe_uebernehmen
+    then:
+      - lambda: |-
+          namespace lg = lichtgruppe;
+          if (!lg::bereit()) return;
+          if (!lg::kopieren) {
+            for (int k = 0; k < 11; k++) {
+              if (lg::maske & (1 << k)) id(grp_basis_g)[k] = lg::basis[k];
+              else if (id(grp_maske_g)[lg::gruppe] & (1 << k)) id(grp_basis_g)[k] = -1.0f;
+            }
+            id(grp_maske_g)[lg::gruppe] = lg::maske;
+          }
+          if (lg::maske != 0) id(maxima_senden).execute(std::vector<float>(lg::neu, lg::neu + 11));
+          ESP_LOGI("licht", "%s übernommen, Kanäle 0x%03X", lg::titel().c_str(), lg::maske);

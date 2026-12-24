@@ -76,6 +76,19 @@ globals:
     type: int
     restore_value: true
     initial_value: "0"
+  # Standschutz (include/dosierung.h), ab Werk aus
+  - id: stand_an_g_k${k}
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  - id: stand_tage_g_k${k}   # Standzeit in Tagen
+    type: int
+    restore_value: true
+    initial_value: "7"
+  - id: bewegt_g_k${k}       # letzte Bewegung der Rollen (Unix-Zeit), 0 = unbekannt
+    type: uint32_t
+    restore_value: true
+    initial_value: "0"
   - id: ueber_max_g_k${k}    # berechnete Tagesmenge liegt über der Obergrenze
     type: bool
     restore_value: false
@@ -555,6 +568,24 @@ sensor:
     accuracy_decimals: 0
     update_interval: 10s
     lambda: return (float) id(anbruch_g_k${k});
+  # Standschutz für das Display: Zustand gepackt (include/standschutz.h) und
+  # Tag der letzten Bewegung (Tage seit 1970, 0 = unbekannt)
+  - platform: template
+    id: stand_s_k${k}
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      return standschutz::packen(id(stand_an_g_k${k}), id(stand_abbruch_g) & (1 << (${k} - 1)), id(stand_tage_g_k${k}));
+  - platform: template
+    id: bewegt_s_k${k}
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      if (id(bewegt_g_k${k}) == 0) return 0.0f;
+      auto t = ESPTime::from_epoch_local(id(bewegt_g_k${k}));
+      return (float) datum::tag_nummer(t.year, t.month, t.day_of_month);
   # Wie viele Tage die Restmenge bei der aktuellen Tagesmenge noch reicht
   - platform: template
     id: rest_tage_k${k}
@@ -686,3 +717,13 @@ text_sensor:
       char t[16];
       datum::text(id(anbruch_g_k${k}), t, sizeof(t));
       return {t};
+  # Standschutz, nur Anzeige: Einschalten geht nur am Display, dort kommt die
+  # Rückfrage, ob das Schlauchende über dem Wasser hängt.
+  - platform: template
+    name: "Kanal ${k} Standschutz"
+    icon: mdi:rotate-3d-variant
+    update_interval: 60s
+    lambda: |-
+      if (id(stand_abbruch_g) & (1 << (${k} - 1))) return {"unterbrochen"};
+      if (!id(stand_an_g_k${k})) return {"aus"};
+      return {"nach " + to_string(id(stand_tage_g_k${k})) + " Tagen"};

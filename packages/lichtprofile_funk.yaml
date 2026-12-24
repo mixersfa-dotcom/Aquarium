@@ -50,6 +50,7 @@ sensor:
   - { platform: template, id: lm_k9, internal: true, update_interval: never }
   - { platform: template, id: lm_k10, internal: true, update_interval: never }
   - { platform: template, id: lm_k11, internal: true, update_interval: never }
+  - { platform: template, id: lm_pruef, internal: true, update_interval: never }   # include/pruefsumme.h
   - platform: template
     id: lm_zaehler
     internal: true
@@ -86,6 +87,10 @@ script:
       - delay: 1s
       - lambda: |-
           id(lm_zaehler_g) += 1.0f;
+          // Prüfsumme über alle 11 Werte und den Zähler: Die Lichtsteuerung übernimmt alles oder nichts
+          const float w[12] = {id(lm_k1).state, id(lm_k2).state, id(lm_k3).state, id(lm_k4).state, id(lm_k5).state, id(lm_k6).state,
+              id(lm_k7).state, id(lm_k8).state, id(lm_k9).state, id(lm_k10).state, id(lm_k11).state, id(lm_zaehler_g)};
+          id(lm_pruef).publish_state(pruefsumme::aus(w, 12));
           id(lm_zaehler).publish_state(id(lm_zaehler_g));
           ESP_LOGI("licht", "Alle Kanal-Maxima an die Lichtsteuerung");
 
