@@ -399,9 +399,12 @@ nur, wenn es 30 s nicht berührt wurde.
 ## App (Android)
 
 Die App spricht nur mit dem Display im Heimnetz. Beim ersten Start
-„Display einrichten“: „Suchen“ findet `aquarium-display.local`, sonst die
+„Display einrichten“: „Suchen“ findet das Display, sonst die
 Adresse aus dem Router eintragen. Benutzer und Passwort stehen in
 `secrets.yaml` (`web_benutzer`, `web_passwort`).
+
+Bekommt das Display später eine andere Adresse oder wird es getauscht, sucht
+die App es selbst („Display wird gesucht …“) und merkt sich die neue Adresse.
 
 - **Übersicht**: Not-Aus (sofort), Not-Aus aufheben (mit Rückfrage),
   Verbindung von Pumpe und Licht, Dosierung heute, Warnungen.

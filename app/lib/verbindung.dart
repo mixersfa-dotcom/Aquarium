@@ -14,10 +14,22 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-class Verbindung extends ChangeNotifier {
-  Verbindung({required this.adresse, required this.benutzer, required this.passwort});
+import 'suche.dart';
 
-  final String adresse; // z. B. aquarium-display.local oder 192.168.1.50
+class Verbindung extends ChangeNotifier {
+  Verbindung({
+    required this.adresse,
+    required this.benutzer,
+    required this.passwort,
+    this.neueAdresse,
+    this.suchen = displaySuchen,
+  });
+
+  /// Wird gerufen, wenn das Display unter einer anderen Adresse gefunden wurde.
+  final void Function(String adresse)? neueAdresse;
+  final Future<List<String>> Function() suchen;
+
+  String adresse; // z. B. aquarium-display.local oder 192.168.1.50
   final String benutzer;
   final String passwort;
 
@@ -40,8 +52,8 @@ class Verbindung extends ChangeNotifier {
   http.Client? _ereignisClient;
   bool _beendet = false;
 
-  Uri _uri(String pfad, [Map<String, String>? abfrage]) {
-    final basis = Uri.parse('http://$adresse');
+  Uri _uri(String pfad, {Map<String, String>? abfrage, String? ziel}) {
+    final basis = Uri.parse('http://${ziel ?? adresse}');
     return Uri(
       scheme: 'http',
       host: basis.host,
@@ -111,6 +123,31 @@ class Verbindung extends ChangeNotifier {
     unawaited(_ereignisSchleife());
   }
 
+  static bool _istEreignisStrom(http.StreamedResponse a) =>
+      a.statusCode == 200 && (a.headers['content-type'] ?? '').startsWith('text/event-stream');
+
+  /// Sucht das Display unter seinem Namen. Eine andere Adresse gilt erst, wenn
+  /// dort die Anmeldung klappt und die Live-Werte kommen.
+  Future<bool> _neuSuchen() async {
+    for (final a in await suchen()) {
+      if (_beendet) return false;
+      if (a == adresse) continue;
+      final client = http.Client();
+      try {
+        final antwort = await _senden(client, 'GET', _uri('/events', ziel: a)).timeout(const Duration(seconds: 5));
+        if (_beendet || !_istEreignisStrom(antwort)) continue;
+        adresse = a;
+        neueAdresse?.call(a);
+        return true;
+      } catch (_) {
+        // nicht das Display, nächste Adresse
+      } finally {
+        client.close();
+      }
+    }
+    return false;
+  }
+
   Future<void> _ereignisSchleife() async {
     while (!_beendet) {
       final client = http.Client();
@@ -122,10 +159,12 @@ class Verbindung extends ChangeNotifier {
           verbunden = false;
           notifyListeners();
           await antwort.stream.drain<void>();
+          // Unter der alten Adresse kann inzwischen ein anderes Gerät antworten.
+          if (await _neuSuchen()) continue;
           await Future<void>.delayed(const Duration(seconds: 15));
           continue;
         }
-        if (antwort.statusCode != 200) {
+        if (!_istEreignisStrom(antwort)) {
           throw http.ClientException('Antwort ${antwort.statusCode}');
         }
         verbunden = true;
@@ -152,9 +191,12 @@ class Verbindung extends ChangeNotifier {
         throw http.ClientException('Verbindung beendet');
       } catch (e) {
         if (_beendet) break;
+        // Nach einem Abriss erst neu verbinden, erst danach suchen.
+        final abriss = verbunden;
         verbunden = false;
-        fehler ??= 'Display nicht erreichbar';
+        fehler = abriss ? 'Display nicht erreichbar' : 'Display wird gesucht …';
         notifyListeners();
+        if (!abriss && await _neuSuchen()) continue;
       } finally {
         client.close();
       }
@@ -216,7 +258,7 @@ class Verbindung extends ChangeNotifier {
   Future<void> _befehl(String domain, String name, String aktion, [Map<String, String>? abfrage]) async {
     final client = http.Client();
     try {
-      final antwort = await _senden(client, 'POST', _uri('/$domain/$name/$aktion', abfrage));
+      final antwort = await _senden(client, 'POST', _uri('/$domain/$name/$aktion', abfrage: abfrage));
       await antwort.stream.drain<void>();
       if (antwort.statusCode == 401) throw Exception('Benutzer oder Passwort falsch');
       if (antwort.statusCode != 200) {

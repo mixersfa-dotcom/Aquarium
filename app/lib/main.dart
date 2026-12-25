@@ -74,7 +74,12 @@ class _StartState extends State<Start> {
 
   void _verbinden(String adresse, String benutzer, String passwort) {
     _v?.dispose();
-    _v = Verbindung(adresse: adresse, benutzer: benutzer, passwort: passwort)..starten();
+    _v = Verbindung(
+      adresse: adresse,
+      benutzer: benutzer,
+      passwort: passwort,
+      neueAdresse: (a) async => (await SharedPreferences.getInstance()).setString('adresse', a),
+    )..starten();
   }
 
   Future<void> _einrichten() async {
@@ -333,7 +338,8 @@ class _EinrichtenSeiteState extends State<EinrichtenSeite> {
       _sucht = true;
       _hinweis = null;
     });
-    final ip = await displaySuchen();
+    final ip = (await displaySuchen()).firstOrNull;
+    if (!mounted) return;
     setState(() {
       _sucht = false;
       if (ip != null) {
