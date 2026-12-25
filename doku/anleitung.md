@@ -1,3 +1,5 @@
+**Deutsch** | [English](anleitung.en.md)
+
 # Anleitung Aquarium-Steuerung
 
 Diese Anleitung öffnet sich über den QR-Code auf der Hilfeseite des Displays

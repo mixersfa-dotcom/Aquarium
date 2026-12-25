@@ -1,3 +1,5 @@
+**Deutsch** | [English](stueckliste.en.md)
+
 # Stückliste
 
 Stand: 2026-12-03. Grundlage sind `doku/verkabelung-dosierpumpe.md` und die

@@ -1,3 +1,5 @@
+**Deutsch** | [English](stueckliste-lichtplatine.en.md)
+
 # Stückliste Lichtplatine
 
 Stand: 2026-12-15. Nur die Teile **auf und an den Platinen** der Lichtsteuerung.

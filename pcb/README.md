@@ -1,3 +1,5 @@
+**Deutsch** | [English](README.en.md)
+
 # Platinen (KiCad 10)
 
 Zwei geroutete Platinen, jede in zwei Varianten, dazu die Strommess-Platine der Lichtsteuerung. Der ESP32 (DevKitC V4) **steckt direkt auf der Platine**.

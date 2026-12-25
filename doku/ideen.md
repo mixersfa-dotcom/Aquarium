@@ -1,3 +1,5 @@
+**Deutsch** | [English](ideen.en.md)
+
 # Ideenliste
 
 Stand: 2026-12-14. Zusammengeführt mit der Ideenliste aus den Chats im

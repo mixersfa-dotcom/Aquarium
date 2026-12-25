@@ -1,3 +1,5 @@
+**Deutsch** | [English](README.en.md)
+
 # Entwurf „Testbildschirm“ (Display-Oberfläche)
 
 Stand: 2026-12-01. **Nur Entwurf – noch nicht umsetzen.** Nichts davon ist in

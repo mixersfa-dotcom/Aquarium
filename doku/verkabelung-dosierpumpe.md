@@ -1,3 +1,5 @@
+**Deutsch** | [English](verkabelung-dosierpumpe.en.md)
+
 # Verkabelung Dosierpumpe
 
 Stand: 2026-12-01 (elektrische Prüfung eingearbeitet). Pinbelegung **vom Nutzer bestätigt** am 2026-11-29. Die Pinbelegung steht auch in der CLAUDE.md.

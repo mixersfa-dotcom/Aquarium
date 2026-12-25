@@ -1,3 +1,5 @@
+**Deutsch** | [English](seiten.en.md)
+
 # Seiten der Touch-Displays (Blockdiagramm)
 
 Stand: 2026-12-25. Nach jeder Änderung am Display neu erstellen.

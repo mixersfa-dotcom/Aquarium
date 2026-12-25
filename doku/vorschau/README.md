@@ -1,3 +1,5 @@
+**Deutsch** | [English](README.en.md)
+
 # Vorschaubilder
 
 Die Bilder der beiden Touch-Displays kommen aus der **echten Firmware**: Die

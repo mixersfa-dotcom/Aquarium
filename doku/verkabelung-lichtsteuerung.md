@@ -1,3 +1,5 @@
+**Deutsch** | [English](verkabelung-lichtsteuerung.en.md)
+
 # Verkabelung Lichtsteuerung
 
 Stand: 2026-12-01 (elektrische Prüfung eingearbeitet). **Teilweise festgelegt:**

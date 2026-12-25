@@ -1,3 +1,5 @@
+**Deutsch** | [English](README.en.md)
+
 Dieses Projekt ist mir schon lange im Kopf.
 es soll eine Aquarium Steuerung werden.
 Ja ich weiß die gibt es schon aber nicht so.

@@ -1,3 +1,5 @@
+**Deutsch** | [English](README.en.md)
+
 # Lumidos – Aquarium-App (Android und Windows)
 
 Flutter-App für die Aquarium-Steuerung. Sie spricht **nur mit dem Display** im
