@@ -43,6 +43,10 @@ serielle Konsole (GPIO 1, 3). GPIO 34–39 sind nur Eingänge.
 
 Kommunikation mit Display und Lichtsteuerung: ESP-NOW (Funk, keine Leitung).
 
+Anschluss von Uhrmodul (J3) und OLED (J2) an der Leiterplatte:
+
+![Anschluss Uhrmodul und OLED](bilder/anschluss-uhr-oled.png)
+
 Hinweis DS3231: Viele DS3231-Module haben eine Ladeschaltung für einen Akku
 (LIR2032). Mit einer normalen CR2032-Batterie diese Ladeschaltung entfernen
 (Diode oder Widerstand neben dem Batteriehalter), sonst kann die Batterie

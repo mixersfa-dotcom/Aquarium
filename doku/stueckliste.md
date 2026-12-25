@@ -61,7 +61,7 @@ Neues Gehäuse im Stil des 4.3B. Die alten Teile `display-*.stl` bleiben als Alt
 
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
-| ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4 (USB-C, Antenne) aus dem 3er-Pack, siehe Lichtsteuerung. Erster defekt (2026-12-22, verkehrt eingesteckt), Reserve ebenfalls defekt (2026-12-25, 3,3 V brechen beim Start ein). Vor dem Einstecken des neuen die Platine auf Kurzschluss prüfen. **USB zur Schraubklemme, 3V3 neben der Antenne** | Steuerung | **kaufen** |
+| ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4 (USB-C, Antenne) aus dem 3er-Pack, siehe Lichtsteuerung. Erster defekt (2026-12-22, verkehrt eingesteckt), Reserve ebenfalls defekt (2026-12-25, 3,3 V brechen beim Start ein). Neu: ESP32 von AZ-Delivery, am 2026-12-25 geflasht, läuft am USB; vor dem Einstecken Pinfolge vergleichen und Platine auf Kurzschluss prüfen. **USB zur Schraubklemme, 3V3 neben der Antenne** | Steuerung | vorhanden, prüfen |
 | ☐ | 4 | Schrittmotortreiber | BIGTREETECH TMC2209 V1.3 | Motoransteuerung per UART | vorhanden |
 | ☐ | 4 | Kühlkörper für TMC2209 | klein, selbstklebend (liegen oft bei) | Wärme | vorhanden (2026-12-05) |
 | ☐ | 1 | RTC-Modul | DS3231 (I2C), mit Halter für CR2032 | Uhrzeit ohne WLAN | bestellt (2026-11-30) |
