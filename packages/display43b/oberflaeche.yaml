@@ -32,7 +32,10 @@ font:
     # Haken und Warnsymbol für die Ringe (Zustand nie nur über die Farbe)
     extras:
       - file: fonts/materialdesignicons-webfont.ttf
-        glyphs: ["\U000F012C", "\U000F0026"]
+        # danach Signalstärke: WLAN (Fächer) und Funk (Balken), je aus/schwach/gut/sehr gut
+        glyphs: ["\U000F012C", "\U000F0026",
+                 "\U000F092E", "\U000F091F", "\U000F0922", "\U000F0928",
+                 "\U000F0783", "\U000F08BC", "\U000F08BD", "\U000F08BE"]
   - file: { type: gfonts, family: Roboto, weight: 500 }
     id: f22
     size: 22
@@ -158,14 +161,6 @@ lvgl:
       text_font: f14
       text_color: 0x8BA1B0
       text_letter_space: 1
-    - id: st_punkt
-      width: 10
-      height: 10
-      radius: 5
-      bg_opa: cover
-      bg_color: 0x8BA1B0
-      border_width: 0
-      pad_all: 0
     # Haupttaste: weiße Schrift 5,1 : 1. Abbrechen nutzt die normale Taste,
     # Rot bleibt dem Not-Aus vorbehalten.
     - id: st_taste_ok
@@ -217,7 +212,7 @@ lvgl:
                       scrollable: false
                       layout: { type: flex, flex_flow: row, flex_align_cross: center, pad_column: 6 }
                       widgets:
-                        - obj: { id: punkt_pumpe, styles: st_punkt }
+                        - label: { id: punkt_pumpe, text: "", text_color: 0x8BA1B0 }
                         - label: { text: "Pumpe", text_font: f18, text_color: 0x8BA1B0 }
                   - obj:
                       styles: st_leer
@@ -231,7 +226,7 @@ lvgl:
                       scrollable: false
                       layout: { type: flex, flex_flow: row, flex_align_cross: center, pad_column: 6 }
                       widgets:
-                        - obj: { id: punkt_licht, styles: st_punkt }
+                        - label: { id: punkt_licht, text: "", text_color: 0x8BA1B0 }
                         - label: { text: "Licht", text_font: f18, text_color: 0x8BA1B0 }
                   - obj:
                       styles: st_leer
@@ -245,7 +240,7 @@ lvgl:
                       scrollable: false
                       layout: { type: flex, flex_flow: row, flex_align_cross: center, pad_column: 6 }
                       widgets:
-                        - obj: { id: punkt_wlan, styles: st_punkt }
+                        - label: { id: punkt_wlan, text: "", text_color: 0x8BA1B0 }
                         - label: { text: "WLAN", text_font: f18, text_color: 0x8BA1B0 }
                   - label:
                       id: lbl_uhr
@@ -2799,14 +2794,19 @@ lvgl:
             styles: st_karte
             scrollable: false
             widgets:
-              - label:
-                  id: lbl_geraete
-                  text: ""
-                  x: 4
-                  y: 4
-                  width: 740
-                  long_mode: wrap
-                  text_line_space: 8
+              - label: { text: "GERÄT", styles: st_klein_grau, x: 4, y: 0 }
+              - label: { text: "WLAN (ZUM ROUTER)", styles: st_klein_grau, x: 270, y: 0 }
+              - label: { text: "FUNK (ZUM DISPLAY)", styles: st_klein_grau, x: 510, y: 0 }
+              - label: { id: lbl_geraet_d, text: "", x: 4, y: 26 }
+              - label: { id: lbl_geraet_p, text: "", x: 4, y: 86 }
+              - label: { id: lbl_geraet_l, text: "", x: 4, y: 146 }
+              - label: { id: sig_wlan_d, text: "", x: 270, y: 26 }
+              - label: { id: sig_wlan_p, text: "", x: 270, y: 86 }
+              - label: { id: sig_wlan_l, text: "", x: 270, y: 146 }
+              - label: { id: sig_funk_p, text: "", x: 510, y: 86 }
+              - label: { id: sig_funk_l, text: "", x: 510, y: 146 }
+              - label: { text: "Funk zwischen Pumpe und Licht", x: 4, y: 214 }
+              - label: { id: sig_funk_pl, text: "", x: 510, y: 214 }
         - button:
             x: 16
             y: 360
@@ -4055,9 +4055,16 @@ interval:
           else snprintf(t, sizeof(t), "--:--");
           setze_text(id(lbl_uhr), t);
           setze_text(id(lbl_uhr_gross), t);
-          lv_obj_set_style_bg_color(id(punkt_pumpe), farbe(!pv ? GRAU : (notaus ? ROT : GUT)), 0);
-          lv_obj_set_style_bg_color(id(punkt_licht), farbe(lv ? GUT : GRAU), 0);
-          lv_obj_set_style_bg_color(id(punkt_wlan), farbe(std::isnan(id(wlan_signal).state) ? GRAU : AKZENT), 0);
+          // Pumpe und Licht: Funk zum Display (Balken), WLAN: Display zum Router (Fächer)
+          const float fp = pv ? empfang::pumpe.dbm(millis()) : NAN;
+          const float fl = lv ? empfang::licht.dbm(millis()) : NAN;
+          const float wd = id(wlan_signal).state;
+          setze_text(id(punkt_pumpe), empfang::funk_symbol(fp));
+          setze_textfarbe(id(punkt_pumpe), notaus ? ROT : empfang::farbe(fp));
+          setze_text(id(punkt_licht), empfang::funk_symbol(fl));
+          setze_textfarbe(id(punkt_licht), empfang::farbe(fl));
+          setze_text(id(punkt_wlan), empfang::wlan_symbol(wd));
+          setze_textfarbe(id(punkt_wlan), empfang::farbe(wd));
           lv_obj_set_style_bg_color(id(kopf), farbe(notaus ? 0x5A1A1D : HINTERGRUND), 0);
 
           // ------------------------------------------ Start: Uhr und Ort
@@ -4246,13 +4253,27 @@ interval:
           setze_textfarbe(id(lbl_ort_status), st >= 3 ? WARNUNG : (st == 2 ? GUT : GRAU));
 
           // ------------------------------------------ Geräte und Funk
-          const std::string pm = kopplung::mac_text(kopplung::partner_mac);
-          const std::string lm = kopplung::mac_text(kopplung::licht_mac);
-          snprintf(t, sizeof(t), "Dieses Display:  %s\nDosierpumpe:  %s  (%s)\nLichtsteuerung:  %s  (%s)",
-                   esphome::get_mac_address_pretty().c_str(),
-                   pm.empty() ? "noch nicht gefunden" : pm.c_str(), pv ? "verbunden" : "getrennt",
-                   lm.empty() ? "noch nicht gefunden" : lm.c_str(), lv ? "verbunden" : "getrennt");
-          setze_text(id(lbl_geraete), t);
+          auto geraet = [&](lv_obj_t *l, const char *name, const std::string &mac) {
+            snprintf(t, sizeof(t), "%s\n%s", name, mac.empty() ? "noch nicht gefunden" : mac.c_str());
+            setze_text(l, t);
+          };
+          geraet(id(lbl_geraet_d), "Dieses Display", esphome::get_mac_address_pretty());
+          geraet(id(lbl_geraet_p), "Dosierpumpe", kopplung::mac_text(kopplung::partner_mac));
+          geraet(id(lbl_geraet_l), "Lichtsteuerung", kopplung::mac_text(kopplung::licht_mac));
+          auto signal = [&](lv_obj_t *l, bool verbunden, bool funk, float dbm) {
+            char w[32];
+            empfang::text(w, sizeof(w), dbm);
+            snprintf(t, sizeof(t), "%s  %s", funk ? empfang::funk_symbol(dbm) : empfang::wlan_symbol(dbm),
+                     verbunden ? w : "getrennt");
+            setze_text(l, t);
+            setze_textfarbe(l, empfang::farbe(dbm));
+          };
+          signal(id(sig_wlan_d), true, false, wd);
+          signal(id(sig_wlan_p), pv, false, std::isnan(fp) ? NAN : id(p_wlan).state);
+          signal(id(sig_funk_p), pv, true, fp);
+          signal(id(sig_wlan_l), lv, false, std::isnan(fl) ? NAN : id(lp_wlan).state);
+          signal(id(sig_funk_l), lv, true, fl);
+          signal(id(sig_funk_pl), true, true, std::isnan(fp) ? NAN : id(p_funk_licht).state);
 
           // ------------------------------------------ Bildschirm aus
           const float s = id(aus_nach).state;

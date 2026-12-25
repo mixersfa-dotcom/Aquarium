@@ -271,28 +271,77 @@ class Balken extends StatelessWidget {
   }
 }
 
-/// Statuspunkt mit Text wie oben rechts am Display („● Pumpe“).
+/// Stufe der Signalstärke wie empfang::stufe (include/empfang.h):
+/// 3 = sehr gut, 2 = gut, 1 = schwach, 0 = keine Daten.
+int signalStufe(num? dbm) {
+  if (dbm == null || dbm > -1 || dbm < -120) return 0;
+  final r = dbm.round();
+  return r >= -60 ? 3 : (r >= -75 ? 2 : 1);
+}
+
+Color signalFarbe(num? dbm) => const [grau, Color(0xFFF5853F), Color(0xFFF2D14C), gut][signalStufe(dbm)];
+
+String signalText(num? dbm) =>
+    signalStufe(dbm) == 0 ? 'keine Daten' : '${dbm!.round()} dBm, ${const ['', 'schwach', 'gut', 'sehr gut'][signalStufe(dbm)]}';
+
+/// Fächer = WLAN zum Router, Balken = Funk direkt zwischen den Geräten.
+IconData signalSymbol(num? dbm, {required bool funk}) => (funk
+    ? const [
+        Icons.signal_cellular_off,
+        Icons.signal_cellular_alt_1_bar,
+        Icons.signal_cellular_alt_2_bar,
+        Icons.signal_cellular_alt,
+      ]
+    : const [Icons.wifi_off, Icons.wifi_1_bar, Icons.wifi_2_bar, Icons.wifi])[signalStufe(dbm)];
+
+/// Gerät mit Signalstärke in der Kopfzeile. ok == false: Warnzeichen.
 class Punkt extends StatelessWidget {
-  const Punkt({super.key, required this.text, required this.ok});
+  const Punkt({super.key, required this.text, required this.ok, required this.dbm, required this.funk});
   final String text;
   final bool? ok;
+  final num? dbm;
+  final bool funk;
 
   @override
   Widget build(BuildContext context) {
-    final f = ok == true ? gut : (ok == false ? warnung : grau);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: karte2, borderRadius: BorderRadius.circular(14)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(ok == false ? Icons.warning_amber_rounded : Icons.circle, size: ok == false ? 14 : 9, color: f),
+          Icon(
+            ok == false ? Icons.warning_amber_rounded : signalSymbol(dbm, funk: funk),
+            size: 16,
+            color: ok == false ? warnung : signalFarbe(dbm),
+          ),
           const SizedBox(width: 6),
           Text(text, style: const TextStyle(fontSize: 16, color: Color(0xFFCFD8E0))),
         ],
       ),
     );
   }
+}
+
+/// Zeile "Gerät … Symbol Wert" für die Karte Signalstärke.
+class SignalZeile extends StatelessWidget {
+  const SignalZeile({super.key, required this.text, required this.dbm, required this.funk});
+  final String text;
+  final num? dbm;
+  final bool funk;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(text, style: const TextStyle(fontSize: 18))),
+            Icon(signalSymbol(dbm, funk: funk), size: 20, color: signalFarbe(dbm)),
+            const SizedBox(width: 8),
+            Text(signalText(dbm), style: TextStyle(fontSize: 18, color: signalFarbe(dbm))),
+          ],
+        ),
+      );
 }
 
 /// Tageskurve wie licht::tageskurve (0..1): weicher Anstieg über die Rampe.

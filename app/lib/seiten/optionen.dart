@@ -190,9 +190,23 @@ class _OptionenSeiteState extends State<OptionenSeite> {
             ),
           ],
         ),
+        Karte(
+          titel: 'Signalstärke',
+          kinder: [
+            const Text('WLAN zum Router', style: klein),
+            SignalZeile(text: 'Display', dbm: v.pumpe['wlan_display'] as num?, funk: false),
+            SignalZeile(text: 'Pumpe', dbm: v.pumpe['wlan'] as num?, funk: false),
+            SignalZeile(text: 'Licht', dbm: v.licht['wlan'] as num?, funk: false),
+            const SizedBox(height: 12),
+            const Text('Funk zwischen den Geräten', style: klein),
+            SignalZeile(text: 'Display – Pumpe', dbm: v.pumpe['funk'] as num?, funk: true),
+            SignalZeile(text: 'Display – Licht', dbm: v.licht['funk'] as num?, funk: true),
+            SignalZeile(text: 'Pumpe – Licht', dbm: v.pumpe['funk_licht'] as num?, funk: true),
+          ],
+        ),
         const Karte(
           titel: 'Push-Meldungen',
-          kinder: [Text('Alarme kommen über die App „ntfy“. Thema siehe secrets.yaml (ntfy_thema).', style: klein)],
+          kinder: [Text('Alarme kommen über ntfy und Telegram, eingerichtet in secrets.yaml.', style: klein)],
         ),
       ],
     );

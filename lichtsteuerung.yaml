@@ -858,6 +858,7 @@ packet_transport:
         encryption:
           key: !secret espnow_schluessel
     sensors:
+      - wlan_signal
       - stufe_k1
       - stufe_k2
       - stufe_k3

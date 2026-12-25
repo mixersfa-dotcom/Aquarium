@@ -1,4 +1,5 @@
-// Push-Meldungen über ntfy: Warteschlange.
+// Push-Meldungen über ntfy und Telegram: je Dienst eine Warteschlange, damit
+// der Ausfall des einen den anderen nicht aufhält.
 //
 // Jedes Gerät sendet seine Alarme selbst (packages/alarme.yaml). Meldungen
 // kommen hier in eine kleine Warteschlange und werden verschickt, sobald WLAN
@@ -34,7 +35,23 @@ struct Meldung {
   int versuche = 0;
 };
 
-inline std::deque<Meldung> warteschlange;
+struct Dienst {
+  const char *name;
+  std::deque<Meldung> q;
+  uint32_t seit = 0;  // laufende Sendung, 0 = keine
+
+  // Nächste Sendung beginnen. Solange eine läuft (höchstens 30 s), keine zweite:
+  // sonst käme die Meldung doppelt an und die folgende ginge verloren.
+  bool beginnen() {
+    const uint32_t jetzt = esphome::millis();
+    if (seit != 0 && jetzt - seit < 30000) return false;
+    seit = jetzt == 0 ? 1 : jetzt;
+    return true;
+  }
+};
+
+inline Dienst ntfy{"ntfy"};
+inline Dienst telegram{"Telegram"};
 
 // Uhrzeit "HH:MM" anhängen, wenn sie gültig ist (TZ setzt die sntp-Komponente).
 inline std::string mit_uhrzeit(const std::string &text) {
@@ -51,28 +68,31 @@ inline std::string mit_uhrzeit(const std::string &text) {
 // (packages/alarme.yaml, Substitution alarm_name).
 inline void melden(const std::string &titel, const std::string &text, int prio = NORMAL,
                    const std::string &tags = "") {
-  if (warteschlange.size() >= MAX_WARTEND) warteschlange.pop_front();
   Meldung m;
   m.titel = titel;
   m.text = mit_uhrzeit(text);
   m.tags = tags;
   m.prio = prio;
-  warteschlange.push_back(m);
+  for (auto *d : {&ntfy, &telegram}) {
+    if (d->q.size() >= MAX_WARTEND) d->q.pop_front();
+    d->q.push_back(m);
+  }
   ESP_LOGW("meldung", "%s - %s", m.titel.c_str(), m.text.c_str());
 }
 
 // Ergebnis des Versands der vordersten Meldung.
-inline void gesendet(bool ok, int status) {
-  if (warteschlange.empty()) return;
+inline void gesendet(Dienst &d, bool ok, int status) {
+  d.seit = 0;
+  if (d.q.empty()) return;
   if (ok) {
-    ESP_LOGI("meldung", "Push gesendet (HTTP %d)", status);
-    warteschlange.pop_front();
+    ESP_LOGI("meldung", "Push über %s gesendet (HTTP %d)", d.name, status);
+    d.q.pop_front();
     return;
   }
-  Meldung &m = warteschlange.front();
+  Meldung &m = d.q.front();
   m.versuche++;
-  ESP_LOGW("meldung", "Push fehlgeschlagen (HTTP %d), Versuch %d", status, m.versuche);
-  if (m.versuche >= MAX_VERSUCHE) warteschlange.pop_front();
+  ESP_LOGW("meldung", "Push über %s fehlgeschlagen (HTTP %d), Versuch %d", d.name, status, m.versuche);
+  if (m.versuche >= MAX_VERSUCHE) d.q.pop_front();
 }
 
 }  // namespace meldung

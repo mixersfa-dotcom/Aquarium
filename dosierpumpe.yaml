@@ -35,6 +35,7 @@ esphome:
     - include/standschutz.h
     - include/dosierung.h
     - include/funk.h
+    - include/empfang.h
   on_boot:
     # Verweise der Dosierlogik auf die Kanäle setzen (vor allem anderen).
     - priority: 800
@@ -241,6 +242,13 @@ espnow:
       - lambda: |-
           kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-display");
           kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-licht", kopplung::licht_mac);
+  # Funkpegel zur Lichtsteuerung, nur zur Anzeige am Display
+  on_broadcast:
+    - then:
+        - lambda: |-
+            std::string name;
+            if (kopplung::absender(data, size, name) && name == "aquarium-licht")
+              empfang::licht.neu(info.rx_ctrl->rssi, millis());
 
 packet_transport:
   - platform: espnow
@@ -321,6 +329,8 @@ packet_transport:
       - rampe_tage_s
       - urlaub_bis_s
       - urlaub_pct_s
+      - wlan_signal
+      - funk_licht_s
     binary_sensors:
       - notaus_status
       - aktiv_bs_k1
@@ -968,6 +978,15 @@ sensor:
   # für einen Kanal. Übernommen wird erst, wenn der Übernahme-Zähler steigt
   # (gleiche Regeln wie beim Not-Aus). Jeder Wert läuft durch dieselben
   # Prüfungen wie eine Eingabe in Home Assistant.
+  # Funkpegel zur Lichtsteuerung in dBm, 0 = keine Daten
+  - platform: template
+    id: funk_licht_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      const float dbm = empfang::licht.dbm(millis());
+      return std::isnan(dbm) ? 0.0f : dbm;
   # Netto-Wassermenge für das Display (gilt für alle Kanäle)
   - platform: template
     id: wasser_s

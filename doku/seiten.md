@@ -1,6 +1,6 @@
 # Seiten der Touch-Displays (Blockdiagramm)
 
-Stand: 2026-12-24. Nach jeder Änderung am Display neu erstellen.
+Stand: 2026-12-25. Nach jeder Änderung am Display neu erstellen.
 
 Blöcke = Seiten, Pfeile = Wege per Taste. Die **Navigationsleiste** unten
 (Start, Dosierung, Licht, Optionen) erreicht die vier Hauptseiten von überall,
@@ -57,7 +57,7 @@ flowchart LR
 
   OPT --> WAS["Netto-Wassermenge"]
   OPT --> UR["Urlaub"]:::neu
-  OPT --> GER["Geräte und Funk"]
+  OPT --> GER["Geräte und Funk, Signalstärke"]
   OPT -- "Wetterort" --> TAST
   WAS & UR & GER --> OPT
   TAST --> DOS & LK & GRP & OPT
@@ -123,7 +123,7 @@ flowchart LR
   OPT --> AQ["Aquarium"]
   AQ -- "Wassermenge" --> WF["Wassermenge-Rückfrage"]
   WF --> AQ
-  OPT --> GER["Geräte und Funk"]
+  OPT --> GER["Geräte und Funk, Signalstärke"]
   OPT --> HILFE["Hilfe (QR-Code)"]
   OPT -- "Wetterort" --> TAST
   HILFE --> OPT

@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdint>
 #include <cstdio>
+#include "empfang.h"
 #include "lichtgruppen.h"
 #include "pruefsumme.h"
 #include "standschutz.h"
@@ -73,5 +74,16 @@ int main() {
       assert(z.bekannt && z.an == bool(i & 1) && z.abbruch == bool(i & 2) && z.tage == t);
     }
   assert(!standschutz::lesen(NAN).bekannt && standschutz::tage_ok(0) == 1 && standschutz::tage_ok(999) == 60);
+  // Signalstärke: Grenzen, ungültige Werte, veraltet nach 60 s (auch über den millis-Überlauf)
+  assert(empfang::stufe(-60) == 3 && empfang::stufe(-61) == 2 && empfang::stufe(-75) == 2 && empfang::stufe(-76) == 1);
+  assert(!empfang::stufe(NAN) && !empfang::stufe(0) && !empfang::stufe(-127));
+  empfang::Pegel p;
+  assert(std::isnan(p.dbm(5)));
+  p.neu(-50, 0xFFFFFF00u);
+  assert(p.dbm(100) == -50 && std::isnan(p.dbm(70000)));
+  p.neu(-60, 100);
+  assert(p.dbm(100) == -52);
+  p.neu(-80, 70000);
+  assert(p.dbm(70000) == -80);
   puts("alles in Ordnung");
 }

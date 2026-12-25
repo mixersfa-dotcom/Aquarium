@@ -1,6 +1,6 @@
-# Push-Meldungen über ntfy (Package für alle Geräte).
+# Push-Meldungen über ntfy und Telegram (Package für alle Geräte).
 #
-# Jedes Gerät sendet seine Alarme selbst per HTTPS an ntfy, damit sie auch
+# Jedes Gerät sendet seine Alarme selbst per HTTPS, damit sie auch
 # ankommen, wenn das Display ausfällt. Welche Ereignisse eine Meldung auslösen,
 # steht im jeweiligen Gerät (meldung::melden(...)). Hier nur der Versand.
 #
@@ -11,12 +11,23 @@
 # Aus secrets.yaml:
 #   ntfy_server  z. B. https://ntfy.sh
 #   ntfy_thema   langer, zufälliger Themenname (wer ihn kennt, liest mit)
+#   telegram_token, telegram_chat  Bot und Empfänger, leer = kein Telegram
 #
-# Der Versand hält die Hauptschleife bis zu 8 s auf. Deshalb nur, wenn
+# Der Versand kann die Hauptschleife kurz aufhalten (TLS). Deshalb nur, wenn
 # alarm_frei gilt. Ohne WLAN bleiben bis zu 10 Meldungen in der Warteschlange.
 
 # Der Gerätename kommt erst beim Versand in den Titel. Ein on_boot hier würde
 # beim Display vom on_boot des Geräte-YAML verdrängt.
+substitutions:
+  telegram_token: !secret telegram_token
+  telegram_chat: !secret telegram_chat
+
+# ESPHome schreibt bei HTTP-Fehlern die ganze Adresse ins Log, bei Telegram
+# steht darin der Bot-Schlüssel. Fehler meldet stattdessen include/meldung.h.
+logger:
+  logs:
+    http_request: NONE
+
 esphome:
   includes:
     - include/meldung.h
@@ -45,7 +56,8 @@ switch:
     entity_category: config
     on_turn_off:
       - lambda: |-
-          meldung::warteschlange.clear();
+          meldung::ntfy.q.clear();
+          meldung::telegram.q.clear();
 
 button:
   - platform: template
@@ -63,7 +75,7 @@ sensor:
     entity_category: diagnostic
     accuracy_decimals: 0
     update_interval: 30s
-    lambda: return (float) meldung::warteschlange.size();
+    lambda: return (float) std::max(meldung::ntfy.q.size(), meldung::telegram.q.size());
 
 interval:
   - interval: 5s
@@ -71,14 +83,14 @@ interval:
       - if:
           condition:
             lambda: |-
-              if (meldung::warteschlange.empty()) return false;
-              if (!id(push_an).state) { meldung::warteschlange.clear(); return false; }
+              if (meldung::ntfy.q.empty()) return false;
+              if (!id(push_an).state) { meldung::ntfy.q.clear(); return false; }
               if (id(ntfy_thema).state.size() < 16) {
                 ESP_LOGW("meldung", "Kein gültiges ntfy_thema in secrets.yaml, Meldungen verworfen");
-                meldung::warteschlange.clear();
+                meldung::ntfy.q.clear();
                 return false;
               }
-              return wifi::global_wifi_component->is_connected() && (${alarm_frei});
+              return wifi::global_wifi_component->is_connected() && (${alarm_frei}) && meldung::ntfy.beginnen();
           then:
             - http_request.post:
                 url: !secret ntfy_server
@@ -86,7 +98,8 @@ interval:
                 request_headers:
                   Content-Type: application/json
                 json: |-
-                  const auto &m = meldung::warteschlange.front();
+                  if (meldung::ntfy.q.empty()) return;  // inzwischen abgeschaltet
+                  const auto &m = meldung::ntfy.q.front();
                   root["topic"] = id(ntfy_thema).state;
                   root["title"] = std::string("${alarm_name}: ") + m.titel;
                   root["message"] = m.text;
@@ -104,8 +117,41 @@ interval:
                 on_response:
                   then:
                     - lambda: |-
-                        meldung::gesendet(response->status_code == 200, response->status_code);
+                        meldung::gesendet(meldung::ntfy, response->status_code == 200, response->status_code);
                 on_error:
                   then:
                     - lambda: |-
-                        meldung::gesendet(false, -1);
+                        meldung::gesendet(meldung::ntfy, false, -1);
+
+  # Telegram, unabhängig von ntfy
+  - interval: 5s
+    then:
+      - if:
+          condition:
+            lambda: |-
+              if (meldung::telegram.q.empty()) return false;
+              if (!id(push_an).state || sizeof("${telegram_token}") < 30 || sizeof("${telegram_chat}") < 2) {
+                meldung::telegram.q.clear();
+                return false;
+              }
+              return wifi::global_wifi_component->is_connected() && (${alarm_frei}) && meldung::telegram.beginnen();
+          then:
+            - http_request.post:
+                url: https://api.telegram.org/bot${telegram_token}/sendMessage
+                capture_response: false
+                request_headers:
+                  Content-Type: application/json
+                json: |-
+                  if (meldung::telegram.q.empty()) return;  // inzwischen abgeschaltet
+                  const auto &m = meldung::telegram.q.front();
+                  root["chat_id"] = "${telegram_chat}";
+                  root["text"] = std::string("${alarm_name}: ") + m.titel + "\n" + m.text;
+                  root["disable_notification"] = m.prio <= meldung::NIEDRIG;
+                on_response:
+                  then:
+                    - lambda: |-
+                        meldung::gesendet(meldung::telegram, response->status_code == 200, response->status_code);
+                on_error:
+                  then:
+                    - lambda: |-
+                        meldung::gesendet(meldung::telegram, false, -1);

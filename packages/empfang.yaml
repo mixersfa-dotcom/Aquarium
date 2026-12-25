@@ -1,0 +1,26 @@
+# Signalstärke für beide Displays (include/empfang.h): Funkpegel von Pumpe und
+# Lichtsteuerung misst das Display selbst an jedem empfangenen Paket, die
+# WLAN-Werte und den Funk zwischen Pumpe und Licht melden die Geräte.
+
+espnow:
+  on_broadcast:
+    - then:
+        - lambda: |-
+            std::string name;
+            if (!kopplung::absender(data, size, name)) return;
+            if (name == "aquarium-dosierpumpe") empfang::pumpe.neu(info.rx_ctrl->rssi, millis());
+            if (name == "aquarium-licht") empfang::licht.neu(info.rx_ctrl->rssi, millis());
+
+sensor:
+  - platform: packet_transport
+    id: p_wlan
+    provider: aquarium-dosierpumpe
+    remote_id: wlan_signal
+  - platform: packet_transport
+    id: p_funk_licht
+    provider: aquarium-dosierpumpe
+    remote_id: funk_licht_s
+  - platform: packet_transport
+    id: lp_wlan
+    provider: aquarium-licht
+    remote_id: wlan_signal

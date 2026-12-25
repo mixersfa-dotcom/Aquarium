@@ -17,6 +17,7 @@
 
 #include "esphome.h"
 #include "datum.h"
+#include "empfang.h"
 #include "lichtgruppen.h"
 #include "standschutz.h"
 #include <string>
@@ -106,6 +107,16 @@ inline void statuskachel(Display &it, BaseFont *schrift, int x, int y, int b, in
   it.rectangle(x, y, b, h, FARBE_RAHMEN);
   it.print(x + b / 2, y + h / 3, schrift, FARBE_GRAU, TextAlign::CENTER, titel);
   it.print(x + b / 2, y + (2 * h) / 3, schrift, wert_farbe, TextAlign::CENTER, wert);
+}
+
+// Drei Signalbalken, 18 x 14 Pixel (Stufen und Farben: include/empfang.h).
+inline void balken(Display &it, int x, int y, float dbm) {
+  const int s = empfang::stufe(dbm);
+  for (int i = 0; i < 3; i++) {
+    const int h = 6 + 4 * i;
+    if (i < s) it.filled_rectangle(x + 7 * i, y + 14 - h, 4, h, Color(empfang::farbe(dbm)));
+    else it.rectangle(x + 7 * i, y + 14 - h, 4, h, FARBE_RAHMEN);
+  }
 }
 
 // Kleine Tageskurve des Lichts: geplanter Verlauf blass, echter Verlauf
@@ -423,29 +434,39 @@ inline bool ledtest_treffer(int y) { return y >= LEDTEST_Y && y < LEDTEST_Y + LE
 
 // Seite "Geräte und Funk": eigene MAC und gekoppelte Partner. Für den Nachbau
 // und die Fehlersuche; koppeln geschieht automatisch.
-inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eigene_mac,
-                          const std::string &pumpe_mac, bool pumpe_verbunden, const std::string &licht_mac,
-                          bool licht_verbunden, const char *led_wert) {
+// Rechts die Signalstärke: oben WLAN (Router), unten Funk (direkt zum Display).
+inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eigene_mac, float eigenes_wlan,
+                          const std::string &pumpe_mac, bool pumpe_verbunden, float pumpe_wlan, float pumpe_funk,
+                          const std::string &licht_mac, bool licht_verbunden, float licht_wlan, float licht_funk,
+                          float pumpe_licht, const char *led_wert) {
   int y = GER_Y0;
-  auto zeile = [&](const char *titel, const char *wert, Color farbe, const char *status, Color status_farbe) {
+  auto signal = [&](int zy, const char *art, float dbm, bool wort) {
+    char w[32], t[48];
+    if (wort || empfang::stufe(dbm) == 0) empfang::text(w, sizeof(w), dbm);
+    else snprintf(w, sizeof(w), "%.0f dBm", dbm);
+    snprintf(t, sizeof(t), "%s %s", art, w);
+    it.print(BREITE - RAND - 24, zy, schrift, Color(empfang::farbe(dbm)), TextAlign::TOP_RIGHT, t);
+    balken(it, BREITE - RAND - 18, zy + 5, dbm);
+  };
+  auto partner = [&](const char *titel, const std::string &mac, bool verbunden, float wlan, float funk) {
     it.print(RAND, y, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, titel);
-    if (status != nullptr) it.print(BREITE - RAND, y, schrift, status_farbe, TextAlign::TOP_RIGHT, status);
-    it.print(RAND + 16, y + 21, schrift, farbe, TextAlign::TOP_LEFT, wert);
+    it.print(RAND + 16, y + 21, schrift, mac.empty() ? FARBE_WARNUNG : Color::WHITE, TextAlign::TOP_LEFT,
+             mac.empty() ? "noch nicht gefunden" : mac.c_str());
+    if (verbunden) {
+      signal(y, "WLAN", wlan, true);
+      signal(y + 21, "Funk", funk, true);
+    } else if (!mac.empty()) {
+      it.print(BREITE - RAND, y, schrift, FARBE_WARNUNG, TextAlign::TOP_RIGHT, "getrennt");
+    }
     y += GER_ZEILE_H;
   };
-  zeile("Dieses Display", eigene_mac.c_str(), Color::WHITE, nullptr, Color::WHITE);
-  if (pumpe_mac.empty()) {
-    zeile("Dosierpumpe", "noch nicht gefunden", FARBE_WARNUNG, nullptr, Color::WHITE);
-  } else {
-    zeile("Dosierpumpe", pumpe_mac.c_str(), Color::WHITE, pumpe_verbunden ? "verbunden" : "getrennt",
-          pumpe_verbunden ? FARBE_OK : FARBE_WARNUNG);
-  }
-  if (licht_mac.empty()) {
-    zeile("Lichtsteuerung", "noch nicht gefunden", FARBE_WARNUNG, nullptr, Color::WHITE);
-  } else {
-    zeile("Lichtsteuerung", licht_mac.c_str(), Color::WHITE, licht_verbunden ? "verbunden" : "getrennt",
-          licht_verbunden ? FARBE_OK : FARBE_WARNUNG);
-  }
+  it.print(RAND, y, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, "Dieses Display");
+  it.print(RAND + 16, y + 21, schrift, Color::WHITE, TextAlign::TOP_LEFT, eigene_mac.c_str());
+  signal(y, "WLAN", eigenes_wlan, true);
+  signal(y + 21, "Pumpe-Licht", pumpe_licht, false);
+  y += GER_ZEILE_H;
+  partner("Dosierpumpe", pumpe_mac, pumpe_verbunden, pumpe_wlan, pumpe_funk);
+  partner("Lichtsteuerung", licht_mac, licht_verbunden, licht_wlan, licht_funk);
   plusminus_bei(it, schrift, LEDHELL_Y, LEDHELL_H, "LED-Helligkeit", led_wert);
   // Taste für den Test der eingebauten RGB-LED
   it.filled_rectangle(RAND, LEDTEST_Y, BREITE - 2 * RAND, LEDTEST_H, FARBE_TASTE);

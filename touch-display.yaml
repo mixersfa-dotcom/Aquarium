@@ -35,6 +35,7 @@ esphome:
     - include/wlan_wahl.h
     - include/aquarium_ui.h
     - include/funk.h
+    - include/empfang.h
     - include/datum.h
     - include/licht.h
     - include/wasser.h
@@ -61,6 +62,7 @@ packages:
   alarme_display: !include packages/alarme_display.yaml
   tageslicht: !include packages/tageslicht_funk.yaml
   wasser: !include packages/wasser_funk.yaml
+  empfang: !include packages/empfang.yaml
   licht_programme: !include packages/licht_programme_funk.yaml
   anbruch: !include packages/anbruch_funk.yaml
   urlaub: !include packages/urlaub_funk.yaml
@@ -1852,6 +1854,8 @@ display:
             pumpe_farbe = FARBE_OK;
           }
           statuskachel(it, id(schrift_klein), 8, ky, kb, kh, "Dosierpumpe", pumpe, pumpe_farbe);
+          // Balken oben rechts = Funk zum Display
+          if (verbunden) balken(it, 8 + kb - 21, ky + 4, empfang::pumpe.dbm(millis()));
           // Zustand der Lichtsteuerung
           char licht[24];
           Color licht_farbe = FARBE_GRAU;
@@ -1876,6 +1880,7 @@ display:
             const int lx = 16 + kb;
             it.rectangle(lx, ky, kb, kh, FARBE_RAHMEN);
             it.print(lx + 6, ky + 3, id(schrift_klein), FARBE_GRAU, TextAlign::TOP_LEFT, "Licht");
+            balken(it, lx + 54, ky + 7, empfang::licht.dbm(millis()));
             it.print(lx + kb - 6, ky + 3, id(schrift_klein), licht_farbe, TextAlign::TOP_RIGHT, licht);
             const float an_f = id(lp_an).state, aus_f = id(lp_aus).state, rampe = id(lp_rampe).state;
             const bool plan_ok = !std::isnan(an_f) && !std::isnan(aus_f) && an_f >= 0 && aus_f >= 0;
@@ -1890,13 +1895,14 @@ display:
           char wlan[24];
           Color wlan_farbe = FARBE_GRAU;
           float dbm = id(wlan_signal).state;
-          if (std::isnan(dbm)) {
+          if (empfang::stufe(dbm) == 0) {
             snprintf(wlan, sizeof(wlan), "--");
           } else {
             snprintf(wlan, sizeof(wlan), "%.0f dBm", dbm);
-            wlan_farbe = dbm > -70 ? FARBE_OK : FARBE_WARNUNG;
+            wlan_farbe = Color(empfang::farbe(dbm));
           }
           statuskachel(it, id(schrift_klein), 24 + 2 * kb, ky, kb, kh, "WLAN", wlan, wlan_farbe);
+          balken(it, 24 + 3 * kb - 21, ky + 4, dbm);
 
           navigation(it, id(schrift_klein), 0);
 
@@ -2119,9 +2125,13 @@ display:
           char led[16];
           if (id(led_hell).state <= 0.0f) snprintf(led, sizeof(led), "aus");
           else snprintf(led, sizeof(led), "%.0f %%", id(led_hell).state);
-          geraete_seite(it, id(schrift_klein), esphome::get_mac_address_pretty(),
-                        kopplung::mac_text(kopplung::partner_mac), id(pumpe_verbunden).state,
-                        kopplung::mac_text(kopplung::licht_mac), id(licht_verbunden).state, led);
+          const float fp = empfang::pumpe.dbm(millis()), fl = empfang::licht.dbm(millis());
+          const bool pv = id(pumpe_verbunden).state;
+          geraete_seite(it, id(schrift_klein), esphome::get_mac_address_pretty(), id(wlan_signal).state,
+                        kopplung::mac_text(kopplung::partner_mac), pv, std::isnan(fp) ? NAN : id(p_wlan).state, fp,
+                        kopplung::mac_text(kopplung::licht_mac), id(licht_verbunden).state,
+                        std::isnan(fl) ? NAN : id(lp_wlan).state, fl,
+                        pv && !std::isnan(fp) ? id(p_funk_licht).state : NAN, led);
           navigation(it, id(schrift_klein), 3);
 
       # ------------------------------------------------------- Mondlicht

@@ -355,7 +355,25 @@ angehoben. Auf der Dosier-Seite steht bei jedem Kanal „Urlaub 50 %“.
 - **Bildschirm aus nach**: Zeit ohne Berührung, bis der Bildschirm ausgeht
   („nie“ möglich). „Jetzt aus“ schaltet sofort ab.
 - **Geräte und Funk**: MAC-Adressen und Verbindung von Pumpe und
-  Lichtsteuerung, für Nachbau und Fehlersuche.
+  Lichtsteuerung, für Nachbau und Fehlersuche. Dazu die Signalstärke.
+
+### Signalstärke
+
+Zwei Werte, getrennt angezeigt (App: Optionen → Signalstärke):
+
+- **WLAN** (am 4.3B und in der App ein Fächer): Verbindung des Geräts zum Router.
+- **Funk** (Balken): direkte Verbindung zwischen den Geräten. Darüber laufen
+  Dosierbefehle und der Not-Aus vom Display.
+
+| Anzeige | Wert | Farbe |
+|---|---|---|
+| sehr gut | −60 dBm oder besser | Grün |
+| gut | −61 bis −75 dBm | Gelb |
+| schwach | unter −75 dBm | Orange |
+| keine Daten | seit 60 s nichts empfangen | Grau |
+
+Die Balken bei „Pumpe“ und „Licht“ auf der Startseite zeigen den Funk, wie ihn
+das Display empfängt. Bei „schwach“ zuerst die Antenne prüfen.
 
 ## Einschleich-Rampe (Dosierung)
 
@@ -384,11 +402,15 @@ zurück. **Keine Kalibrierwerte.** Die Dosiermengen stehen nur zum Nachlesen
 darin und werden danach angezeigt, damit sie im Assistenten neu eingegeben
 werden. So kann eine alte Sicherung die Obergrenze nie anheben.
 
-## Push-Meldungen (ntfy)
+## Push-Meldungen (ntfy und Telegram)
 
 Jedes Gerät schickt seine Meldungen selbst ans Handy, auch wenn das Display
 ausfällt. Dafür die App **ntfy** installieren und das Thema abonnieren, das
 in `secrets.yaml` unter `ntfy_thema` steht (wer den Namen kennt, liest mit).
+Zusätzlich gehen dieselben Meldungen an **Telegram**, wenn `telegram_token` und
+`telegram_chat` eingetragen sind (Anleitung in `secrets.example.yaml`). Fällt
+ein Dienst aus, kommt die Meldung über den anderen. Der Bot sendet nur, er
+kann nichts steuern.
 Meldungen gibt es z. B. für Not-Aus, Treiberfehler, keine gültige Uhrzeit,
 Flasche bald leer, Schlauchwechsel fällig, keine Wetterdaten, Eingewöhnung abgeschlossen und wenn Pumpe
 oder Lichtsteuerung nicht mehr erreichbar sind. Ohne WLAN warten bis zu
