@@ -460,5 +460,7 @@ immediately, even in the dark.
 | Pump "nicht verbunden" (not connected) | pump off or out of radio range |
 | Pump "keine Uhrzeit" (no time) | no Wi-Fi and no valid time in the clock module, no dosing |
 | Pump "Treiberfehler" (driver fault) | motor driver does not respond, check the wiring |
+| "Befehl nicht angekommen" (command did not arrive) | The pump has not confirmed the command after 10 s. Settings keep being sent, priming and calibration runs are not: please start them again. If the pump can hear the display, it restarts itself after about 2 minutes |
+| Emergency-stop button "Taster an der Pumpe drücken!" (press the button on the pump) | The emergency stop from the display did not arrive: press the button on the pump immediately |
 | Light "Standardverlauf" (default curve) | no weather data or no weather location |
 | Weather location "nicht gefunden" (not found) | write it differently, e.g. without addition or in English |

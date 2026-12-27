@@ -1,0 +1,51 @@
+# Funkwache für Dosierpumpe und Lichtsteuerung (include/funkwache.h).
+#
+# Ist das Display zu hören, aber 2 Minuten lang wird kein Paket angenommen,
+# startet das Gerät neu (nur wenn alarm_frei gilt, bei der Pumpe also nie
+# während ein Motor läuft). Hilft das nicht, kommt eine Push-Meldung und
+# frühestens nach 6 Stunden der nächste Versuch.
+# Erwartet alarm_frei (siehe packages/alarme.yaml). Der Puls kommt aus
+# packages/pumpe_befehl.yaml.
+
+esphome:
+  includes:
+    - include/funkwache.h
+
+globals:
+  - id: funk_neustart_g   # letzter Neustart kam von der Funkwache
+    type: bool
+    restore_value: true
+    initial_value: "false"
+
+espnow:
+  on_broadcast:
+    - then:
+        - lambda: |-
+            std::string name;
+            if (kopplung::absender(data, size, name) && name == "aquarium-display")
+              funkwache::wache.gehoert(millis());
+
+sensor:
+  - platform: packet_transport
+    id: d_puls
+    provider: aquarium-display
+    remote_id: puls
+    internal: true
+    on_value:
+      # NAN setzt packet_transport selbst bei Funkausfall
+      - lambda: if (!std::isnan(x)) funkwache::wache.angenommen();
+
+interval:
+  - interval: 5s
+    then:
+      - lambda: |-
+          switch (funkwache::wache.pruefen(millis(), ${alarm_frei}, id(funk_neustart_g))) {
+            case funkwache::NEUSTART:
+              ESP_LOGE("funk", "Display zu hören, aber seit 2 Minuten kein Paket angenommen: Neustart");
+              App.safe_reboot();
+              break;
+            case funkwache::MELDEN:
+              meldung::melden("Befehle kommen nicht an", "Pakete vom Display werden verworfen, ein Neustart hat nicht geholfen. Ist ein zweites Display am Strom?", meldung::HOCH, "satellite,warning");
+              break;
+            default: break;
+          }

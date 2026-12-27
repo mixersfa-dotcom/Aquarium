@@ -1,0 +1,42 @@
+# Spuren der Dosierpumpe für die Fehlersuche (Home Assistant und Log):
+# Laufzeit, Grund des letzten Neustarts mit Laufzeit davor, letzter Abbruch.
+
+globals:
+  - id: laufzeit_h_g      # stündlich gesichert
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: letzter_fehler_g
+    type: std::string
+    restore_value: true
+    max_restore_data_length: 100
+
+sensor:
+  - platform: uptime
+    name: "Laufzeit"
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: template
+    id: neustart_grund
+    name: "Letzter Neustart"
+    icon: mdi:restart-alert
+    entity_category: diagnostic
+    update_interval: never
+  - platform: template
+    name: "Letzter Fehler"
+    icon: mdi:alert-circle-outline
+    entity_category: diagnostic
+    update_interval: 10s
+    lambda: |-
+      if (!dosierung::letzter_fehler.empty()) {
+        auto t = id(ntp_zeit).now();
+        id(letzter_fehler_g) = (dosierung::zeit_gueltig(t) ? t.strftime("%d.%m. %H:%M ") : std::string()) + dosierung::letzter_fehler;
+        dosierung::letzter_fehler.clear();
+      }
+      return id(letzter_fehler_g);
+
+interval:
+  - interval: 1h
+    then:
+      - lambda: id(laufzeit_h_g) = millis_64() / 3600000;

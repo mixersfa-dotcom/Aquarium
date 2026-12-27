@@ -187,6 +187,15 @@ lvgl:
                 align: left_mid
                 text: "Aquarium"
                 text_font: f22
+            # ersetzt den Titel, solange die Pumpe einen Befehl nicht bestätigt
+            - label:
+                id: hinweis_befehl
+                x: 20
+                align: left_mid
+                text: "Befehl nicht angekommen"
+                text_font: f22
+                text_color: 0xF2994A
+                hidden: true
             - obj:
                 align: right_mid
                 x: -16
@@ -4066,6 +4075,8 @@ interval:
           setze_text(id(punkt_wlan), empfang::wlan_symbol(wd));
           setze_textfarbe(id(punkt_wlan), empfang::farbe(wd));
           lv_obj_set_style_bg_color(id(kopf), farbe(notaus ? 0x5A1A1D : HINTERGRUND), 0);
+          (funkwache::befehl_fehlt ? lv_obj_remove_flag : lv_obj_add_flag)(id(hinweis_befehl), LV_OBJ_FLAG_HIDDEN);
+          (funkwache::befehl_fehlt ? lv_obj_add_flag : lv_obj_remove_flag)(id(lbl_titel), LV_OBJ_FLAG_HIDDEN);
 
           // ------------------------------------------ Start: Uhr und Ort
           if (zeit.is_valid() && zeit.day_of_week >= 1 && zeit.day_of_week <= 7 && zeit.month >= 1 && zeit.month <= 12)
@@ -4085,7 +4096,7 @@ interval:
           } else if (wartet) {
             lv_obj_set_style_bg_color(id(btn_notaus), farbe(0xFF7A1A), 0);
             setze_text(id(lbl_notaus), "GESENDET");
-            setze_text(id(lbl_notaus_unter), pv ? "wartet auf die Pumpe" : "Pumpe nicht verbunden");
+            setze_text(id(lbl_notaus_unter), funkwache::notaus_fehlt ? "Taster an der Pumpe drücken!" : (pv ? "wartet auf die Pumpe" : "Pumpe nicht verbunden"));
           } else {
             lv_obj_set_style_bg_color(id(btn_notaus), farbe(NOTAUS_ROT), 0);
             setze_text(id(lbl_notaus), "NOT-AUS");

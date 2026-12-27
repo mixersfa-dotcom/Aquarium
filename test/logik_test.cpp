@@ -5,11 +5,45 @@
 #include <cstdint>
 #include <cstdio>
 #include "empfang.h"
+#include "funkwache.h"
 #include "lichtgruppen.h"
 #include "pruefsumme.h"
 #include "standschutz.h"
 
+static void funkwache_test() {
+  using namespace funkwache;
+  Wache w; bool neu = false; uint32_t t = 1000;
+  // Normalbetrieb: gehört und angenommen
+  for (int i = 0; i < 100; i++, t += 5000) { w.gehoert(t); w.angenommen(); assert(w.pruefen(t, true, neu) == NICHTS); }
+  // Display aus: kein Neustart
+  for (int i = 0; i < 100; i++, t += 5000) assert(w.pruefen(t, true, neu) == NICHTS);
+  // Gehört, aber verworfen: nach 2 min Neustart, solange ein Motor läuft nicht
+  const uint32_t start = t;
+  while (t - start < GRENZE_MS) { w.gehoert(t); assert(w.pruefen(t, true, neu) == NICHTS); t += 5000; }
+  w.gehoert(t); assert(w.pruefen(t, false, neu) == NICHTS && !neu);
+  assert(w.pruefen(t, true, neu) == NEUSTART && neu);
+  // Neustart half nicht: genau eine Meldung, nächster Neustart erst nach 6 h
+  w = Wache(); int meldungen = 0;
+  for (t = 0; t < PAUSE_MS; t += 5000) {
+    w.gehoert(t); const Aktion a = w.pruefen(t, true, neu);
+    assert(a != NEUSTART); meldungen += a == MELDEN;
+  }
+  assert(meldungen == 1);
+  w.gehoert(t); assert(w.pruefen(t, true, neu) == NEUSTART);
+  // Eine Stunde gut gelaufen: Neustart wieder frei
+  w = Wache(); assert(w.pruefen(BEWAEHRT_MS + 1, true, neu) == NICHTS && !neu);
+  // Überlauf von millis()
+  w.gehoert(0xFFFFFF00u); assert(w.pruefen(0x100u, true, neu) == NICHTS && w.gestoert);
+
+  Befehl b;
+  assert(!b.fehlt(NAN, 50000));            // nichts gesendet
+  b.gesendet(7, 1000);
+  assert(!b.fehlt(6, 11000) && b.fehlt(6, 11001) && b.fehlt(NAN, 11001));
+  assert(!b.fehlt(7, 20000) && !b.fehlt(6, 90000));   // bestätigt bleibt bestätigt
+}
+
 int main() {
+  funkwache_test();
   namespace lg = lichtgruppe;
   float jetzt[11] = {80, 40, 20, 100, 0, 0, 0, 0, 0, 0, NAN}, neu[11];
   // Kopieren: 100 %, 60 %, über 100 % (gekappt), Quelle und Nichtziele unverändert

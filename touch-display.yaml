@@ -33,6 +33,7 @@ esphome:
     - include/duenger.h
     - include/ersteinrichtung.h
     - include/wlan_wahl.h
+    - include/funkwache.h
     - include/aquarium_ui.h
     - include/funk.h
     - include/empfang.h
@@ -674,6 +675,7 @@ packet_transport:
         encryption:
           key: !secret espnow_schluessel
     sensors:
+      - puls
       - notaus_zaehler
       - freigabe_zaehler
       - es_wasser
@@ -1597,6 +1599,7 @@ script:
       - lambda: |-
           id(notaus_zaehler_g) += 1.0f;
           id(notaus_zaehler).publish_state(id(notaus_zaehler_g));
+          funkwache::b_notaus.gesendet(id(notaus_zaehler_g), millis());
           id(notaus_wartet) = true;
           ESP_LOGW("sicherheit", "NOT-AUS an die Pumpe gesendet (Zähler %.0f)", id(notaus_zaehler_g));
       - component.update: anzeige
@@ -1606,6 +1609,7 @@ script:
       - lambda: |-
           id(freigabe_zaehler_g) += 1.0f;
           id(freigabe_zaehler).publish_state(id(freigabe_zaehler_g));
+          funkwache::b_freigabe.gesendet(id(freigabe_zaehler_g), millis());
           ESP_LOGW("sicherheit", "Freigabe an die Pumpe gesendet (Zähler %.0f)", id(freigabe_zaehler_g));
 
 # Für die Ortssuche (HTTPS). Puffer klein halten: das Board hat kein PSRAM.
@@ -1825,7 +1829,7 @@ display:
             it.print(ux, 100, id(schrift_klein), FARBE_WARNUNG, TextAlign::CENTER, "Uhrzeit nicht");
             it.print(ux, 126, id(schrift_klein), FARBE_WARNUNG, TextAlign::CENTER, "synchronisiert");
           }
-          notaus_knopf(it, id(schrift_notaus), id(schrift_klein), notaus, verbunden, wartet);
+          notaus_knopf(it, id(schrift_notaus), id(schrift_klein), notaus, verbunden, wartet, funkwache::notaus_fehlt);
 
           // Drei Statuskacheln. Pumpe und Licht sind noch nicht angebunden.
           const int kb = (BREITE - 4 * 8) / 3;

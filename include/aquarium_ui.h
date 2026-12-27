@@ -71,7 +71,11 @@ static const Color FARBE_NOTAUS_GESENDET(255, 120, 0);
 inline void kopfzeile(Display &it, BaseFont *schrift, const char *titel, ESPTime zeit, bool not_aus = false,
                       bool mit_uhr = true) {
   it.filled_rectangle(0, 0, BREITE, KOPF_H, not_aus ? FARBE_NOTAUS : FARBE_KOPF);
-  it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, titel);
+  // Ein unbestätigter Befehl ersetzt auf jeder Seite den Titel
+  if (funkwache::befehl_fehlt)
+    it.print(RAND, KOPF_H / 2, schrift, FARBE_WARNUNG, TextAlign::CENTER_LEFT, "Befehl nicht angekommen");
+  else
+    it.print(RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_LEFT, titel);
   if (!mit_uhr) return;
   if (zeit.is_valid()) {
     it.strftime(BREITE - RAND, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER_RIGHT, "%H:%M", zeit);
@@ -200,14 +204,14 @@ inline bool notaus_treffer(int x, int y) {
 // wartet = auf dem Display gedrückt, von der Pumpe noch nicht bestätigt:
 // orange "NOT-AUS GESENDET", damit sofort sichtbar ist, dass der Tipp ankam.
 inline void notaus_knopf(Display &it, BaseFont *gross, BaseFont *klein, bool aktiv, bool verbunden,
-                         bool wartet = false) {
+                         bool wartet = false, bool fehlt = false) {
   const int mx = NOTAUS_X + NOTAUS_B / 2;
   if (!aktiv && wartet) {
     it.filled_rectangle(NOTAUS_X, NOTAUS_Y, NOTAUS_B, NOTAUS_H, FARBE_NOTAUS_GESENDET);
     it.print(mx, NOTAUS_Y + 32, gross, Color::BLACK, TextAlign::CENTER, "NOT-AUS");
     it.print(mx, NOTAUS_Y + 72, gross, Color::BLACK, TextAlign::CENTER, "GESENDET");
     it.print(mx, NOTAUS_Y + 108, klein, Color::BLACK, TextAlign::CENTER,
-             verbunden ? "wartet auf Pumpe" : "Pumpe nicht verbunden");
+             fehlt ? "Taster an Pumpe!" : (verbunden ? "wartet auf Pumpe" : "Pumpe nicht verbunden"));
   } else if (!aktiv) {
     it.filled_rectangle(NOTAUS_X, NOTAUS_Y, NOTAUS_B, NOTAUS_H, FARBE_NOTAUS);
     it.rectangle(NOTAUS_X, NOTAUS_Y, NOTAUS_B, NOTAUS_H, Color::WHITE);

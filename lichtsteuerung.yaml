@@ -73,6 +73,7 @@ esp32:
 packages:
   basis: !include packages/basis.yaml
   alarme: !include packages/alarme.yaml
+  funkwache: !include packages/funkwache.yaml
   kanal1: !include { file: packages/lichtkanal.yaml, vars: { k: "1", pin: "${pin_k1}" } }
   kanal2: !include { file: packages/lichtkanal.yaml, vars: { k: "2", pin: "${pin_k2}" } }
   kanal3: !include { file: packages/lichtkanal.yaml, vars: { k: "3", pin: "${pin_k3}" } }

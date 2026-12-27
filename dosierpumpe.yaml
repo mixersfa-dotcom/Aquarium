@@ -77,6 +77,21 @@ esphome:
     - priority: -100
       then:
         - lambda: dosierung::standschutz_nach_start();
+        - lambda: |-
+            const char *grund = "Neustart durch Software";
+            switch (esp_reset_reason()) {
+              case ESP_RST_POWERON: grund = "Strom eingeschaltet"; break;
+              case ESP_RST_BROWNOUT: grund = "Spannung zu niedrig"; break;
+              case ESP_RST_PANIC: grund = "Programmabsturz"; break;
+              case ESP_RST_INT_WDT: case ESP_RST_TASK_WDT: case ESP_RST_WDT: grund = "Watchdog (Programm hing)"; break;
+              case ESP_RST_SW: if (id(funk_neustart_g)) grund = "Funkwache"; break;
+              default: break;
+            }
+            char t[80];
+            snprintf(t, sizeof(t), "%s, davor mindestens %d h gelaufen", grund, id(laufzeit_h_g));
+            id(laufzeit_h_g) = 0;
+            id(neustart_grund).publish_state(t);
+            ESP_LOGW("system", "Start: %s", t);
         - light.turn_on:
             id: status_leds
             brightness: 30%
@@ -90,6 +105,7 @@ esphome:
               ok &= dosierung::tmc_konfigurieren(id(tmc_uart), a, id(motorstrom).state);
             id(treiber_fehler_g) = !ok;
             if (ok) ESP_LOGI("tmc", "Alle 4 Treiber bestätigt");
+            else dosierung::letzter_fehler = "Treiberprüfung beim Start";
 
 esp32:
   board: esp32dev
@@ -104,6 +120,8 @@ preferences:
 packages:
   basis: !include packages/basis.yaml
   alarme: !include packages/alarme.yaml
+  funkwache: !include packages/funkwache.yaml
+  spuren: !include packages/pumpe_spuren.yaml
   kanal1: !include
     file: packages/dosierkanal.yaml
     vars:
@@ -331,6 +349,10 @@ packet_transport:
       - urlaub_pct_s
       - wlan_signal
       - funk_licht_s
+      - ok_einrichten
+      - ok_notaus
+      - ok_freigabe
+      - ok_urlaub
     binary_sensors:
       - notaus_status
       - aktiv_bs_k1
@@ -930,6 +952,12 @@ sensor:
             ESP_LOGW("dosierung", "Urlaub vom Display: bis %s, %.0f %% der Tagesmenge", t, id(urlaub_pct_g));
           else
             ESP_LOGW("dosierung", "Urlaub vom Display beendet");
+
+  # Bestätigung ans Display: zuletzt gesehene Zählerstände, sofort bei Änderung
+  - { platform: template, id: ok_einrichten, internal: true, update_interval: 500ms, lambda: "return id(einrichten_gesehen);", filters: [ { delta: 0.5 } ] }
+  - { platform: template, id: ok_notaus, internal: true, update_interval: 500ms, lambda: "return id(notaus_gesehen);", filters: [ { delta: 0.5 } ] }
+  - { platform: template, id: ok_freigabe, internal: true, update_interval: 500ms, lambda: "return id(freigabe_gesehen);", filters: [ { delta: 0.5 } ] }
+  - { platform: template, id: ok_urlaub, internal: true, update_interval: 500ms, lambda: "return id(urlaub_gesehen);", filters: [ { delta: 0.5 } ] }
 
   # Zähler vom Display (über ESP-NOW).
   - platform: packet_transport

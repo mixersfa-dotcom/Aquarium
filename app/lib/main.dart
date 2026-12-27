@@ -274,6 +274,14 @@ class _HauptState extends State<Haupt> {
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
                     child: Text(v.fehler!, style: const TextStyle(fontSize: 16, color: warnung)),
                   ),
+                if (v.verbunden && v.pumpe['befehl_fehlt'] == true)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+                    child: Text(
+                      'Befehl nicht angekommen: Die Pumpe hat ihn nicht bestätigt.',
+                      style: TextStyle(fontSize: 16, color: warnung),
+                    ),
+                  ),
                 Expanded(child: seiten[_seite]),
               ],
             ),

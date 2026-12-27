@@ -460,5 +460,7 @@ sofort aus, auch im Dunkeln.
 | Pumpe „nicht verbunden“ | Pumpe aus oder außer Funkreichweite |
 | Pumpe „keine Uhrzeit“ | kein WLAN und keine gültige Zeit im Uhrenmodul, es wird nicht dosiert |
 | Pumpe „Treiberfehler“ | Motortreiber antwortet nicht, Verkabelung prüfen |
+| „Befehl nicht angekommen“ | Die Pumpe hat den Befehl nach 10 s nicht bestätigt. Einstellungen werden weiter gesendet, Ansaugen und Kalibrierlauf nicht: bitte noch einmal starten. Hört die Pumpe das Display, startet sie sich nach etwa 2 Minuten selbst neu |
+| Not-Aus-Knopf „Taster an der Pumpe drücken!“ | Der Not-Aus vom Display ist nicht angekommen: sofort den Taster an der Pumpe drücken |
 | Licht „Standardverlauf“ | keine Wetterdaten oder kein Wetterort |
 | Wetterort „nicht gefunden“ | anders schreiben, z. B. ohne Zusatz oder auf Englisch |

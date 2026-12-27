@@ -703,6 +703,7 @@ text_sensor:
       };
       jn("verbunden", id(pumpe_verbunden));
       jn("notaus", id(p_notaus));
+      j += funkwache::befehl_fehlt ? "\"befehl_fehlt\":true," : "\"befehl_fehlt\":false,";
       jn("treiber_fehler", id(p_treiber_fehler));
       jn("zeit_ok", id(p_zeit_ok));
       zahl("lauf", id(p_lauf).state);

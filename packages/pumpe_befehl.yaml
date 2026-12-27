@@ -5,9 +5,24 @@
 # in dosierpumpe.yaml (d_uebernahme).
 # Alle Skripte, die etwas an die Pumpe senden, setzen zuerst die es_-Werte und
 # rufen 1 s später uebernahme_zaehlen auf.
+#
+# Bestätigung (include/funkwache.h): Die Pumpe meldet die gesehenen Zähler
+# zurück. Fehlt das nach 10 s, zeigen Displays und App "Befehl nicht angekommen".
+# Einstellungen werden weiter wiederholt. Ein Pumpenstart (Ansaugen,
+# Kalibrierlauf) wird zurückgezogen, damit er nicht verspätet losläuft.
+
+esphome:
+  includes:
+    - include/funkwache.h
 
 sensor:
   - { platform: template, id: es_pruef, internal: true, update_interval: never }
+  # Lebenszeichen für die Funkwache von Pumpe und Licht
+  - { platform: template, id: puls, internal: true, update_interval: 10s, lambda: "return 1.0f;" }
+  - { platform: packet_transport, id: p_ok_einrichten, provider: aquarium-dosierpumpe, remote_id: ok_einrichten, internal: true }
+  - { platform: packet_transport, id: p_ok_notaus, provider: aquarium-dosierpumpe, remote_id: ok_notaus, internal: true }
+  - { platform: packet_transport, id: p_ok_freigabe, provider: aquarium-dosierpumpe, remote_id: ok_freigabe, internal: true }
+  - { platform: packet_transport, id: p_ok_urlaub, provider: aquarium-dosierpumpe, remote_id: ok_urlaub, internal: true }
   # Standschutz: Zustand gepackt (include/standschutz.h), Tag der letzten Bewegung
   - { platform: packet_transport, id: p_stand_k1, provider: aquarium-dosierpumpe, remote_id: stand_s_k1 }
   - { platform: packet_transport, id: p_stand_k2, provider: aquarium-dosierpumpe, remote_id: stand_s_k2 }
@@ -18,15 +33,39 @@ sensor:
   - { platform: packet_transport, id: p_bewegt_k3, provider: aquarium-dosierpumpe, remote_id: bewegt_s_k3 }
   - { platform: packet_transport, id: p_bewegt_k4, provider: aquarium-dosierpumpe, remote_id: bewegt_s_k4 }
 
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          const uint32_t t = millis();
+          const bool e = funkwache::b_einrichten.fehlt(id(p_ok_einrichten).state, t);
+          const bool f = funkwache::b_freigabe.fehlt(id(p_ok_freigabe).state, t);
+          const bool u = funkwache::b_urlaub.fehlt(id(p_ok_urlaub).state, t);
+          funkwache::notaus_fehlt = funkwache::b_notaus.fehlt(id(p_ok_notaus).state, t);
+          const bool neu = e || f || u || funkwache::notaus_fehlt;
+          if (neu && !funkwache::befehl_fehlt) ESP_LOGW("funk", "Befehl nicht angekommen: Pumpe bestätigt nicht");
+          funkwache::befehl_fehlt = neu;
+          const float art = id(es_art).state;
+          if (e && (art == 6.0f || art == 8.0f)) {
+            ESP_LOGW("funk", "Pumpenstart zurückgezogen");
+            id(es_art).publish_state(9.0f);   // 9 = Ansaugen stoppen
+            id(pruefsumme_senden).execute();
+          }
+
 script:
+  - id: pruefsumme_senden
+    then:
+      - lambda: |-
+          id(es_pruef).publish_state(pruefsumme::aus({id(es_wasser).state, id(es_empf).state, id(es_bezug).state,
+              id(es_anzahl).state, id(es_kanal).state, id(es_art).state, id(es_max).state, id(es_menge).state,
+              id(es_aktiv).state, id(es_erste).state, id(es_letzte).state, id(es_vorlauf).state, id(uebernahme_g)}));
   - id: uebernahme_zaehlen
     then:
       - lambda: |-
           id(uebernahme_g) += 1.0f;
-          id(es_pruef).publish_state(pruefsumme::aus({id(es_wasser).state, id(es_empf).state, id(es_bezug).state,
-              id(es_anzahl).state, id(es_kanal).state, id(es_art).state, id(es_max).state, id(es_menge).state,
-              id(es_aktiv).state, id(es_erste).state, id(es_letzte).state, id(es_vorlauf).state, id(uebernahme_g)}));
+          id(pruefsumme_senden).execute();
           id(es_uebernahme).publish_state(id(uebernahme_g));
+          funkwache::b_einrichten.gesendet(id(uebernahme_g), millis());
 
   # Zustand eines Kanals (1..4) für die Anzeige bereitstellen
   - id: standschutz_lesen

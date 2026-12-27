@@ -87,5 +87,6 @@ script:
           id(ur_zaehler_g) += 1.0f;
           id(ur_pruef).publish_state(pruefsumme::aus({id(ur_bis).state, id(ur_dosis).state, id(ur_zaehler_g)}));
           id(ur_zaehler).publish_state(id(ur_zaehler_g));
+          funkwache::b_urlaub.gesendet(id(ur_zaehler_g), millis());
           ESP_LOGI("urlaub", "Urlaub an Pumpe und Licht: %s, Dosierung %d %%, Licht %d %%",
                    tage > 0 ? "an" : "beenden", dosis, licht);

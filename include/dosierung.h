@@ -439,11 +439,15 @@ inline float lauf_gefoerdert() {
 
 // Vorgang abbrechen (Not-Aus, Zeitüberschreitung). Bei einer Dosis wird die
 // Buchung auf die tatsächlich geförderte Menge korrigiert.
+// Letzter Abbruch, sichert packages/pumpe_spuren.yaml im Flash.
+inline std::string letzter_fehler;
+
 inline void lauf_abbrechen(const char *grund) {
   for (auto &c : kanal)
     if (c.motor != nullptr) c.motor->set_target(c.motor->current_position);
   if (lauf.kanal < 0) return;
   Kanal &c = kanal[lauf.kanal];
+  letzter_fehler = "Kanal " + std::to_string(lauf.kanal + 1) + ": " + grund;
   if (lauf.art == ART_STANDSCHUTZ) {
     if (lauf.phase == PHASE_LAEUFT) {
       *stand_abbruch |= 1 << lauf.kanal;
