@@ -15,7 +15,7 @@ diese Liste abgleichen (Bauform, Spannung, Toleranz).
 
 ## 1. Lichtplatine (160 × 100 mm, 2 Lagen, 2 oz)
 
-Zwei Varianten, eine davon bestellen:
+**Bestellt ist Variante A (THT), 2026-12-29.** Variante B bleibt nur zur Information.
 **A = THT** zum Selbstlöten (`pcb/licht/fertigung/licht_gerber.zip`),
 **B = SMD** vom Hersteller bestückt (`pcb/licht_smd/fertigung/licht_smd_gerber.zip`).
 
@@ -33,7 +33,7 @@ Zwei Varianten, eine davon bestellen:
 | ☐ | NT1 | – | Net-Tie | nur Kupfer | – | kein Bauteil |
 | ☐ | H1–H4 | 4 | Abstandsbolzen + Schrauben | M3 | – | Befestigung im Gehäuse |
 
-### Variante A (THT)
+### Variante A (THT) – bestellt, diese Teile kaufen
 
 | ✓ | Ref. | Menge | Bauteil | Wert / Typ | Bauform |
 |---|---|---|---|---|---|
@@ -46,7 +46,7 @@ Zwei Varianten, eine davon bestellen:
 | ☐ | D4 | 1 | Schottky-Diode | 1N5822 | DO-201AD |
 | ☐ | U6 | 1 | Step-down-Modul | MP1584 oder LM2596, auf 5,3 V stellen | Modul, 4 Lötpunkte |
 
-### Variante B (SMD, Hersteller bestückt)
+### Variante B (SMD, Hersteller bestückt) – nicht bestellt
 
 | ✓ | Ref. | Menge | Bauteil | Wert / Typ | Bauform |
 |---|---|---|---|---|---|

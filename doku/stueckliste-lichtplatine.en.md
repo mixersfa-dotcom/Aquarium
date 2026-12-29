@@ -15,7 +15,7 @@ with this list (package, voltage, tolerance).
 
 ## 1. Light PCB (160 × 100 mm, 2 layers, 2 oz)
 
-Two variants, order one of them:
+**Variant A (THT) is ordered, 2026-12-29.** Variant B is kept for information only.
 **A = THT** for hand soldering (`pcb/licht/fertigung/licht_gerber.zip`),
 **B = SMD** assembled by the manufacturer (`pcb/licht_smd/fertigung/licht_smd_gerber.zip`).
 
@@ -33,7 +33,7 @@ Two variants, order one of them:
 | ☐ | NT1 | – | Net tie | copper only | – | no component |
 | ☐ | H1–H4 | 4 | Standoffs + screws | M3 | – | mounting in the housing |
 
-### Variant A (THT)
+### Variant A (THT) – ordered, buy these parts
 
 | ✓ | Ref. | Qty | Part | Value / type | Package |
 |---|---|---|---|---|---|
@@ -46,7 +46,7 @@ Two variants, order one of them:
 | ☐ | D4 | 1 | Schottky diode | 1N5822 | DO-201AD |
 | ☐ | U6 | 1 | Step-down module | MP1584 or LM2596, set to 5.3 V | module, 4 solder points |
 
-### Variant B (SMD, assembled by the manufacturer)
+### Variant B (SMD, assembled by the manufacturer) – not ordered
 
 | ✓ | Ref. | Qty | Part | Value / type | Package |
 |---|---|---|---|---|---|

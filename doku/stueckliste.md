@@ -186,7 +186,7 @@ Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
 | ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4, USB-C, mit Antennen-Kit (3er-Pack: 1 Licht, 1 Pumpe, 1 Reserve). **Pumpen-ESP32 defekt (2026-12-22, verkehrt herum eingesteckt), Reserve ebenfalls, 2026-12-25; neuer 3er-Pack nötig** | Steuerung | vorhanden, keine Reserve mehr |
-| ☐ | 11 | MOSFET | IRLB8721 (TO-220, THT-Platine) bzw. IRLR8721 (DPAK, SMD-Platine), Logic-Level, 30 V | schaltet je einen Streifen | kaufen |
+| ☐ | 11 | MOSFET | IRLB8721 (TO-220), Logic-Level, 30 V | schaltet je einen Streifen | kaufen |
 | ☐ | 11 | Widerstand | **220 Ω** (statt 100 Ω: langsameres Abschalten, weniger Spannungsspitze durch die Leitungsinduktivität) | GPIO → Gate | kaufen |
 | ☐ | 11 | Widerstand | 10 kΩ | Gate → GND, Licht beim Start aus | kaufen |
 | ☐ | 1 | Sicherungsverteiler | Kfz-Sicherungsdose, gemeinsames Plus, mind. 12 Plätze, **Summenstrom mind. 40 A, Einspeisung über Gewindebolzen M5/M6** | +12 V zu den Streifen | kaufen |
@@ -195,12 +195,12 @@ Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
 | ☐ | 11 | Flachsicherung | 4 A, passend zum Verteiler | je Streifen | kaufen |
 | ☐ | 1 | Flachsicherung | 1 A, passend zum Verteiler | Step-down (F13) | kaufen |
 | ☐ | 1 | Sicherung mit Halter | 40 A träge (z. B. Maxi-Flachsicherung) | Hauptsicherung 12 V | kaufen |
-| ☐ | 12 | Schraubklemme | 2-polig, Raster 5,08 mm, mind. 10 A (Datenblatt der gekauften Klemme prüfen) | X1–X11 (LED−), X14 (12 V für Step-down) | kaufen |
+| ☐ | 23 | Schraubklemme | 2-polig, Raster 5,08 mm, mind. 10 A (Datenblatt der gekauften Klemme prüfen) | Lichtplatine 12: X1–X11 (LED−), X14 (12 V für Step-down); Strommess-Platine 11: X1–X11, falls nicht vom Hersteller bestückt | kaufen |
 | ☐ | 2 | Buchsenleiste | 1×19, Raster 2,54 mm (DevKitC V4, Abstand 25,4 mm) | ESP32 steckt auf der Platine | kaufen |
 | ☐ | 2 | Ringkabelschuh | M4, für 6 mm² (je Seite 2 × 2,5 mm² vom Netzteil zusammen crimpen) | PGND-Einspeisung X12 und X13 | kaufen |
 | ☐ | 1 | Schrauben-Set | 2 × M4 Schraube, Mutter, Zahnscheibe und Unterlegscheiben, Messing | PGND-Einspeisung | kaufen |
 | ☐ | 1 | Elko | 1000 µF, 25 V | am Sicherungsverteiler, fängt Spannungsspitzen der Streifenleitungen ab | kaufen |
-| ☐ | 1 | **Platine Lichtsteuerung** | geroutet, 160 × 100 mm, 2 Lagen, **2 oz Kupfer** (bei der Bestellung wählen): `pcb/licht/fertigung/licht_gerber.zip` (THT) oder `pcb/licht_smd/fertigung/licht_smd_gerber.zip` (SMD). Ersetzt das Lochraster-Layout. Siehe `pcb/README.md` | Aufbau | bestellt (2026-12-29) |
+| ☐ | 1 | **Platine Lichtsteuerung** | geroutet, 160 × 100 mm, 2 Lagen, **2 oz Kupfer**, THT zum Selbstlöten: `pcb/licht/fertigung/licht_gerber.zip`. Ersetzt das Lochraster-Layout. Siehe `pcb/README.md` | Aufbau | bestellt (2026-12-29) |
 | ☐ | 2 | Kondensator + Elko | 100 nF Keramik (C8), 22 µF / 16 V (C9) | am ESP32-5V-Pin | kaufen |
 | ☐ | – | Litze | 6 mm² (Zuleitung), 2,5 mm² (GND-Einspeisung, 4 Leitungen), 0,75 mm² (Streifen; ab 2 m Länge 1,5 mm²) | Verdrahtung | prüfen |
 | ☐ | – | LED-Streifen | 12 V, bis 30 W pro Kanal | Licht | vorhanden |

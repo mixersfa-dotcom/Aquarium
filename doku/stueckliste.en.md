@@ -186,7 +186,7 @@ perfboard layout and construction: `doku/verkabelung-lichtsteuerung.md` ([Englis
 | ✓ | Qty | Part | Specification | Purpose | Status |
 |---|---|---|---|---|---|
 | ☐ | 1 | ESP32 board | ESP32-WROOM-32U DevKitC V4, USB-C, with antenna kit (3-pack: 1 light, 1 pump, 1 reserve). **Pump ESP32 defective (2026-12-22, plugged in the wrong way round), reserve also, 2026-12-25; a new 3-pack is needed** | control | available, no reserve left |
-| ☐ | 11 | MOSFET | IRLB8721 (TO-220, THT PCB) or IRLR8721 (DPAK, SMD PCB), logic level, 30 V | switches one strip each | buy |
+| ☐ | 11 | MOSFET | IRLB8721 (TO-220), logic level, 30 V | switches one strip each | buy |
 | ☐ | 11 | Resistor | **220 Ω** (instead of 100 Ω: slower switch-off, less voltage spike from the line inductance) | GPIO → gate | buy |
 | ☐ | 11 | Resistor | 10 kΩ | gate → GND, light off at start-up | buy |
 | ☐ | 1 | Fuse distributor | automotive fuse box, common plus, min. 12 slots, **total current min. 40 A, feed via M5/M6 threaded stud** | +12 V to the strips | buy |
@@ -195,12 +195,12 @@ perfboard layout and construction: `doku/verkabelung-lichtsteuerung.md` ([Englis
 | ☐ | 11 | Blade fuse | 4 A, matching the distributor | per strip | buy |
 | ☐ | 1 | Blade fuse | 1 A, matching the distributor | step-down (F13) | buy |
 | ☐ | 1 | Fuse with holder | 40 A slow-blow (e.g. maxi blade fuse) | main fuse 12 V | buy |
-| ☐ | 12 | Screw terminal | 2-pin, pitch 5.08 mm, min. 10 A (check the datasheet of the purchased terminal) | X1–X11 (LED−), X14 (12 V for step-down) | buy |
+| ☐ | 23 | Screw terminal | 2-pin, pitch 5.08 mm, min. 10 A (check the datasheet of the purchased terminal) | light PCB 12: X1–X11 (LED−), X14 (12 V for step-down); current-measurement PCB 11: X1–X11, unless fitted by the manufacturer | buy |
 | ☐ | 2 | Socket strip | 1×19, pitch 2.54 mm (DevKitC V4, spacing 25.4 mm) | the ESP32 plugs onto the PCB | buy |
 | ☐ | 2 | Ring terminal | M4, for 6 mm² (crimp 2 × 2.5 mm² from the power supply together per side) | PGND feed X12 and X13 | buy |
 | ☐ | 1 | Screw set | 2 × M4 screw, nut, toothed washer and washers, brass | PGND feed | buy |
 | ☐ | 1 | Electrolytic | 1000 µF, 25 V | at the fuse distributor, absorbs voltage spikes of the strip lines | buy |
-| ☐ | 1 | **Light controller PCB** | routed, 160 × 100 mm, 2 layers, **2 oz copper** (choose when ordering): `pcb/licht/fertigung/licht_gerber.zip` (THT) or `pcb/licht_smd/fertigung/licht_smd_gerber.zip` (SMD). Replaces the perfboard layout. See `pcb/README.en.md` | construction | ordered (2026-12-29) |
+| ☐ | 1 | **Light controller PCB** | routed, 160 × 100 mm, 2 layers, **2 oz copper**, THT for hand soldering: `pcb/licht/fertigung/licht_gerber.zip`. Replaces the perfboard layout. See `pcb/README.en.md` | construction | ordered (2026-12-29) |
 | ☐ | 2 | Capacitor + electrolytic | 100 nF ceramic (C8), 22 µF / 16 V (C9) | at the ESP32 5V pin | buy |
 | ☐ | – | Stranded wire | 6 mm² (feed), 2.5 mm² (GND feed, 4 lines), 0.75 mm² (strips; from 2 m length 1.5 mm²) | wiring | check |
 | ☐ | – | LED strips | 12 V, up to 30 W per channel | light | available |
