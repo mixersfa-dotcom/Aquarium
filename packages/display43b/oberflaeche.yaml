@@ -4064,14 +4064,17 @@ interval:
           else snprintf(t, sizeof(t), "--:--");
           setze_text(id(lbl_uhr), t);
           setze_text(id(lbl_uhr_gross), t);
-          // Pumpe und Licht: Funk zum Display (Balken), WLAN: Display zum Router (Fächer)
+          // Pumpe und Licht: Balken = direkter Funk zum Display, Fächer = Daten kommen über das WLAN
+          const bool wp = pv && doppelfunk::partner("aquarium-dosierpumpe").wlan;
+          const bool wl = lv && doppelfunk::partner("aquarium-licht").wlan;
           const float fp = pv ? empfang::pumpe.dbm(millis()) : NAN;
           const float fl = lv ? empfang::licht.dbm(millis()) : NAN;
           const float wd = id(wlan_signal).state;
-          setze_text(id(punkt_pumpe), empfang::funk_symbol(fp));
-          setze_textfarbe(id(punkt_pumpe), notaus ? ROT : empfang::farbe(fp));
-          setze_text(id(punkt_licht), empfang::funk_symbol(fl));
-          setze_textfarbe(id(punkt_licht), empfang::farbe(fl));
+          const float kp = wp ? id(p_wlan).state : fp, kl = wl ? id(lp_wlan).state : fl;
+          setze_text(id(punkt_pumpe), wp ? empfang::wlan_symbol(kp) : empfang::funk_symbol(kp));
+          setze_textfarbe(id(punkt_pumpe), notaus ? ROT : empfang::farbe(kp));
+          setze_text(id(punkt_licht), wl ? empfang::wlan_symbol(kl) : empfang::funk_symbol(kl));
+          setze_textfarbe(id(punkt_licht), empfang::farbe(kl));
           setze_text(id(punkt_wlan), empfang::wlan_symbol(wd));
           setze_textfarbe(id(punkt_wlan), empfang::farbe(wd));
           lv_obj_set_style_bg_color(id(kopf), farbe(notaus ? 0x5A1A1D : HINTERGRUND), 0);
@@ -4269,8 +4272,8 @@ interval:
             setze_text(l, t);
           };
           geraet(id(lbl_geraet_d), "Dieses Display", esphome::get_mac_address_pretty());
-          geraet(id(lbl_geraet_p), "Dosierpumpe", kopplung::mac_text(kopplung::partner_mac));
-          geraet(id(lbl_geraet_l), "Lichtsteuerung", kopplung::mac_text(kopplung::licht_mac));
+          geraet(id(lbl_geraet_p), !pv ? "Dosierpumpe" : wp ? "Dosierpumpe (WLAN)" : "Dosierpumpe (Funk)", kopplung::mac_text(kopplung::partner_mac));
+          geraet(id(lbl_geraet_l), !lv ? "Lichtsteuerung" : wl ? "Lichtsteuerung (WLAN)" : "Lichtsteuerung (Funk)", kopplung::mac_text(kopplung::licht_mac));
           auto signal = [&](lv_obj_t *l, bool verbunden, bool funk, float dbm) {
             char w[32];
             empfang::text(w, sizeof(w), dbm);
@@ -4280,11 +4283,11 @@ interval:
             setze_textfarbe(l, empfang::farbe(dbm));
           };
           signal(id(sig_wlan_d), true, false, wd);
-          signal(id(sig_wlan_p), pv, false, std::isnan(fp) ? NAN : id(p_wlan).state);
+          signal(id(sig_wlan_p), pv, false, pv ? id(p_wlan).state : NAN);
           signal(id(sig_funk_p), pv, true, fp);
-          signal(id(sig_wlan_l), lv, false, std::isnan(fl) ? NAN : id(lp_wlan).state);
+          signal(id(sig_wlan_l), lv, false, lv ? id(lp_wlan).state : NAN);
           signal(id(sig_funk_l), lv, true, fl);
-          signal(id(sig_funk_pl), true, true, std::isnan(fp) ? NAN : id(p_funk_licht).state);
+          signal(id(sig_funk_pl), true, true, pv ? id(p_funk_licht).state : NAN);
 
           // ------------------------------------------ Bildschirm aus
           const float s = id(aus_nach).state;

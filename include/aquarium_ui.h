@@ -438,10 +438,11 @@ inline bool ledtest_treffer(int y) { return y >= LEDTEST_Y && y < LEDTEST_Y + LE
 
 // Seite "Geräte und Funk": eigene MAC und gekoppelte Partner. Für den Nachbau
 // und die Fehlersuche; koppeln geschieht automatisch.
+// In Klammern der Weg, den die Daten nehmen (components/doppelfunk).
 // Rechts die Signalstärke: oben WLAN (Router), unten Funk (direkt zum Display).
 inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eigene_mac, float eigenes_wlan,
-                          const std::string &pumpe_mac, bool pumpe_verbunden, float pumpe_wlan, float pumpe_funk,
-                          const std::string &licht_mac, bool licht_verbunden, float licht_wlan, float licht_funk,
+                          const std::string &pumpe_mac, bool pumpe_verbunden, bool pumpe_ueber_wlan, float pumpe_wlan, float pumpe_funk,
+                          const std::string &licht_mac, bool licht_verbunden, bool licht_ueber_wlan, float licht_wlan, float licht_funk,
                           float pumpe_licht, const char *led_wert) {
   int y = GER_Y0;
   auto signal = [&](int zy, const char *art, float dbm, bool wort) {
@@ -452,8 +453,9 @@ inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eig
     it.print(BREITE - RAND - 24, zy, schrift, Color(empfang::farbe(dbm)), TextAlign::TOP_RIGHT, t);
     balken(it, BREITE - RAND - 18, zy + 5, dbm);
   };
-  auto partner = [&](const char *titel, const std::string &mac, bool verbunden, float wlan, float funk) {
-    it.print(RAND, y, schrift, FARBE_GRAU, TextAlign::TOP_LEFT, titel);
+  auto partner = [&](const char *titel, const std::string &mac, bool verbunden, bool ueber_wlan, float wlan, float funk) {
+    it.print(RAND, y, schrift, FARBE_GRAU, TextAlign::TOP_LEFT,
+             (std::string(titel) + (!verbunden ? "" : ueber_wlan ? " (WLAN)" : " (Funk)")).c_str());
     it.print(RAND + 16, y + 21, schrift, mac.empty() ? FARBE_WARNUNG : Color::WHITE, TextAlign::TOP_LEFT,
              mac.empty() ? "noch nicht gefunden" : mac.c_str());
     if (verbunden) {
@@ -469,8 +471,8 @@ inline void geraete_seite(Display &it, BaseFont *schrift, const std::string &eig
   signal(y, "WLAN", eigenes_wlan, true);
   signal(y + 21, "Pumpe-Licht", pumpe_licht, false);
   y += GER_ZEILE_H;
-  partner("Dosierpumpe", pumpe_mac, pumpe_verbunden, pumpe_wlan, pumpe_funk);
-  partner("Lichtsteuerung", licht_mac, licht_verbunden, licht_wlan, licht_funk);
+  partner("Dosierpumpe", pumpe_mac, pumpe_verbunden, pumpe_ueber_wlan, pumpe_wlan, pumpe_funk);
+  partner("Lichtsteuerung", licht_mac, licht_verbunden, licht_ueber_wlan, licht_wlan, licht_funk);
   plusminus_bei(it, schrift, LEDHELL_Y, LEDHELL_H, "LED-Helligkeit", led_wert);
   // Taste für den Test der eingebauten RGB-LED
   it.filled_rectangle(RAND, LEDTEST_Y, BREITE - 2 * RAND, LEDTEST_H, FARBE_TASTE);

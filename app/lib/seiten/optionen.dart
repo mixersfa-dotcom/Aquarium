@@ -202,6 +202,10 @@ class _OptionenSeiteState extends State<OptionenSeite> {
             SignalZeile(text: 'Display – Pumpe', dbm: v.pumpe['funk'] as num?, funk: true),
             SignalZeile(text: 'Display – Licht', dbm: v.licht['funk'] as num?, funk: true),
             SignalZeile(text: 'Pumpe – Licht', dbm: v.pumpe['funk_licht'] as num?, funk: true),
+            const SizedBox(height: 12),
+            for (final (name, g) in [('Pumpe', v.pumpe), ('Licht', v.licht)])
+              if (g['verbunden'] == true)
+                Text('$name: Daten kommen ${ueberWlan(g) ? 'über das WLAN' : 'direkt per Funk'}', style: klein),
           ],
         ),
         const Karte(

@@ -19,7 +19,7 @@ espnow:
           kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-licht", kopplung::licht_mac);
 
 packet_transport:
-  - platform: espnow
+  - platform: doppelfunk
     id: funk_daten
     update_interval: 5s
     encryption:
@@ -656,6 +656,7 @@ script:
     mode: queued
     then:
       - lambda: |-
+          doppelfunk::beide_wege(millis());
           id(notaus_zaehler_g) += 1.0f;
           id(notaus_zaehler).publish_state(id(notaus_zaehler_g));
           funkwache::b_notaus.gesendet(id(notaus_zaehler_g), millis());
@@ -665,6 +666,7 @@ script:
     mode: queued
     then:
       - lambda: |-
+          doppelfunk::beide_wege(millis());
           id(freigabe_zaehler_g) += 1.0f;
           id(freigabe_zaehler).publish_state(id(freigabe_zaehler_g));
           funkwache::b_freigabe.gesendet(id(freigabe_zaehler_g), millis());

@@ -271,6 +271,9 @@ class Balken extends StatelessWidget {
   }
 }
 
+/// Kommen die Daten des Geräts über das WLAN statt direkt per Funk?
+bool ueberWlan(Map<String, dynamic> geraet) => geraet['weg'] == 'wlan';
+
 /// Stufe der Signalstärke wie empfang::stufe (include/empfang.h):
 /// 3 = sehr gut, 2 = gut, 1 = schwach, 0 = keine Daten.
 int signalStufe(num? dbm) {

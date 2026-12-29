@@ -59,7 +59,7 @@ flowchart LR
 
   OPT --> WAS["Netto-Wassermenge"]
   OPT --> UR["Urlaub"]:::neu
-  OPT --> GER["Geräte und Funk, Signalstärke"]
+  OPT --> GER["Geräte und Funk, Signalstärke, Weg (Funk/WLAN)"]
   OPT -- "Wetterort" --> TAST
   WAS & UR & GER --> OPT
   TAST --> DOS & LK & GRP & OPT
@@ -125,7 +125,7 @@ flowchart LR
   OPT --> AQ["Aquarium"]
   AQ -- "Wassermenge" --> WF["Wassermenge-Rückfrage"]
   WF --> AQ
-  OPT --> GER["Geräte und Funk, Signalstärke"]
+  OPT --> GER["Geräte und Funk, Signalstärke, Weg (Funk/WLAN)"]
   OPT --> HILFE["Hilfe (QR-Code)"]
   OPT -- "Wetterort" --> TAST
   HILFE --> OPT

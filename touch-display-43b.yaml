@@ -73,6 +73,7 @@ esp32:
       CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP: y
 
 packages:
+  doppelfunk: !include packages/doppelfunk.yaml
   basis: !include packages/basis.yaml
   hardware: !include packages/display43b/hardware.yaml
   einstellungen: !include packages/display43b/einstellungen.yaml

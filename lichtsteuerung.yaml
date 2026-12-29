@@ -71,6 +71,7 @@ esp32:
     type: esp-idf
 
 packages:
+  doppelfunk: !include packages/doppelfunk.yaml
   basis: !include packages/basis.yaml
   alarme: !include packages/alarme.yaml
   funkwache: !include packages/funkwache.yaml
@@ -847,7 +848,7 @@ espnow:
           kopplung::unbekannt(id(funk), info.src_addr, data, size, "aquarium-dosierpumpe", kopplung::pumpe_mac);
 
 packet_transport:
-  - platform: espnow
+  - platform: doppelfunk
     id: funk_daten
     update_interval: 5s
     encryption:
@@ -856,6 +857,10 @@ packet_transport:
     ping_pong_enable: true
     providers:
       - name: aquarium-display
+        encryption:
+          key: !secret espnow_schluessel
+      # Von der Pumpe werden keine Werte gebraucht, aber der Weg zu ihr (Funk oder WLAN).
+      - name: aquarium-dosierpumpe
         encryption:
           key: !secret espnow_schluessel
     sensors:

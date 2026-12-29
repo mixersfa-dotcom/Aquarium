@@ -253,9 +253,9 @@ class _HauptState extends State<Haupt> {
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
                         child: Row(
                           children: [
-                            Punkt(text: 'Pumpe', ok: v.pumpe['verbunden'] as bool?, dbm: v.pumpe['funk'] as num?, funk: true),
+                            Punkt(text: 'Pumpe', ok: v.pumpe['verbunden'] as bool?, dbm: v.pumpe[ueberWlan(v.pumpe) ? 'wlan' : 'funk'] as num?, funk: !ueberWlan(v.pumpe)),
                             const SizedBox(width: 8),
-                            Punkt(text: 'Licht', ok: v.licht['verbunden'] as bool?, dbm: v.licht['funk'] as num?, funk: true),
+                            Punkt(text: 'Licht', ok: v.licht['verbunden'] as bool?, dbm: v.licht[ueberWlan(v.licht) ? 'wlan' : 'funk'] as num?, funk: !ueberWlan(v.licht)),
                             const SizedBox(width: 8),
                             Punkt(
                               text: 'Display',

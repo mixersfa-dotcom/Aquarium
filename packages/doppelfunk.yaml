@@ -1,0 +1,10 @@
+# Doppelfunk (components/doppelfunk): bei gutem Empfang ESP-NOW direkt zwischen
+# den Geräten, sonst dieselben verschlüsselten Pakete zusätzlich über das Heimnetz
+# (UDP, Port 18612). Alle Geräte müssen dafür im selben Netz sein.
+# Die Liste der Partner und Werte steht beim jeweiligen Gerät (packet_transport).
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [doppelfunk]

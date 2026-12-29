@@ -118,6 +118,7 @@ preferences:
   flash_write_interval: 2s
 
 packages:
+  doppelfunk: !include packages/doppelfunk.yaml
   basis: !include packages/basis.yaml
   alarme: !include packages/alarme.yaml
   funkwache: !include packages/funkwache.yaml
@@ -269,7 +270,7 @@ espnow:
               empfang::licht.neu(info.rx_ctrl->rssi, millis());
 
 packet_transport:
-  - platform: espnow
+  - platform: doppelfunk
     id: funk_daten
     update_interval: 5s
     encryption:

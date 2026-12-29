@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdint>
 #include <cstdio>
+#include "../components/doppelfunk/packet_transport/pfad.h"
 #include "empfang.h"
 #include "funkwache.h"
 #include "lichtgruppen.h"
@@ -119,5 +120,31 @@ int main() {
   assert(p.dbm(100) == -52);
   p.neu(-80, 70000);
   assert(p.dbm(70000) == -80);
+  // Doppelfunk: startet über WLAN, nach 60 s gutem Funk nur noch direkt, bei schwachem sofort wieder WLAN
+  {
+    doppelfunk::Pfad w;
+    const uint32_t t0 = 0xFFFFF000u;                 // auch über den millis-Überlauf
+    assert(w.pruefen(t0));
+    for (uint32_t t = 0; t <= 60000; t += 5000) {
+      w.funk(-70, t0 + t);
+      assert(w.pruefen(t0 + t) == (t < 60000));
+    }
+    for (int i = 0; i < 5; i++) w.funk(-90, t0 + 65000);
+    assert(w.pruefen(t0 + 65000));
+    doppelfunk::Pfad s;                              // guter Funk reißt ab: nach 15 s WLAN
+    for (uint32_t t = 0; t <= 60000; t += 5000) { s.funk(-60, t); s.pruefen(t); }
+    s.adresse = 1; s.adresse_ms = 60000;
+    assert(!s.pruefen(75000) && s.pruefen(75001) && s.adresse == 1);
+    s.pruefen(120001);
+    assert(s.adresse == 0);
+    s.funk(-60, 130000);
+    assert(s.pruefen(130000));                       // ein gutes Paket reicht nicht
+    doppelfunk::Doppelte d;
+    const uint8_t a1[] = {1, 2, 3}, b1[] = {1, 2, 4};
+    assert(!d.schon_da(a1, 3) && d.schon_da(a1, 3) && !d.schon_da(b1, 3));
+    assert(!doppelfunk::ist_eilig(5));
+    doppelfunk::beide_wege(100);
+    assert(doppelfunk::ist_eilig(2100) && !doppelfunk::ist_eilig(2101) && !doppelfunk::ist_eilig(200));
+  }
   puts("alles in Ordnung");
 }

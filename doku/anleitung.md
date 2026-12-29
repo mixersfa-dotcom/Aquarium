@@ -19,7 +19,9 @@ Waveshare 4.3B und was die drei Geräte tun.
 | Dosierpumpe | 4 Kanäle Dünger, Tagesmenge auf mehrere Gaben verteilt |
 | Lichtsteuerung | 11 Kanäle LED-Streifen, Tagesverlauf, Wetter, Mondlicht |
 
-Die Geräte funken direkt miteinander (ESP-NOW), ohne Router. Jedes Gerät
+Die Geräte funken direkt miteinander (ESP-NOW), ohne Router. Ist der Funk zu
+schwach, etwa vom Wohnzimmer zum Schuppen, gehen die Daten zusätzlich über das
+WLAN. Dafür müssen alle im selben Netz sein (kein Gastnetz). Jedes Gerät
 arbeitet auch allein weiter, wenn WLAN, Home Assistant oder ein anderes Gerät
 ausfällt.
 
@@ -365,7 +367,12 @@ Zwei Werte, getrennt angezeigt (App: Optionen → Signalstärke):
 
 - **WLAN** (am 4.3B und in der App ein Fächer): Verbindung des Geräts zum Router.
 - **Funk** (Balken): direkte Verbindung zwischen den Geräten. Darüber laufen
-  Dosierbefehle und der Not-Aus vom Display.
+  Dosierbefehle und der Not-Aus vom Display, solange der Funk gut ist.
+
+Ist der Funk zu einem Gerät schwach oder weg, gehen dieselben verschlüsselten
+Pakete zusätzlich über das WLAN. Zurück geht es erst, wenn der Funk eine Minute
+lang gut war. Not-Aus und Freigabe gehen immer sofort über beide Wege. Unter
+„Geräte und Funk“ steht hinter dem Namen der Weg: „(Funk)“ oder „(WLAN)“.
 
 | Anzeige | Wert | Farbe |
 |---|---|---|
@@ -374,8 +381,10 @@ Zwei Werte, getrennt angezeigt (App: Optionen → Signalstärke):
 | schwach | unter −75 dBm | Orange |
 | keine Daten | seit 60 s nichts empfangen | Grau |
 
-Die Balken bei „Pumpe“ und „Licht“ auf der Startseite zeigen den Funk, wie ihn
-das Display empfängt. Bei „schwach“ zuerst die Antenne prüfen.
+„Pumpe“ und „Licht“ auf der Startseite zeigen den Weg, den die Daten gerade
+nehmen: Balken = Funk, wie ihn das Display empfängt, Fächer = WLAN des Geräts
+(am E32R40T immer Balken). Bei „schwach“ zuerst die Antenne prüfen, beim WLAN
+hilft ein Repeater.
 
 ## Einschleich-Rampe (Dosierung)
 
@@ -457,7 +466,7 @@ sofort aus, auch im Dunkeln.
 
 | Anzeige | Bedeutung, was tun |
 |---|---|
-| Pumpe „nicht verbunden“ | Pumpe aus oder außer Funkreichweite |
+| Pumpe „nicht verbunden“ | Pumpe aus oder weder per Funk noch über das WLAN erreichbar |
 | Pumpe „keine Uhrzeit“ | kein WLAN und keine gültige Zeit im Uhrenmodul, es wird nicht dosiert |
 | Pumpe „Treiberfehler“ | Motortreiber antwortet nicht, Verkabelung prüfen |
 | „Befehl nicht angekommen“ | Die Pumpe hat den Befehl nach 10 s nicht bestätigt. Einstellungen werden weiter gesendet, Ansaugen und Kalibrierlauf nicht: bitte noch einmal starten. Hört die Pumpe das Display, startet sie sich nach etwa 2 Minuten selbst neu |

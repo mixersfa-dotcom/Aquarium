@@ -711,8 +711,10 @@ text_sensor:
       // Signalstärke in dBm: WLAN zum Router, Funk direkt zwischen den Geräten
       const float funk_p = id(pumpe_verbunden).state ? empfang::pumpe.dbm(millis()) : NAN;
       zahl("funk", funk_p);
-      zahl("wlan", std::isnan(funk_p) ? NAN : id(p_wlan).state);
-      zahl("funk_licht", std::isnan(funk_p) ? NAN : id(p_funk_licht).state);
+      zahl("wlan", id(pumpe_verbunden).state ? id(p_wlan).state : NAN);
+      // Weg der Daten: direkter Funk oder (auch) über das WLAN
+      j += doppelfunk::partner("aquarium-dosierpumpe").wlan ? "\"weg\":\"wlan\"," : "\"weg\":\"funk\",";
+      zahl("funk_licht", id(pumpe_verbunden).state ? id(p_funk_licht).state : NAN);
       zahl("wlan_display", id(wlan_signal).state);
       // Einschleich-Rampe (Dauer in Tagen, 0 = aus) und Urlaub (bis = Tag seit 1970, 0 = aus)
       zahl("rampe_tage", id(p_rampe_tage).state);
@@ -789,7 +791,8 @@ text_sensor:
       jn("ort_ok", id(lp_ort));
       const float funk_l = id(licht_verbunden).state ? empfang::licht.dbm(millis()) : NAN;
       zahl("funk", funk_l);
-      zahl("wlan", std::isnan(funk_l) ? NAN : id(lp_wlan).state);
+      zahl("wlan", id(licht_verbunden).state ? id(lp_wlan).state : NAN);
+      j += doppelfunk::partner("aquarium-licht").wlan ? "\"weg\":\"wlan\"," : "\"weg\":\"funk\",";
       zahl("tageslicht", id(lp_gesamt).state);
       zahl("wolken", id(lp_wolken).state);
       zahl("wetter_code", id(lp_code).state);

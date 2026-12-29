@@ -39,6 +39,11 @@ interval:
   - interval: 5s
     then:
       - lambda: |-
+          // Pakete über das WLAN zählen genauso als "zu hören" (components/doppelfunk)
+          static uint32_t gehoert = 0;
+          const uint32_t n = doppelfunk::partner("aquarium-display").wlan_gehoert;
+          if (n != gehoert) funkwache::wache.gehoert(millis());
+          gehoert = n;
           switch (funkwache::wache.pruefen(millis(), ${alarm_frei}, id(funk_neustart_g))) {
             case funkwache::NEUSTART:
               ESP_LOGE("funk", "Display zu hören, aber seit 2 Minuten kein Paket angenommen: Neustart");

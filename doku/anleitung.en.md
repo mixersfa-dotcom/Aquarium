@@ -20,7 +20,9 @@ the German button names are given in quotation marks where it helps.
 | Dosing pump | 4 fertiliser channels, daily amount distributed over several doses |
 | Light controller | 11 channels of LED strips, daily curve, weather, moonlight |
 
-The devices communicate directly by radio (ESP-NOW), without a router. Each device
+The devices communicate directly by radio (ESP-NOW), without a router. If the radio is
+too weak, for example from the living room to the shed, the data also goes over
+Wi-Fi. All devices must be on the same network for this (not the guest network). Each device
 keeps working on its own if Wi-Fi, Home Assistant or another device
 fails.
 
@@ -365,7 +367,12 @@ Two values, shown separately (app: Options → Signalstärke):
 
 - **Wi-Fi** (on the 4.3B and in the app a fan): connection of the device to the router.
 - **Radio** (bars): direct connection between the devices. Dosing commands
-  and the emergency stop from the display run over it.
+  and the emergency stop from the display run over it as long as the radio is good.
+
+If the radio to a device is weak or gone, the same encrypted packets also go over
+Wi-Fi. It only switches back once the radio has been good for one minute.
+Emergency stop and release always go over both paths at once. "Geräte und Funk"
+shows the path after the name: "(Funk)" (radio) or "(WLAN)" (Wi-Fi).
 
 | Display | Value | Colour |
 |---|---|---|
@@ -374,8 +381,9 @@ Two values, shown separately (app: Options → Signalstärke):
 | weak | below −75 dBm | orange |
 | no data | nothing received for 60 s | grey |
 
-The bars at "Pumpe" and "Licht" on the start page show the radio as
-received by the display. With "schwach" (weak) check the antenna first.
+"Pumpe" and "Licht" on the start page show the path the data currently takes:
+bars = radio as received by the display, fan = Wi-Fi of the device (always bars on
+the E32R40T). With "schwach" (weak) check the antenna first; for Wi-Fi a repeater helps.
 
 ## Ramp-in (dosing)
 
@@ -457,7 +465,7 @@ immediately, even in the dark.
 
 | Display | Meaning, what to do |
 |---|---|
-| Pump "nicht verbunden" (not connected) | pump off or out of radio range |
+| Pump "nicht verbunden" (not connected) | pump off or reachable neither by radio nor over Wi-Fi |
 | Pump "keine Uhrzeit" (no time) | no Wi-Fi and no valid time in the clock module, no dosing |
 | Pump "Treiberfehler" (driver fault) | motor driver does not respond, check the wiring |
 | "Befehl nicht angekommen" (command did not arrive) | The pump has not confirmed the command after 10 s. Settings keep being sent, priming and calibration runs are not: please start them again. If the pump can hear the display, it restarts itself after about 2 minutes |

@@ -7,5 +7,6 @@ void main() {
     expect([null, 0, -127].map(signalStufe), [0, 0, 0]);
     expect(signalText(-59.0), '-59 dBm, sehr gut');
     expect(signalText(null), 'keine Daten');
+    expect([ueberWlan({'weg': 'wlan'}), ueberWlan({'weg': 'funk'}), ueberWlan({})], [true, false, false]);
   });
 }
