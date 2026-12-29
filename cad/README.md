@@ -35,6 +35,7 @@ eigene STL-Dateien in `stl/`.
 | `stl/schlauchhalter-glas.stl` | Glashalter für 4 Schläuche 6 × 4 mm |
 | `stl/schlauchhalter-schraube.stl` | Klemmschraube zum Drucken (eigenes Gewinde, kein M10) |
 | `stl/schlauchhalter-ring-54mm.stl` | Ringeinsatz mit federnden Zungen, Öffnung 54,36 mm |
+| `pumpengehaeuse-neu/` | **Alternatives Pumpengehäuse** mit Magnethauben, eigener Ordner mit [Anleitung](pumpengehaeuse-neu/README.md) |
 | `bilder/` | Vorschaubilder |
 
 ## Neu bauen nach Änderungen

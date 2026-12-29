@@ -141,6 +141,10 @@ Outer dimensions 352 × 85 × 158 mm (W × D × H), 28 mm between the pump heads
 rear part split in the middle (176 mm each, printer 256 × 256 × 256). Files in `cad/stl/`.
 The old variant (`pumpe-*.stl`, 293 mm) is outdated. Images: `cad/bilder/pumpe2-innen.png`, `pumpe2-aussen.png`.
 
+**Alternative (2026-12-29):** [new pump housing](../cad/pumpengehaeuse-neu/README.en.md) with magnetic covers, not printed yet.
+Print only one of the two. It needs different quantities, above all 16 additional magnets Ø 8 × 3 mm and
+32 instead of 24 M3 heat-set inserts. Its own screw list is there.
+
 **Status 2026-12-22:** if you have already printed, you only need to reprint the **rear part left**. The other parts
 still fit (new there are only the drip groove and shorter ventilation slots; tape over the old antenna hole in the
 rear part right). `pumpe2-rueckteil-links.3mf` still contains the old part.

@@ -141,6 +141,10 @@ Außenmaß 352 × 85 × 158 mm (B × T × H), 28 mm zwischen den Pumpenköpfen. 
 Rückteil in der Mitte geteilt (je 176 mm, Drucker 256 × 256 × 256). Dateien in `cad/stl/`.
 Die alte Variante (`pumpe-*.stl`, 293 mm) ist überholt. Bilder: `cad/bilder/pumpe2-innen.png`, `pumpe2-aussen.png`.
 
+**Alternative (2026-12-29):** [Pumpengehäuse neu](../cad/pumpengehaeuse-neu/README.md) mit Magnethauben, noch nicht gedruckt.
+Nur eines von beiden drucken. Es braucht andere Mengen, vor allem zusätzlich 16 Magnete Ø 8 × 3 mm und
+32 statt 24 Einschmelzmuttern M3. Die eigene Schraubenliste steht dort.
+
 **Stand 2026-12-22:** Wer schon gedruckt hat, braucht nur das **Rückteil links** neu. Die übrigen Teile
 passen weiter (neu sind dort nur Tropfrille und kürzere Lüftungsschlitze; das alte Antennenloch im
 Rückteil rechts zukleben). `pumpe2-rueckteil-links.3mf` enthält noch das alte Teil.

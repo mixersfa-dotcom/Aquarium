@@ -1,0 +1,1273 @@
+[
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s18",
+   "plane": "XZ",
+   "offset": 84.0
+  }
+ },
+ {
+  "command": "sketch.rectangle.rounded",
+  "params": {
+   "p0": [
+    55.0,
+    -155.0
+   ],
+   "p1": [
+    297.0,
+    -78.0
+   ],
+   "radius": 4.0
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s18",
+   "distance": 6.0,
+   "operation": "new",
+   "body_name": "Neu Wandhalter"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s19",
+   "plane": "XY",
+   "offset": 85.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     73.5264,
+     84.5
+    ],
+    [
+     102.4736,
+     84.5
+    ],
+    [
+     105.3037,
+     79.5
+    ],
+    [
+     70.6963,
+     79.5
+    ],
+    [
+     73.5264,
+     84.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s19",
+   "distance": 49.7,
+   "operation": "join",
+   "targets": [
+    "Neu Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.5,
+   "base": [
+    64.0,
+    84.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Neu Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.5,
+   "base": [
+    112.0,
+    84.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Neu Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s20",
+   "plane": "XY",
+   "offset": 85.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     249.5264,
+     84.5
+    ],
+    [
+     278.4736,
+     84.5
+    ],
+    [
+     281.3037,
+     79.5
+    ],
+    [
+     246.6963,
+     79.5
+    ],
+    [
+     249.5264,
+     84.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s20",
+   "distance": 49.7,
+   "operation": "join",
+   "targets": [
+    "Neu Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.5,
+   "base": [
+    240.0,
+    84.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Neu Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.5,
+   "base": [
+    288.0,
+    84.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Neu Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.5,
+   "height": 8.0,
+   "base": [
+    131.0,
+    83.0,
+    93.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Wandhalter"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 9.0,
+   "top_diameter": 4.5,
+   "height": 2.25,
+   "base": [
+    131.0,
+    84.0,
+    93.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.5,
+   "height": 8.0,
+   "base": [
+    131.0,
+    83.0,
+    138.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Wandhalter"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 9.0,
+   "top_diameter": 4.5,
+   "height": 2.25,
+   "base": [
+    131.0,
+    84.0,
+    138.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.5,
+   "height": 8.0,
+   "base": [
+    221.0,
+    83.0,
+    93.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Wandhalter"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 9.0,
+   "top_diameter": 4.5,
+   "height": 2.25,
+   "base": [
+    221.0,
+    84.0,
+    93.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.5,
+   "height": 8.0,
+   "base": [
+    221.0,
+    83.0,
+    138.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Wandhalter"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 9.0,
+   "top_diameter": 4.5,
+   "height": 2.25,
+   "base": [
+    221.0,
+    84.0,
+    138.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Wandhalter"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s21",
+   "plane": "XZ",
+   "offset": 90.0
+  }
+ },
+ {
+  "command": "sketch.rectangle.rounded",
+  "params": {
+   "p0": [
+    55.0,
+    -72.0
+   ],
+   "p1": [
+    297.0,
+    41.0
+   ],
+   "radius": 4.0
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s21",
+   "distance": 6.0,
+   "operation": "new",
+   "body_name": "Neu Tischstaender Unterteil"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s22",
+   "plane": "XZ",
+   "offset": 84.0
+  }
+ },
+ {
+  "command": "sketch.rectangle.rounded",
+  "params": {
+   "p0": [
+    55.0,
+    -72.0
+   ],
+   "p1": [
+    63.0,
+    41.0
+   ],
+   "radius": 2.0
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s22",
+   "distance": 6.5,
+   "operation": "join",
+   "targets": [
+    "Neu Tischstaender Unterteil"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s23",
+   "plane": "XZ",
+   "offset": 84.0
+  }
+ },
+ {
+  "command": "sketch.rectangle.rounded",
+  "params": {
+   "p0": [
+    289.0,
+    -72.0
+   ],
+   "p1": [
+    297.0,
+    41.0
+   ],
+   "radius": 2.0
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s23",
+   "distance": 6.5,
+   "operation": "join",
+   "targets": [
+    "Neu Tischstaender Unterteil"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s24",
+   "plane": "XY",
+   "offset": -45.0
+  }
+ },
+ {
+  "command": "sketch.rectangle.rounded",
+  "params": {
+   "p0": [
+    55.0,
+    3.0
+   ],
+   "p1": [
+    297.0,
+    144.0
+   ],
+   "radius": 20.0
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s24",
+   "distance": 5.0,
+   "operation": "new",
+   "body_name": "Fuss"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Fuss",
+   "edges": [
+    [
+     176.0,
+     3.0,
+     -40.0
+    ]
+   ],
+   "radius": 2.0
+  }
+ },
+ {
+  "command": "solid.combine",
+  "params": {
+   "target": "Neu Tischstaender Unterteil",
+   "tools": [
+    "Fuss"
+   ],
+   "operation": "join"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s25",
+   "plane": "YZ",
+   "offset": 116.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     95.0,
+     69.5
+    ],
+    [
+     95.0,
+     -40.5
+    ],
+    [
+     150.0,
+     -40.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.spline.fit_point",
+  "params": {
+   "points": [
+    [
+     150.0,
+     -40.5
+    ],
+    [
+     138.553,
+     -34.45
+    ],
+    [
+     128.412,
+     -26.2
+    ],
+    [
+     119.578,
+     -15.75
+    ],
+    [
+     112.05,
+     -3.1
+    ],
+    [
+     105.828,
+     11.75
+    ],
+    [
+     100.912,
+     28.8
+    ],
+    [
+     97.303,
+     48.05
+    ],
+    [
+     95.0,
+     69.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s25",
+   "distance": 36.0,
+   "direction": "symmetric",
+   "operation": "new",
+   "body_name": "Steg"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Steg",
+   "edges": [
+    [
+     98.0,
+     112.05,
+     -3.1
+    ],
+    [
+     134.0,
+     112.05,
+     -3.1
+    ]
+   ],
+   "radius": 4.0
+  }
+ },
+ {
+  "command": "solid.combine",
+  "params": {
+   "target": "Neu Tischstaender Unterteil",
+   "tools": [
+    "Steg"
+   ],
+   "operation": "join"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s26",
+   "plane": "YZ",
+   "offset": 236.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     95.0,
+     69.5
+    ],
+    [
+     95.0,
+     -40.5
+    ],
+    [
+     150.0,
+     -40.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.spline.fit_point",
+  "params": {
+   "points": [
+    [
+     150.0,
+     -40.5
+    ],
+    [
+     138.553,
+     -34.45
+    ],
+    [
+     128.412,
+     -26.2
+    ],
+    [
+     119.578,
+     -15.75
+    ],
+    [
+     112.05,
+     -3.1
+    ],
+    [
+     105.828,
+     11.75
+    ],
+    [
+     100.912,
+     28.8
+    ],
+    [
+     97.303,
+     48.05
+    ],
+    [
+     95.0,
+     69.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s26",
+   "distance": 36.0,
+   "direction": "symmetric",
+   "operation": "new",
+   "body_name": "Steg"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Steg",
+   "edges": [
+    [
+     218.0,
+     112.05,
+     -3.1
+    ],
+    [
+     254.0,
+     112.05,
+     -3.1
+    ]
+   ],
+   "radius": 4.0
+  }
+ },
+ {
+  "command": "solid.combine",
+  "params": {
+   "target": "Neu Tischstaender Unterteil",
+   "tools": [
+    "Steg"
+   ],
+   "operation": "join"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 1.0,
+   "base": [
+    70.0,
+    18.0,
+    -45.01
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Unterteil"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 1.0,
+   "base": [
+    70.0,
+    129.0,
+    -45.01
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Unterteil"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 1.0,
+   "base": [
+    282.0,
+    18.0,
+    -45.01
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Unterteil"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 1.0,
+   "base": [
+    282.0,
+    129.0,
+    -45.01
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Unterteil"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 11.0,
+   "height": 4.0,
+   "base": [
+    86.0,
+    95.5,
+    48.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Neu Tischstaender Unterteil"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.6,
+   "height": 8.0,
+   "base": [
+    86.0,
+    89.99,
+    48.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Unterteil"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 11.0,
+   "height": 4.0,
+   "base": [
+    266.0,
+    95.5,
+    48.0
+   ],
+   "operation": "join",
+   "targets": [
+    "Neu Tischstaender Unterteil"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.6,
+   "height": 8.0,
+   "base": [
+    266.0,
+    89.99,
+    48.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Unterteil"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s27",
+   "plane": "XZ",
+   "offset": 84.0
+  }
+ },
+ {
+  "command": "sketch.rectangle.rounded",
+  "params": {
+   "p0": [
+    64.0,
+    -155.0
+   ],
+   "p1": [
+    288.0,
+    36.0
+   ],
+   "radius": 4.0
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s27",
+   "distance": 6.0,
+   "operation": "new",
+   "body_name": "Neu Tischstaender Schiebeteil"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s28",
+   "plane": "XY",
+   "offset": 85.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     73.5264,
+     84.5
+    ],
+    [
+     102.4736,
+     84.5
+    ],
+    [
+     105.3037,
+     79.5
+    ],
+    [
+     70.6963,
+     79.5
+    ],
+    [
+     73.5264,
+     84.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s28",
+   "distance": 49.7,
+   "operation": "join",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.5,
+   "base": [
+    64.0,
+    84.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.5,
+   "base": [
+    112.0,
+    84.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s29",
+   "plane": "XY",
+   "offset": 85.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     249.5264,
+     84.5
+    ],
+    [
+     278.4736,
+     84.5
+    ],
+    [
+     281.3037,
+     79.5
+    ],
+    [
+     246.6963,
+     79.5
+    ],
+    [
+     249.5264,
+     84.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s29",
+   "distance": 49.7,
+   "operation": "join",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.5,
+   "base": [
+    240.0,
+    84.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ]
+  }
+ },
+ {
+  "command": "solid.cone",
+  "params": {
+   "diameter": 3.0,
+   "top_diameter": 1.5,
+   "height": 0.5,
+   "base": [
+    288.0,
+    84.0,
+    91.0
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "operation": "join",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 4.4,
+   "width": 8.0,
+   "height": 64.0,
+   "corner": [
+    83.8,
+    83.0,
+    -14.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.4,
+   "height": 8.0,
+   "base": [
+    86.0,
+    83.0,
+    -14.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.4,
+   "height": 8.0,
+   "base": [
+    86.0,
+    83.0,
+    50.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 4.4,
+   "width": 8.0,
+   "height": 64.0,
+   "corner": [
+    263.8,
+    83.0,
+    -14.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.4,
+   "height": 8.0,
+   "base": [
+    266.0,
+    83.0,
+    -14.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.4,
+   "height": 8.0,
+   "base": [
+    266.0,
+    83.0,
+    50.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Neu Tischstaender Schiebeteil"
+   ],
+   "axis": "Y"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Neu Wandhalter",
+    "Neu Tischstaender Unterteil",
+    "Neu Tischstaender Schiebeteil"
+   ],
+   "color": "#eceded"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\pumpengehaeuse-neu\\stl\\pumpe-neu-wandhalter.stl",
+   "bodies": [
+    "Neu Wandhalter"
+   ],
+   "quality": "fine"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\pumpengehaeuse-neu\\stl\\pumpe-neu-tischstaender-unterteil.stl",
+   "bodies": [
+    "Neu Tischstaender Unterteil"
+   ],
+   "quality": "fine"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\pumpengehaeuse-neu\\stl\\pumpe-neu-tischstaender-schiebeteil.stl",
+   "bodies": [
+    "Neu Tischstaender Schiebeteil"
+   ],
+   "quality": "fine"
+  }
+ }
+]

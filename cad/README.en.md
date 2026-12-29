@@ -35,6 +35,7 @@ separate STL files in `stl/`.
 | `stl/schlauchhalter-glas.stl` | Glass holder for 4 tubes 6 × 4 mm |
 | `stl/schlauchhalter-schraube.stl` | Printable clamping screw (custom thread, not M10) |
 | `stl/schlauchhalter-ring-54mm.stl` | Ring insert with spring fingers, opening 54.36 mm |
+| `pumpengehaeuse-neu/` | **Alternative pump housing** with magnetic covers, own folder with [instructions](pumpengehaeuse-neu/README.en.md) |
 | `bilder/` | Preview images |
 
 The newer dosing pump housing (`dosierpumpe_gehaeuse_erzeugen.py`, `stl/pumpe2-*.stl`, `step/pumpe2-*.step`) is described in `CLAUDE.md` (German).
