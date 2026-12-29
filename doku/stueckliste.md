@@ -104,7 +104,7 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ☐ | 1 | Elko | 220 µF, mind. 10 V | an J4, Versorgung der WS2812 | bestellt (2026-12-05) |
 | ☐ | 1 | Pegelwandler | 74AHCT125 (DIP-14, THT) bzw. 74AHCT1G125 (SOT-23-5, SMD) | WS2812-Daten auf 5 V (U7). Ohne U7 Lötbrücke JP1 schließen | bestellt (2026-12-05) |
 | ☐ | 1 | Widerstand | 330 Ω | R3, Datenleitung WS2812 | bestellt (2026-12-05) |
-| ☐ | 1 | **Platine Dosierpumpe** | geroutet, 150 × 100 mm, 2 Lagen, 1 oz: `pcb/pumpe/fertigung/pumpe_gerber.zip` (THT) oder `pcb/pumpe_smd/fertigung/pumpe_smd_gerber.zip` (SMD, bestückt). Ersetzt das Lochraster-Layout. Siehe `pcb/README.md` | Aufbau | bestellen |
+| ☐ | 1 | **Platine Dosierpumpe** | geroutet, 150 × 100 mm, 2 Lagen, 1 oz: `pcb/pumpe/fertigung/pumpe_gerber.zip` (THT) oder `pcb/pumpe_smd/fertigung/pumpe_smd_gerber.zip` (SMD, bestückt). Ersetzt das Lochraster-Layout. Siehe `pcb/README.md` | Aufbau | vorhanden, gebaut (Rev A, THT) |
 | ☐ | 4 × 2 | Buchsenleiste | 1×8, Raster 2,54 mm (Reihenabstand 12,7 mm) | Steckplätze für die TMC2209 | bestellt (2026-12-05) |
 | ☐ | 2 | Buchsenleiste | 1×19, Raster 2,54 mm (DevKitC V4, Abstand 25,4 mm) | Steckplatz ESP32 | bestellt (2026-12-05) |
 | ☐ | 1 | Schraubklemme | 2-polig, Raster 5,08 mm | X1, 12 V Eingang | bestellt (2026-12-05) |
@@ -200,7 +200,7 @@ Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
 | ☐ | 2 | Ringkabelschuh | M4, für 6 mm² (je Seite 2 × 2,5 mm² vom Netzteil zusammen crimpen) | PGND-Einspeisung X12 und X13 | kaufen |
 | ☐ | 1 | Schrauben-Set | 2 × M4 Schraube, Mutter, Zahnscheibe und Unterlegscheiben, Messing | PGND-Einspeisung | kaufen |
 | ☐ | 1 | Elko | 1000 µF, 25 V | am Sicherungsverteiler, fängt Spannungsspitzen der Streifenleitungen ab | kaufen |
-| ☐ | 1 | **Platine Lichtsteuerung** | geroutet, 160 × 100 mm, 2 Lagen, **2 oz Kupfer** (bei der Bestellung wählen): `pcb/licht/fertigung/licht_gerber.zip` (THT) oder `pcb/licht_smd/fertigung/licht_smd_gerber.zip` (SMD). Ersetzt das Lochraster-Layout. Siehe `pcb/README.md` | Aufbau | bestellen |
+| ☐ | 1 | **Platine Lichtsteuerung** | geroutet, 160 × 100 mm, 2 Lagen, **2 oz Kupfer** (bei der Bestellung wählen): `pcb/licht/fertigung/licht_gerber.zip` (THT) oder `pcb/licht_smd/fertigung/licht_smd_gerber.zip` (SMD). Ersetzt das Lochraster-Layout. Siehe `pcb/README.md` | Aufbau | bestellt (2026-12-29) |
 | ☐ | 2 | Kondensator + Elko | 100 nF Keramik (C8), 22 µF / 16 V (C9) | am ESP32-5V-Pin | kaufen |
 | ☐ | – | Litze | 6 mm² (Zuleitung), 2,5 mm² (GND-Einspeisung, 4 Leitungen), 0,75 mm² (Streifen; ab 2 m Länge 1,5 mm²) | Verdrahtung | prüfen |
 | ☐ | – | LED-Streifen | 12 V, bis 30 W pro Kanal | Licht | vorhanden |
@@ -209,7 +209,7 @@ Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
 | ☐ | 1 | Schottky-Diode | 1N5819 | D3, Verpolschutz vor dem Step-down | kaufen |
 | ☐ | 1 | Schottky-Diode | 1N5822 | D4, Step-down → ESP32 5V (kein Rückspeisen beim Flashen) | kaufen |
 | ☐ | 1 | Gehäuse | mit Kabelverschraubungen | Schutz vor Feuchtigkeit | kaufen |
-| ☐ | 1 | **Platine Strommessung** | 158 × 46 mm, 11 × INA226 + Shunt 20 mΩ, SMD vom Hersteller bestückt: `pcb/strom/fertigung/strom_gerber.zip`, Teile in `doku/stueckliste-lichtplatine.md` | LED-Ausfall und Lichtleistung je Kanal | bestellen |
+| ☐ | 1 | **Platine Strommessung** | 158 × 46 mm, 11 × INA226 + Shunt 20 mΩ, SMD vom Hersteller bestückt: `pcb/strom/fertigung/strom_gerber.zip`, Teile in `doku/stueckliste-lichtplatine.md` | LED-Ausfall und Lichtleistung je Kanal | bestellt (2026-12-29) |
 | ☐ | 2 | Stiftleiste | 1×4, Raster 2,54 mm | J5 (Lichtplatine) und J1 (Strommessung) | kaufen |
 | ☐ | 1 | Kabel | 4-adrig mit 2 × Dupont-Buchse 1×4, bis 30 cm | J5 ↔ J1 (I²C) | kaufen |
 

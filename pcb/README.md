@@ -2,6 +2,8 @@
 
 # Platinen (KiCad 10)
 
+> **Eingefroren (2026-12-29):** Pumpe Rev A ist gebaut, Lichtsteuerung Rev A und Strommessung Rev A sind bestellt. Keine Änderungen mehr an den Platinen, ab jetzt nur noch Software.
+
 Zwei geroutete Platinen, jede in zwei Varianten, dazu die Strommess-Platine der Lichtsteuerung. Der ESP32 (DevKitC V4) **steckt direkt auf der Platine**.
 
 | Platine | Größe | Kupfer | A: THT (selbst löten) | B: SMD (Hersteller bestückt) |

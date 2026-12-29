@@ -23,7 +23,7 @@ Two variants, order one of them:
 
 | ✓ | Ref. | Qty | Part | Value / type | Package | Note |
 |---|---|---|---|---|---|---|
-| ☐ | – | 1 | PCB | Light controller Rev A | 160 × 100 mm | choose **2 oz copper** when ordering |
+| ☐ | – | 1 | PCB | Light controller Rev A | 160 × 100 mm | **2 oz copper**, ordered (2026-12-29) |
 | ☐ | U1 | 1 | ESP32 board | ESP32-WROOM-32U DevKitC V4 | plugged | available (3-pack), connect antenna |
 | ☐ | – | 2 | Socket strip | 1 × 19, pitch 2.54 mm | THT | row spacing 25.4 mm, the ESP32 plugs onto it |
 | ☐ | X1–X11 | 11 | Screw terminal | 2-pin, pitch 5.08 mm, min. 10 A | THT | LED minus per channel |
@@ -71,7 +71,7 @@ assembles the SMD parts; the terminals and J1 are soldered yourself (or ordered 
 
 | ✓ | Ref. | Qty | Part | Value / type | Package | Note |
 |---|---|---|---|---|---|---|
-| ☐ | – | 1 | PCB | Light current measurement Rev A | 158 × 46 mm | 1 oz is enough (tracks 3 mm, top and bottom) |
+| ☐ | – | 1 | PCB | Light current measurement Rev A | 158 × 46 mm | 1 oz is enough (tracks 3 mm, top and bottom), ordered (2026-12-29) |
 | ☐ | U1–U11 | 11 | Current/power monitor I²C | **INA226AIDGSR** | VSSOP/MSOP-10 | addresses 0x40–0x4A hard-wired (U1 = channel 1 = 0x40) |
 | ☐ | R1–R11 | 11 | Shunt | **20 mΩ, 1 %, min. 2 W** | 2512 | 80 mV at 4 A (INA226 measuring range: 81.9 mV) |
 | ☐ | C1–C11 | 11 | Ceramic capacitor | 100 nF | 0603 | one per INA226 at VS |

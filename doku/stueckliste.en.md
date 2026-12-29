@@ -104,7 +104,7 @@ CR2032 remove the charging diode or the resistor next to the battery holder.
 | ☐ | 1 | Electrolytic | 220 µF, min. 10 V | at J4, supply of the WS2812 | ordered (2026-12-05) |
 | ☐ | 1 | Level shifter | 74AHCT125 (DIP-14, THT) or 74AHCT1G125 (SOT-23-5, SMD) | WS2812 data to 5 V (U7). Without U7 close solder jumper JP1 | ordered (2026-12-05) |
 | ☐ | 1 | Resistor | 330 Ω | R3, WS2812 data line | ordered (2026-12-05) |
-| ☐ | 1 | **Dosing pump PCB** | routed, 150 × 100 mm, 2 layers, 1 oz: `pcb/pumpe/fertigung/pumpe_gerber.zip` (THT) or `pcb/pumpe_smd/fertigung/pumpe_smd_gerber.zip` (SMD, assembled). Replaces the perfboard layout. See `pcb/README.en.md` | construction | order |
+| ☐ | 1 | **Dosing pump PCB** | routed, 150 × 100 mm, 2 layers, 1 oz: `pcb/pumpe/fertigung/pumpe_gerber.zip` (THT) or `pcb/pumpe_smd/fertigung/pumpe_smd_gerber.zip` (SMD, assembled). Replaces the perfboard layout. See `pcb/README.en.md` | construction | available, built (Rev A, THT) |
 | ☐ | 4 × 2 | Socket strip | 1×8, pitch 2.54 mm (row spacing 12.7 mm) | slots for the TMC2209 | ordered (2026-12-05) |
 | ☐ | 2 | Socket strip | 1×19, pitch 2.54 mm (DevKitC V4, spacing 25.4 mm) | ESP32 slot | ordered (2026-12-05) |
 | ☐ | 1 | Screw terminal | 2-pin, pitch 5.08 mm | X1, 12 V input | ordered (2026-12-05) |
@@ -200,7 +200,7 @@ perfboard layout and construction: `doku/verkabelung-lichtsteuerung.md` ([Englis
 | ☐ | 2 | Ring terminal | M4, for 6 mm² (crimp 2 × 2.5 mm² from the power supply together per side) | PGND feed X12 and X13 | buy |
 | ☐ | 1 | Screw set | 2 × M4 screw, nut, toothed washer and washers, brass | PGND feed | buy |
 | ☐ | 1 | Electrolytic | 1000 µF, 25 V | at the fuse distributor, absorbs voltage spikes of the strip lines | buy |
-| ☐ | 1 | **Light controller PCB** | routed, 160 × 100 mm, 2 layers, **2 oz copper** (choose when ordering): `pcb/licht/fertigung/licht_gerber.zip` (THT) or `pcb/licht_smd/fertigung/licht_smd_gerber.zip` (SMD). Replaces the perfboard layout. See `pcb/README.en.md` | construction | order |
+| ☐ | 1 | **Light controller PCB** | routed, 160 × 100 mm, 2 layers, **2 oz copper** (choose when ordering): `pcb/licht/fertigung/licht_gerber.zip` (THT) or `pcb/licht_smd/fertigung/licht_smd_gerber.zip` (SMD). Replaces the perfboard layout. See `pcb/README.en.md` | construction | ordered (2026-12-29) |
 | ☐ | 2 | Capacitor + electrolytic | 100 nF ceramic (C8), 22 µF / 16 V (C9) | at the ESP32 5V pin | buy |
 | ☐ | – | Stranded wire | 6 mm² (feed), 2.5 mm² (GND feed, 4 lines), 0.75 mm² (strips; from 2 m length 1.5 mm²) | wiring | check |
 | ☐ | – | LED strips | 12 V, up to 30 W per channel | light | available |
@@ -209,7 +209,7 @@ perfboard layout and construction: `doku/verkabelung-lichtsteuerung.md` ([Englis
 | ☐ | 1 | Schottky diode | 1N5819 | D3, reverse polarity protection before the step-down | buy |
 | ☐ | 1 | Schottky diode | 1N5822 | D4, step-down → ESP32 5V (no back-feed while flashing) | buy |
 | ☐ | 1 | Housing | with cable glands | protection against moisture | buy |
-| ☐ | 1 | **Current-measurement PCB** | 158 × 46 mm, 11 × INA226 + 20 mΩ shunt, SMD assembled by the manufacturer: `pcb/strom/fertigung/strom_gerber.zip`, parts in `doku/stueckliste-lichtplatine.md` | LED failure and light power per channel | order |
+| ☐ | 1 | **Current-measurement PCB** | 158 × 46 mm, 11 × INA226 + 20 mΩ shunt, SMD assembled by the manufacturer: `pcb/strom/fertigung/strom_gerber.zip`, parts in `doku/stueckliste-lichtplatine.md` | LED failure and light power per channel | ordered (2026-12-29) |
 | ☐ | 2 | Pin header | 1×4, pitch 2.54 mm | J5 (light PCB) and J1 (current measurement) | buy |
 | ☐ | 1 | Cable | 4-wire with 2 × Dupont socket 1×4, up to 30 cm | J5 ↔ J1 (I²C) | buy |
 

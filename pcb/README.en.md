@@ -2,6 +2,8 @@
 
 # PCBs (KiCad 10)
 
+> **Frozen (2026-12-29):** pump Rev A is built, light controller Rev A and current measurement Rev A are ordered. No more changes to the PCBs, software only from now on.
+
 Two routed PCBs, each in two variants, plus the current-measurement PCB of the light controller. The ESP32 (DevKitC V4) **plugs directly onto the PCB**.
 
 | PCB | Size | Copper | A: THT (hand soldering) | B: SMD (assembled by the manufacturer) |

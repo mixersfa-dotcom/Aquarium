@@ -23,7 +23,7 @@ Zwei Varianten, eine davon bestellen:
 
 | ✓ | Ref. | Menge | Bauteil | Wert / Typ | Bauform | Hinweis |
 |---|---|---|---|---|---|---|
-| ☐ | – | 1 | Platine | Lichtsteuerung Rev A | 160 × 100 mm | **2 oz Kupfer** bei der Bestellung wählen |
+| ☐ | – | 1 | Platine | Lichtsteuerung Rev A | 160 × 100 mm | **2 oz Kupfer**, bestellt (2026-12-29) |
 | ☐ | U1 | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4 | gesteckt | vorhanden (3er-Pack), Antenne anschließen |
 | ☐ | – | 2 | Buchsenleiste | 1 × 19, Raster 2,54 mm | THT | Reihenabstand 25,4 mm, ESP32 steckt darauf |
 | ☐ | X1–X11 | 11 | Schraubklemme | 2-polig, Raster 5,08 mm, mind. 10 A | THT | LED-Minus je Kanal |
@@ -71,7 +71,7 @@ bestückt die SMD-Teile, die Klemmen und J1 werden selbst gelötet (oder mitbest
 
 | ✓ | Ref. | Menge | Bauteil | Wert / Typ | Bauform | Hinweis |
 |---|---|---|---|---|---|---|
-| ☐ | – | 1 | Platine | Strommessung Licht Rev A | 158 × 46 mm | 1 oz reicht (Bahnen 3 mm, oben und unten) |
+| ☐ | – | 1 | Platine | Strommessung Licht Rev A | 158 × 46 mm | 1 oz reicht (Bahnen 3 mm, oben und unten), bestellt (2026-12-29) |
 | ☐ | U1–U11 | 11 | Strom-/Leistungsmesser I²C | **INA226AIDGSR** | VSSOP/MSOP-10 | Adressen 0x40–0x4A fest verdrahtet (U1 = Kanal 1 = 0x40) |
 | ☐ | R1–R11 | 11 | Shunt | **20 mΩ, 1 %, mind. 2 W** | 2512 | bei 4 A 80 mV (Messbereich des INA226: 81,9 mV) |
 | ☐ | C1–C11 | 11 | Keramik-Kondensator | 100 nF | 0603 | je INA226 an VS |

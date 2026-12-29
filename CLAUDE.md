@@ -88,6 +88,8 @@ Quelle: Handbuch CR2025-MI3275 und http://www.lcdwiki.com/4.0inch_ESP32-32E_Disp
 
 ### Leiterplatten (2026-12-01, KiCad 10)
 
+**Hardware eingefroren (Entscheidung des Nutzers 2026-12-29):** Lichtplatine und Strommess-Platine (beide Rev A) sind bestellt, die Pumpenplatine Rev A ist gebaut. An allen drei Platinen wird nichts mehr geändert: keine Pins, Bauteile, Leiterbahnen oder Stecker, `pcb/*_pcb.py` nicht mehr anfassen. Ab jetzt nur noch Software; Probleme und Wünsche zuerst in der Firmware lösen. Die Pinbelegung der Firmware muss zu Rev A passen (geprüft 2026-12-29).
+
 Zwei geroutete Platinen in `pcb/` (Anleitung `pcb/README.md`), je in THT (Selbstlöten) und SMD (Hersteller bestückt). Dazu die **Strommess-Platine** der Lichtsteuerung (`pcb/strom_pcb.py`, 158 × 46 mm, nur SMD, 11 × INA226 + Shunt 20 mΩ, J1 1:1 an J5; Entscheidung des Nutzers 2026-12-15). Eigene Stückliste aller Platinenteile der Lichtsteuerung: `doku/stueckliste-lichtplatine.md` (mitpflegen). Der ESP32-DevKitC V4 steckt auf der Platine. Dosierpumpe 150 × 100 mm, 1 oz; Lichtsteuerung 160 × 100 mm, **2 oz**. Sie entstehen aus Skripten (`pumpe_pcb.py`, `licht_pcb.py`, Freerouting, `pruefen.py`, `fertigung.py`). DRC: 0 echte Verstöße. Änderungen an Pins oder Bauteilen immer in den Skripten machen und die Platinen neu erzeugen, Stückliste mitpflegen. Das Lochraster-Layout in `doku/` bleibt als Alternative.
 
 ## Architektur
