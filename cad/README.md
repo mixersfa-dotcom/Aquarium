@@ -30,6 +30,11 @@ eigene STL-Dateien in `stl/`.
 | `stl/display-e32-gehaeuse.stl` | E32: Gehäuse hinten mit Stiftköcher, USB-C rechts, Schwalbenschwanz-Nut |
 | `stl/display-e32-wandhalter.stl` | E32: Wandhalter, 5° Neigung, Schnellaufnahme |
 | `stl/display-e32-tischstaender.stl` | E32: Tischständer 65°, Schnellaufnahme |
+| `schlauchhalter.sc` | SolidCraft-Datei Schlauchführung am Becken (Glashalter, Klemmschraube, Ringeinsatz) |
+| `schlauchhalter_erzeugen.py` | Erzeugt `schlauchhalter.json`. Alle Maße stehen oben in der Datei. |
+| `stl/schlauchhalter-glas.stl` | Glashalter für 4 Schläuche 6 × 4 mm |
+| `stl/schlauchhalter-schraube.stl` | Klemmschraube zum Drucken (eigenes Gewinde, kein M10) |
+| `stl/schlauchhalter-ring-54mm.stl` | Ringeinsatz mit federnden Zungen, Öffnung 54,36 mm |
 | `bilder/` | Vorschaubilder |
 
 ## Neu bauen nach Änderungen
@@ -221,3 +226,16 @@ Fußplatte. Alles ohne Stützen.
 **Prüfen:** `solidcraft-cli run display43b_pruefen.json --in display_e32.sc
 --results` (Wandstärken, Kollisionen, Bohrungen). Foto: `display_e32_foto.json`
 wie beim 4.3B.
+
+## Schlauchhalter am Becken (Probedruck passt, 2026-12-29)
+
+![Schlauchhalter](bilder/schlauchhalter.png)
+![Ringeinsatz](bilder/schlauchhalter-ring.png)
+
+- **Glashalter:** klemmt auf 12 mm Glas (6 bis 13 mm möglich) und führt die
+  4 Schläuche senkrecht nach unten. Die Enden 6 mm herausschauen lassen, dann
+  liegen sie 17 mm über dem Wasser (bei 25 mm Glasoberkante bis Wasser).
+- **Drucken:** Glashalter auf der Seitenfläche, Schraube mit dem Kopf nach
+  unten, beide ohne Stützen.
+- **Andere Ringgröße:** `python cad/schlauchhalter_erzeugen.py 54.36` mit dem
+  gemessenen Innendurchmesser aufrufen, dann mit SolidCraft neu bauen.

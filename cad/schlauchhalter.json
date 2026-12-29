@@ -1,0 +1,1217 @@
+[
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "profil",
+   "plane": "YZ",
+   "offset": -28.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     -34.0,
+     9.0
+    ],
+    [
+     20.0,
+     9.0
+    ],
+    [
+     20.0,
+     -4.0
+    ],
+    [
+     5.0,
+     -4.0
+    ],
+    [
+     5.0,
+     -19.0
+    ],
+    [
+     -25.0,
+     -19.0
+    ],
+    [
+     -25.0,
+     -14.0
+    ],
+    [
+     0,
+     -14.0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -34.0,
+     0
+    ],
+    [
+     -34.0,
+     9.0
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "profil",
+   "distance": 56.0,
+   "operation": "new",
+   "body_name": "Glashalter"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Glashalter",
+   "edges": [
+    [
+     0,
+     -34.0,
+     9.0
+    ],
+    [
+     0,
+     20.0,
+     9.0
+    ],
+    [
+     0,
+     20.0,
+     -4.0
+    ],
+    [
+     0,
+     5.0,
+     -4.0
+    ],
+    [
+     0,
+     5.0,
+     -19.0
+    ],
+    [
+     0,
+     -25.0,
+     -19.0
+    ]
+   ],
+   "radius": 2.0
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.4,
+   "height": 40,
+   "base": [
+    21.0,
+    13.0,
+    -25
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 4.6,
+   "width": 20,
+   "height": 40,
+   "corner": [
+    18.7,
+    13.0,
+    -25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.6,
+   "height": 2,
+   "base": [
+    21.0,
+    2.6,
+    8.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.4,
+   "height": 40,
+   "base": [
+    7.0,
+    13.0,
+    -25
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 4.6,
+   "width": 20,
+   "height": 40,
+   "corner": [
+    4.7,
+    13.0,
+    -25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.6,
+   "height": 2,
+   "base": [
+    5.7,
+    2.6,
+    8.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.6,
+   "height": 2,
+   "base": [
+    8.3,
+    2.6,
+    8.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.4,
+   "height": 40,
+   "base": [
+    -7.0,
+    13.0,
+    -25
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 4.6,
+   "width": 20,
+   "height": 40,
+   "corner": [
+    -9.3,
+    13.0,
+    -25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.6,
+   "height": 2,
+   "base": [
+    -9.6,
+    2.6,
+    8.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.6,
+   "height": 2,
+   "base": [
+    -7.0,
+    2.6,
+    8.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.6,
+   "height": 2,
+   "base": [
+    -4.4,
+    2.6,
+    8.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.4,
+   "height": 40,
+   "base": [
+    -21.0,
+    13.0,
+    -25
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 4.6,
+   "width": 20,
+   "height": 40,
+   "corner": [
+    -23.3,
+    13.0,
+    -25
+   ],
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.6,
+   "height": 2,
+   "base": [
+    -24.9,
+    2.6,
+    8.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.6,
+   "height": 2,
+   "base": [
+    -22.3,
+    2.6,
+    8.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.6,
+   "height": 2,
+   "base": [
+    -19.7,
+    2.6,
+    8.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.6,
+   "height": 2,
+   "base": [
+    -17.1,
+    2.6,
+    8.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 8.1,
+   "height": 20,
+   "base": [
+    0,
+    -18.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Glashalter"
+   ]
+  }
+ },
+ {
+  "command": "solid.thread",
+  "params": {
+   "faces": [
+    {
+     "body": "Glashalter",
+     "point": [
+      4.05,
+      -18.0,
+      4.5
+     ]
+    }
+   ],
+   "series": "custom",
+   "designation": "Custom 10x3x90",
+   "modeled": true,
+   "clearance": 0.15
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 22.0,
+   "height": 8.0,
+   "base": [
+    170.0,
+    0,
+    0
+   ],
+   "axis": "Z",
+   "operation": "new",
+   "body_name": "Klemmschraube"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 10.0,
+   "base": [
+    182.2,
+    0.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Klemmschraube"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 10.0,
+   "base": [
+    178.62670273047587,
+    8.62670273047588,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Klemmschraube"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 10.0,
+   "base": [
+    170.0,
+    12.2,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Klemmschraube"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 10.0,
+   "base": [
+    161.37329726952413,
+    8.62670273047588,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Klemmschraube"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 10.0,
+   "base": [
+    157.8,
+    1.4940690949597709e-15,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Klemmschraube"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 10.0,
+   "base": [
+    161.37329726952413,
+    -8.626702730475879,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Klemmschraube"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 10.0,
+   "base": [
+    170.0,
+    -12.2,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Klemmschraube"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 10.0,
+   "base": [
+    178.62670273047587,
+    -8.62670273047588,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Klemmschraube"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.0,
+   "height": 18.0,
+   "base": [
+    170.0,
+    0,
+    8.0
+   ],
+   "axis": "Z",
+   "operation": "join",
+   "targets": [
+    "Klemmschraube"
+   ]
+  }
+ },
+ {
+  "command": "solid.thread",
+  "params": {
+   "faces": [
+    {
+     "body": "Klemmschraube",
+     "point": [
+      175.0,
+      0,
+      17.0
+     ]
+    }
+   ],
+   "series": "custom",
+   "designation": "Custom 10x3x90",
+   "modeled": true,
+   "clearance": 0.15,
+   "tip": "start",
+   "from": [
+    175.0,
+    0,
+    26.0
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 66.36,
+   "height": 4.0,
+   "base": [
+    100.0,
+    0,
+    0
+   ],
+   "axis": "Z",
+   "operation": "new",
+   "body_name": "Ringeinsatz"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "zungen",
+   "plane": "XZ"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     125.43,
+     -3.5
+    ],
+    [
+     127.03,
+     -3.5
+    ],
+    [
+     127.03,
+     -4.0
+    ],
+    [
+     127.48,
+     -13.5
+    ],
+    [
+     126.53,
+     -16.0
+    ],
+    [
+     125.38000000000001,
+     -16.0
+    ],
+    [
+     125.88000000000001,
+     -13.5
+    ],
+    [
+     125.43,
+     -4.0
+    ],
+    [
+     125.43,
+     -3.5
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.revolve",
+  "params": {
+   "sketch": "zungen",
+   "axis": {
+    "origin": [
+     100.0,
+     0,
+     0
+    ],
+    "dir": [
+     0,
+     0,
+     1
+    ]
+   },
+   "angle": 360,
+   "operation": "join",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "spalt0",
+   "plane": "XY",
+   "offset": 4.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     78.0,
+     0.9999999999999973
+    ],
+    [
+     70.0,
+     0.9999999999999963
+    ],
+    [
+     70.0,
+     -1.0000000000000038
+    ],
+    [
+     78.0,
+     -1.0000000000000027
+    ],
+    [
+     78.0,
+     0.9999999999999973
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "spalt0",
+   "distance": 13.0,
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "spalt36",
+   "plane": "XY",
+   "offset": 4.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     81.61384087145868,
+     -12.122258556059466
+    ],
+    [
+     75.1417049164591,
+     -16.82454057439925
+    ],
+    [
+     76.31727542104406,
+     -18.442574563149144
+    ],
+    [
+     82.78941137604363,
+     -13.740292544809359
+    ],
+    [
+     81.61384087145868,
+     -12.122258556059466
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "spalt36",
+   "distance": 13.0,
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "spalt72",
+   "plane": "XY",
+   "offset": 4.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     92.250569607456,
+     -20.614226364118434
+    ],
+    [
+     89.77843365245643,
+     -28.222678494479663
+    ],
+    [
+     91.68054668504674,
+     -28.840712483229556
+    ],
+    [
+     94.15268264004631,
+     -21.232260352868327
+    ],
+    [
+     92.250569607456,
+     -20.614226364118434
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "spalt72",
+   "distance": 13.0,
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "spalt108",
+   "plane": "XY",
+   "offset": 4.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     105.84731735995369,
+     -21.232260352868323
+    ],
+    [
+     108.31945331495326,
+     -28.840712483229552
+    ],
+    [
+     110.22156634754357,
+     -28.22267849447966
+    ],
+    [
+     107.749430392544,
+     -20.61422636411843
+    ],
+    [
+     105.84731735995369,
+     -21.232260352868323
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "spalt108",
+   "distance": 13.0,
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "spalt144",
+   "plane": "XY",
+   "offset": 4.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     117.21058862395637,
+     -13.740292544809357
+    ],
+    [
+     123.68272457895596,
+     -18.44257456314914
+    ],
+    [
+     124.85829508354091,
+     -16.824540574399247
+    ],
+    [
+     118.38615912854132,
+     -12.12225855605946
+    ],
+    [
+     117.21058862395637,
+     -13.740292544809357
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "spalt144",
+   "distance": 13.0,
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "spalt180",
+   "plane": "XY",
+   "offset": 4.0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     122.0,
+     -1.0
+    ],
+    [
+     130.0,
+     -1.0
+    ],
+    [
+     130.0,
+     1.0
+    ],
+    [
+     122.0,
+     1.0
+    ],
+    [
+     122.0,
+     -1.0
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "spalt180",
+   "distance": 13.0,
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.4,
+   "height": 30,
+   "base": [
+    82.0,
+    0,
+    -5
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 4.6,
+   "width": 54.36,
+   "height": 30,
+   "corner": [
+    79.7,
+    0,
+    -5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.4,
+   "height": 30,
+   "base": [
+    94.0,
+    0,
+    -5
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 4.6,
+   "width": 54.36,
+   "height": 30,
+   "corner": [
+    91.7,
+    0,
+    -5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.4,
+   "height": 30,
+   "base": [
+    106.0,
+    0,
+    -5
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 4.6,
+   "width": 54.36,
+   "height": 30,
+   "corner": [
+    103.7,
+    0,
+    -5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 6.4,
+   "height": 30,
+   "base": [
+    118.0,
+    0,
+    -5
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 4.6,
+   "width": 54.36,
+   "height": 30,
+   "corner": [
+    115.7,
+    0,
+    -5
+   ],
+   "operation": "cut",
+   "targets": [
+    "Ringeinsatz"
+   ]
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Glashalter",
+    "Ringeinsatz",
+    "Klemmschraube"
+   ],
+   "color": "#c9ced6"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\schlauchhalter-glas.stl",
+   "bodies": [
+    "Glashalter"
+   ],
+   "quality": "standard"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\schlauchhalter-schraube.stl",
+   "bodies": [
+    "Klemmschraube"
+   ],
+   "quality": "standard"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\schlauchhalter-ring-54mm.stl",
+   "bodies": [
+    "Ringeinsatz"
+   ],
+   "quality": "standard"
+  }
+ }
+]

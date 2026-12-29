@@ -30,6 +30,11 @@ separate STL files in `stl/`.
 | `stl/display-e32-gehaeuse.stl` | E32: rear housing with stylus holder, USB-C on the right, dovetail groove |
 | `stl/display-e32-wandhalter.stl` | E32: wall bracket, 5° tilt, quick mount |
 | `stl/display-e32-tischstaender.stl` | E32: desk stand 65°, quick mount |
+| `schlauchhalter.sc` | SolidCraft file for the tube routing at the tank (glass holder, clamping screw, ring insert) |
+| `schlauchhalter_erzeugen.py` | Generates `schlauchhalter.json`. All dimensions are at the top of the file. |
+| `stl/schlauchhalter-glas.stl` | Glass holder for 4 tubes 6 × 4 mm |
+| `stl/schlauchhalter-schraube.stl` | Printable clamping screw (custom thread, not M10) |
+| `stl/schlauchhalter-ring-54mm.stl` | Ring insert with spring fingers, opening 54.36 mm |
 | `bilder/` | Preview images |
 
 The newer dosing pump housing (`dosierpumpe_gehaeuse_erzeugen.py`, `stl/pumpe2-*.stl`, `step/pumpe2-*.step`) is described in `CLAUDE.md` (German).
@@ -223,3 +228,16 @@ foot plate. All without supports.
 **Checking:** `solidcraft-cli run display43b_pruefen.json --in display_e32.sc
 --results` (wall thicknesses, collisions, holes). Photo: `display_e32_foto.json`
 as for the 4.3B.
+
+## Tube holder at the tank (test print fits, 2026-12-29)
+
+![Tube holder](bilder/schlauchhalter.png)
+![Ring insert](bilder/schlauchhalter-ring.png)
+
+- **Glass holder:** clamps onto 12 mm glass (6 to 13 mm possible) and guides
+  the 4 tubes straight down. Let the ends protrude 6 mm, which puts them 17 mm
+  above the water (with 25 mm from the top of the glass to the water).
+- **Printing:** glass holder on its side face, screw with the head down, both
+  without supports.
+- **Other ring size:** run `python cad/schlauchhalter_erzeugen.py 54.36` with
+  the measured inner diameter, then rebuild with SolidCraft.

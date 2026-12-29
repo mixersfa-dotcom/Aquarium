@@ -128,7 +128,7 @@ CR2032 remove the charging diode or the resistor next to the battery holder.
 | ☐ | 4 | Reservoir | original fertiliser bottles; tube from above through the lid, small vent hole in the lid (decision 2026-12-03) | fertiliser solutions | available (fertiliser), drill the lids |
 | ☐ | 4 | Tube weight | small, chemical-resistant (e.g. stainless steel or glass), matching the 6×4 mm tube | keeps the tube end at the bottom of the bottle | ordered (2026-12-05) |
 | ☐ | 1 | Air-in-tube sensor (test) | DFRobot SEN0370 (XKC-Y26A-V), capacitive clamp, tube 6–10 mm outer, digital, 3.3 V | first test one piece, if successful 4 pieces (one per channel) | ordered (2026-12-05) |
-| ☐ | 1 | Holder for the tube ends | at the tank rim, above the water | no back-flow | ordered (2026-12-05) |
+| ☐ | 1 | Holder for the tube ends | 3D print: glass holder, clamping screw, ring insert (`cad/stl/schlauchhalter-*.stl`), replaces the bought holder | no back-flow | available (printed, fits, 2026-12-29) |
 | ☐ | 1 | Measuring cylinder | 10 ml or 25 ml, with 0.1 ml graduation | calibration | ordered (2026-12-05) |
 
 ## Dosing pump: housing (printed parts and screws)

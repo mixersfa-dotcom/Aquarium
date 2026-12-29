@@ -128,7 +128,7 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ☐ | 4 | Vorratsbehälter | Originalflaschen der Dünger; Schlauch von oben durch den Deckel, kleine Belüftungsöffnung im Deckel (Entscheidung 2026-12-03) | Düngerlösungen | vorhanden (Dünger), Deckel bohren |
 | ☐ | 4 | Schlauchgewicht | klein, chemikalienbeständig (z. B. Edelstahl oder Glas), passend zum Schlauch 6×4 mm | hält das Schlauchende am Flaschenboden | bestellt (2026-12-05) |
 | ☐ | 1 | Luft-im-Schlauch-Sensor (Test) | DFRobot SEN0370 (XKC-Y26A-V), kapazitive Klemme, Schlauch 6–10 mm außen, digital, 3,3 V | erst ein Stück testen, bei Erfolg 4 Stück (einer pro Kanal) | bestellt (2026-12-05) |
-| ☐ | 1 | Halter für die Schlauchenden | am Beckenrand, über dem Wasser | kein Zurücklaufen | bestellt (2026-12-05) |
+| ☐ | 1 | Halter für die Schlauchenden | 3D-Druck: Glashalter, Klemmschraube, Ringeinsatz (`cad/stl/schlauchhalter-*.stl`), ersetzt den gekauften Halter | kein Zurücklaufen | vorhanden (gedruckt, passt, 2026-12-29) |
 | ☐ | 1 | Messzylinder | 10 ml oder 25 ml, mit 0,1-ml-Teilung | Kalibrierung | bestellt (2026-12-05) |
 
 ## Dosierpumpe: Gehäuse (Druckteile und Schrauben)
