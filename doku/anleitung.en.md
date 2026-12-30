@@ -100,6 +100,20 @@ itself.
 Each channel card has its fixed colour: channel 1 light blue, 2 violet,
 3 turquoise, 4 pink. Deactivated channels appear faded.
 
+**Dosing times of all channels** ("Dosierzeiten aller Kanäle"; 4.3B: button below the
+cards, E32: "Zeiten" in the header, app: below the cards): shows today's doses of each
+channel with their time. Filled dot = past (done or missed), empty dot = still to come.
+On the right it says whether the channel doses at the same time as another one or by how
+many minutes it is offset.
+
+- **Time offset** ("Zeitversatz", off or 1 to 30 minutes): if a dose coincides with one
+  of a channel before it, the later channel moves back by that many minutes, a third
+  identical channel by twice as much. The display shows the new times first, they are only
+  sent with "Übernehmen" (apply). Amounts and upper limits stay the same.
+- Channels "before lights-on" are never moved. If the last dose would be after 23:45, the
+  times of the channel stay as they are.
+- "Set up dosing" still shows the times you set, without the offset.
+
 Tapping a channel card opens the menu:
 
 1. **Set up dosing**, depending on the water type (see Options):

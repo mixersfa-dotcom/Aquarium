@@ -43,6 +43,7 @@ esphome:
     - include/farbtemperatur.h
     - include/pruefsumme.h
     - include/standschutz.h
+    - include/dosierzeiten.h
     - include/lichtgruppen.h
     - include/urlaub.h
   on_boot:
@@ -71,6 +72,7 @@ packages:
   lichtprofile: !include packages/lichtprofile_funk.yaml
   lichtgruppen: !include packages/lichtgruppen.yaml
   pumpe_befehl: !include packages/pumpe_befehl.yaml
+  dosierzeiten: !include packages/dosierzeiten_funk.yaml
   verlauf24: !include packages/verlauf24.yaml
   ersteinrichtung: !include packages/ersteinrichtung.yaml
   app: !include packages/app_schnittstelle.yaml
@@ -1925,6 +1927,8 @@ display:
           kopfzeile(it, id(schrift_klein), verbunden ? "Dosierung" : "Dosierung (nicht verbunden)", zeit,
                     verbunden && id(p_notaus).state);
 
+          dosierzeiten_taste(it, id(schrift_klein));
+
           const std::string loesung[DOS_KANAELE] = {
             id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
           const float heute[DOS_KANAELE] = {
@@ -2196,6 +2200,16 @@ display:
       - id: seite_lichtgruppe     # Kanal kopieren und Lichtgruppen
         lambda: |-
           aquarium_ui::lichtgruppe_zeichnen(it, id(schrift_klein));
+      - id: seite_dosierzeiten
+        lambda: |-
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const bool kal[4] = {id(p_kal_fehlt_k1).state, id(p_kal_fehlt_k2).state, id(p_kal_fehlt_k3).state, id(p_kal_fehlt_k4).state};
+          namespace dz = dosierzeiten;
+          id(dosierzeiten_lesen).execute(dz::versatz_w);
+          auto zeit = id(ntp_zeit).now();
+          aquarium_ui::dosierzeiten_zeichnen(it, id(schrift_klein), ls, kal, id(pumpe_verbunden).state,
+                                             zeit.is_valid() ? zeit.hour * 60 + zeit.minute : -1,
+                                             dz::versatz_w != dz::versatz_ok(id(p_versatz).state));
       - id: seite_standschutz
         lambda: |-
           const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
@@ -2682,6 +2696,17 @@ touchscreen:
               lg::regler((lg::kopieren ? lg::faktor : lg::hell) + 5 * r);
             }
             neu_zeichnen = true;
+          } else if (seite == id(seite_dosierzeiten)) {
+            const int unten = einrichten_unten(x, y);
+            if (unten == 1) {
+              id(anzeige).show_page(id(seite_dosierung));
+            } else if (unten == 3 && id(pumpe_verbunden).state) {
+              id(kal_senden).execute(1, 14, (float) dosierzeiten::versatz_w);
+              id(p_versatz).publish_state((float) dosierzeiten::versatz_w);   // sofort anzeigen, die Pumpe bestätigt
+            } else if (y >= DZ_PM_Y && y < DZ_PM_Y + DZ_PM_H) {
+              dosierzeiten::versatz_aendern(plusminus_richtung(x));
+            }
+            neu_zeichnen = true;
           } else if (seite == id(seite_standschutz)) {
             const int unten = einrichten_unten(x, y);
             const bool verb = id(pumpe_verbunden).state;
@@ -3010,7 +3035,11 @@ touchscreen:
               }
             } else if (seite == id(seite_dosierung)) {
               const int k = dosierung_treffer(y);
-              if (k >= 0) {
+              if (dosierzeiten_taste_treffer(x, y)) {
+                dosierzeiten::versatz_w = dosierzeiten::versatz_ok(id(p_versatz).state);
+                id(anzeige).show_page(id(seite_dosierzeiten));
+                neu_zeichnen = true;
+              } else if (k >= 0) {
                 id(menue_kanal) = k + 1;
                 id(anzeige).show_page(id(seite_kanal_menue));
                 neu_zeichnen = true;

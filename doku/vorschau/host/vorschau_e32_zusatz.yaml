@@ -153,6 +153,10 @@
       - delay: 1500ms
       - logger.log: { format: "SEITE standschutz", level: WARN }
       - delay: 1s
+      - lambda: id(p_plan_k1).publish_state(502); id(p_plan_k2).publish_state(500); id(p_erste_k1).publish_state(480); id(p_letzte_k1).publish_state(1200); id(p_erste_k2).publish_state(480); id(p_letzte_k2).publish_state(1200); id(p_versatz).publish_state(0); id(anzeige).show_page(id(seite_dosierzeiten)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE dosierzeiten", level: WARN }
+      - delay: 1s
       - lambda: id(anzeige).show_page(id(seite_profile)); id(anzeige).update();
       - delay: 1500ms
       - logger.log: { format: "SEITE profile", level: WARN }

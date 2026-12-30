@@ -525,14 +525,79 @@ lvgl:
         - obj:
             id: dos_liste
             x: 16
-            y: 68
+            y: 58
             width: 768
-            height: 320
+            height: 302
             styles: st_leer
             scrollable: false
             layout: { type: flex, flex_flow: row, flex_align_main: space_between, flex_align_cross: center }
             # Inhalt wird beim Start in C++ erzeugt (include/bedienung.h).
             widgets: []
+        - button:
+            x: 16
+            y: 366
+            width: 768
+            height: 44
+            on_click:
+              - script.execute: dosierzeiten_oeffnen
+            widgets:
+              - label: { text: "Dosierzeiten aller Kanäle", align: center }
+
+    # ---------------------------------------------------------- Dosierzeiten aller Kanäle
+    - id: seite_dosierzeiten
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - obj:
+            id: dz_liste
+            x: 16
+            y: 52
+            width: 768
+            height: 306
+            styles: st_leer
+            scrollable: false
+            widgets: []
+        - label: { text: "Zeitversatz", x: 24, y: 372 }
+        - slider:
+            id: sl_dz
+            x: 150
+            y: 378
+            width: 220
+            height: 14
+            ext_click_area: 16
+            min_value: 0
+            max_value: 30
+            value: 0
+            on_value:
+              - script.execute: dosierzeiten_zeigen
+        - label: { id: lbl_dz_wert, text: "", text_font: f22, x: 396, y: 368 }
+        - label: { id: lbl_dz_hinweis, text: "", text_color: 0x8BA1B0, x: 484, y: 372, width: 300, height: 22, long_mode: dot }
+        - button:
+            x: 16
+            y: 412
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_dosierung
+            widgets:
+              - label: { text: "Zurück", align: center }
+        - button:
+            id: bt_dz_ok
+            x: 544
+            y: 412
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - lambda: |-
+                  if (!id(pumpe_verbunden).state) return;
+                  id(kal_senden).execute(1, 14, (float) dosierzeiten::versatz_w);
+                  id(p_versatz).publish_state((float) dosierzeiten::versatz_w);   // sofort anzeigen, die Pumpe bestätigt
+                  id(dosierzeiten_zeigen).execute();
+            widgets:
+              - label: { text: "Übernehmen", align: center }
 
     # ---------------------------------------------------------- Kanal-Menü
     - id: seite_kanal_menue
@@ -3038,13 +3103,14 @@ esphome:
             seiten = {id(seite_start), id(seite_dosierung), id(seite_kanal_menue), id(seite_flasche),
                       id(seite_kalibrieren), id(seite_einrichten), id(seite_duenger), id(seite_rueckfrage), id(seite_notaus_frage),
                       id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_gewitter), id(seite_eingewoehnung), id(seite_profile), id(seite_farbtemp), id(seite_verlauf), id(seite_urlaub), id(seite_wasser), id(seite_optionen),
-                      id(seite_geraete), id(seite_hilfe), id(seite_tastatur), id(seite_erst), id(seite_kopieren), id(seite_gruppen), id(seite_standschutz)};
+                      id(seite_geraete), id(seite_hilfe), id(seite_tastatur), id(seite_erst), id(seite_kopieren), id(seite_gruppen), id(seite_standschutz), id(seite_dosierzeiten)};
             tastatur_deutsch(id(kb_text)->obj);
             tastatur_zahlen(id(kb_zahl)->obj);
             tastatur_zahlen(id(kb_wasser)->obj);
             // Listen einmal erzeugen
             mini_ringe_bauen(id(mini_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
             dosier_karten_bauen(id(dos_liste), id(f22)->get_lv_font(), id(f22)->get_lv_font(), id(f18)->get_lv_font());
+            zeit_zeilen_bauen(id(dz_liste), id(f18)->get_lv_font());
             licht_zeilen_bauen(id(licht_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
             blitz_tasten_bauen(id(gw_kanal_liste), id(f18)->get_lv_font());
             gruppen_kacheln_bauen(kopier_kacheln, id(kp_liste), id(f18)->get_lv_font());
@@ -3125,6 +3191,7 @@ script:
           else if (s == id(seite_licht_kanal)->obj) { titel = "Licht"; nav_an = false; }
           else if (s == id(seite_kopieren)->obj) { titel = "Lichtkanal kopieren"; nav_an = false; }
           else if (s == id(seite_gruppen)->obj) { titel = "Lichtgruppen"; nav_an = false; }
+          else if (s == id(seite_dosierzeiten)->obj) { titel = "Dosierzeiten heute"; nav_an = false; }
           else if (s == id(seite_standschutz)->obj) { titel = "Standschutz"; nav_an = false; }
           else if (s == id(seite_mond)->obj) { titel = "Mondlicht"; nav_an = false; }
           else if (s == id(seite_tageslicht)->obj) { titel = "Tageslicht"; nav_an = false; }
@@ -3560,6 +3627,34 @@ script:
             lv_obj_set_style_border_color(bt[i], farbe(i == lg::gruppe ? AKZENT : LINIE), 0);
             lv_obj_set_style_border_width(bt[i], i == lg::gruppe ? 3 : 1, 0);
           }
+
+  # ---------------------------------------------------------- Dosierzeiten
+  - id: dosierzeiten_oeffnen
+    then:
+      - lambda: lv_slider_set_value(id(sl_dz), dosierzeiten::versatz_ok(id(p_versatz).state), LV_ANIM_OFF);
+      - script.execute: dosierzeiten_zeigen
+      - lvgl.page.show: seite_dosierzeiten
+  # Zeigt die Zeiten schon mit dem eingestellten Versatz (Vorschau)
+  - id: dosierzeiten_zeigen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          namespace dz = dosierzeiten;
+          dz::versatz_w = lv_slider_get_value(id(sl_dz));
+          id(dosierzeiten_lesen).execute(dz::versatz_w);
+          const bool pv = id(pumpe_verbunden).state;
+          auto zeit = id(ntp_zeit).now();
+          const int jetzt = zeit.is_valid() ? zeit.hour * 60 + zeit.minute : -1;
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const bool kal[4] = {id(p_kal_fehlt_k1).state, id(p_kal_fehlt_k2).state, id(p_kal_fehlt_k3).state, id(p_kal_fehlt_k4).state};
+          for (int k = 0; k < 4; k++) zeit_zeile_setzen(k, ls[k], kal[k], pv, jetzt);
+          char t[16];
+          dz::versatz_text(t, sizeof(t), dz::versatz_w);
+          setze_text(id(lbl_dz_wert), t);
+          const bool neu = dz::versatz_w != dz::versatz_ok(id(p_versatz).state);
+          setze_text(id(lbl_dz_hinweis), neu ? "Vorschau, noch nicht übernommen" : "Mengen bleiben gleich");
+          setze_textfarbe(id(lbl_dz_hinweis), neu ? WARNUNG : GRAU);
+          sichtbar(id(bt_dz_ok), pv && neu);
 
   # ---------------------------------------------------------- Standschutz
   - id: standschutz_oeffnen
@@ -4201,6 +4296,7 @@ interval:
             if (sj == id(seite_gewitter)->obj || sj == id(seite_eingewoehnung)->obj) id(programme_status).execute();
             if (sj == id(seite_profile)->obj) id(profile_zeigen).execute();
             if (sj == id(seite_standschutz)->obj) id(standschutz_zeigen).execute();
+            if (sj == id(seite_dosierzeiten)->obj) id(dosierzeiten_zeigen).execute();
             if (sj == id(seite_verlauf)->obj && zeit.second < 2) id(verlauf_zeigen).execute();
             if (sj == id(seite_urlaub)->obj) id(urlaub_vorschau).execute();
           }

@@ -40,6 +40,8 @@ flowchart LR
   KM --> SS["Standschutz"]:::neu
   SS -- "Einschalten" --> RF
   SS --> KM
+  DOS -- "Dosierzeiten" --> DZ["Dosierzeiten und Zeitversatz"]:::neu
+  DZ --> DOS
   EINR --> DUE["Dünger-Datenbank"]
   DUE --> EINR
   EINR -- "Obergrenze anheben?" --> RF
@@ -105,6 +107,8 @@ flowchart LR
   KM --> SS["Standschutz"]:::neu
   SS -- "Einschalten" --> RF
   SS --> KM
+  DOS -- "Dosierzeiten" --> DZ["Dosierzeiten und Zeitversatz"]:::neu
+  DZ --> DOS
   EINR -- "Obergrenze anheben?" --> RF
   EINR --> DOS & KM
   RF -- "Standschutz abbrechen" --> SS
@@ -145,7 +149,7 @@ flowchart LR
 ```
 
 Grün = am 2026-12-14 neu dazugekommen, Ersteinrichtung am 2026-12-22,
-Kopieren, Gruppen und Standschutz am 2026-12-24.
+Kopieren, Gruppen und Standschutz am 2026-12-24, Dosierzeiten am 2026-12-30.
 
 ## Unterschiede
 

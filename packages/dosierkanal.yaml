@@ -567,6 +567,15 @@ sensor:
       if (id(eingabe_k${k}).active_index() != 1) return -1.0f;
       const float bezug = id(bezug_l_g_k${k}) >= 1.0f ? id(bezug_l_g_k${k}) : 100.0f;
       return id(empf_g_k${k}) / bezug;
+  # Gaben pro Tag und erledigte Gaben für die Seite "Dosierzeiten"
+  - platform: template
+    id: plan_s_k${k}
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: |-
+      if (!dosierung::verbunden) return NAN;
+      return dosierzeiten::packen(dosierung::anzahl_gaben(dosierung::kanal[${k} - 1]), id(erledigt_k${k}));
   # Restmenge für das Display (-1 = unbekannt)
   - platform: template
     id: rest_s_k${k}

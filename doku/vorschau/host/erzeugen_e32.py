@@ -14,7 +14,7 @@ ziel = Path(sys.argv[2]).resolve()
 shutil.copytree(projekt / "fonts", ziel / "fonts", dirs_exist_ok=True)
 for h in ("licht.h", "aquarium_ui.h", "wasser.h", "datum.h", "farbtemperatur.h", "urlaub.h",
           "duenger.h", "ersteinrichtung.h", "wlan_wahl.h",
-          "pruefsumme.h", "standschutz.h", "lichtgruppen.h"):
+          "pruefsumme.h", "standschutz.h", "dosierzeiten.h", "lichtgruppen.h"):
     shutil.copy(projekt / "include" / h, ziel / "include" / h)
 shutil.copy(Path(__file__).parent / "funk_mock.h", ziel / "include" / "funk.h")
 
@@ -46,6 +46,7 @@ ersetzen("packages", """packages:
   lichtprofile: !include packages/lichtprofile.yaml
   lichtgruppen: !include packages/lichtgruppen.yaml
   pumpe_befehl: !include packages/pumpe_befehl.yaml
+  dosierzeiten: !include packages/dosierzeiten.yaml
   verlauf24: !include packages/verlauf24.yaml
   ersteinrichtung: !include packages/ersteinrichtung.yaml
 
@@ -131,7 +132,8 @@ for quelle, name in (("licht_programme_funk.yaml", "licht_programme.yaml"), ("an
 # Urlaub, Lichtprofile und 24-h-Verlauf ohne packet_transport
 for quelle, name in (("urlaub_funk.yaml", "urlaub.yaml"), ("lichtprofile_funk.yaml", "lichtprofile.yaml"),
                      ("verlauf24.yaml", "verlauf24.yaml"), ("lichtgruppen.yaml", "lichtgruppen.yaml"),
-                     ("pumpe_befehl.yaml", "pumpe_befehl.yaml")):
+                     ("pumpe_befehl.yaml", "pumpe_befehl.yaml"),
+                     ("dosierzeiten_funk.yaml", "dosierzeiten.yaml")):
     t = (projekt / "packages" / quelle).read_text()
     t = t.replace("platform: packet_transport", "platform: template")
     t = re.sub(r",? (provider|remote_id): [^,}]+", "", t)

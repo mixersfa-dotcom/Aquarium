@@ -14,6 +14,7 @@ esphome:
     - include/farbtemperatur.h
     - include/pruefsumme.h
     - include/standschutz.h
+    - include/dosierzeiten.h
     - include/lichtgruppen.h
     - include/urlaub.h
     - include/duenger.h
@@ -80,6 +81,7 @@ packages:
   lichtprofile: !include packages/lichtprofile.yaml
   lichtgruppen: !include packages/lichtgruppen.yaml
   pumpe_befehl: !include packages/pumpe_befehl.yaml
+  dosierzeiten: !include packages/dosierzeiten.yaml
   verlauf24: !include packages/verlauf24.yaml
   ersteinrichtung: !include packages/ersteinrichtung.yaml
 
@@ -300,6 +302,10 @@ script:
       - lambda: id(menue_kanal) = 2; id(p_stand_k2).publish_state(standschutz::packen(true, false, 14)); id(standschutz_oeffnen).execute();
       - delay: 1500ms
       - logger.log: { format: "SEITE standschutz", level: WARN }
+      - delay: 1500ms
+      - lambda: id(p_plan_k1).publish_state(502); id(p_plan_k2).publish_state(500); id(p_erste_k2).publish_state(480); id(p_letzte_k2).publish_state(1200); id(p_versatz).publish_state(0); id(dosierzeiten_oeffnen).execute();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE dosierzeiten", level: WARN }
       - delay: 1500ms
       - script.execute: profile_oeffnen
       - delay: 1500ms

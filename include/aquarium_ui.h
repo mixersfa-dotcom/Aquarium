@@ -20,6 +20,7 @@
 #include "empfang.h"
 #include "lichtgruppen.h"
 #include "standschutz.h"
+#include "dosierzeiten.h"
 #include <string>
 #include <vector>
 
@@ -268,6 +269,17 @@ static const int DOS_KANAELE = 4;
 inline int dosierung_treffer(int y) {
   if (y < DOS_Y0 - 4 || y >= DOS_Y0 - 4 + DOS_KANAELE * DOS_H) return -1;
   return (y - (DOS_Y0 - 4)) / DOS_H;
+}
+
+// ------------------------------------------------------------ Dosierzeiten
+// Taste "Zeiten" in der Kopfzeile der Dosierseite
+static const int DZ_TASTE_X = 300, DZ_TASTE_B = 100;
+inline void dosierzeiten_taste(Display &it, BaseFont *schrift) {
+  it.filled_rectangle(DZ_TASTE_X, 3, DZ_TASTE_B, KOPF_H - 6, FARBE_TASTE);
+  it.print(DZ_TASTE_X + DZ_TASTE_B / 2, KOPF_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Zeiten");
+}
+inline bool dosierzeiten_taste_treffer(int x, int y) {
+  return y < KOPF_H && x >= DZ_TASTE_X - 8 && x < DZ_TASTE_X + DZ_TASTE_B + 8;
 }
 
 // ------------------------------------------------------------ Optionsseite
@@ -2471,6 +2483,50 @@ inline void standschutz_zeichnen(Display &it, BaseFont *schrift, const std::stri
     text_umbruch(it, schrift, RAND, 152, BREITE - 2 * RAND, FARBE_GRAU,
                  "Nach so langem Stillstand drehen die Rollen kurz zurück und wieder vor. Es wird nichts dosiert.", EU_Y);
   tasten_unten(it, schrift, "Zurück", ss::zustand.an ? "Ausschalten" : "", ss::zustand.an ? "Übernehmen" : "Einschalten", verbunden);
+}
+
+// ------------------------------------------------------------ Seite Dosierzeiten
+// Vier Zeitleisten (0 bis 24 Uhr): voller Punkt = vorbei, leerer = kommt noch.
+static const int DZ_H = 51, DZ_PM_Y = 206, DZ_PM_H = 42;
+inline void dosierzeiten_zeichnen(Display &it, BaseFont *schrift, const std::string (&namen)[4], const bool (&kal_fehlt)[4],
+                                  bool verbunden, int jetzt, bool neu) {
+  namespace dz = dosierzeiten;
+  const int b = BREITE - 2 * RAND;
+  it.fill(Color::BLACK);
+  char t[80];
+  for (int k = 0; k < dz::KANAELE; k++) {
+    const dz::Kanal &p = dz::plan[k];
+    const int y = k * DZ_H, ly = y + 27;
+    const bool zeigen = verbunden && p.dosiert();
+    const Color f = zeigen ? kanal_farbe(k + 1) : kanal_farbe_aus(k + 1);
+    snprintf(t, sizeof(t), "K%d %s%s", k + 1, namen[k].c_str(), zeigen && kal_fehlt[k] ? ", unkalibriert" : "");
+    it.print(RAND, y, schrift, f, TextAlign::TOP_LEFT, t);
+    const bool gleich = verbunden && dz::lage_text(t, sizeof(t), dz::plan, k, true);
+    if (!verbunden) snprintf(t, sizeof(t), "nicht verbunden");
+    // Lange Namen verschwinden hinter der Lage
+    int x1, y1, w, h;
+    it.get_text_bounds(BREITE - RAND, y, t, schrift, TextAlign::TOP_RIGHT, &x1, &y1, &w, &h);
+    it.filled_rectangle(x1 - 8, y, BREITE - x1 + 8, 23, Color::BLACK);
+    it.print(BREITE - RAND, y, schrift, gleich ? FARBE_WARNUNG : FARBE_GRAU, TextAlign::TOP_RIGHT, t);
+    it.filled_rectangle(RAND, ly - 1, b, 2, FARBE_RAHMEN);
+    if (jetzt >= 0) it.filled_rectangle(RAND + jetzt * b / 1440, ly - 4, 2, 9, Color::WHITE);
+    if (!zeigen) continue;
+    const bool einzeln = dz::passt(p, b, 54);
+    if (!einzeln) {
+      dz::eng_text(t, sizeof(t), p);
+      it.print(BREITE / 2, ly + 3, schrift, Color::WHITE, TextAlign::TOP_CENTER, t);
+    }
+    for (int i = 0; i < p.n; i++) {
+      const int m = p.minute(i), x = RAND + m * b / 1440;
+      it.filled_circle(x, ly, 4, f);
+      if (i >= p.erledigt) it.filled_circle(x, ly, 2, Color::BLACK);
+      if (einzeln)
+        it.print(std::max(28, std::min(x, BREITE - 28)), ly + 3, schrift, Color::WHITE, TextAlign::TOP_CENTER, uhrzeit(m).c_str());
+    }
+  }
+  dz::versatz_text(t, sizeof(t), dz::versatz_w);
+  plusminus_bei(it, schrift, DZ_PM_Y, DZ_PM_H, neu ? "Zeitversatz (Vorschau)" : "Zeitversatz", t);
+  tasten_unten(it, schrift, "Zurück", "", "Übernehmen", verbunden && neu);
 }
 
 }  // namespace aquarium_ui

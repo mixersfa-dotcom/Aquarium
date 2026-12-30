@@ -40,6 +40,8 @@ flowchart LR
   KM --> SS["Standstill protection"]:::neu
   SS -- "Switch on" --> RF
   SS --> KM
+  DOS -- "Dosing times" --> DZ["Dosing times and time offset"]:::neu
+  DZ --> DOS
   EINR --> DUE["Fertiliser database"]
   DUE --> EINR
   EINR -- "Raise upper limit?" --> RF
@@ -105,6 +107,8 @@ flowchart LR
   KM --> SS["Standstill protection"]:::neu
   SS -- "Switch on" --> RF
   SS --> KM
+  DOS -- "Dosing times" --> DZ["Dosing times and time offset"]:::neu
+  DZ --> DOS
   EINR -- "Raise upper limit?" --> RF
   EINR --> DOS & KM
   RF -- "Cancel standstill protection" --> SS
@@ -145,7 +149,7 @@ flowchart LR
 ```
 
 Green = added on 2026-12-14, initial setup on 2026-12-22,
-copy, groups and standstill protection on 2026-12-24.
+copy, groups and standstill protection on 2026-12-24, dosing times on 2026-12-30.
 
 ## Differences
 

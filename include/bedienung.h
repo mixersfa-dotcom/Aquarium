@@ -16,6 +16,7 @@
 #include "licht.h"
 #include "datum.h"
 #include "ersteinrichtung.h"
+#include "dosierzeiten.h"
 #include <cmath>
 #include <functional>
 #include <string>
@@ -623,6 +624,80 @@ inline lv_obj_t *label(lv_obj_t *eltern, const lv_font_t *schrift, uint32_t hex,
   lv_obj_set_style_text_color(l, farbe(hex), 0);
   lv_label_set_text(l, text);
   return l;
+}
+
+// ------------------------------------------------------------ Dosierzeiten
+// Vier Zeitleisten (0 bis 24 Uhr): voller Punkt = vorbei, leerer = kommt noch,
+// heller Strich = jetzt.
+static const int DZ_X = 12, DZ_B = 744, DZ_H = 72;
+struct ZeitZeile { lv_obj_t *name, *lage, *jetzt, *eng, *punkt[dosierzeiten::GABEN_MAX], *zeit[dosierzeiten::GABEN_MAX]; };
+inline ZeitZeile zeit_zeilen[dosierzeiten::KANAELE];
+
+inline lv_obj_t *flaeche(lv_obj_t *eltern, int b, int h, uint32_t hex, int radius) {
+  lv_obj_t *o = karte(eltern, hex);
+  lv_obj_set_size(o, b, h);
+  lv_obj_set_style_radius(o, radius, 0);
+  lv_obj_set_style_pad_all(o, 0, 0);
+  return o;
+}
+
+inline void zeit_zeilen_bauen(lv_obj_t *eltern, const lv_font_t *schrift) {
+  for (int k = 0; k < dosierzeiten::KANAELE; k++) {
+    ZeitZeile &z = zeit_zeilen[k];
+    const uint32_t f = kanal_farbe(k + 1);
+    lv_obj_t *r = flaeche(eltern, 768, DZ_H, KARTE2, 12);
+    lv_obj_set_pos(r, 0, k * (DZ_H + 5));
+    z.name = label(r, schrift, lesbar(f));
+    lv_obj_set_pos(z.name, DZ_X, 5);
+    lv_obj_set_size(z.name, 430, 22);
+    lv_label_set_long_mode(z.name, LV_LABEL_LONG_DOT);
+    z.lage = label(r, schrift, GRAU);
+    lv_obj_align(z.lage, LV_ALIGN_TOP_RIGHT, -DZ_X, 5);
+    lv_obj_set_pos(flaeche(r, DZ_B, 3, 0x3A5268, 0), DZ_X, 36);
+    z.jetzt = flaeche(r, 2, 19, TEXT, 0);
+    z.eng = label(r, schrift, TEXT);
+    lv_obj_align(z.eng, LV_ALIGN_TOP_MID, 0, 47);
+    for (int i = 0; i < dosierzeiten::GABEN_MAX; i++) {
+      z.punkt[i] = flaeche(r, 14, 14, KARTE2, 7);
+      lv_obj_set_style_border_width(z.punkt[i], 2, 0);
+      lv_obj_set_style_border_color(z.punkt[i], farbe(lesbar(f)), 0);
+      z.zeit[i] = label(r, schrift, TEXT);
+      lv_obj_set_size(z.zeit[i], 56, 22);
+      lv_obj_set_style_text_align(z.zeit[i], LV_TEXT_ALIGN_CENTER, 0);
+    }
+  }
+}
+
+// jetzt = Minute des Tages, -1 = keine Uhrzeit
+inline void zeit_zeile_setzen(int k, const std::string &name, bool kal_fehlt, bool verbunden, int jetzt) {
+  ZeitZeile &z = zeit_zeilen[k];
+  const dosierzeiten::Kanal &p = dosierzeiten::plan[k];
+  char t[96];
+  snprintf(t, sizeof(t), "Kanal %d%s%s%s", k + 1, name.empty() ? "" : " · ", name.c_str(),
+           verbunden && p.an && kal_fehlt ? " (nicht kalibriert)" : "");
+  setze_text(z.name, t);
+  const bool zeigen = verbunden && p.dosiert();
+  setze_textfarbe(z.name, lesbar(zeigen ? kanal_farbe(k + 1) : kanal_farbe_aus(k + 1)));
+  const bool gleich = verbunden && dosierzeiten::lage_text(t, sizeof(t), dosierzeiten::plan, k);
+  const std::string l = !verbunden ? "nicht verbunden" : gleich ? std::string(SYMBOL_WARNUNG " ") + t : t;
+  setze_text(z.lage, l.c_str());
+  setze_textfarbe(z.lage, gleich ? WARNUNG : GRAU);
+  sichtbar(z.jetzt, jetzt >= 0);
+  lv_obj_set_pos(z.jetzt, DZ_X + jetzt * DZ_B / 1440, 28);
+  const bool einzeln = zeigen && dosierzeiten::passt(p, DZ_B, 56);
+  sichtbar(z.eng, zeigen && !einzeln);
+  if (zeigen && !einzeln) { dosierzeiten::eng_text(t, sizeof(t), p); setze_text(z.eng, t); }
+  for (int i = 0; i < dosierzeiten::GABEN_MAX; i++) {
+    const bool da = zeigen && i < p.n;
+    sichtbar(z.punkt[i], da);
+    sichtbar(z.zeit[i], da && einzeln);
+    if (!da) continue;
+    const int m = p.minute(i), x = DZ_X + m * DZ_B / 1440;
+    lv_obj_set_pos(z.punkt[i], std::min(x - 7, 768 - 16), 30);
+    lv_obj_set_style_bg_color(z.punkt[i], farbe(i < p.erledigt ? lesbar(kanal_farbe(k + 1)) : KARTE2), 0);
+    lv_obj_set_pos(z.zeit[i], std::max(2, std::min(x - 28, 768 - 58)), 47);
+    setze_text(z.zeit[i], uhrzeit(m).c_str());
+  }
 }
 
 // ------------------------------------------------------------ Dosier-Karten

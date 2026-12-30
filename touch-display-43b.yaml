@@ -46,6 +46,7 @@ esphome:
     - include/farbtemperatur.h
     - include/pruefsumme.h
     - include/standschutz.h
+    - include/dosierzeiten.h
     - include/lichtgruppen.h
     - include/urlaub.h
     - include/duenger.h
@@ -98,6 +99,7 @@ packages:
   lichtprofile: !include packages/lichtprofile_funk.yaml
   lichtgruppen: !include packages/lichtgruppen.yaml
   pumpe_befehl: !include packages/pumpe_befehl.yaml
+  dosierzeiten: !include packages/dosierzeiten_funk.yaml
   verlauf24: !include packages/verlauf24.yaml
   ersteinrichtung: !include packages/ersteinrichtung.yaml
   app: !include packages/app_schnittstelle.yaml

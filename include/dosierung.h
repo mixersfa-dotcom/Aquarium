@@ -43,6 +43,7 @@
 #pragma once
 
 #include "esphome.h"
+#include "dosierzeiten.h"
 #include <algorithm>
 #include <cmath>
 
@@ -94,6 +95,7 @@ struct Kanal {
   bool *stand_an = nullptr;
   int *stand_tage = nullptr;
   uint32_t *bewegt = nullptr;
+  int versatz = 0;      // Zeitversatz zu den anderen Kanälen (min), siehe dosierzeiten.h
   float wirk = -1.0f;   // heute wirksame Tagesmenge (Rampe, Urlaub), -1 = noch nicht berechnet
 };
 
@@ -189,11 +191,31 @@ inline int anzahl_gaben(const Kanal &k) {
   return (int) a;
 }
 
-// Soll-Zeit (Minute des Tages) der Gabe i von n.
-inline int gabe_minute(int erste, int letzte, int n, int i) {
-  if (n <= 1) return erste;
-  if (letzte < erste) letzte = erste;
-  return erste + (int) lroundf((float) (letzte - erste) * (float) i / (float) (n - 1));
+using dosierzeiten::gabe_minute;   // Soll-Zeit der Gabe i von n, ohne Versatz
+
+// Zeitversatz neu berechnen. Rückt ein Kanal dadurch nach vorn (Versatz kleiner,
+// anderer Kanal ausgeschaltet), bleibt der alte Versatz bis nach der offenen
+// Gabe, die sonst als verpasst gelten würde.
+inline void versatz_aktualisieren(int v, int jetzt) {
+  dosierzeiten::Kanal p[KANAELE];
+  for (int k = 0; k < KANAELE; k++) {
+    const Kanal &c = kanal[k];
+    p[k].an = c.aktiv->state;
+    p[k].licht = vor_licht(c);
+    p[k].n = anzahl_gaben(c);
+    p[k].erste = p[k].licht ? licht_gabe_minute(*licht_an, vorlauf_min(c)) : zeit_minute(c.erste);
+    p[k].letzte = p[k].licht ? p[k].erste : zeit_minute(c.letzte);
+    if (p[k].erste < 0) p[k].n = 0;   // Licht-an unbekannt
+  }
+  dosierzeiten::verteilen(p, v);
+  for (int k = 0; k < KANAELE; k++) {
+    Kanal &c = kanal[k];
+    if (p[k].dosiert() && *c.erledigt < p[k].n && p[k].versatz < c.versatz) {
+      const int neu = p[k].minute(*c.erledigt), alt = neu - p[k].versatz + c.versatz;
+      if (jetzt >= neu + NACHHOL_FENSTER_MIN && jetzt < alt + NACHHOL_FENSTER_MIN) continue;
+    }
+    c.versatz = p[k].versatz;
+  }
 }
 
 // ---------------------------------------------------------------- Einschleich-Rampe
@@ -265,7 +287,7 @@ inline bool gabe_bald(int jetzt, int minuten) {
     const int n = anzahl_gaben(c), i = *c.erledigt;
     if (i >= n) continue;
     const int soll = vor_licht(c) ? licht_gabe_minute(*licht_an, vorlauf_min(c))
-                                  : gabe_minute(zeit_minute(c.erste), zeit_minute(c.letzte), n, i);
+                                  : gabe_minute(zeit_minute(c.erste), zeit_minute(c.letzte), n, i) + c.versatz;
     if (soll >= 0 && soll <= jetzt + minuten) return true;
   }
   return false;

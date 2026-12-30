@@ -99,6 +99,20 @@ selbst.
 Jede Kanal-Karte hat ihre feste Farbe: Kanal 1 Hellblau, 2 Violett,
 3 Türkis, 4 Pink. Deaktivierte Kanäle erscheinen abgeschwächt.
 
+**Dosierzeiten aller Kanäle** (4.3B: Taste unter den Karten, E32: „Zeiten“ in der
+Kopfzeile, App: unter den Karten): zeigt für jeden Kanal die Gaben von heute mit
+Uhrzeit. Voller Punkt = vorbei (gelaufen oder verpasst), leerer Punkt = kommt noch.
+Rechts steht, ob der Kanal gleichzeitig mit einem anderen dosiert oder wie viele
+Minuten er versetzt ist.
+
+- **Zeitversatz** (aus oder 1 bis 30 Minuten): Fällt eine Gabe mit der eines Kanals
+  davor zusammen, rückt der hintere Kanal um so viele Minuten nach hinten, ein dritter
+  gleicher Kanal um das Doppelte. Das Display zeigt die neuen Zeiten schon vorher,
+  gesendet wird erst mit „Übernehmen“. Mengen und Obergrenzen bleiben gleich.
+- Kanäle „vor Licht-an“ werden nie verschoben. Würde die letzte Gabe nach 23:45 liegen,
+  bleiben die Zeiten des Kanals, wie sie sind.
+- Unter „Dosierung einrichten“ stehen weiter die eingestellten Zeiten ohne Versatz.
+
 Eine Kanal-Karte antippen öffnet das Menü:
 
 1. **Dosierung einrichten**, je nach Wassertyp (siehe Optionen):

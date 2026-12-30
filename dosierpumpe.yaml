@@ -33,6 +33,7 @@ esphome:
     - include/datum.h
     - include/pruefsumme.h
     - include/standschutz.h
+    - include/dosierzeiten.h
     - include/dosierung.h
     - include/funk.h
     - include/empfang.h
@@ -346,6 +347,11 @@ packet_transport:
       - rampe_s_k3
       - rampe_s_k4
       - rampe_tage_s
+      - plan_s_k1
+      - plan_s_k2
+      - plan_s_k3
+      - plan_s_k4
+      - versatz_s
       - urlaub_bis_s
       - urlaub_pct_s
       - wlan_signal
@@ -557,6 +563,21 @@ number:
     optimistic: true
     restore_value: true
     entity_category: config
+  # Zeitversatz: gleichzeitige Kanäle rücken um so viele Minuten auseinander,
+  # 0 = aus (include/dosierzeiten.h). Mengen bleiben gleich.
+  - platform: template
+    id: zeitversatz
+    name: "Zeitversatz gleichzeitiger Kanäle"
+    icon: mdi:clock-plus-outline
+    unit_of_measurement: min
+    mode: box
+    min_value: 0
+    max_value: 30
+    step: 1
+    initial_value: 0
+    optimistic: true
+    restore_value: true
+    entity_category: config
   # Urlaubsmodus: so viel Prozent der Tagesmenge (eingeschaltet wird am Display)
   - platform: template
     id: urlaub_pct_n
@@ -722,6 +743,7 @@ interval:
           }
 
           const int jetzt = t.hour * 60 + t.minute;
+          versatz_aktualisieren(dosierzeiten::versatz_ok(id(zeitversatz).state), jetzt);
           for (int k = 0; k < KANAELE; k++) {
             Kanal &c = kanal[k];
             if (!c.aktiv->state) continue;
@@ -734,7 +756,7 @@ interval:
                 if (soll < 0) break;                        // Licht-an unbekannt: nicht dosieren
                 fenster = licht_fenster(id(licht_an_g), soll);
               } else {
-                soll = gabe_minute(zeit_minute(c.erste), zeit_minute(c.letzte), n, i);
+                soll = gabe_minute(zeit_minute(c.erste), zeit_minute(c.letzte), n, i) + c.versatz;
               }
               if (jetzt < soll) break;                      // noch nicht fällig
               if (jetzt >= soll + fenster) {                // verpasst
@@ -886,6 +908,12 @@ sensor:
     accuracy_decimals: 0
     update_interval: 10s
     lambda: return id(rampe_tage).state;
+  - platform: template
+    id: versatz_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: return id(zeitversatz).state;
   - platform: template
     id: urlaub_bis_s
     internal: true
@@ -1163,6 +1191,15 @@ sensor:
             if (an > 0.5f && !*c.stand_an) *c.bewegt = dosierung::unix_jetzt;
             *c.stand_an = an > 0.5f;
             ESP_LOGW("dosierung", "Kanal %d: Standschutz %s, nach %d Tagen", k + 1, *c.stand_an ? "an" : "aus", *c.stand_tage);
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+          // Art 14: Zeitversatz in Minuten (es_menge), 0 = aus, gilt für alle Kanäle
+          if (art == 14) {
+            const float v = id(d_menge).state;
+            if (std::isnan(v) || v < 0.0f || v > 30.0f) { ESP_LOGW("dosierung", "Zeitversatz vom Display ungültig"); return; }
+            id(zeitversatz).make_call().set_value(roundf(v)).perform();
+            ESP_LOGW("dosierung", "Zeitversatz %.0f min vom Display", v);
             id(quittung_bis) = millis() + 1500;
             return;
           }
