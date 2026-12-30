@@ -189,7 +189,7 @@ Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
 | ✓ | Menge | Bauteil | Spezifikation | Zweck | Status |
 |---|---|---|---|---|---|
 | ☐ | 1 | ESP32-Board | ESP32-WROOM-32U DevKitC V4, USB-C, mit Antennen-Kit (3er-Pack: 1 Licht, 1 Pumpe, 1 Reserve). **Pumpen-ESP32 defekt (2026-12-22, verkehrt herum eingesteckt), Reserve ebenfalls, 2026-12-25; neuer 3er-Pack nötig** | Steuerung | vorhanden, keine Reserve mehr |
-| ☐ | 11 | MOSFET | IRLB8721 (TO-220), Logic-Level, 30 V | schaltet je einen Streifen | kaufen |
+| ☐ | 11 | MOSFET | IRLB8721 (TO-220), Logic-Level, 30 V. Ersatz: IRLB8743PBF, [Reichelt-Bestellliste](bestellliste-reichelt-licht-strom.md) | schaltet je einen Streifen | kaufen |
 | ☐ | 11 | Widerstand | **220 Ω** (statt 100 Ω: langsameres Abschalten, weniger Spannungsspitze durch die Leitungsinduktivität) | GPIO → Gate | kaufen |
 | ☐ | 11 | Widerstand | 10 kΩ | Gate → GND, Licht beim Start aus | kaufen |
 | ☐ | 1 | Sicherungsverteiler | Kfz-Sicherungsdose, gemeinsames Plus, mind. 12 Plätze, **Summenstrom mind. 40 A, Einspeisung über Gewindebolzen M5/M6** | +12 V zu den Streifen | kaufen |

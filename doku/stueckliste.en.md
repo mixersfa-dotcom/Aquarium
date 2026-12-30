@@ -189,7 +189,7 @@ perfboard layout and construction: `doku/verkabelung-lichtsteuerung.md` ([Englis
 | ✓ | Qty | Part | Specification | Purpose | Status |
 |---|---|---|---|---|---|
 | ☐ | 1 | ESP32 board | ESP32-WROOM-32U DevKitC V4, USB-C, with antenna kit (3-pack: 1 light, 1 pump, 1 reserve). **Pump ESP32 defective (2026-12-22, plugged in the wrong way round), reserve also, 2026-12-25; a new 3-pack is needed** | control | available, no reserve left |
-| ☐ | 11 | MOSFET | IRLB8721 (TO-220), logic level, 30 V | switches one strip each | buy |
+| ☐ | 11 | MOSFET | IRLB8721 (TO-220), logic level, 30 V. Substitute: IRLB8743PBF, [Reichelt order list](bestellliste-reichelt-licht-strom.md) | switches one strip each | buy |
 | ☐ | 11 | Resistor | **220 Ω** (instead of 100 Ω: slower switch-off, less voltage spike from the line inductance) | GPIO → gate | buy |
 | ☐ | 11 | Resistor | 10 kΩ | gate → GND, light off at start-up | buy |
 | ☐ | 1 | Fuse distributor | automotive fuse box, common plus, min. 12 slots, **total current min. 40 A, feed via M5/M6 threaded stud** | +12 V to the strips | buy |

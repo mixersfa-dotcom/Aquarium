@@ -37,7 +37,7 @@ diese Liste abgleichen (Bauform, Spannung, Toleranz).
 
 | ✓ | Ref. | Menge | Bauteil | Wert / Typ | Bauform |
 |---|---|---|---|---|---|
-| ☐ | Q1–Q11 | 11 | MOSFET N-Kanal, Logic-Level | IRLB8721 (30 V) | TO-220 |
+| ☐ | Q1–Q11 | 11 | MOSFET N-Kanal, Logic-Level | IRLB8721 (30 V), Ersatz bei Reichelt: IRLB8743PBF | TO-220 |
 | ☐ | R21–R31 | 11 | Widerstand | 220 Ω (GPIO → Gate) | axial 0207 |
 | ☐ | R41–R51 | 11 | Widerstand | 10 kΩ (Gate → Masse) | axial 0207 |
 | ☐ | C8 | 1 | Keramik-Kondensator | 100 nF | Scheibe RM 5 |

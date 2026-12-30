@@ -37,7 +37,7 @@ with this list (package, voltage, tolerance).
 
 | ✓ | Ref. | Qty | Part | Value / type | Package |
 |---|---|---|---|---|---|
-| ☐ | Q1–Q11 | 11 | MOSFET N-channel, logic level | IRLB8721 (30 V) | TO-220 |
+| ☐ | Q1–Q11 | 11 | MOSFET N-channel, logic level | IRLB8721 (30 V), substitute at Reichelt: IRLB8743PBF | TO-220 |
 | ☐ | R21–R31 | 11 | Resistor | 220 Ω (GPIO → gate) | axial 0207 |
 | ☐ | R41–R51 | 11 | Resistor | 10 kΩ (gate → ground) | axial 0207 |
 | ☐ | C8 | 1 | Ceramic capacitor | 100 nF | disc, pitch 5 |
