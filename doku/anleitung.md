@@ -486,6 +486,10 @@ Die erste Berührung weckt den Bildschirm nur und löst nichts aus.
 **Ausnahme Not-Aus**: Ein Tipp auf die Stelle des Not-Aus-Knopfs löst ihn
 sofort aus, auch im Dunkeln.
 
+Die kleine Anzeige an der Pumpe (OLED) geht mit dem Bildschirm an und 10 Minuten später
+aus, damit sich nichts einbrennt. Solange die Pumpe läuft, bei Not-Aus, Treiberfehler oder
+fehlender Uhrzeit bleibt sie an.
+
 ## Probleme
 
 | Anzeige | Bedeutung, was tun |

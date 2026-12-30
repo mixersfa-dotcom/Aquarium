@@ -1,6 +1,7 @@
 # Vorschau der 4.3B-Oberfläche auf dem PC (ESPHome host + SDL).
 # Gleiche Oberfläche wie die Firmware, Werte sind Beispiele.
 substitutions:
+  bild_an: "!id(dunkel)"   # für packages/pumpe_befehl.yaml
   hilfe_url: "@HILFE_URL@"
   ui_ns: bedienung
 

@@ -15,6 +15,7 @@
 # Prüfen Warnungen aus. Die Belegung ist durch das Board so vorgegeben.
 
 substitutions:
+  bild_an: "!id(gedimmt)"   # für packages/pumpe_befehl.yaml
   geraetename: aquarium-display
   freundlicher_name: "Aquarium Display"
   zeitzone: Europe/Berlin

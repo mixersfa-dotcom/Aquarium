@@ -17,8 +17,9 @@ esphome:
 
 sensor:
   - { platform: template, id: es_pruef, internal: true, update_interval: never }
-  # Lebenszeichen für die Funkwache von Pumpe und Licht
-  - { platform: template, id: puls, internal: true, update_interval: 10s, lambda: "return 1.0f;" }
+  # Lebenszeichen für die Funkwache von Pumpe und Licht. 2 = Bildschirm an,
+  # 1 = aus: Geht er an, schaltet die Pumpe ihr OLED ein.
+  - { platform: template, id: puls, internal: true, update_interval: 10s, lambda: "return ${bild_an} ? 2.0f : 1.0f;" }
   - { platform: packet_transport, id: p_ok_einrichten, provider: aquarium-dosierpumpe, remote_id: ok_einrichten, internal: true }
   - { platform: packet_transport, id: p_ok_notaus, provider: aquarium-dosierpumpe, remote_id: ok_notaus, internal: true }
   - { platform: packet_transport, id: p_ok_freigabe, provider: aquarium-dosierpumpe, remote_id: ok_freigabe, internal: true }
@@ -37,6 +38,7 @@ interval:
   - interval: 1s
     then:
       - lambda: |-
+          if ((id(puls).state > 1.5f) != (${bild_an})) id(puls).update();   // Wechsel sofort melden
           const uint32_t t = millis();
           const bool e = funkwache::b_einrichten.fehlt(id(p_ok_einrichten).state, t);
           const bool f = funkwache::b_freigabe.fehlt(id(p_ok_freigabe).state, t);

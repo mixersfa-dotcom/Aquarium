@@ -782,6 +782,22 @@ interval:
           // Standschutz zuletzt: Eine fällige Gabe hat immer Vorrang.
           if (!id(not_aus_g)) standschutz_pruefen(jetzt, ${standschutz_tag_s});
 
+  # OLED gegen Einbrennen: an, wenn das Touch-Display angeht, die Pumpe läuft
+  # oder etwas gemeldet wird, 10 min danach aus.
+  - interval: 1s
+    then:
+      - lambda: |-
+          static uint32_t wach = 0;
+          static bool bild_alt = false;
+          const float p = id(d_puls).state;   // NAN = Funkausfall: Zustand behalten
+          const bool bild = std::isnan(p) ? bild_alt : p > 1.5f;
+          if ((bild && !bild_alt) || dosierung::lauf.kanal >= 0 || id(not_aus_g) || id(treiber_fehler_g) ||
+              !dosierung::zeit_gueltig(id(ntp_zeit).now())) wach = millis();
+          bild_alt = bild;
+          const bool an = millis() - wach < 600000;
+          if (an && !id(oled).is_on()) id(oled).turn_on();
+          if (!an && id(oled).is_on()) id(oled).turn_off();
+
   # Laufenden Vorgang überwachen und starten.
   - interval: 50ms
     then:

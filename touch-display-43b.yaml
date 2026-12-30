@@ -17,6 +17,7 @@
 # sich automatisch über diesen Namen. Es darf immer nur EIN Display laufen.
 
 substitutions:
+  bild_an: "!id(dunkel)"   # für packages/pumpe_befehl.yaml
   geraetename: aquarium-display
   freundlicher_name: "Aquarium Display"
   zeitzone: Europe/Berlin

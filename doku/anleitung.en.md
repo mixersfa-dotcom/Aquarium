@@ -485,6 +485,10 @@ The first touch only wakes the screen and triggers nothing.
 **Exception emergency stop**: a tap on the spot of the emergency-stop button triggers it
 immediately, even in the dark.
 
+The small display on the pump (OLED) turns on together with the screen and off 10 minutes
+later to prevent burn-in. While the pump is running, and during an emergency stop, a driver
+fault or a missing time, it stays on.
+
 ## Problems
 
 | Display | Meaning, what to do |
