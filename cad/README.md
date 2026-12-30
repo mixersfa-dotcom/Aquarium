@@ -35,6 +35,8 @@ eigene STL-Dateien in `stl/`.
 | `stl/schlauchhalter-glas.stl` | Glashalter für 4 Schläuche 6 × 4 mm |
 | `stl/schlauchhalter-schraube.stl` | Klemmschraube zum Drucken (eigenes Gewinde, kein M10) |
 | `stl/schlauchhalter-ring-54mm.stl` | Ringeinsatz mit federnden Zungen, Öffnung 54,36 mm |
+| `flaschenhalter.sc`, `flaschenhalter_erzeugen.py` | Flaschenhalter für 4 Düngerflaschen unter der Pumpe (alle Maße oben im Skript) |
+| `stl/flaschenhalter-*.stl` | Hälfte links und rechts, Klammer (2 ×), Einsatzring, Farbstreifen (4 ×), 2 Proberinge |
 | `pumpengehaeuse-neu/` | **Alternatives Pumpengehäuse** mit Magnethauben, eigener Ordner mit [Anleitung](pumpengehaeuse-neu/README.md) |
 | `bilder/` | Vorschaubilder |
 
@@ -227,6 +229,19 @@ Fußplatte. Alles ohne Stützen.
 **Prüfen:** `solidcraft-cli run display43b_pruefen.json --in display_e32.sc
 --results` (Wandstärken, Kollisionen, Bohrungen). Foto: `display_e32_foto.json`
 wie beim 4.3B.
+
+## Flaschenhalter (freigegeben 2026-12-30, Proberinge passen)
+
+![Farbvarianten](bilder/flaschenhalter-farbvarianten.png)
+![Flaschenhalter](bilder/flaschenhalter.png)
+
+- 352 × 141 × 60 mm, so breit wie die Dosierpumpe. Die 4 Plätze sitzen in der Flucht der
+  Pumpenköpfe (Abstand 85 mm), abwechselnd vorn und 44 mm weiter hinten.
+- Plätze Ø 90,5 mm für Masterline (Ø 88). Für Aqua Rebell (Ø 80) den Einsatzring einlegen.
+- Unterkante der Pumpe etwa 350 mm über der Stellfläche, dann bleiben über der 270 mm
+  hohen Flasche rund 75 mm für den Schlauch.
+- **Drucken:** Hälften mit dem Boden aufs Bett, Einsatzring mit dem Kragen aufs Bett. Die
+  Hälften von unten mit 2 Klammern verbinden, 8 Gummifüße Ø 10 mm einkleben.
 
 ## Schlauchhalter am Becken (Probedruck passt, 2026-12-29)
 

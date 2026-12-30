@@ -35,6 +35,8 @@ separate STL files in `stl/`.
 | `stl/schlauchhalter-glas.stl` | Glass holder for 4 tubes 6 × 4 mm |
 | `stl/schlauchhalter-schraube.stl` | Printable clamping screw (custom thread, not M10) |
 | `stl/schlauchhalter-ring-54mm.stl` | Ring insert with spring fingers, opening 54.36 mm |
+| `flaschenhalter.sc`, `flaschenhalter_erzeugen.py` | Bottle holder for 4 fertiliser bottles below the pump (all dimensions at the top of the script) |
+| `stl/flaschenhalter-*.stl` | Left and right half, clip (2 ×), insert ring, colour strip (4 ×), 2 test rings |
 | `pumpengehaeuse-neu/` | **Alternative pump housing** with magnetic covers, own folder with [instructions](pumpengehaeuse-neu/README.en.md) |
 | `bilder/` | Preview images |
 
@@ -229,6 +231,19 @@ foot plate. All without supports.
 **Checking:** `solidcraft-cli run display43b_pruefen.json --in display_e32.sc
 --results` (wall thicknesses, collisions, holes). Photo: `display_e32_foto.json`
 as for the 4.3B.
+
+## Bottle holder (approved 2026-12-30, test rings fit)
+
+![Colour variants](bilder/flaschenhalter-farbvarianten.png)
+![Bottle holder](bilder/flaschenhalter.png)
+
+- 352 × 141 × 60 mm, as wide as the dosing pump. The 4 places are aligned with the pump
+  heads (spacing 85 mm), alternately at the front and 44 mm further back.
+- Places Ø 90.5 mm for Masterline (Ø 88). For Aqua Rebell (Ø 80) put in the insert ring.
+- Lower edge of the pump about 350 mm above the surface, which leaves about 75 mm for the
+  tube above the 270 mm tall bottle.
+- **Printing:** halves with the floor on the bed, insert ring with the collar on the bed.
+  Join the halves from below with 2 clips, glue in 8 rubber feet Ø 10 mm.
 
 ## Tube holder at the tank (test print fits, 2026-12-29)
 

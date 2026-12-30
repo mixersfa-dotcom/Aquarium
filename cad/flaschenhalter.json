@@ -1,0 +1,1190 @@
+[
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s1",
+   "plane": "XY",
+   "offset": 0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     175.9,
+     0.0
+    ],
+    [
+     175.9,
+     14.0
+    ],
+    [
+     167.9,
+     55.0
+    ],
+    [
+     183.9,
+     86.0
+    ],
+    [
+     175.9,
+     127.0
+    ],
+    [
+     175.9,
+     141.0
+    ],
+    [
+     0.0,
+     141.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s1",
+   "distance": 60.0,
+   "operation": "new",
+   "body_name": "Halter links"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Halter links",
+   "edges": [
+    [
+     0.0,
+     0,
+     30.0
+    ],
+    [
+     0.0,
+     141.0,
+     30.0
+    ]
+   ],
+   "radius": 14.0
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Halter links",
+   "edges": [
+    [
+     96.0,
+     0,
+     60.0
+    ],
+    [
+     0.0,
+     70.5,
+     60.0
+    ],
+    [
+     96.0,
+     141.0,
+     60.0
+    ]
+   ],
+   "radius": 1.2
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 90.5,
+   "height": 60.0,
+   "base": [
+    48.5,
+    48.5,
+    4.0
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter links"
+   ]
+  }
+ },
+ {
+  "command": "solid.chamfer",
+  "params": {
+   "body": "Halter links",
+   "edges": [
+    [
+     48.5,
+     93.75,
+     60.0
+    ]
+   ],
+   "distance": 0.8
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 36.0,
+   "width": 2.2,
+   "height": 4.0,
+   "corner": [
+    30.5,
+    -1,
+    40.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Halter links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 90.5,
+   "height": 60.0,
+   "base": [
+    133.5,
+    92.5,
+    4.0
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter links"
+   ]
+  }
+ },
+ {
+  "command": "solid.chamfer",
+  "params": {
+   "body": "Halter links",
+   "edges": [
+    [
+     133.5,
+     137.75,
+     60.0
+    ]
+   ],
+   "distance": 0.8
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 36.0,
+   "width": 2.2,
+   "height": 4.0,
+   "corner": [
+    115.5,
+    -1,
+    40.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Halter links"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s2",
+   "plane": "XY",
+   "offset": -1
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     165.85,
+     3.8499999999999996
+    ],
+    [
+     176.0,
+     5.85
+    ],
+    [
+     186.15,
+     3.8499999999999996
+    ],
+    [
+     186.15,
+     13.15
+    ],
+    [
+     176.0,
+     11.15
+    ],
+    [
+     165.85,
+     13.15
+    ],
+    [
+     165.85,
+     3.8499999999999996
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s2",
+   "distance": 13.4,
+   "operation": "cut",
+   "targets": [
+    "Halter links"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s3",
+   "plane": "XY",
+   "offset": -1
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     165.85,
+     127.85
+    ],
+    [
+     176.0,
+     129.85
+    ],
+    [
+     186.15,
+     127.85
+    ],
+    [
+     186.15,
+     137.15
+    ],
+    [
+     176.0,
+     135.15
+    ],
+    [
+     165.85,
+     137.15
+    ],
+    [
+     165.85,
+     127.85
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s3",
+   "distance": 13.4,
+   "operation": "cut",
+   "targets": [
+    "Halter links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 2.0,
+   "base": [
+    14.0,
+    14.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 2.0,
+   "base": [
+    14.0,
+    127.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 2.0,
+   "base": [
+    150.0,
+    14.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter links"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 2.0,
+   "base": [
+    150.0,
+    127.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter links"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s4",
+   "plane": "XY",
+   "offset": 0
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     352.0,
+     0.0
+    ],
+    [
+     176.1,
+     0.0
+    ],
+    [
+     176.1,
+     14.0
+    ],
+    [
+     168.1,
+     55.0
+    ],
+    [
+     184.1,
+     86.0
+    ],
+    [
+     176.1,
+     127.0
+    ],
+    [
+     176.1,
+     141.0
+    ],
+    [
+     352.0,
+     141.0
+    ],
+    [
+     352.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s4",
+   "distance": 60.0,
+   "operation": "new",
+   "body_name": "Halter rechts"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Halter rechts",
+   "edges": [
+    [
+     352.0,
+     0,
+     30.0
+    ],
+    [
+     352.0,
+     141.0,
+     30.0
+    ]
+   ],
+   "radius": 14.0
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Halter rechts",
+   "edges": [
+    [
+     256.0,
+     0,
+     60.0
+    ],
+    [
+     352.0,
+     70.5,
+     60.0
+    ],
+    [
+     256.0,
+     141.0,
+     60.0
+    ]
+   ],
+   "radius": 1.2
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 90.5,
+   "height": 60.0,
+   "base": [
+    218.5,
+    48.5,
+    4.0
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.chamfer",
+  "params": {
+   "body": "Halter rechts",
+   "edges": [
+    [
+     218.5,
+     93.75,
+     60.0
+    ]
+   ],
+   "distance": 0.8
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 36.0,
+   "width": 2.2,
+   "height": 4.0,
+   "corner": [
+    200.5,
+    -1,
+    40.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Halter rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 90.5,
+   "height": 60.0,
+   "base": [
+    303.5,
+    92.5,
+    4.0
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.chamfer",
+  "params": {
+   "body": "Halter rechts",
+   "edges": [
+    [
+     303.5,
+     137.75,
+     60.0
+    ]
+   ],
+   "distance": 0.8
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 36.0,
+   "width": 2.2,
+   "height": 4.0,
+   "corner": [
+    285.5,
+    -1,
+    40.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Halter rechts"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s5",
+   "plane": "XY",
+   "offset": -1
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     165.85,
+     3.8499999999999996
+    ],
+    [
+     176.0,
+     5.85
+    ],
+    [
+     186.15,
+     3.8499999999999996
+    ],
+    [
+     186.15,
+     13.15
+    ],
+    [
+     176.0,
+     11.15
+    ],
+    [
+     165.85,
+     13.15
+    ],
+    [
+     165.85,
+     3.8499999999999996
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s5",
+   "distance": 13.4,
+   "operation": "cut",
+   "targets": [
+    "Halter rechts"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s6",
+   "plane": "XY",
+   "offset": -1
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     165.85,
+     127.85
+    ],
+    [
+     176.0,
+     129.85
+    ],
+    [
+     186.15,
+     127.85
+    ],
+    [
+     186.15,
+     137.15
+    ],
+    [
+     176.0,
+     135.15
+    ],
+    [
+     165.85,
+     137.15
+    ],
+    [
+     165.85,
+     127.85
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s6",
+   "distance": 13.4,
+   "operation": "cut",
+   "targets": [
+    "Halter rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 2.0,
+   "base": [
+    338.0,
+    14.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 2.0,
+   "base": [
+    338.0,
+    127.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 2.0,
+   "base": [
+    202.0,
+    14.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 10.5,
+   "height": 2.0,
+   "base": [
+    202.0,
+    127.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Halter rechts"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 35.8,
+   "width": 1.2,
+   "height": 3.8,
+   "corner": [
+    30.6,
+    0,
+    40.1
+   ],
+   "operation": "new",
+   "body_name": "Farbstreifen 1"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 35.8,
+   "width": 1.2,
+   "height": 3.8,
+   "corner": [
+    115.6,
+    0,
+    40.1
+   ],
+   "operation": "new",
+   "body_name": "Farbstreifen 2"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 35.8,
+   "width": 1.2,
+   "height": 3.8,
+   "corner": [
+    200.6,
+    0,
+    40.1
+   ],
+   "operation": "new",
+   "body_name": "Farbstreifen 3"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 35.8,
+   "width": 1.2,
+   "height": 3.8,
+   "corner": [
+    285.6,
+    0,
+    40.1
+   ],
+   "operation": "new",
+   "body_name": "Farbstreifen 4"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s7",
+   "plane": "XY",
+   "offset": 0.4
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     166.0,
+     4.0
+    ],
+    [
+     176.0,
+     6.0
+    ],
+    [
+     186.0,
+     4.0
+    ],
+    [
+     186.0,
+     13.0
+    ],
+    [
+     176.0,
+     11.0
+    ],
+    [
+     166.0,
+     13.0
+    ],
+    [
+     166.0,
+     4.0
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s7",
+   "distance": 12.0,
+   "operation": "new",
+   "body_name": "Klammer 1"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "name": "s8",
+   "plane": "XY",
+   "offset": 0.4
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     166.0,
+     128.0
+    ],
+    [
+     176.0,
+     130.0
+    ],
+    [
+     186.0,
+     128.0
+    ],
+    [
+     186.0,
+     137.0
+    ],
+    [
+     176.0,
+     135.0
+    ],
+    [
+     166.0,
+     137.0
+    ],
+    [
+     166.0,
+     128.0
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "sketch": "s8",
+   "distance": 12.0,
+   "operation": "new",
+   "body_name": "Klammer 2"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 89.9,
+   "height": 56.2,
+   "base": [
+    303.5,
+    92.5,
+    4.0
+   ],
+   "axis": "Z",
+   "operation": "new",
+   "body_name": "Einsatzring"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 93.0,
+   "height": 2.0,
+   "base": [
+    303.5,
+    92.5,
+    60.2
+   ],
+   "axis": "Z",
+   "operation": "join",
+   "targets": [
+    "Einsatzring"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 82.5,
+   "height": 70.0,
+   "base": [
+    303.5,
+    92.5,
+    0
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Einsatzring"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 95.5,
+   "height": 4,
+   "base": [
+    60.0,
+    -150,
+    0
+   ],
+   "axis": "Z",
+   "operation": "new",
+   "body_name": "Probering Masterline"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 90.5,
+   "height": 6,
+   "base": [
+    60.0,
+    -150,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Probering Masterline"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 87.5,
+   "height": 4,
+   "base": [
+    170.0,
+    -150,
+    0
+   ],
+   "axis": "Z",
+   "operation": "new",
+   "body_name": "Probering Aqua Rebell"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 82.5,
+   "height": 6,
+   "base": [
+    170.0,
+    -150,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Probering Aqua Rebell"
+   ]
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\flaschenhalter-links.stl",
+   "bodies": [
+    "Halter links"
+   ],
+   "quality": "standard"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\flaschenhalter-rechts.stl",
+   "bodies": [
+    "Halter rechts"
+   ],
+   "quality": "standard"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\flaschenhalter-einsatzring.stl",
+   "bodies": [
+    "Einsatzring"
+   ],
+   "quality": "standard"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\flaschenhalter-klammer.stl",
+   "bodies": [
+    "Klammer 1"
+   ],
+   "quality": "standard"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\flaschenhalter-farbstreifen.stl",
+   "bodies": [
+    "Farbstreifen 1"
+   ],
+   "quality": "standard"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\flaschenhalter-probering-masterline.stl",
+   "bodies": [
+    "Probering Masterline"
+   ],
+   "quality": "standard"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\flaschenhalter-probering-aquarebell.stl",
+   "bodies": [
+    "Probering Aqua Rebell"
+   ],
+   "quality": "standard"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Halter links",
+    "Halter rechts",
+    "Probering Masterline",
+    "Probering Aqua Rebell"
+   ],
+   "color": "#eceded"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Einsatzring",
+    "Klammer 1",
+    "Klammer 2"
+   ],
+   "color": "#24292e"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Farbstreifen 1"
+   ],
+   "color": "#4fc3f7"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Farbstreifen 2"
+   ],
+   "color": "#a78bfa"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Farbstreifen 3"
+   ],
+   "color": "#2dd4bf"
+  }
+ },
+ {
+  "command": "appearance.assign",
+  "params": {
+   "bodies": [
+    "Farbstreifen 4"
+   ],
+   "color": "#f472b6"
+  }
+ }
+]
