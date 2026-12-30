@@ -2,7 +2,7 @@
 
 # Seiten der Touch-Displays (Blockdiagramm)
 
-Stand: 2026-12-25. Nach jeder Änderung am Display neu erstellen.
+Stand: 2026-12-30. Nach jeder Änderung am Display neu erstellen.
 
 Blöcke = Seiten, Pfeile = Wege per Taste. Die **Navigationsleiste** unten
 (Start, Dosierung, Licht, Optionen) erreicht die vier Hauptseiten von überall,
@@ -32,6 +32,8 @@ flowchart LR
   DOS -- "Kanal antippen" --> KM["Kanal-Menü"]
   KM --> EINR["Dosierung einrichten (Assistent)"]
   KM --> FL["Flasche"]
+  FL -- "Entleeren" --> RF
+  RF -- "Entleeren" --> FL
   KM --> KAL["Kalibrieren"]
   KM -- "Kanal aktivieren" --> RF["Rückfrage"]
   KM -- "Lösungsname" --> TAST["Tastatur"]
@@ -95,6 +97,8 @@ flowchart LR
   DOS -- "Kanal antippen" --> KM["Kanal-Menü"]
   KM --> EINR["Dosierung einrichten (Assistent, mit Dünger-Auswahl)"]
   KM --> FL["Flasche"]
+  FL -- "Entleeren" --> RF
+  RF -- "Entleeren" --> FL
   KM --> KAL["Kalibrieren"]
   KM -- "Kanal aktivieren" --> RF["Rückfrage"]
   KM -- "Lösungsname" --> TAST["Tastatur"]

@@ -20,6 +20,9 @@
 //    sperrt das Dosieren nicht. "Flasche gewechselt" setzt sie auf die Füllmenge.
 //  - Ansaugen nach dem Flaschenwechsel: läuft schnell, bis "Stopp" kommt,
 //    höchstens die eingestellte Zeit. Zählt nicht zur Tagesmenge.
+//  - Entleeren: wie Ansaugen, aber rückwärts, der Schlauchinhalt geht zurück in
+//    die Flasche. Restmenge und Tagesmenge bleiben. Der Kanal wird dabei
+//    ausgeschaltet, sonst würden Gaben gezählt, die nur Luft fördern.
 //  - Kalibrierung je Geschwindigkeit: Jede Stufe (langsam, mittel, schnell)
 //    hat ihren eigenen Wert "Schritte pro ml". Ein Wechsel zu einer Stufe, die
 //    schon kalibriert ist, braucht keine neue Kalibrierung. Ohne Wert für die
@@ -61,8 +64,8 @@ static const uint32_t STAND_NACH_START_MS = 600000;   // nicht in den ersten 10 
 static const uint32_t STAND_SPERRE_MS = 3600000;      // nach einem Fehlstart erst in 1 h wieder
 static const int STAND_ABSTAND_MIN = 5;               // so viele Minuten vor einer Gabe nicht mehr
 
-enum Art : int { ART_DOSIS = 0, ART_FUELLEN = 1, ART_KALIBRIEREN = 2, ART_ANSAUGEN = 3, ART_STANDSCHUTZ = 4 };
-static const char *const ART_NAME[5] = {"Dosis", "Füllen", "Kalibrierlauf", "Ansaugen", "Standschutz"};
+enum Art : int { ART_DOSIS = 0, ART_FUELLEN = 1, ART_KALIBRIEREN = 2, ART_ANSAUGEN = 3, ART_STANDSCHUTZ = 4, ART_ENTLEEREN = 5 };
+static const char *const ART_NAME[6] = {"Dosis", "Füllen", "Kalibrierlauf", "Ansaugen", "Standschutz", "Entleeren"};
 enum Phase : int { PHASE_LEER = 0, PHASE_WARTEN = 1, PHASE_LAEUFT = 2 };
 
 // Verweise auf die ESPHome-Objekte eines Kanals (in on_boot gesetzt).
@@ -152,7 +155,7 @@ struct Lauf {
   float geschw = 2000.0f; // Geschwindigkeit dieses Laufs (Schritte/s)
   int stufe = 2;          // Geschwindigkeitsstufe dieses Laufs
   float kal = KAL_START;  // Schritte pro ml dieses Laufs
-  uint32_t limit_ms = 0;  // Ansaugen: höchstens so lange (ms)
+  uint32_t limit_ms = 0;  // Ansaugen, Entleeren: höchstens so lange (ms)
   bool vor = false;       // Standschutz: false = fährt zurück, true = fährt wieder vor
   uint32_t bewegt_alt = 0;  // Standschutz: Zeitpunkt vor diesem Lauf
 };
@@ -163,7 +166,7 @@ inline int *stand_laeuft = nullptr;        // Flash: Kanal 1..4 mit laufendem St
 inline int *stand_abbruch = nullptr;       // Flash: Kanäle mit abgebrochenem Standschutz (Bit k)
 inline uint32_t stand_sperre[KANAELE] = {0, 0, 0, 0};  // millis() des letzten Fehlstarts, 0 = keine Sperre
 
-// Der Kanal hat sich vorwärts bewegt (Gabe, Füllen, Ansaugen, Kalibrierlauf):
+// Der Kanal hat sich bewegt (Gabe, Füllen, Ansaugen, Entleeren, Kalibrierlauf):
 // Standzeit beginnt neu, ein gemeldeter Abbruch des Standschutzes ist erledigt.
 inline void bewegt_merken(int k) {
   if (unix_jetzt != 0) *kanal[k].bewegt = unix_jetzt;
@@ -348,15 +351,16 @@ inline bool lauf_vorbereiten(int k, int art, float ml) {
 
 // Restmenge um die geförderte Menge verringern (nur wenn sie bekannt ist).
 inline void rest_abziehen(int k, float ml) {
+  if (lauf.art == ART_ENTLEEREN) return;   // läuft zurück in die Flasche
   if (k < 0 || k >= KANAELE || kanal[k].rest == nullptr || std::isnan(ml) || ml <= 0.0f) return;
   float &r = *kanal[k].rest;
   if (std::isnan(r) || r < 0.0f) return;
   r = std::max(0.0f, r - ml);
 }
 
-// Ansaugen vorbereiten: schnell, höchstens "sekunden". Die Menge ist erst am
+// Ansaugen oder Entleeren vorbereiten: schnell, höchstens "sekunden". Die Menge ist erst am
 // Ende bekannt (geförderte Schritte geteilt durch die Kalibrierung).
-inline bool ansaugen_vorbereiten(int k, float sekunden) {
+inline bool ansaugen_vorbereiten(int k, float sekunden, int art = ART_ANSAUGEN) {
   if (k < 0 || k >= KANAELE || lauf.kanal >= 0) return false;
   Kanal &c = kanal[k];
   if (std::isnan(sekunden) || sekunden < 1.0f) return false;
@@ -368,7 +372,7 @@ inline bool ansaugen_vorbereiten(int k, float sekunden) {
   }
   lauf = Lauf();
   lauf.kanal = k;
-  lauf.art = ART_ANSAUGEN;
+  lauf.art = art;
   lauf.stufe = 2;
   lauf.kal = kal;
   lauf.limit_ms = (uint32_t) (sekunden * 1000.0f);
@@ -376,21 +380,25 @@ inline bool ansaugen_vorbereiten(int k, float sekunden) {
   lauf.ml = (float) lauf.schritte / kal;
   lauf.phase = PHASE_WARTEN;
   lauf.t0 = esphome::millis();
-  ESP_LOGI("dosierung", "Kanal %d: Ansaugen vorbereitet, höchstens %.0f s", k + 1, sekunden);
+  ESP_LOGI("dosierung", "Kanal %d: %s vorbereitet, höchstens %.0f s", k + 1, ART_NAME[art], sekunden);
+  if (art == ART_ENTLEEREN && c.aktiv->state) {   // vor dem Start, damit es auch einen Stromausfall überlebt
+    c.aktiv->turn_off();
+    ESP_LOGW("dosierung", "Kanal %d ausgeschaltet, nach dem Ansaugen wieder aktivieren", k + 1);
+  }
   return true;
 }
 
-// Ansaugen anhalten (Taste "Stopp"). Vor dem Start wird nur abgebrochen.
+// Ansaugen oder Entleeren anhalten (Taste "Stopp"). Vor dem Start wird nur abgebrochen.
 inline void ansaugen_stoppen(int k) {
-  if (lauf.kanal != k || lauf.art != ART_ANSAUGEN) return;
+  if (lauf.kanal != k || (lauf.art != ART_ANSAUGEN && lauf.art != ART_ENTLEEREN)) return;
   if (lauf.phase == PHASE_WARTEN) {
-    ESP_LOGI("dosierung", "Kanal %d: Ansaugen vor dem Start abgebrochen", k + 1);
+    ESP_LOGI("dosierung", "Kanal %d: %s vor dem Start abgebrochen", k + 1, ART_NAME[lauf.art]);
     lauf = Lauf();
     return;
   }
   Kanal &c = kanal[k];
   c.motor->set_target(c.motor->current_position);   // bremst ab, Ende im Überwachungsintervall
-  ESP_LOGI("dosierung", "Kanal %d: Ansaugen gestoppt", k + 1);
+  ESP_LOGI("dosierung", "Kanal %d: %s gestoppt", k + 1, ART_NAME[lauf.art]);
 }
 
 // Gemessene Menge des letzten Kalibrierlaufs übernehmen. Gerechnet wird mit

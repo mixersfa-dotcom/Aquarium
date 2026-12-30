@@ -789,8 +789,8 @@ interval:
             ESP_LOGI("dosierung", "Kanal %d: Geschwindigkeit %s (%.0f Schritte/s, %.0f Schritte/ml)", lauf.kanal + 1,
                      TEMPO_NAME[lauf.stufe], lauf.geschw, lauf.kal);
             lauf.start = c.motor->current_position;
-            // Vorwärts, außer beim Standschutz: der fährt zuerst zurück.
-            const bool minus = c.richtung->state != (lauf.art == ART_STANDSCHUTZ);
+            // Vorwärts, außer beim Entleeren und beim Standschutz (fährt zuerst zurück).
+            const bool minus = c.richtung->state != (lauf.art == ART_STANDSCHUTZ || lauf.art == ART_ENTLEEREN);
             const int32_t ziel = lauf.start + (minus ? -lauf.schritte : lauf.schritte);
             id(treiber_en).turn_on();
             c.motor->set_target(ziel);
@@ -799,10 +799,10 @@ interval:
             return;
           }
 
-          // Ansaugen: an der Zeitgrenze selbst anhalten
-          if (lauf.art == ART_ANSAUGEN && millis() - lauf.t0 > lauf.limit_ms && c.motor->target_position != c.motor->current_position) {
+          // Ansaugen, Entleeren (nur sie haben limit_ms): an der Zeitgrenze selbst anhalten
+          if (lauf.limit_ms > 0 && millis() - lauf.t0 > lauf.limit_ms && c.motor->target_position != c.motor->current_position) {
             c.motor->set_target(c.motor->current_position);
-            ESP_LOGW("dosierung", "Kanal %d: Ansaugen nach %.0f s beendet (Zeitgrenze)", lauf.kanal + 1, lauf.limit_ms / 1000.0f);
+            ESP_LOGW("dosierung", "Kanal %d: %s nach %.0f s beendet (Zeitgrenze)", lauf.kanal + 1, ART_NAME[lauf.art], lauf.limit_ms / 1000.0f);
           }
 
           if (lauf.art == ART_STANDSCHUTZ && c.motor->has_reached_target()) {
@@ -1075,8 +1075,9 @@ sensor:
   # 3 = Seewasser (Tagesmenge direkt, Obergrenze = Tagesmenge), 4 = Kanal ein/aus,
   # 5 = Geschwindigkeit (Stufe in es_aktiv), 6 = Kalibrierlauf starten,
   # 7 = gemessene Menge übernehmen (Menge in es_menge), 8 = Ansaugen starten,
-  # 9 = Ansaugen stoppen, 10 = Flasche gewechselt (Füllmenge in es_menge),
-  # 11 = Netto-Wassermenge (es_menge), 12 = Standschutz (es_aktiv ein/aus, es_menge Tage).
+  # 9 = Ansaugen/Entleeren stoppen, 10 = Flasche gewechselt (Füllmenge in es_menge),
+  # 11 = Netto-Wassermenge (es_menge), 12 = Standschutz (es_aktiv ein/aus, es_menge Tage),
+  # 13 = Entleeren starten.
   - platform: packet_transport
     id: d_art
     provider: aquarium-display
@@ -1138,11 +1139,12 @@ sensor:
           if (k < 0 || k > 3) { ESP_LOGW("dosierung", "Übernahme vom Display: ungültiger Kanal"); return; }
           const int art = std::isnan(id(d_art).state) ? 1 : (int) id(d_art).state;
 
-          // Art 8: Ansaugen starten, Art 9: Ansaugen stoppen
-          if (art == 8) {
-            if (id(not_aus_g)) { ESP_LOGW("dosierung", "Kanal %d: Ansaugen gesperrt, Not-Aus aktiv", k + 1); return; }
-            if (!dosierung::ansaugen_vorbereiten(k, id(ansaug_max_g)))
-              ESP_LOGW("dosierung", "Kanal %d: Ansaugen nicht möglich (anderer Kanal läuft?)", k + 1);
+          // Art 8: Ansaugen starten, Art 13: Entleeren starten, Art 9: beides stoppen
+          if (art == 8 || art == 13) {
+            const int was = art == 13 ? dosierung::ART_ENTLEEREN : dosierung::ART_ANSAUGEN;
+            if (id(not_aus_g)) { ESP_LOGW("dosierung", "Kanal %d: %s gesperrt, Not-Aus aktiv", k + 1, dosierung::ART_NAME[was]); return; }
+            if (!dosierung::ansaugen_vorbereiten(k, id(ansaug_max_g), was))
+              ESP_LOGW("dosierung", "Kanal %d: %s nicht möglich (anderer Kanal läuft?)", k + 1, dosierung::ART_NAME[was]);
             id(quittung_bis) = millis() + 1500;
             return;
           }
@@ -1351,7 +1353,7 @@ text_sensor:
       using namespace dosierung;
       if (id(not_aus_g)) return {"NOT-AUS"};
       if (lauf.kanal >= 0) {
-        static const char *const ARTEN[5] = {"dosiert", "füllt", "kalibriert", "saugt an", "Standschutz"};
+        static const char *const ARTEN[6] = {"dosiert", "füllt", "kalibriert", "saugt an", "Standschutz", "entleert"};
         char text[32];
         snprintf(text, sizeof(text), "Kanal %d %s", lauf.kanal + 1, ARTEN[lauf.art]);
         return {text};
@@ -1399,7 +1401,7 @@ display:
       else if (id(treiber_fehler_g)) snprintf(zustand, sizeof(zustand), "Treiberfehler");
       else if (!zeit_gueltig(t)) snprintf(zustand, sizeof(zustand), "Keine Uhrzeit");
       else if (lauf.kanal >= 0) {
-        static const char *const ARTEN[5] = {"Dosiert", "Füllt", "Kalibriert", "Saugt an", "Standschutz"};
+        static const char *const ARTEN[6] = {"Dosiert", "Füllt", "Kalibriert", "Saugt an", "Standschutz", "Entleert"};
         snprintf(zustand, sizeof(zustand), "%s K%d", ARTEN[lauf.art], lauf.kanal + 1);
       } else {
         for (int k = 0; k < KANAELE; k++) {

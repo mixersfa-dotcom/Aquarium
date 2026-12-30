@@ -1543,7 +1543,7 @@ script:
   # Kanal an der Pumpe ein- oder ausschalten (Art 4), gleicher Übernahme-Weg.
   # Dosiergeschwindigkeit eines Kanals an die Pumpe (0 langsam, 1 mittel, 2 schnell).
   # Befehle mit Menge an die Pumpe: 6 = Kalibrierlauf starten, 7 = gemessene Menge übernehmen,
-  # 8 = Ansaugen starten, 9 = Ansaugen stoppen, 10 = Flasche gewechselt (Füllmenge)
+  # 8 = Ansaugen starten, 9 = stoppen, 10 = Flasche gewechselt (Füllmenge), 13 = Entleeren starten
   - id: kal_senden
     mode: single
     parameters:
@@ -1560,9 +1560,9 @@ script:
       - lambda: |-
           id(uebernahme_zaehlen).execute();
           static const char *const NAME[5] = {"Kalibrierlauf starten", "gemessene Menge übernehmen",
-                                              "Ansaugen starten", "Ansaugen stoppen", "Flasche gewechselt"};
+                                              "Ansaugen starten", "Stoppen", "Flasche gewechselt"};
           ESP_LOGW("dosierung", "Kanal %d: %s an die Pumpe gesendet", kanal,
-                   (art >= 6 && art <= 10) ? NAME[art - 6] : "Befehl");
+                   (art >= 6 && art <= 10) ? NAME[art - 6] : art == 13 ? "Entleeren starten" : "Befehl");
   - id: tempo_senden
     mode: single
     parameters:
@@ -2404,7 +2404,7 @@ display:
           const float anbruch[4] = {id(p_anbruch_k1).state, id(p_anbruch_k2).state, id(p_anbruch_k3).state, id(p_anbruch_k4).state};
           aquarium_ui::flasche_seite(it, id(schrift_klein), k, loesung[(k - 1) & 3], verb,
                                      verb ? rest[(k - 1) & 3] : NAN, menge[(k - 1) & 3],
-                                     verb && (int) id(p_lauf).state == k,
+                                     verb && (int) id(p_lauf).state == k, id(es_art).state == 13.0f,
                                      anbruch[(k - 1) & 3]);
 
       # ------------------------------------------- Geschwindigkeit und Kalibrieren
@@ -2570,6 +2570,9 @@ touchscreen:
               id(kal_senden).execute(k + 1, 9, 0.0f);
             } else if (wahl == 8) {
               id(anzeige).show_page(id(seite_kanal_menue));
+            } else if (wahl == 9 && verb) {
+              rueckfrage_entleeren(k + 1);
+              id(anzeige).show_page(id(seite_rueckfrage));
             }
             neu_zeichnen = wahl != 0;
           } else if (seite == id(seite_kalibrieren)) {
@@ -2603,12 +2606,14 @@ touchscreen:
             const int antwort = frage_treffer(x, y);
             if (antwort == 1) {
               e_max_neu = -1.0f;
-              id(anzeige).show_page(b_aktion == 2 ? id(seite_kanal_menue) : (b_aktion == 3 ? id(seite_standschutz) : id(seite_einrichten)));
+              id(anzeige).show_page(b_aktion == 2 ? id(seite_kanal_menue) : (b_aktion == 3 ? id(seite_standschutz) :
+                                     (b_aktion == 4 ? id(seite_flasche) : id(seite_einrichten))));
             } else if (antwort == 2) {
               if (b_aktion == 2) id(kanal_schalten).execute(e_kanal, true);
               else if (b_aktion == 3) id(standschutz_senden).execute(standschutz::kanal, true, standschutz::tage_w);
+              else if (b_aktion == 4) id(kal_senden).execute(e_kanal, 13, 0.0f);
               else id(einrichtung_senden).execute();
-              id(anzeige).show_page(id(seite_dosierung));
+              id(anzeige).show_page(b_aktion == 4 ? id(seite_flasche) : id(seite_dosierung));   // dort liegt "Stopp"
             }
             neu_zeichnen = antwort != 0;
           } else if (seite == id(seite_tageslicht)) {

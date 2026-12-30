@@ -129,7 +129,7 @@ Eine Kanal-Karte antippen öffnet das Menü:
      „Licht-an unbekannt“.
    - **Flasche wechseln, ansaugen** (Kanal-Menü): Füllmenge der neuen
      Flasche mit −100/−10/+10/+100 einstellen und „Neue Flasche eingesetzt“
-     tippen. Dann „Ansaugen starten“: Die Pumpe läuft schnell, bis du
+     tippen. Dann „Ansaugen“: Die Pumpe läuft schnell, bis du
      „Stopp“ tippst, sobald Dünger am Auslauf ankommt, spätestens nach der
      eingestellten Zeit (Start 60 s, in Home Assistant „Ansaugen höchstens“).
      Die geförderte Menge zählt nicht zur Tagesmenge, wird aber von der
@@ -137,6 +137,16 @@ Eine Kanal-Karte antippen öffnet das Menü:
      weniger als 10 Tagen erscheint der Text orange. Rechts oben steht, an
      welchem Tag die Flasche eingesetzt wurde („Angebrochen am …“, nur zur
      Anzeige).
+   - **Schlauch entleeren** (gleiche Seite, Taste „Entleeren“): Die Pumpe
+     läuft schnell rückwärts und schiebt den Dünger aus dem Schlauch zurück in
+     die Flasche, bis du „Stopp“ tippst, spätestens nach derselben Zeit wie
+     beim Ansaugen. Vorher fragt das Display, ob das **Schlauchende über dem
+     Wasser** hängt: Im Wasser würde Aquarienwasser in die Flasche gesaugt.
+     Der Kanal wird dabei **ausgeschaltet**, weil im leeren Schlauch nur Luft
+     ist. Vor dem Weiterdosieren ansaugen und den Kanal wieder aktivieren.
+     Tagesmenge und Restmenge ändern sich nicht. Der Not-Aus stoppt auch das
+     Entleeren. In Home Assistant gibt es dafür je Kanal zwei Tasten, dort
+     ohne Rückfrage.
    - **Kalibrieren** (Kanal-Menü > „Geschwindigkeit, kalibrieren“):
      Messbecher unter den Auslauf stellen, „Kalibrierlauf starten (10 ml)“
      tippen. Nach dem Lauf die Menge im Becher ablesen, mit −1/−0,1/+0,1/+1
@@ -166,7 +176,7 @@ Eine Kanal-Karte antippen öffnet das Menü:
      Wasser** hängt. Im Wasser würde beim Zurückdrehen Aquarienwasser
      angesaugt.
    - Funktioniert auch bei deaktivierten Kanälen. Tagesmenge und Restmenge
-     ändern sich nicht. Jede Gabe, jedes Füllen und Ansaugen startet die
+     ändern sich nicht. Jede Gabe, jedes Füllen, Ansaugen und Entleeren startet die
      Standzeit neu.
    - Er läuft nur mit gültiger Uhrzeit, nicht bei Not-Aus, nicht in den
      ersten 10 Minuten nach dem Einschalten und nicht kurz vor einer Gabe.
@@ -469,7 +479,7 @@ sofort aus, auch im Dunkeln.
 | Pumpe „nicht verbunden“ | Pumpe aus oder weder per Funk noch über das WLAN erreichbar |
 | Pumpe „keine Uhrzeit“ | kein WLAN und keine gültige Zeit im Uhrenmodul, es wird nicht dosiert |
 | Pumpe „Treiberfehler“ | Motortreiber antwortet nicht, Verkabelung prüfen |
-| „Befehl nicht angekommen“ | Die Pumpe hat den Befehl nach 10 s nicht bestätigt. Einstellungen werden weiter gesendet, Ansaugen und Kalibrierlauf nicht: bitte noch einmal starten. Hört die Pumpe das Display, startet sie sich nach etwa 2 Minuten selbst neu |
+| „Befehl nicht angekommen“ | Die Pumpe hat den Befehl nach 10 s nicht bestätigt. Einstellungen werden weiter gesendet, Ansaugen, Entleeren und Kalibrierlauf nicht: bitte noch einmal starten. Hört die Pumpe das Display, startet sie sich nach etwa 2 Minuten selbst neu |
 | Not-Aus-Knopf „Taster an der Pumpe drücken!“ | Der Not-Aus vom Display ist nicht angekommen: sofort den Taster an der Pumpe drücken |
 | Licht „Standardverlauf“ | keine Wetterdaten oder kein Wetterort |
 | Wetterort „nicht gefunden“ | anders schreiben, z. B. ohne Zusatz oder auf Englisch |

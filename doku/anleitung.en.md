@@ -130,7 +130,7 @@ Tapping a channel card opens the menu:
      "Licht-an unbekannt" (light-on unknown).
    - **Change bottle, prime** (channel menu): set the fill volume of the new
      bottle with −100/−10/+10/+100 and tap "Neue Flasche eingesetzt" (new bottle inserted).
-     Then "Ansaugen starten" (start priming): the pump runs fast until you
+     Then "Ansaugen" (prime): the pump runs fast until you
      tap "Stopp" as soon as fertiliser arrives at the outlet, at the latest after the
      set time (default 60 s, in Home Assistant "Ansaugen höchstens").
      The pumped amount does not count towards the daily amount but is deducted from the
@@ -138,6 +138,16 @@ Tapping a channel card opens the menu:
      less than 10 days, the text appears orange. At the top right it shows on
      which day the bottle was inserted ("Angebrochen am …", for
      display only).
+   - **Empty the tube** (same page, button "Entleeren"): the pump runs fast
+     backwards and pushes the fertiliser from the tube back into the bottle
+     until you tap "Stopp", at the latest after the same time as for priming.
+     Before that the display asks whether the **tube end hangs above the
+     water**: in the water, aquarium water would be drawn into the bottle.
+     The channel is **switched off**, because the empty tube only contains
+     air. Before dosing again, prime and activate the channel again.
+     Daily amount and remaining amount do not change. The emergency stop also
+     stops the emptying. Home Assistant has two buttons per channel for this,
+     without the question.
    - **Calibrate** (channel menu > "Geschwindigkeit, kalibrieren"):
      place a measuring cup under the outlet, tap "Kalibrierlauf starten (10 ml)"
      (start calibration run). After the run read the amount in the cup, set it with −1/−0.1/+0.1/+1
@@ -166,7 +176,7 @@ Tapping a channel card opens the menu:
    - Before switching on, the display asks whether the **tube end hangs above the
      water**. In the water, turning back would suck in aquarium water.
    - Also works on deactivated channels. Daily amount and remaining amount
-     do not change. Every dose, every filling and priming restarts the
+     do not change. Every dose, every filling, priming and emptying restarts the
      standstill time.
    - It only runs with a valid time, not during an emergency stop, not in the
      first 10 minutes after switching on and not shortly before a dose.
@@ -468,7 +478,7 @@ immediately, even in the dark.
 | Pump "nicht verbunden" (not connected) | pump off or reachable neither by radio nor over Wi-Fi |
 | Pump "keine Uhrzeit" (no time) | no Wi-Fi and no valid time in the clock module, no dosing |
 | Pump "Treiberfehler" (driver fault) | motor driver does not respond, check the wiring |
-| "Befehl nicht angekommen" (command did not arrive) | The pump has not confirmed the command after 10 s. Settings keep being sent, priming and calibration runs are not: please start them again. If the pump can hear the display, it restarts itself after about 2 minutes |
+| "Befehl nicht angekommen" (command did not arrive) | The pump has not confirmed the command after 10 s. Settings keep being sent, priming, emptying and calibration runs are not: please start them again. If the pump can hear the display, it restarts itself after about 2 minutes |
 | Emergency-stop button "Taster an der Pumpe drücken!" (press the button on the pump) | The emergency stop from the display did not arrive: press the button on the pump immediately |
 | Light "Standardverlauf" (default curve) | no weather data or no weather location |
 | Weather location "nicht gefunden" (not found) | write it differently, e.g. without addition or in English |

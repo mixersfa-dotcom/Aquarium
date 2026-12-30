@@ -487,6 +487,19 @@ button:
           if (!dosierung::ansaugen_vorbereiten(${k} - 1, id(ansaug_max_g)))
             ESP_LOGW("dosierung", "Kanal ${k}: Ansaugen nicht möglich (anderer Kanal läuft?)");
   - platform: template
+    name: "Kanal ${k} Entleeren starten (Schlauchende über Wasser)"
+    icon: mdi:tray-arrow-up
+    on_press:
+      - lambda: |-
+          if (id(not_aus_g)) { ESP_LOGW("dosierung", "Kanal ${k}: Entleeren gesperrt, Not-Aus aktiv"); return; }
+          if (!dosierung::ansaugen_vorbereiten(${k} - 1, id(ansaug_max_g), dosierung::ART_ENTLEEREN))
+            ESP_LOGW("dosierung", "Kanal ${k}: Entleeren nicht möglich (anderer Kanal läuft?)");
+  - platform: template
+    name: "Kanal ${k} Entleeren stoppen"
+    icon: mdi:stop
+    on_press:
+      - lambda: dosierung::ansaugen_stoppen(${k} - 1);
+  - platform: template
     name: "Kanal ${k} Ansaugen stoppen"
     icon: mdi:stop
     on_press:

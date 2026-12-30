@@ -84,6 +84,7 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | Mondlicht nach Mondphase (auch Chat 08.12.) | 2026-12-01 |
 | Restmengen-Zähler mit 10-Tage-Vorwarnung | 2026-12-04 |
 | Ansaugen nach Flaschenwechsel | 2026-12-04 |
+| Schlauch entleeren (rückwärts in die Flasche) | 2026-12-30, an der Pumpe ungetestet |
 | Dünger-Datenbank | 2026-12-05 |
 | Kalibrier-Assistent, je Geschwindigkeitsstufe (Chat 08.12.) | 2026-12-04 (ohne Datum der letzten Kalibrierung) |
 | Schlauchwechsel-Erinnerung nach Tagen (Chat 11.12.) | in der Firmware; nach Laufzeit/Litern siehe oben |

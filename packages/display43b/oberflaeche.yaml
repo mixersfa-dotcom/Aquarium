@@ -747,7 +747,7 @@ lvgl:
                   id: bt_fl_start
                   x: 8
                   y: 218
-                  width: 354
+                  width: 232
                   height: 48
                   styles: st_taste_ok
                   on_click:
@@ -755,12 +755,24 @@ lvgl:
                         if (!id(pumpe_verbunden).state) return;
                         id(kal_senden).execute(id(menue_kanal), 8, 0.0f);
                   widgets:
-                    - label: { text: "Ansaugen starten", align: center }
+                    - label: { text: "Ansaugen", align: center }
+              - button:
+                  x: 252
+                  y: 218
+                  width: 232
+                  height: 48
+                  on_click:
+                    - lambda: |-
+                        if (!id(pumpe_verbunden).state) return;
+                        bedienung::rueckfrage_entleeren(id(menue_kanal));
+                        id(rueckfrage_fuellen).execute();
+                  widgets:
+                    - label: { text: "Entleeren", align: center }
               - button:
                   id: bt_fl_stopp
-                  x: 374
+                  x: 496
                   y: 218
-                  width: 354
+                  width: 232
                   height: 48
                   on_click:
                     - lambda: |-
@@ -1281,6 +1293,7 @@ lvgl:
                         bedienung::e_max_neu = -1.0f;
                         if (bedienung::b_aktion == 2) id(zeige_kanal_menue).execute();
                         else if (bedienung::b_aktion == 3) id(standschutz_oeffnen).execute();
+                        else if (bedienung::b_aktion == 4) id(flasche_zeigen).execute();
                         else id(zurueck_zum_assistenten).execute();
                   widgets:
                     - label: { text: "Abbrechen", align: center }
@@ -1295,8 +1308,10 @@ lvgl:
                     - lambda: |-
                         if (bedienung::b_aktion == 2) id(kanal_schalten).execute(bedienung::e_kanal, true);
                         else if (bedienung::b_aktion == 3) id(standschutz_senden).execute(standschutz::kanal, true, standschutz::tage_w);
+                        else if (bedienung::b_aktion == 4) id(kal_senden).execute(bedienung::e_kanal, 13, 0.0f);
                         else id(einrichtung_senden).execute();
-                    - lvgl.page.show: seite_dosierung
+                        if (bedienung::b_aktion == 4) id(flasche_zeigen).execute();   // dort liegt "Stopp"
+                        else id(zurueck_zur_dosierung).execute();
                   widgets:
                     - label: { id: lbl_b_ja, text: "Ja", align: center }
 
@@ -3293,7 +3308,7 @@ script:
           snprintf(t, sizeof(t), "Neue Flasche eingesetzt (%.0f ml)", f_menge);
           setze_text(id(lbl_fl_wechsel), t);
           const bool laeuft = verb && (int) id(p_lauf).state == k;
-          setze_text(id(lbl_fl_status), ansaug_status(verb, laeuft));
+          setze_text(id(lbl_fl_status), ansaug_status(verb, laeuft, id(es_art).state == 13.0f));
           lv_obj_set_style_bg_color(id(bt_fl_stopp), farbe(laeuft ? 0x6E2A2E : 0x17293A), 0);
 
   # Seite Geschwindigkeit und Kalibrieren aktualisieren
@@ -3414,6 +3429,9 @@ script:
           setze_text(id(lbl_b3), b_zeile3.c_str());
           setze_text(id(lbl_b_ja), b_ja.c_str());
       - lvgl.page.show: seite_rueckfrage
+  - id: flasche_zeigen
+    then:
+      - lvgl.page.show: seite_flasche
   - id: zurueck_zum_assistenten
     then:
       - lvgl.page.show: seite_einrichten

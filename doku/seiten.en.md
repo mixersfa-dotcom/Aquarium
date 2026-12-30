@@ -2,7 +2,7 @@
 
 # Pages of the touch displays (block diagram)
 
-Status: 2026-12-25. The German version is regenerated after every display change and is authoritative; this translation may lag behind. The displays themselves are labelled in German.
+Status: 2026-12-30. The German version is regenerated after every display change and is authoritative; this translation may lag behind. The displays themselves are labelled in German.
 
 Blocks = pages, arrows = paths via buttons. The **navigation bar** at the bottom
 (Start, Dosing, Light, Options) reaches the four main pages from everywhere
@@ -32,6 +32,8 @@ flowchart LR
   DOS -- "Tap channel" --> KM["Channel menu"]
   KM --> EINR["Set up dosing (wizard)"]
   KM --> FL["Bottle"]
+  FL -- "Empty tube" --> RF
+  RF -- "Empty tube" --> FL
   KM --> KAL["Calibrate"]
   KM -- "Activate channel" --> RF["Confirmation"]
   KM -- "Solution name" --> TAST["Keyboard"]
@@ -95,6 +97,8 @@ flowchart LR
   DOS -- "Tap channel" --> KM["Channel menu"]
   KM --> EINR["Set up dosing (wizard, with fertiliser selection)"]
   KM --> FL["Bottle"]
+  FL -- "Empty tube" --> RF
+  RF -- "Empty tube" --> FL
   KM --> KAL["Calibrate"]
   KM -- "Activate channel" --> RF["Confirmation"]
   KM -- "Solution name" --> TAST["Keyboard"]

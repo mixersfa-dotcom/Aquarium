@@ -584,11 +584,6 @@ inline void anbruch_kurz(char *t, size_t n, bool verbunden, float tag) {
   datum::text((int32_t) lroundf(tag), d, sizeof(d));
   snprintf(t, n, "Anbruch %s", d);
 }
-inline const char *ansaug_status(bool verbunden, bool laeuft) {
-  if (!verbunden) return "Pumpe nicht verbunden";
-  if (laeuft) return "Saugt an ... Stopp tippen, sobald Dünger am Auslauf ist";
-  return "Ansaugen: läuft bis Stopp, höchstens bis zur Zeitgrenze";
-}
 
 static const int KAL_TEMPO_Y = 46;
 static const int KAL_STATUS_Y = 96;
@@ -609,9 +604,10 @@ static const int FL_WECHSEL_Y = 128;
 static const int FL_STATUS_Y = 174;
 static const int FL_ANSAUG_Y = 200;
 static const int FL_UNTEN_Y = 258;
+static const int FL_LAUF_B = (BREITE - 4 * RAND) / 3;   // Ansaugen, Entleeren, Stopp
 
 inline void flasche_seite(Display &it, BaseFont *schrift, int kanal, const std::string &loesung, bool verbunden,
-                          float rest, float tagesmenge, bool laeuft, float anbruch = NAN) {
+                          float rest, float tagesmenge, bool laeuft, bool leeren, float anbruch = NAN) {
   it.fill(Color::BLACK);
   kanal_kopf(it, schrift, kanal, loesung, " - Flasche");
   bool warn = false;
@@ -632,24 +628,28 @@ inline void flasche_seite(Display &it, BaseFont *schrift, int kanal, const std::
   it.filled_rectangle(RAND, FL_WECHSEL_Y, BREITE - 2 * RAND, KAL_ZEILE_H - 4, FARBE_AKTIV);
   it.print(BREITE / 2, FL_WECHSEL_Y + (KAL_ZEILE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, t);
   it.print(RAND, FL_STATUS_Y, schrift, laeuft ? FARBE_OK : FARBE_GRAU, TextAlign::TOP_LEFT,
-           laeuft ? "Saugt an ... Stopp, sobald Dünger kommt" : "Ansaugen läuft bis Stopp (mit Zeitgrenze)");
+           !laeuft ? "Läuft jeweils bis Stopp (mit Zeitgrenze)"
+                   : leeren ? "Entleert ... Stopp, sobald Schlauch leer" : "Saugt an ... Stopp, sobald Dünger kommt");
+  static const char *const LAUF[3] = {"Ansaugen", "Entleeren", "Stopp"};
+  for (int i = 0; i < 3; i++) {
+    const int x = RAND + i * (FL_LAUF_B + RAND);
+    it.filled_rectangle(x, FL_ANSAUG_Y, FL_LAUF_B, 50,
+                        i == 2 ? (laeuft ? FARBE_AKTIV : FARBE_TASTE) : (i == 0 && !laeuft ? FARBE_TASTE_OK : FARBE_TASTE));
+    it.print(x + FL_LAUF_B / 2, FL_ANSAUG_Y + 25, schrift, Color::WHITE, TextAlign::CENTER, LAUF[i]);
+  }
   const int b = (BREITE - 3 * RAND) / 2;
-  it.filled_rectangle(RAND, FL_ANSAUG_Y, b, 50, laeuft ? FARBE_TASTE : FARBE_TASTE_OK);
-  it.print(RAND + b / 2, FL_ANSAUG_Y + 25, schrift, Color::WHITE, TextAlign::CENTER, "Ansaugen starten");
-  it.filled_rectangle(2 * RAND + b, FL_ANSAUG_Y, b, 50, laeuft ? FARBE_AKTIV : FARBE_TASTE);
-  it.print(2 * RAND + b + b / 2, FL_ANSAUG_Y + 25, schrift, Color::WHITE, TextAlign::CENTER, "Stopp");
   // Zurück unten links, wie auf allen Unterseiten
   it.filled_rectangle(RAND, FL_UNTEN_Y, b, 50, FARBE_TASTE);
   it.print(RAND + b / 2, FL_UNTEN_Y + 25, schrift, Color::WHITE, TextAlign::CENTER, "Zurück");
 }
 
-// 0 = daneben, 1..4 = -100/-10/+10/+100, 5 = Flasche gewechselt, 6 = Ansaugen, 7 = Stopp, 8 = Zurück
+// 0 = daneben, 1..4 = -100/-10/+10/+100, 5 = Flasche gewechselt, 6 = Ansaugen, 7 = Stopp, 8 = Zurück, 9 = Entleeren
 inline int flasche_treffer(int x, int y) {
   if (y >= FL_MENGE_Y && y < FL_MENGE_Y + KAL_ZEILE_H)
     for (int i = 0; i < 4; i++)
       if (x >= kal_wert_x(i) && x < kal_wert_x(i) + KAL_WERT_B) return 1 + i;
   if (y >= FL_WECHSEL_Y && y < FL_WECHSEL_Y + KAL_ZEILE_H) return 5;
-  if (y >= FL_ANSAUG_Y && y < FL_ANSAUG_Y + 50) return x < BREITE / 2 ? 6 : 7;
+  if (y >= FL_ANSAUG_Y && y < FL_ANSAUG_Y + 50) return x < BREITE / 3 ? 6 : (x < 2 * BREITE / 3 ? 9 : 7);
   if (y >= FL_UNTEN_Y && y < FL_UNTEN_Y + 50 && x < BREITE / 2) return 8;
   return 0;
 }
@@ -839,6 +839,19 @@ inline void rueckfrage_standschutz(int kanal) {
   b_zeile2 = "Aquarienwasser angesaugt.";
   b_zeile3 = "Hängt das Schlauchende über dem Wasser?";
   b_ja = "Ja, einschalten";
+}
+
+// Schlauch entleeren (b_aktion 4)
+inline void rueckfrage_entleeren(int kanal) {
+  char t[64];
+  e_kanal = kanal;
+  b_aktion = 4;
+  snprintf(t, sizeof(t), "Schlauch Kanal %d entleeren?", kanal);
+  b_titel = t;
+  b_zeile1 = "Dünger läuft zurück. Kanal geht aus,";
+  b_zeile2 = "nach dem Ansaugen wieder aktivieren.";
+  b_zeile3 = "Hängt das Schlauchende über dem Wasser?";
+  b_ja = "Ja, entleeren";
 }
 
 inline void rueckfrage_aktivieren(int kanal) {

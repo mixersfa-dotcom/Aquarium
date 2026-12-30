@@ -9,7 +9,7 @@
 # Bestätigung (include/funkwache.h): Die Pumpe meldet die gesehenen Zähler
 # zurück. Fehlt das nach 10 s, zeigen Displays und App "Befehl nicht angekommen".
 # Einstellungen werden weiter wiederholt. Ein Pumpenstart (Ansaugen,
-# Kalibrierlauf) wird zurückgezogen, damit er nicht verspätet losläuft.
+# Entleeren, Kalibrierlauf) wird zurückgezogen, damit er nicht verspätet losläuft.
 
 esphome:
   includes:
@@ -46,7 +46,7 @@ interval:
           if (neu && !funkwache::befehl_fehlt) ESP_LOGW("funk", "Befehl nicht angekommen: Pumpe bestätigt nicht");
           funkwache::befehl_fehlt = neu;
           const float art = id(es_art).state;
-          if (e && (art == 6.0f || art == 8.0f)) {
+          if (e && (art == 6.0f || art == 8.0f || art == 13.0f)) {
             ESP_LOGW("funk", "Pumpenstart zurückgezogen");
             id(es_art).publish_state(9.0f);   // 9 = Ansaugen stoppen
             id(pruefsumme_senden).execute();

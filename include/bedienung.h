@@ -220,7 +220,7 @@ inline int licht_farbe(int wahl, const std::string &name) {
 
 inline int e_modus = 0;
 inline float e_menge = 0.0f;         // Tagesmenge direkt (Seewasser)
-inline int b_aktion = 1;             // "Ja" auf der Rückfrage: 1 = senden, 2 = Kanal aktivieren
+inline int b_aktion = 1;             // "Ja" auf der Rückfrage: 1 = senden, 2 = Kanal aktivieren, 3 = Standschutz, 4 = Entleeren
 inline int e_kanal = 1;              // 1..4
 inline int e_schritt = 1;
 inline float e_max_alt = NAN;        // Obergrenze laut Pumpe (NAN = unbekannt)
@@ -289,6 +289,19 @@ inline void rueckfrage_standschutz(int kanal) {
   b_zeile2 = "beim Zurückdrehen Aquarienwasser angesaugt.";
   b_zeile3 = "Hängt das Schlauchende frei über dem Wasser?";
   b_ja = "Ja, einschalten";
+}
+
+// Schlauch entleeren (b_aktion 4)
+inline void rueckfrage_entleeren(int kanal) {
+  char t[64];
+  e_kanal = kanal;
+  b_aktion = 4;
+  snprintf(t, sizeof(t), "Schlauch von Kanal %d entleeren?", kanal);
+  b_titel = t;
+  b_zeile1 = "Der Dünger läuft zurück in die Flasche. Der Kanal wird dabei";
+  b_zeile2 = "ausgeschaltet: nach dem Ansaugen wieder aktivieren.";
+  b_zeile3 = "Hängt das Schlauchende frei über dem Wasser?";
+  b_ja = "Ja, entleeren";
 }
 
 inline void rueckfrage_aktivieren(int kanal) {
@@ -481,10 +494,11 @@ inline std::string rest_text(float rest, float tagesmenge, bool &warn) {
   snprintf(t, sizeof(t), "Restmenge %.0f ml, reicht noch %d %s", rest, tage, tage == 1 ? "Tag" : "Tage");
   return t;
 }
-inline const char *ansaug_status(bool verbunden, bool laeuft) {
+inline const char *ansaug_status(bool verbunden, bool laeuft, bool leeren) {
   if (!verbunden) return "Pumpe nicht verbunden";
+  if (laeuft && leeren) return "Entleert ... Stopp tippen, sobald der Schlauch leer ist";
   if (laeuft) return "Saugt an ... Stopp tippen, sobald Dünger am Auslauf ist";
-  return "Ansaugen: läuft bis Stopp, höchstens bis zur Zeitgrenze";
+  return "Läuft jeweils bis Stopp, höchstens bis zur Zeitgrenze";
 }
 
 // Zeitfenster in 30-Minuten-Schritten.

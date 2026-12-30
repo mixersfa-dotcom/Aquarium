@@ -84,6 +84,7 @@ Approved by the user ("adopt"); each is only implemented after plan and okay.
 | Moonlight by moon phase (also chat 08 Dec) | 2026-12-01 |
 | Remaining-amount counter with 10-day pre-warning | 2026-12-04 |
 | Priming after bottle change | 2026-12-04 |
+| Emptying the tube (backwards into the bottle) | 2026-12-30, untested on the pump |
 | Fertiliser database | 2026-12-05 |
 | Calibration wizard, per speed level (chat 08 Dec) | 2026-12-04 (without date of last calibration) |
 | Tube change reminder by days (chat 11 Dec) | in the firmware; by run time/litres see above |
