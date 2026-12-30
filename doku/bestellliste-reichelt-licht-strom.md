@@ -61,8 +61,11 @@ Ohne China: Widerstand [Bourns CRA2512-FZ-R020ELF bei DigiKey](https://www.digik
 |---|---|---|---|---|---|---|
 | 1 | 1 | INA226 | [STANNOL X32-10I](https://www.reichelt.de/de/de/shop/produkt/x-96335) | Flussmittel, No-Clean, 10 ml | 6,99 € | 6,99 € |
 | 1 | 1 | INA226 | [ELL STA 1,5 NC](https://www.reichelt.de/de/de/shop/produkt/x-371570) | Entlötlitze No-Clean, 1,5 mm breit | 3,65 € | 3,65 € |
+| 1 | 1 | beide Platinen | [WSW T0051402799](https://www.reichelt.de/de/de/shop/produkt/x-325815) | Lötzinn Weller SCN M1, bleifrei, Ø 0,5 mm, 100 g, mit Flussmittelkern | 23,99 € | 23,99 € |
 
-Zwischensumme: **10,64 €**
+Zwischensumme: **34,63 €**
+
+Bleifreies Lötzinn braucht mehr Hitze als bleihaltiges: Lötspitze etwa 350 bis 380 °C. Beim Löten lüften, den Rauch nicht einatmen.
 
 ## 5. Amazon: Schrauben für die Masse-Anschlüsse X12 und X13
 
