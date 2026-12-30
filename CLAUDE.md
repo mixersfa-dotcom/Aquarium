@@ -51,7 +51,7 @@ Sprache: Antworten, Kommentare und Entitätsnamen auf Deutsch.
    - Bildschirm geht nach einstellbarer Zeit aus (Hintergrundbeleuchtung nur an/aus). Die erste Berührung weckt nur, außer auf der Stelle des Not-Aus-Knopfs: dort löst sie den Not-Aus sofort aus.
    - Symbolschrift `fonts/materialdesignicons-webfont.ttf` liegt im Projekt (Lizenz daneben), weil GitHub-Downloads beim Bauen in der Cloud gesperrt sind.
    - Bisher: **LCDWIKI 4.0" ESP32-32E, Variante E32R40T** (`touch-display.yaml`). Bleibt dauerhaft als günstige Variante neben dem 4.3B (teure Variante), Entscheidung des Nutzers 2026-12-06.
-   - **Gehäuse (SolidCraft, 2026-12-06/07):** 4.3B `cad/display43b_erzeugen.py`, E32 `cad/display_e32_erzeugen.py` (mit Stiftköcher). Gleiche Gestaltung und gleiche Schnellaufnahme (Schwalbenschwanz) für Wandhalter und Tischständer. Gehäuseänderungen in beiden Skripten nachziehen. 4.3B: Aussparung um den USB-Stecker (44 mm breit, 8 mm tief, bis zur Rückseite offen, 2026-12-22); beim E32 nicht nötig, dort sitzt die Buchse nur ca. 3 mm tief.
+   - **Gehäuse (SolidCraft, 2026-12-06/07):** 4.3B `cad/display43b_erzeugen.py`, E32 `cad/display_e32_erzeugen.py` (mit Stiftköcher). Gleiche Gestaltung und gleiche Schnellaufnahme (Schwalbenschwanz) für Wandhalter und Tischständer. Gehäuseänderungen in beiden Skripten nachziehen. 4.3B: Aussparung um den USB-Stecker (44 mm breit, 8 mm tief, bis zur Rückseite offen, 2026-12-22); beim E32 nicht nötig, dort sitzt die Buchse nur ca. 3 mm tief. Rahmenhalter nur fürs 4.3B (freigegeben 2026-12-30): Sattel für den hinteren Aquarienrahmen (21 mm dick), Maße `SATTEL_*`/`SCHENKEL_*` im Skript.
 
 ### Touch-Display Waveshare ESP32-S3-Touch-LCD-4.3B (neu)
 

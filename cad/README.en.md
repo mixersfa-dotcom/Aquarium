@@ -24,6 +24,8 @@ separate STL files in `stl/`.
 | `stl/display43b-gehaeuse.stl` | 4.3B: rear housing with dovetail groove and USB-C opening in a recess (44 × 8 mm, open to the rear, `bilder/display43b-usb-aussparung.png`) |
 | `stl/display43b-wandhalter.stl` | 4.3B: wall bracket (wall or cabinet), 5° tilt, quick mount |
 | `stl/display43b-tischstaender.stl` | 4.3B: desk stand 65°, curved centre web, round foot plate, quick mount |
+| `stl/display43b-rahmenhalter.stl` | 4.3B: holder that slips onto the rear aquarium frame (21 mm), quick mount like the desk stand |
+| `stl/display43b-rahmenprobe.stl` | Test piece of the frame holder, print first |
 | `display_e32.sc` | SolidCraft file housing for the E32R40T in the style of the 4.3B (frame, housing, wall bracket, desk stand) |
 | `display_e32_erzeugen.py` | Generates `display_e32.json`. All dimensions are at the top of the file. |
 | `stl/display-e32-rahmen.stl` | E32: front frame with pillars for the PCB |
@@ -148,6 +150,9 @@ heat-set insert of the rail.
 - Wall bracket: with the sloped rear side (towards the wall) on the print bed.
 - Desk stand: foot plate on the print bed. Plate and web lean
   25° backwards and print without supports.
+- Frame holder (2026-12-30, not printed yet): lying on its side, supports at the rail.
+  Opening 21.4 mm, legs 18 mm at the front, 40 mm at the back. Picture:
+  `bilder/display43b-rahmenhalter.png`.
 - Rail (2026-12-07 tighter, applies to 4.3B and E32): lateral clearance per
   flank now 0.02 mm everywhere (`SCHIENE_SPIEL`), previously actually 0.07
   to 0.02 mm. Detent bump 0.3 mm instead of 0.4 mm (`RAST_H`). Only

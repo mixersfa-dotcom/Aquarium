@@ -35,6 +35,7 @@ run `python doku/stueckliste_excel_erzeugen.py`.
 | ☐ | 1 | Housing | `display43b-gehaeuse.stl` | base down on the print bed, without supports |
 | ☐ | 1 | Wall bracket | `display43b-wandhalter.stl` | wall or cabinet, 5° tilt, quick mount |
 | ☐ | 1 | Desk stand | `display43b-tischstaender.stl` | 65°, centre web and round foot plate, foot down on the print bed |
+| ☐ | 1 | Frame holder | `display43b-rahmenhalter.stl` | instead of the desk stand: slips onto the rear aquarium frame (21 mm), print `display43b-rahmenprobe.stl` first |
 | ☐ | 6 | Heat-set insert | M3x4x5 (M3, 4 mm long, Ø 5 mm) | 4 in the frame, 1 each in wall bracket and desk stand | buy |
 | ☐ | 4 | Screw | M3 × 8, socket head ISO 4762 | housing to frame (from behind, front without screws) | buy |
 | ☐ | 1 | Screw | M3 × 10, socket head ISO 4762 | securing the housing on the rail (optional) | buy |

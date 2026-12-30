@@ -27,6 +27,9 @@ Teile:
   Tischstaender 65° zur Tischfläche, gleiche Schiene und Rastbuckel,
                 geschwungener Mittelsteg, runde Fußplatte hinter dem Display
                 (von vorn kaum zu sehen), Kabelkerbe, 4 Gummifüße Ø 10 mm.
+  Rahmenhalter  wie der Tischständer, statt der Fußplatte ein Sattel, der auf den
+                hinteren Aquarienrahmen (21 mm dick) gesteckt wird. Druck: auf der Seite.
+  Rahmenprobe   12 mm schmales Stück des Sattels, zuerst drucken.
 
 Schnellaufnahme: Gehäuse von oben auf die Schiene schieben, bis es am Anschlag
 hörbar in zwei Rastbuckel klickt. Es hält durch Nut und Gewicht. Abnehmen:
@@ -97,6 +100,13 @@ FUSS_VORN, FUSS_HINTEN = -4.0, 72.0              # entlang der Tischfläche, vor
 FUSS_KANTE_R = 2.0
 KABEL_X, KABEL_B, KABEL_T = -34.0, 4.5, 12.0     # Kabelkerbe hinten im Fuß (USB-Seite)
 GUMMIFUSS_D, GUMMIFUSS_T = 10.5, 1.0
+
+# Rahmenhalter: Sattel auf dem Aquarienrahmen (v = nach hinten, wie beim Tischständer)
+RAHMEN_DICK, RAHMEN_LUFT = 21.0, 0.4
+SATTEL_VORN, SATTEL_WAND, SATTEL_T = 21.0, 6.0, 6.0
+SCHENKEL_VORN, SCHENKEL_HINTEN = 18.0, 40.0      # Tiefe am Rahmen; vorn kurz wegen der Abdeckung
+SATTEL_R = 2.0                    # Rundung außen
+PROBE_B = 12.0
 
 befehle = []
 
@@ -351,33 +361,37 @@ tief = min(u_v(y, z)[0] for y, z in [(-AUSSEN_H / 2, 0), (-AUSSEN_H / 2, HINTEN)
 fuss_oben = tief - 1.0
 tisch = fuss_oben - FUSS_T
 
-# Mittelsteg: vorn an der Rückseite der Platte (2 mm darin), unten auf dem Fuß,
-# hinten eine nach innen geschwungene Kurve
-z_p = SOCKEL_Z + T_DICKE - 2.0
-A = u_v(STEG_OBEN_Y, z_p)
-B = u_v(PLATTE_UNTEN, z_p)
-C = (fuss_oben - 0.5, B[1] + 8.0)
-D = (fuss_oben - 0.5, FUSS_HINTEN - 14.0)
-kurve = []
-for i in range(0, 9):
-    t = i / 8
-    # quadratische Bezier-Kurve von D nach A, Kontrollpunkt unten vorn: hohler Schwung
-    q = (D[0] + 0.18 * (A[0] - D[0]), A[1] + 0.12 * (D[1] - A[1]))
-    u = (1 - t) ** 2 * D[0] + 2 * (1 - t) * t * q[0] + t * t * A[0]
-    v = (1 - t) ** 2 * D[1] + 2 * (1 - t) * t * q[1] + t * t * A[1]
-    kurve.append(y_z(u, v))
-s_steg = skizze(plane="YZ")
-ecken_steg = [y_z(*A), y_z(*B), y_z(*C), y_z(*D)]
-b("sketch.line", points=[list(p) for p in ecken_steg])
-b("sketch.spline.fit_point", points=[list(p) for p in kurve])
-b("sketch.finish")
-b("solid.extrude", sketch=s_steg, distance=TISCH_PLATTE_B, direction="symmetric", operation="new",
-  body_name="Steg")
-# Rückenkante des Stegs runden (Punkt auf der Kurve, je Seite)
-mitte = kurve[4]
-b("solid.fillet", body="Steg", edges=[[TISCH_PLATTE_B / 2, mitte[0], mitte[1]], [-TISCH_PLATTE_B / 2, mitte[0], mitte[1]]],
-  radius=STEG_KANTE_R)
-b("solid.combine", target="Tischstaender", tools=["Steg"], operation="join")
+
+
+def mittelsteg(koerper, v_vorn, v_hinten):
+    """Steg vorn an der Rückseite der Platte (2 mm darin), unten auf dem Fuß, hinten nach innen geschwungen."""
+    z_p = SOCKEL_Z + T_DICKE - 2.0
+    A = u_v(STEG_OBEN_Y, z_p)
+    B = u_v(PLATTE_UNTEN, z_p)
+    C = (fuss_oben - 0.5, B[1] + v_vorn)
+    D = (fuss_oben - 0.5, v_hinten)
+    kurve = []
+    for i in range(0, 9):
+        t = i / 8
+        # quadratische Bezier-Kurve von D nach A, Kontrollpunkt unten vorn: hohler Schwung
+        q = (D[0] + 0.18 * (A[0] - D[0]), A[1] + 0.12 * (D[1] - A[1]))
+        u = (1 - t) ** 2 * D[0] + 2 * (1 - t) * t * q[0] + t * t * A[0]
+        v = (1 - t) ** 2 * D[1] + 2 * (1 - t) * t * q[1] + t * t * A[1]
+        kurve.append(y_z(u, v))
+    s_steg = skizze(plane="YZ")
+    b("sketch.line", points=[list(y_z(*p)) for p in (A, B, C, D)])
+    b("sketch.spline.fit_point", points=[list(p) for p in kurve])
+    b("sketch.finish")
+    b("solid.extrude", sketch=s_steg, distance=TISCH_PLATTE_B, direction="symmetric", operation="new",
+      body_name="Steg")
+    # Rückenkante des Stegs runden (Punkt auf der Kurve, je Seite)
+    mitte = kurve[4]
+    b("solid.fillet", body="Steg", edges=[[TISCH_PLATTE_B / 2, mitte[0], mitte[1]], [-TISCH_PLATTE_B / 2, mitte[0], mitte[1]]],
+      radius=STEG_KANTE_R)
+    b("solid.combine", target=koerper, tools=["Steg"], operation="join")
+
+
+mittelsteg("Tischstaender", 8.0, FUSS_HINTEN - 14.0)
 
 # Fußplatte: abgerundet, vorn hinter dem Display zurückversetzt
 oben = [0.0, ck, -sk]
@@ -404,10 +418,39 @@ for x in (-FUSS_B / 2 + 14, FUSS_B / 2 - 14):
         b("solid.cylinder", diameter=GUMMIFUSS_D, height=GUMMIFUSS_T, base=[x, by, bz], axis=oben,
           operation="cut", targets=["Tischstaender"])
 
+# ---------------------------------------------------------- Rahmenhalter
+sattel_oben, rahmen_oben = fuss_oben, fuss_oben - SATTEL_T
+v1 = SATTEL_VORN + SATTEL_WAND
+v2 = v1 + RAHMEN_DICK + RAHMEN_LUFT
+v3 = v2 + SATTEL_WAND
+
+
+def sattel(koerper, breite, oben):
+    """U-Profil über dem Rahmen, Schenkel innen unten 1 mm angefast (leichter aufstecken)."""
+    vorn, hinten_u = rahmen_oben - SCHENKEL_VORN, rahmen_oben - SCHENKEL_HINTEN
+    punkte = [(oben, SATTEL_VORN), (oben, v3), (hinten_u, v3), (hinten_u, v2 + 1), (hinten_u + 3, v2),
+              (rahmen_oben, v2), (rahmen_oben, v1), (vorn + 3, v1), (vorn, v1 - 1), (vorn, SATTEL_VORN)]
+    s = skizze(plane="YZ")
+    pts = [list(y_z(*p)) for p in punkte]
+    b("sketch.line", points=pts + [pts[0]])
+    b("sketch.finish")
+    b("solid.extrude", sketch=s, distance=breite, direction="symmetric", operation="new", body_name=koerper)
+    b("solid.fillet", body=koerper, edges=[[0.0, *y_z(oben, v3)], [0.0, *y_z(hinten_u, v3)], [0.0, *y_z(vorn, SATTEL_VORN)]],
+      radius=SATTEL_R)
+
+
+schienenplatte("Rahmenhalter", T_DICKE, T_DICKE, breite=TISCH_PLATTE_B)
+mittelsteg("Rahmenhalter", 2.0, v3 - SATTEL_R - 0.5)
+sattel("Sattel", TISCH_PLATTE_B, sattel_oben)
+b("solid.combine", target="Rahmenhalter", tools=["Sattel"], operation="join")
+sattel("Rahmenprobe", PROBE_B, sattel_oben)
+b("solid.move", bodies=["Rahmenprobe"], translate=[150, 0, 0])
+
 hier = Path(__file__).parent
 STL = hier / "stl"
 for koerper, datei in [("Rahmen", "rahmen"), ("Klemmrahmen", "klemmrahmen"), ("Abdeckung", "abdeckung"),
-                       ("Gehaeuse", "gehaeuse"), ("Wandhalter", "wandhalter"), ("Tischstaender", "tischstaender")]:
+                       ("Gehaeuse", "gehaeuse"), ("Wandhalter", "wandhalter"), ("Tischstaender", "tischstaender"),
+                       ("Rahmenhalter", "rahmenhalter"), ("Rahmenprobe", "rahmenprobe")]:
     b("file.export_stl", path=str(STL / f"display43b-{datei}.stl"), bodies=[koerper], quality="fine")
 (hier / "display43b.json").write_text(json.dumps({"commands": befehle}, indent=1), encoding="utf-8")
 print(f"{len(befehle)} Befehle, Gehäuse {HINTEN:.1f} mm + Sockel {SOCKEL_T:.0f} mm, "

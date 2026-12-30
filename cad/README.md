@@ -24,6 +24,8 @@ eigene STL-Dateien in `stl/`.
 | `stl/display43b-gehaeuse.stl` | 4.3B: Gehäuse hinten mit Schwalbenschwanz-Nut und USB-C-Öffnung in einer Aussparung (44 × 8 mm, nach hinten offen, `bilder/display43b-usb-aussparung.png`) |
 | `stl/display43b-wandhalter.stl` | 4.3B: Wandhalter (Wand oder Schrank), 5° Neigung, Schnellaufnahme |
 | `stl/display43b-tischstaender.stl` | 4.3B: Tischständer 65°, geschwungener Mittelsteg, runde Fußplatte, Schnellaufnahme |
+| `stl/display43b-rahmenhalter.stl` | 4.3B: Halter zum Aufstecken auf den hinteren Aquarienrahmen (21 mm), Schnellaufnahme wie der Tischständer |
+| `stl/display43b-rahmenprobe.stl` | Probestück des Rahmenhalters, zuerst drucken |
 | `display_e32.sc` | SolidCraft-Datei Gehäuse für das E32R40T im Stil des 4.3B (Rahmen, Gehäuse, Wandhalter, Tischständer) |
 | `display_e32_erzeugen.py` | Erzeugt `display_e32.json`. Alle Maße stehen oben in der Datei. |
 | `stl/display-e32-rahmen.stl` | E32: Rahmen vorn mit Säulen für die Platine |
@@ -146,6 +148,9 @@ Einschmelzmutter der Schiene schrauben.
 - Wandhalter: mit der schrägen Rückseite (zur Wand) aufs Druckbett.
 - Tischständer: mit der Fußplatte aufs Druckbett. Platte und Steg lehnen
   25° nach hinten und drucken ohne Stützen.
+- Rahmenhalter (2026-12-30, noch nicht gedruckt): auf der Seite liegend, Stützen an der
+  Schiene. Öffnung 21,4 mm, Schenkel vorn 18 mm, hinten 40 mm. Bild:
+  `bilder/display43b-rahmenhalter.png`.
 - Schiene (2026-12-07 enger, gilt für 4.3B und E32): seitliches Spiel je
   Flanke jetzt überall 0,02 mm (`SCHIENE_SPIEL`), vorher tatsächlich 0,07
   bis 0,02 mm. Rastbuckel 0,3 mm statt 0,4 mm (`RAST_H`). Geändert hat

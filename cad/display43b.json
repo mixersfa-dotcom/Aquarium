@@ -2107,6 +2107,475 @@
    }
   },
   {
+   "command": "sketch.create",
+   "params": {
+    "name": "s26",
+    "plane": "XY",
+    "offset": 34.4
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     -28.0,
+     -35.0
+    ],
+    "p1": [
+     28.0,
+     42.0
+    ],
+    "radius": 4.0
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s26",
+    "distance": 6.0,
+    "operation": "new",
+    "body_name": "Rahmenhalter",
+    "name": "Rahmenhalter"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s27",
+    "plane": "XZ",
+    "offset": -28.0
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -14.67358812972956,
+      -34.9
+     ],
+     [
+      14.67358812972956,
+      -34.9
+     ],
+     [
+      17.503736508110077,
+      -29.9
+     ],
+     [
+      -17.503736508110077,
+      -29.9
+     ],
+     [
+      -14.67358812972956,
+      -34.9
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s27",
+    "distance": 49.9,
+    "operation": "join",
+    "targets": [
+     "Rahmenhalter"
+    ],
+    "name": "Rahmenhalter_schiene"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.2,
+    "height": 7.0,
+    "base": [
+     0,
+     0,
+     29.9
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Rahmenhalter"
+    ]
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "diameter": 3.0,
+    "top_diameter": 1.5,
+    "height": -0.3,
+    "base": [
+     -24.0,
+     -22.0,
+     34.4
+    ],
+    "operation": "join",
+    "targets": [
+     "Rahmenhalter"
+    ]
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "diameter": 3.0,
+    "top_diameter": 1.5,
+    "height": -0.3,
+    "base": [
+     24.0,
+     -22.0,
+     34.4
+    ],
+    "operation": "join",
+    "targets": [
+     "Rahmenhalter"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s28",
+    "plane": "YZ"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      34.0,
+      38.39999999999999
+     ],
+     [
+      -35.0,
+      38.39999999999999
+     ],
+     [
+      -39.897940989911376,
+      42.89070323071193
+     ],
+     [
+      -27.26612620644929,
+      69.97971745244132
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.spline.fit_point",
+   "params": {
+    "points": [
+     [
+      -27.26612620644929,
+      69.97971745244132
+     ],
+     [
+      -24.073076665767474,
+      67.86414008973924
+     ],
+     [
+      -19.604251057907273,
+      65.225166350222
+     ],
+     [
+      -13.859649382868682,
+      62.06279623388957
+     ],
+     [
+      -6.839271640651713,
+      58.37702974074199
+     ],
+     [
+      1.4568821687436362,
+      54.167866870779235
+     ],
+     [
+      11.028812045317373,
+      49.435307624001325
+     ],
+     [
+      21.876517989069495,
+      44.179352000408244
+     ],
+     [
+      34.0,
+      38.39999999999999
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s28",
+    "distance": 56.0,
+    "direction": "symmetric",
+    "operation": "new",
+    "body_name": "Steg"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Steg",
+    "edges": [
+     [
+      28.0,
+      -6.839271640651713,
+      58.37702974074199
+     ],
+     [
+      -28.0,
+      -6.839271640651713,
+      58.37702974074199
+     ]
+    ],
+    "radius": 4.0
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Rahmenhalter",
+    "tools": [
+     "Steg"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s29",
+    "plane": "YZ"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -39.87187660071858,
+      41.763497702138494
+     ],
+     [
+      -25.756426658579215,
+      72.0341777891626
+     ],
+     [
+      -67.44658486226513,
+      91.47461782923477
+     ],
+     [
+      -69.55967617096861,
+      86.94307889405152
+     ],
+     [
+      -67.26337107159935,
+      84.76891632179277
+     ],
+     [
+      -33.729982951243315,
+      69.1320406373869
+     ],
+     [
+      -42.774013752494284,
+      49.737053994802594
+     ],
+     [
+      -56.36863055804403,
+      56.07632792091308
+     ],
+     [
+      -59.51017218089468,
+      56.43787491909853
+     ],
+     [
+      -61.62326348959817,
+      51.906335983915284
+     ],
+     [
+      -39.87187660071858,
+      41.763497702138494
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s29",
+    "distance": 56.0,
+    "direction": "symmetric",
+    "operation": "new",
+    "body_name": "Sattel"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Sattel",
+    "edges": [
+     [
+      0.0,
+      -25.756426658579215,
+      72.0341777891626
+     ],
+     [
+      0.0,
+      -67.44658486226513,
+      91.47461782923477
+     ],
+     [
+      0.0,
+      -61.62326348959817,
+      51.906335983915284
+     ]
+    ],
+    "radius": 2.0
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Rahmenhalter",
+    "tools": [
+     "Sattel"
+    ],
+    "operation": "join"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "s30",
+    "plane": "YZ"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -39.87187660071858,
+      41.763497702138494
+     ],
+     [
+      -25.756426658579215,
+      72.0341777891626
+     ],
+     [
+      -67.44658486226513,
+      91.47461782923477
+     ],
+     [
+      -69.55967617096861,
+      86.94307889405152
+     ],
+     [
+      -67.26337107159935,
+      84.76891632179277
+     ],
+     [
+      -33.729982951243315,
+      69.1320406373869
+     ],
+     [
+      -42.774013752494284,
+      49.737053994802594
+     ],
+     [
+      -56.36863055804403,
+      56.07632792091308
+     ],
+     [
+      -59.51017218089468,
+      56.43787491909853
+     ],
+     [
+      -61.62326348959817,
+      51.906335983915284
+     ],
+     [
+      -39.87187660071858,
+      41.763497702138494
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "s30",
+    "distance": 12.0,
+    "direction": "symmetric",
+    "operation": "new",
+    "body_name": "Rahmenprobe"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Rahmenprobe",
+    "edges": [
+     [
+      0.0,
+      -25.756426658579215,
+      72.0341777891626
+     ],
+     [
+      0.0,
+      -67.44658486226513,
+      91.47461782923477
+     ],
+     [
+      0.0,
+      -61.62326348959817,
+      51.906335983915284
+     ]
+    ],
+    "radius": 2.0
+   }
+  },
+  {
+   "command": "solid.move",
+   "params": {
+    "bodies": [
+     "Rahmenprobe"
+    ],
+    "translate": [
+     150,
+     0,
+     0
+    ]
+   }
+  },
+  {
    "command": "file.export_stl",
    "params": {
     "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display43b-rahmen.stl",
@@ -2162,6 +2631,26 @@
     "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display43b-tischstaender.stl",
     "bodies": [
      "Tischstaender"
+    ],
+    "quality": "fine"
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display43b-rahmenhalter.stl",
+    "bodies": [
+     "Rahmenhalter"
+    ],
+    "quality": "fine"
+   }
+  },
+  {
+   "command": "file.export_stl",
+   "params": {
+    "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\display43b-rahmenprobe.stl",
+    "bodies": [
+     "Rahmenprobe"
     ],
     "quality": "fine"
    }
