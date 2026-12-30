@@ -64,12 +64,17 @@ Ohne China: Widerstand [Bourns CRA2512-FZ-R020ELF bei DigiKey](https://www.digik
 
 Zwischensumme: **10,64 €**
 
-## 5. Baumarkt
+## 5. Amazon: Schrauben für die Masse-Anschlüsse X12 und X13
 
-| Menge | Für | Ersatz | Hinweis |
+Die Links öffnen die Amazon-Suche, ein bestimmter Artikel ist nicht geprüft.
+
+| Gebraucht | Teil | Suche | Worauf achten |
 |---|---|---|---|
-| 1 Packung | X12, X13 | [toom: Zylinderschraube M4 × 16, Messing, mit Muttern, 10 Stück](https://toom.de/p/zylinderschrauben-m-4-x-16-mm-messing-din-84-10-stueck/1660057) | für die zwei Masse-Ringkabelschuhe, gibt es in jedem Baumarkt |
-| je 2 | X12, X13 | Unterlegscheibe und Zahnscheibe M4 | im Baumarkt mitnehmen. Bei Reichelt nur im 100er-Pack: [CIMCO 192602](https://www.reichelt.de/de/de/shop/produkt/x-433603) 2,49 €, [CIMCO 192702](https://www.reichelt.de/de/de/shop/produkt/x-433613) 3,60 € |
+| je 2 | Schraube M4 × 16 mit Mutter, Messing | [M4 Messing Schrauben Set mit Muttern](https://www.amazon.de/s?k=M4x16+Messing+Schrauben+Muttern+Set) | massives Messing, nicht nur „messingfarben“, Länge 12 bis 16 mm |
+| 4 | Unterlegscheibe M4, Messing | [Unterlegscheiben M4 Messing](https://www.amazon.de/s?k=Unterlegscheiben+M4+Messing+DIN+125) | entfällt, wenn im Set enthalten; Außendurchmesser höchstens 9 mm |
+| 2 | Zahnscheibe M4 | [Zahnscheiben M4](https://www.amazon.de/s?k=Zahnscheiben+M4+Edelstahl+DIN+6797) | DIN 6797 oder DIN 6798, Edelstahl |
+
+Ersatz: [toom, 10 Schrauben M4 × 16 Messing mit Muttern](https://toom.de/p/zylinderschrauben-m-4-x-16-mm-messing-din-84-10-stueck/1660057).
 
 ## Hinweise
 
