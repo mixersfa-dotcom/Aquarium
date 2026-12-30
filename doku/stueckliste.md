@@ -198,7 +198,7 @@ Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
 | ☐ | 11 | Flachsicherung | 4 A, passend zum Verteiler | je Streifen | kaufen |
 | ☐ | 1 | Flachsicherung | 1 A, passend zum Verteiler | Step-down (F13) | kaufen |
 | ☐ | 1 | Sicherung mit Halter | 40 A träge (z. B. Maxi-Flachsicherung) | Hauptsicherung 12 V | kaufen |
-| ☐ | 23 | Schraubklemme | 2-polig, Raster 5,08 mm, mind. 10 A (Datenblatt der gekauften Klemme prüfen) | Lichtplatine 12: X1–X11 (LED−), X14 (12 V für Step-down); Strommess-Platine 11: X1–X11, falls nicht vom Hersteller bestückt | kaufen |
+| ☐ | 23 | Schraubklemme | 2-polig, Raster 5,08 mm, mind. 10 A (Datenblatt der gekauften Klemme prüfen) | Lichtplatine 12: X1–X11 (LED−), X14 (12 V für Step-down); Strommess-Platine 11: X1–X11 | kaufen |
 | ☐ | 2 | Buchsenleiste | 1×19, Raster 2,54 mm (DevKitC V4, Abstand 25,4 mm) | ESP32 steckt auf der Platine | kaufen |
 | ☐ | 2 | Ringkabelschuh | M4, für 6 mm² (je Seite 2 × 2,5 mm² vom Netzteil zusammen crimpen) | PGND-Einspeisung X12 und X13 | kaufen |
 | ☐ | 1 | Schrauben-Set | 2 × M4 Schraube, Mutter, Zahnscheibe und Unterlegscheiben, Messing | PGND-Einspeisung | kaufen |
@@ -212,7 +212,7 @@ Lochraster-Layout und Aufbau: `doku/verkabelung-lichtsteuerung.md`. Board
 | ☐ | 1 | Schottky-Diode | 1N5819 | D3, Verpolschutz vor dem Step-down | kaufen |
 | ☐ | 1 | Schottky-Diode | 1N5822 | D4, Step-down → ESP32 5V (kein Rückspeisen beim Flashen) | kaufen |
 | ☐ | 1 | Gehäuse | mit Kabelverschraubungen | Schutz vor Feuchtigkeit | kaufen |
-| ☐ | 1 | **Platine Strommessung** | 158 × 46 mm, 11 × INA226 + Shunt 20 mΩ, SMD vom Hersteller bestückt: `pcb/strom/fertigung/strom_gerber.zip`, Teile in `doku/stueckliste-lichtplatine.md` | LED-Ausfall und Lichtleistung je Kanal | bestellt (2026-12-29) |
+| ☐ | 1 | **Platine Strommessung** | 158 × 46 mm, 11 × INA226 + Shunt 20 mΩ, SMD, unbestückt bestellt (selbst löten): `pcb/strom/fertigung/strom_gerber.zip`, Teile in `doku/stueckliste-lichtplatine.md` | LED-Ausfall und Lichtleistung je Kanal | bestellt (2026-12-29) |
 | ☐ | 2 | Stiftleiste | 1×4, Raster 2,54 mm | J5 (Lichtplatine) und J1 (Strommessung) | kaufen |
 | ☐ | 1 | Kabel | 4-adrig mit 2 × Dupont-Buchse 1×4, bis 30 cm | J5 ↔ J1 (I²C) | kaufen |
 

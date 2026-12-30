@@ -66,8 +66,8 @@ diese Liste abgleichen (Bauform, Spannung, Toleranz).
 ## 2. Strommess-Platine (158 × 46 mm, 2 Lagen, 1 oz, SMD)
 
 Sitzt in den Plus-Leitungen zwischen Sicherungsverteiler und Streifen. Gerber:
-`pcb/strom/fertigung/strom_gerber.zip`, Bestückung `strom_pos.csv`. Der Hersteller
-bestückt die SMD-Teile, die Klemmen und J1 werden selbst gelötet (oder mitbestellt).
+`pcb/strom/fertigung/strom_gerber.zip`, Bestückung `strom_pos.csv`. **Unbestückt
+bestellt** (laut Nutzer 2026-12-30): alle Teile selbst löten, Einkauf siehe [Bestellliste](bestellliste-reichelt-licht-strom.md).
 
 | ✓ | Ref. | Menge | Bauteil | Wert / Typ | Bauform | Hinweis |
 |---|---|---|---|---|---|---|

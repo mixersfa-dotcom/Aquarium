@@ -198,7 +198,7 @@ perfboard layout and construction: `doku/verkabelung-lichtsteuerung.md` ([Englis
 | ☐ | 11 | Blade fuse | 4 A, matching the distributor | per strip | buy |
 | ☐ | 1 | Blade fuse | 1 A, matching the distributor | step-down (F13) | buy |
 | ☐ | 1 | Fuse with holder | 40 A slow-blow (e.g. maxi blade fuse) | main fuse 12 V | buy |
-| ☐ | 23 | Screw terminal | 2-pin, pitch 5.08 mm, min. 10 A (check the datasheet of the purchased terminal) | light PCB 12: X1–X11 (LED−), X14 (12 V for step-down); current-measurement PCB 11: X1–X11, unless fitted by the manufacturer | buy |
+| ☐ | 23 | Screw terminal | 2-pin, pitch 5.08 mm, min. 10 A (check the datasheet of the purchased terminal) | light PCB 12: X1–X11 (LED−), X14 (12 V for step-down); current-measurement PCB 11: X1–X11 | buy |
 | ☐ | 2 | Socket strip | 1×19, pitch 2.54 mm (DevKitC V4, spacing 25.4 mm) | the ESP32 plugs onto the PCB | buy |
 | ☐ | 2 | Ring terminal | M4, for 6 mm² (crimp 2 × 2.5 mm² from the power supply together per side) | PGND feed X12 and X13 | buy |
 | ☐ | 1 | Screw set | 2 × M4 screw, nut, toothed washer and washers, brass | PGND feed | buy |
@@ -212,7 +212,7 @@ perfboard layout and construction: `doku/verkabelung-lichtsteuerung.md` ([Englis
 | ☐ | 1 | Schottky diode | 1N5819 | D3, reverse polarity protection before the step-down | buy |
 | ☐ | 1 | Schottky diode | 1N5822 | D4, step-down → ESP32 5V (no back-feed while flashing) | buy |
 | ☐ | 1 | Housing | with cable glands | protection against moisture | buy |
-| ☐ | 1 | **Current-measurement PCB** | 158 × 46 mm, 11 × INA226 + 20 mΩ shunt, SMD assembled by the manufacturer: `pcb/strom/fertigung/strom_gerber.zip`, parts in `doku/stueckliste-lichtplatine.md` | LED failure and light power per channel | ordered (2026-12-29) |
+| ☐ | 1 | **Current-measurement PCB** | 158 × 46 mm, 11 × INA226 + 20 mΩ shunt, SMD, ordered unassembled (solder yourself): `pcb/strom/fertigung/strom_gerber.zip`, parts in `doku/stueckliste-lichtplatine.md` | LED failure and light power per channel | ordered (2026-12-29) |
 | ☐ | 2 | Pin header | 1×4, pitch 2.54 mm | J5 (light PCB) and J1 (current measurement) | buy |
 | ☐ | 1 | Cable | 4-wire with 2 × Dupont socket 1×4, up to 30 cm | J5 ↔ J1 (I²C) | buy |
 

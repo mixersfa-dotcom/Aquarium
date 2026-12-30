@@ -66,8 +66,8 @@ with this list (package, voltage, tolerance).
 ## 2. Current-measurement PCB (158 × 46 mm, 2 layers, 1 oz, SMD)
 
 Sits in the plus lines between fuse distributor and strips. Gerber:
-`pcb/strom/fertigung/strom_gerber.zip`, placement `strom_pos.csv`. The manufacturer
-assembles the SMD parts; the terminals and J1 are soldered yourself (or ordered along).
+`pcb/strom/fertigung/strom_gerber.zip`, placement `strom_pos.csv`. **Ordered
+unassembled** (per user, 2026-12-30): solder all parts yourself, see the [order list](bestellliste-reichelt-licht-strom.md) (German).
 
 | ✓ | Ref. | Qty | Part | Value / type | Package | Note |
 |---|---|---|---|---|---|---|
