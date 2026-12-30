@@ -28,6 +28,11 @@ substitutions:
   alarm_name: "Display"
   alarm_frei: "lv_display_get_inactive_time(nullptr) > 30000"
   ui_ns: bedienung
+  # Gegen Bildspringen beim Flash-Schreiben (2026-12-30). Einzeln testbar, z. B.:
+  #   esphome -s bild_xip false run touch-display-43b.yaml
+  bild_xip: "true"          # Programm aus dem PSRAM ausführen: Cache bleibt beim Flash-Schreiben an
+  bild_takt: 16MHz          # Pixeltakt, Test: 14MHz (Bild dann 27 statt 30 Hz)
+  flash_intervall: 60s      # Werte sichern, Test: 10min (bei Stromausfall fehlen die letzten 10 min)
 
 esphome:
   name: ${geraetename}
@@ -61,6 +66,8 @@ esp32:
   cpu_frequency: 240MHz
   framework:
     type: esp-idf
+    advanced:
+      execute_from_psram: ${bild_xip}
     # Erster Test am Gerät (2026-12-09): Ohne diese Einstellungen landet jeder
     # malloc im internen RAM, das PSRAM bleibt fast leer. Dann scheitert das
     # WLAN (esp_wifi_init: ESP_ERR_NO_MEM) und lange Texte stürzen ab.

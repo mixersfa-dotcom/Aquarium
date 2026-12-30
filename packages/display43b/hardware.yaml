@@ -9,6 +9,9 @@ psram:
   mode: octal
   speed: 80MHz
 
+preferences:
+  flash_write_interval: ${flash_intervall}
+
 # Ein I2C-Bus für Touch (GT911), IO-Expander (CH422G) und Uhr (PCF85063A).
 i2c:
   id: bus_i2c
@@ -40,6 +43,7 @@ display:
   - platform: mipi_rgb
     id: anzeige
     model: ESP32-S3-TOUCH-LCD-4.3
+    pclk_frequency: ${bild_takt}
     update_interval: never
     auto_clear_enabled: false
 
