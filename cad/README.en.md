@@ -151,7 +151,7 @@ heat-set insert of the rail.
 - Desk stand: foot plate on the print bed. Plate and web lean
   25° backwards and print without supports.
 - Frame holder (2026-12-30, not printed yet): lying on its side, supports at the rail.
-  Opening 21.4 mm, legs 18 mm at the front, 40 mm at the back. Picture:
+  Opening 21.2 mm, legs 18 mm at the front, 40 mm at the back. Picture:
   `bilder/display43b-rahmenhalter.png`.
 - Rail (2026-12-07 tighter, applies to 4.3B and E32): lateral clearance per
   flank now 0.02 mm everywhere (`SCHIENE_SPIEL`), previously actually 0.07

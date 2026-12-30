@@ -102,7 +102,7 @@ KABEL_X, KABEL_B, KABEL_T = -34.0, 4.5, 12.0     # Kabelkerbe hinten im Fuß (US
 GUMMIFUSS_D, GUMMIFUSS_T = 10.5, 1.0
 
 # Rahmenhalter: Sattel auf dem Aquarienrahmen (v = nach hinten, wie beim Tischständer)
-RAHMEN_DICK, RAHMEN_LUFT = 21.0, 0.4
+RAHMEN_DICK, RAHMEN_LUFT = 21.0, 0.2
 SATTEL_VORN, SATTEL_WAND, SATTEL_T = 21.0, 6.0, 6.0
 SCHENKEL_VORN, SCHENKEL_HINTEN = 18.0, 40.0      # Tiefe am Rahmen; vorn kurz wegen der Abdeckung
 SATTEL_R = 2.0                    # Rundung außen

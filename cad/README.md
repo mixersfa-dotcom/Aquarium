@@ -149,7 +149,7 @@ Einschmelzmutter der Schiene schrauben.
 - Tischständer: mit der Fußplatte aufs Druckbett. Platte und Steg lehnen
   25° nach hinten und drucken ohne Stützen.
 - Rahmenhalter (2026-12-30, noch nicht gedruckt): auf der Seite liegend, Stützen an der
-  Schiene. Öffnung 21,4 mm, Schenkel vorn 18 mm, hinten 40 mm. Bild:
+  Schiene. Öffnung 21,2 mm, Schenkel vorn 18 mm, hinten 40 mm. Bild:
   `bilder/display43b-rahmenhalter.png`.
 - Schiene (2026-12-07 enger, gilt für 4.3B und E32): seitliches Spiel je
   Flanke jetzt überall 0,02 mm (`SCHIENE_SPIEL`), vorher tatsächlich 0,07
