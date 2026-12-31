@@ -21,6 +21,8 @@
 #include "lichtgruppen.h"
 #include "standschutz.h"
 #include "dosierzeiten.h"
+#include "drehrichtung.h"
+#include "schlauchwechsel.h"
 #include "einschleichen.h"
 #include <string>
 #include <vector>
@@ -531,12 +533,14 @@ inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::st
     if (i == 0) f = FARBE_AKTIV;
     if (i == 2 && verbunden && !aktiv) f = FARBE_TASTE_OK;
     if (i == 3 && verbunden && kal_fehlt) f = FARBE_WARNUNG;
-    // Letzte Zeilen geteilt: "Umbenennen" | "Einschleichen" und "Zurück" | "Standschutz"
-    const int b = i == MENUE_N - 1 ? MENUE_LINKS_B : i == MENUE_N - 2 ? MENUE_HALB_B : BREITE - 2 * RAND;
+    // Geteilte Zeilen: "Obergrenze" | "Schlauchwechsel", "Umbenennen" | "Einschleichen", "Zurück" | "Standschutz"
+    const int b = i == MENUE_N - 1 ? MENUE_LINKS_B : i == 1 || i == MENUE_N - 2 ? MENUE_HALB_B : BREITE - 2 * RAND;
     it.filled_rectangle(RAND, MENUE_Y[i], b, MENUE_H - 4, f);
     it.print(RAND + b / 2, MENUE_Y[i] + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXTE[i]);
   }
   const int hx = RAND + MENUE_HALB_B + 8, hy = MENUE_Y[MENUE_N - 2];
+  it.filled_rectangle(hx, MENUE_Y[1], MENUE_HALB_B, MENUE_H - 4, schlauch::stand.faellig(kanal - 1) ? FARBE_WARNUNG : FARBE_TASTE);
+  it.print(hx + MENUE_HALB_B / 2, MENUE_Y[1] + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, "Schlauchwechsel");
   it.filled_rectangle(hx, hy, MENUE_HALB_B, MENUE_H - 4, FARBE_TASTE);
   it.print(hx + MENUE_HALB_B / 2, hy + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, "Einschleichen");
   const int x = RAND + MENUE_LINKS_B + 8, b = BREITE - RAND - x, y = MENUE_Y[MENUE_N - 1];
@@ -545,11 +549,12 @@ inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::st
 }
 
 // 0 = daneben, 1 = einrichten, 2 = Obergrenze, 3 = ein/aus, 4 = Geschwindigkeit und Kalibrieren,
-// 5 = Flasche und Ansaugen, 6 = umbenennen, 7 = zurück, 8 = Standschutz, 9 = Einschleichen
+// 5 = Flasche und Ansaugen, 6 = umbenennen, 7 = zurück, 8 = Standschutz, 9 = Einschleichen, 10 = Schlauchwechsel
 inline int kanal_menue_treffer(int x, int y) {
   for (int i = 0; i < MENUE_N; i++)
     if (y >= MENUE_Y[i] && y < MENUE_Y[i] + MENUE_H) {
       if (i == MENUE_N - 1 && x >= RAND + MENUE_LINKS_B + 4) return 8;
+      if (i == 1 && x >= BREITE / 2) return 10;
       return i == MENUE_N - 2 && x >= BREITE / 2 ? 9 : i + 1;
     }
   return 0;
@@ -606,13 +611,14 @@ inline void anbruch_kurz(char *t, size_t n, bool verbunden, float tag) {
 }
 
 static const int KAL_TEMPO_Y = 46;
-static const int KAL_STATUS_Y = 96;
-static const int KAL_LAUF_Y = 124;
-static const int KAL_WERT_Y = 178;
-static const int KAL_UNTEN_Y = 242;
+static const int KAL_RICHTUNG_Y = 90;
+static const int KAL_STATUS_Y = 134;
+static const int KAL_LAUF_Y = 160;
+static const int KAL_WERT_Y = 206;
+static const int KAL_UNTEN_Y = 256;
 static const int KAL_ZEILE_H = 44;
 static const int KAL_WERT_B = 70;
-static const int KAL_UNTEN_H = 60;
+static const int KAL_UNTEN_H = 56;
 inline int kal_wert_x(int i) {
   static const int X[4] = {RAND, RAND + KAL_WERT_B + 6, BREITE - RAND - 2 * KAL_WERT_B - 6, BREITE - RAND - KAL_WERT_B};
   return X[i];
@@ -676,7 +682,7 @@ inline int flasche_treffer(int x, int y) {
 
 
 inline void kal_seite(Display &it, BaseFont *schrift, int kanal, const std::string &loesung, bool verbunden,
-                      float tempo, bool kal_fehlt, bool laeuft, bool bereit) {
+                      float tempo, bool kal_fehlt, bool laeuft, bool bereit, int richtung) {
   it.fill(Color::BLACK);
   kanal_kopf(it, schrift, kanal, loesung, " - Kalibrieren");
   char t[64];
@@ -685,6 +691,8 @@ inline void kal_seite(Display &it, BaseFont *schrift, int kanal, const std::stri
   it.filled_rectangle(RAND, KAL_TEMPO_Y, BREITE - 2 * RAND, KAL_ZEILE_H - 4,
                       verbunden && kal_fehlt ? FARBE_WARNUNG : FARBE_TASTE);
   it.print(BREITE / 2, KAL_TEMPO_Y + (KAL_ZEILE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, t);
+  it.filled_rectangle(RAND, KAL_RICHTUNG_Y, BREITE - 2 * RAND, KAL_ZEILE_H - 4, FARBE_TASTE);
+  it.print(BREITE / 2, KAL_RICHTUNG_Y + (KAL_ZEILE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, drehrichtung::text(richtung));
   it.print(RAND, KAL_STATUS_Y, schrift, bereit ? FARBE_OK : FARBE_GRAU, TextAlign::TOP_LEFT,
            kal_status(verbunden, laeuft, bereit, kal_fehlt));
   it.filled_rectangle(RAND, KAL_LAUF_Y, BREITE - 2 * RAND, KAL_ZEILE_H - 4, laeuft ? FARBE_TASTE : FARBE_AKTIV);
@@ -704,8 +712,9 @@ inline void kal_seite(Display &it, BaseFont *schrift, int kanal, const std::stri
   it.print(2 * RAND + b + b / 2, KAL_UNTEN_Y + KAL_UNTEN_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Übernehmen");
 }
 
-// 0 = daneben, 1 = Geschwindigkeit, 2 = Lauf starten, 3..6 = -1/-0,1/+0,1/+1, 7 = Zurück, 8 = Übernehmen
+// 0 = daneben, 1 = Geschwindigkeit, 2 = Lauf starten, 3..6 = -1/-0,1/+0,1/+1, 7 = Zurück, 8 = Übernehmen, 9 = Drehrichtung
 inline int kal_treffer(int x, int y) {
+  if (y >= KAL_RICHTUNG_Y && y < KAL_RICHTUNG_Y + KAL_ZEILE_H) return 9;
   if (y >= KAL_TEMPO_Y && y < KAL_TEMPO_Y + KAL_ZEILE_H) return 1;
   if (y >= KAL_LAUF_Y && y < KAL_LAUF_Y + KAL_ZEILE_H) return 2;
   if (y >= KAL_WERT_Y && y < KAL_WERT_Y + KAL_ZEILE_H)
@@ -887,6 +896,33 @@ inline void rueckfrage_einschleichen(int kanal, float menge, float tage) {
   b_zeile2 = t;
   b_zeile3 = "Wieder von vorne beginnen?";
   b_ja = "Ja, neu starten";
+}
+
+// Drehrichtung ändern (b_aktion 6)
+inline void rueckfrage_drehrichtung(int kanal, int neu) {
+  char t[64];
+  e_kanal = kanal;
+  b_aktion = 6;
+  drehrichtung::ziel = neu;
+  snprintf(t, sizeof(t), neu ? "Drehrichtung von Kanal %d umkehren?" : "Drehrichtung von Kanal %d auf normal?", kanal);
+  b_titel = t;
+  b_zeile1 = "Falsch herum saugt die Pumpe";
+  b_zeile2 = "Aquarienwasser in die Flasche.";
+  b_zeile3 = "Danach kurz ansaugen und prüfen.";
+  b_ja = neu ? "Ja, umkehren" : "Ja, normal";
+}
+
+// Schlauch gewechselt (b_aktion 7)
+inline void rueckfrage_schlauch(int kanal) {
+  char t[64];
+  e_kanal = kanal;
+  b_aktion = 7;
+  snprintf(t, sizeof(t), "Schlauch Kanal %d gewechselt?", kanal);
+  b_titel = t;
+  b_zeile1 = "Die Zeit bis zum nächsten Wechsel";
+  b_zeile2 = "beginnt heute neu. Neu kalibrieren!";
+  b_zeile3 = "Ist der neue Schlauch eingebaut?";
+  b_ja = "Ja, gewechselt";
 }
 
 inline void rueckfrage_aktivieren(int kanal) {
@@ -2535,6 +2571,47 @@ inline void einschleichen_zeichnen(Display &it, BaseFont *schrift, const std::st
 // Kanal 1..4 der Taste "Neu starten", 0 = daneben
 inline int einschleichen_treffer(int x, int y) {
   return x >= EIN_TASTE_X && y >= 0 && y < 4 * EIN_H ? y / EIN_H + 1 : 0;
+}
+
+// ------------------------------------------------------------ Seite Schlauchwechsel (aufgebaut wie Einschleichen)
+inline void schlauch_zeichnen(Display &it, BaseFont *schrift, const std::string (&namen)[4]) {
+  it.fill(Color::BLACK);
+  char t[80];
+  for (int k = 0; k < 4; k++) {
+    const int y = k * EIN_H, tb = BREITE - RAND - EIN_TASTE_X;
+    snprintf(t, sizeof(t), "K%d %s", k + 1, namen[k].c_str());
+    it.print(RAND, y, schrift, kanal_farbe(k + 1), TextAlign::TOP_LEFT, t);
+    schlauch::zeile(t, sizeof(t), k);
+    it.print(RAND, y + 21, schrift, schlauch::stand.faellig(k) ? FARBE_WARNUNG : Color::WHITE, TextAlign::TOP_LEFT, t);
+    if (!schlauch::stand.bekannt) continue;
+    it.filled_rectangle(EIN_TASTE_X, y + 3, tb, EIN_H - 6, FARBE_TASTE);
+    it.print(EIN_TASTE_X + tb / 2, y + EIN_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Gewechselt");
+  }
+  snprintf(t, sizeof(t), "%d", schlauch::tage_w);
+  plusminus_bei(it, schrift, EIN_PM_Y, EIN_PM_H, "Wechseln nach (Tage)", t);
+  snprintf(t, sizeof(t), "%d", schlauch::vorwarn_w);
+  plusminus_bei(it, schrift, EIN_PM_Y + EIN_PM_H, EIN_PM_H, "Vorher hinweisen (Tage)", t);
+  tasten_unten(it, schrift, "Zurück", "", "Übernehmen", schlauch::geaendert());
+}
+
+// Hinweisfenster auf der Startseite, unter dem Not-Aus-Knopf (der bleibt frei)
+static const int SW_Y = NOTAUS_Y + NOTAUS_H + 8, SW_TASTE_Y = SW_Y + 72, SW_TASTE_H = 54;
+inline void schlauch_fenster(Display &it, BaseFont *schrift) {
+  it.filled_rectangle(0, SW_Y, BREITE, HOEHE - SW_Y, Color::BLACK);
+  it.rectangle(2, SW_Y, BREITE - 4, HOEHE - SW_Y - 2, FARBE_WARNUNG);
+  it.print(BREITE / 2, SW_Y + 20, schrift, FARBE_WARNUNG, TextAlign::CENTER, "Schlauchwechsel steht an");
+  char t[80];
+  schlauch::hinweis_kurz(t, sizeof(t));
+  it.print(BREITE / 2, SW_Y + 48, schrift, Color::WHITE, TextAlign::CENTER, t);
+  it.filled_rectangle(FRAGE_ABBRUCH_X, SW_TASTE_Y, FRAGE_B, SW_TASTE_H, FARBE_TASTE);
+  it.print(FRAGE_ABBRUCH_X + FRAGE_B / 2, SW_TASTE_Y + SW_TASTE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Später");
+  it.filled_rectangle(FRAGE_FREIGABE_X, SW_TASTE_Y, FRAGE_B, SW_TASTE_H, FARBE_TASTE_OK);
+  it.print(FRAGE_FREIGABE_X + FRAGE_B / 2, SW_TASTE_Y + SW_TASTE_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Anzeigen");
+}
+// -1 = außerhalb, 0 = im Fenster daneben, 1 = Später, 2 = Anzeigen
+inline int schlauch_fenster_treffer(int x, int y) {
+  if (y < SW_Y) return -1;
+  return y < SW_TASTE_Y ? 0 : (x < BREITE / 2 ? 1 : 2);
 }
 
 // ------------------------------------------------------------ Seite Dosierzeiten

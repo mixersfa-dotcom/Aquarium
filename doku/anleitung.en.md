@@ -176,6 +176,14 @@ Tapping a channel card opens the menu:
      If it is not yet calibrated, "(nicht kalibriert)" is shown and
      the channel doses no doses until you have calibrated it at this
      speed.
+   - **Direction of rotation** ("Drehrichtung", on the same page, in the app in
+     the channel menu): "normal" or "umgekehrt" (reversed), changed only after a
+     confirmation and only while no pump is running. Applies to doses, filling,
+     priming, calibration and emptying. Amounts, times and calibration stay.
+     **In the wrong direction the pump draws aquarium water into the bottle**,
+     and the dose still counts as dosed. So prime briefly afterwards and check
+     the direction. In Home Assistant: "Kanal … Richtung umkehren" (without
+     confirmation).
 2. **Change upper limit**: highest daily amount of the channel. Every change must
    be confirmed.
 3. **Deactivate / activate channel**: deactivating takes effect immediately,
@@ -431,6 +439,24 @@ Page "Einschleichen" (4.3B: dosing page > "Einschleichen", E32: tap a channel >
 
 The same is possible in Home Assistant ("Einschleichen über", "Einschleichen ab Erhöhung um",
 "Kanal … Einschleichen neu starten", there without a question).
+
+## Tube change
+
+Page "Schlauchwechsel" (4.3B: dosing page > "Schlauchwechsel", E32: tap a channel >
+"Schlauchwechsel", app: below the dosing cards):
+
+- Each channel shows e.g. "vor 76 Tagen, noch 14 Tage" (76 days ago, 14 days left). After
+  changing the tube tap **"Gewechselt"** (changed) and confirm, then the time starts again
+  today. Best recalibrate afterwards. **"Datum unbekannt" (date unknown): no reminder for
+  this channel** until you have tapped "Gewechselt" once.
+- **Wechseln nach** (change after, 30 to 365 days, default 90) and **Vorher hinweisen**
+  (remind before, 10 to 20 days, default 14) apply to all channels.
+
+When it is time, the pump sends a push message and a reminder window opens on the start page
+of the display. The emergency stop button stays free. "Später" (later) closes it until the
+next day, "Anzeigen" (show) opens the page. It does not wake the screen. The app shows the
+reminder at the top of its start page. A second message comes on the due day. Dosing
+continues unchanged.
 
 ## Blockage detection (pump)
 

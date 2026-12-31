@@ -1916,6 +1916,7 @@ display:
           balken(it, 24 + 3 * kb - 21, ky + 4, dbm);
 
           navigation(it, id(schrift_klein), 0);
+          if (zeit.is_valid() && schlauch::offen(zeit.day_of_year)) schlauch_fenster(it, id(schrift_klein));
 
       # ------------------------------------------------------ Dosierung
       # Vier Kanäle mit Name der Lösung. Eine Zeile antippen öffnet die
@@ -2211,6 +2212,10 @@ display:
           const float tage = id(p_rampe_tage).state;
           aquarium_ui::einschleichen_zeichnen(it, id(schrift_klein), ls, id(pumpe_verbunden).state, menge, wirk, tag, tage,
                                               einschleichen::geaendert(tage, id(p_rampe_schwelle).state));
+      - id: seite_schlauch
+        lambda: |-
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          aquarium_ui::schlauch_zeichnen(it, id(schrift_klein), ls);
       - id: seite_dosierzeiten
         lambda: |-
           const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
@@ -2443,7 +2448,8 @@ display:
           const int maske = std::isnan(id(p_kal_bereit).state) ? 0 : (int) id(p_kal_bereit).state;
           const bool verb = id(pumpe_verbunden).state;
           aquarium_ui::kal_seite(it, id(schrift_klein), k, loesung[(k - 1) & 3], verb, tempo[(k - 1) & 3],
-                                 kf[(k - 1) & 3], verb && (int) id(p_lauf).state == k, verb && (maske >> (k - 1)) & 1);
+                                 kf[(k - 1) & 3], verb && (int) id(p_lauf).state == k, verb && (maske >> (k - 1)) & 1,
+                                 drehrichtung::lesen(verb, id(p_richtung).state, (k - 1) & 3));
 
       # ------------------------------------------- Not-Aus aufheben?
       - id: seite_notaus_frage
@@ -2513,6 +2519,31 @@ touchscreen:
               id(anzeige).show_page(id(seite_notaus_frage));
               neu_zeichnen = true;
             }
+          } else if (seite == id(seite_start) && id(ntp_zeit).now().is_valid() &&
+                     schlauch::offen(id(ntp_zeit).now().day_of_year) && schlauch_fenster_treffer(x, y) >= 0) {
+            // Hinweisfenster Schlauchwechsel: 1 = Später (bis morgen), 2 = Seite zeigen
+            const int wahl = schlauch_fenster_treffer(x, y);
+            if (wahl > 0) schlauch::weg_tag = id(ntp_zeit).now().day_of_year;
+            if (wahl == 2) {
+              schlauch::start();
+              id(anzeige).show_page(id(seite_schlauch));
+            }
+            neu_zeichnen = wahl > 0;
+          } else if (seite == id(seite_schlauch)) {
+            const int unten = einrichten_unten(x, y), k = einschleichen_treffer(x, y), r = plusminus_richtung(x);
+            if (unten == 1) {
+              id(anzeige).show_page(id(seite_dosierung));
+            } else if (unten == 3 && schlauch::geaendert()) {
+              id(schlauch_senden).execute();
+            } else if (k > 0 && schlauch::stand.bekannt) {
+              rueckfrage_schlauch(k);
+              id(anzeige).show_page(id(seite_rueckfrage));
+            } else if (y >= EIN_PM_Y && y < EIN_PM_Y + EIN_PM_H) {
+              schlauch::tage_w = schlauch::tage_ok(schlauch::tage_w + 5 * r);
+            } else if (y >= EIN_PM_Y + EIN_PM_H && y < EIN_PM_Y + 2 * EIN_PM_H) {
+              schlauch::vorwarn_w = schlauch::vorwarn_ok(schlauch::vorwarn_w + r);
+            }
+            neu_zeichnen = true;
           } else if (seite == id(seite_notaus_frage)) {
             const int antwort = frage_treffer(x, y);
             if (antwort == 2) id(freigabe_senden).execute();
@@ -2624,6 +2655,12 @@ touchscreen:
               id(anzeige).show_page(id(seite_kanal_menue));
             } else if (wahl == 8 && verb) {
               id(kal_senden).execute(k + 1, 7, k_gemessen);
+            } else if (wahl == 9) {
+              const int r = drehrichtung::lesen(verb, id(p_richtung).state, k);
+              if (r >= 0 && id(p_lauf).state == 0.0f) {   // bei laufendem Motor lehnt die Pumpe ab
+                rueckfrage_drehrichtung(k + 1, !r);
+                id(anzeige).show_page(id(seite_rueckfrage));
+              }
             }
             neu_zeichnen = wahl != 0;
           } else if (seite == id(seite_rueckfrage)) {
@@ -2633,15 +2670,21 @@ touchscreen:
               e_max_neu = -1.0f;
               id(anzeige).show_page(b_aktion == 2 ? id(seite_kanal_menue) : (b_aktion == 3 ? id(seite_standschutz) :
                                      (b_aktion == 4 ? id(seite_flasche) :
-                                     (b_aktion == 5 ? id(seite_einschleichen) : id(seite_einrichten)))));
+                                     (b_aktion == 5 ? id(seite_einschleichen) :
+                                     (b_aktion == 6 ? id(seite_kalibrieren) :
+                                     (b_aktion == 7 ? id(seite_schlauch) : id(seite_einrichten)))))));
             } else if (antwort == 2) {
               if (b_aktion == 2) id(kanal_schalten).execute(e_kanal, true);
               else if (b_aktion == 3) id(standschutz_senden).execute(standschutz::kanal, true, standschutz::tage_w);
               else if (b_aktion == 4) id(kal_senden).execute(e_kanal, 13, 0.0f);
               else if (b_aktion == 5) id(kal_senden).execute(e_kanal, 15, 0.0f);
+              else if (b_aktion == 6) id(kal_senden).execute(e_kanal, 17, (float) drehrichtung::ziel);
+              else if (b_aktion == 7) id(kal_senden).execute(e_kanal, 18, 0.0f);
               else id(einrichtung_senden).execute();
               id(anzeige).show_page(b_aktion == 4 ? id(seite_flasche)    // dort liegt "Stopp"
-                                    : b_aktion == 5 ? id(seite_einschleichen) : id(seite_dosierung));
+                                    : b_aktion == 5 ? id(seite_einschleichen)
+                                    : b_aktion == 6 ? id(seite_kalibrieren)
+                                    : b_aktion == 7 ? id(seite_schlauch) : id(seite_dosierung));
             }
             neu_zeichnen = antwort != 0;
           } else if (seite == id(seite_tageslicht)) {
@@ -2957,6 +3000,9 @@ touchscreen:
             } else if (wahl == 9) {
               einschleichen::start(id(p_rampe_tage).state, id(p_rampe_schwelle).state);
               id(anzeige).show_page(id(seite_einschleichen));
+            } else if (wahl == 10) {
+              schlauch::start();
+              id(anzeige).show_page(id(seite_schlauch));
             }
             neu_zeichnen = wahl != 0;
           } else if (seite == id(seite_einrichten) && e_liste) {

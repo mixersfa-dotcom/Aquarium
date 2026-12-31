@@ -13,6 +13,7 @@ import '../verbindung.dart';
 import 'dosierzeiten.dart';
 import 'einschleichen.dart';
 import 'hilfen.dart';
+import 'schlauch.dart';
 
 Map<String, dynamic> kanalDaten(Verbindung v, int kanal) {
   final l = (v.pumpe['k'] as List?) ?? const [];
@@ -66,6 +67,11 @@ class DosierungSeite extends StatelessWidget {
           text: 'Einschleichen',
           icon: Icons.stairs,
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => EinschleichenSeite(v: v))),
+        ),
+        MenueTaste(
+          text: 'Schlauchwechsel',
+          icon: Icons.build_outlined,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchlauchSeite(v: v))),
         ),
       ],
     );
@@ -214,12 +220,30 @@ class KanalMenue extends StatelessWidget {
     }, erfolg: aktiv ? 'Kanal $kanal aktiviert' : 'Kanal $kanal deaktiviert');
   }
 
+  Future<void> _drehen(BuildContext context, bool umkehren) async {
+    if (!await rueckfrage(
+      context,
+      umkehren ? 'Drehrichtung von Kanal $kanal umkehren?' : 'Drehrichtung von Kanal $kanal auf normal?',
+      'Falsch herum saugt die Pumpe Aquarienwasser in die Flasche. Gilt für Gaben, Füllen, Ansaugen, '
+          'Kalibrieren und Entleeren. Danach kurz ansaugen und die Richtung prüfen.',
+      umkehren ? 'Umkehren' : 'Normal',
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
+    await ausfuehren(context, () async {
+      await v.zahlSetzen('App Kanal', kanal);
+      await v.taste(umkehren ? 'App Drehrichtung umkehren' : 'App Drehrichtung normal');
+    }, erfolg: 'Drehrichtung an die Pumpe gesendet');
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: v,
       builder: (context, _) {
         final k = kanalDaten(v, kanal);
+        final richtung = zahl(k['richtung']);
         final aktiv = k['aktiv'] != false;
         final vl = zahl(k['vorlauf']) ?? -1;
         final e = zahl(k['erste']), l = zahl(k['letzte']);
@@ -276,6 +300,13 @@ class KanalMenue extends StatelessWidget {
                   MenueTaste(
                     text: aktiv ? 'Kanal deaktivieren' : 'Kanal aktivieren',
                     onTap: !v.verbunden ? null : () => _schalten(context, !aktiv),
+                  ),
+                  // Bei laufendem Motor lehnt die Pumpe die Umstellung ab.
+                  MenueTaste(
+                    text: 'Drehrichtung: ${richtung == null ? 'unbekannt' : richtung == 1 ? 'umgekehrt' : 'normal'}',
+                    onTap: !v.verbunden || v.pumpe['verbunden'] != true || richtung == null || zahl(v.pumpe['lauf']) != 0
+                        ? null
+                        : () => _drehen(context, richtung != 1),
                   ),
                 ],
               ),

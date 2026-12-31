@@ -17,7 +17,7 @@ ziel = Path(sys.argv[2]).resolve()
 shutil.copytree(projekt / "fonts", ziel / "fonts", dirs_exist_ok=True)
 for h in ("licht.h", "bedienung.h", "wasser.h", "datum.h", "farbtemperatur.h", "urlaub.h",
           "duenger.h", "ersteinrichtung.h", "wlan_wahl.h",
-          "pruefsumme.h", "standschutz.h", "dosierzeiten.h", "einschleichen.h", "lichtgruppen.h"):
+          "pruefsumme.h", "standschutz.h", "dosierzeiten.h", "einschleichen.h", "drehrichtung.h", "schlauchwechsel.h", "lichtgruppen.h"):
     shutil.copy(projekt / "include" / h, ziel / "include" / h)
 # funk.h braucht die ESP-NOW-Komponente, die es auf dem PC nicht gibt.
 shutil.copy(Path(__file__).parent / "funk_mock.h", ziel / "include" / "funk.h")

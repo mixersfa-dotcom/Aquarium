@@ -513,6 +513,7 @@ button:
       - lambda: id(einschleichen_neu).execute(${k} - 1);
 
   - platform: template
+    id: schlauch_neu_k${k}
     name: "Kanal ${k} Schlauch gewechselt"
     icon: mdi:autorenew
     entity_category: config
@@ -524,6 +525,8 @@ button:
             return;
           }
           id(schlauch_k${k}) = (uint32_t) t.timestamp;
+          id(schlauch_tage_k${k}).update();
+          id(schlauch_s_k${k}).update();
           ESP_LOGI("dosierung", "Kanal ${k}: Schlauchwechsel gespeichert");
 
 sensor:
@@ -677,6 +680,15 @@ sensor:
     accuracy_decimals: 2
     update_interval: 5s
     lambda: return id(tagesmenge_g_k${k});
+  # Für das Display: Tage seit dem Wechsel, -1 = unbekannt
+  - platform: template
+    id: schlauch_s_k${k}
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      const float t = id(schlauch_tage_k${k}).state;
+      return std::isnan(t) ? -1.0f : t;
   - platform: template
     id: schlauch_tage_k${k}
     name: "Kanal ${k} Tage seit Schlauchwechsel"
@@ -725,6 +737,18 @@ binary_sensor:
     on_press:
       - lambda: |-
           meldung::melden("Über Obergrenze", "Kanal ${k}: Die Tagesmenge liegt über der Obergrenze. Es wird höchstens die Obergrenze dosiert.", meldung::NORMAL, "warning");
+  - platform: template
+    name: "Kanal ${k} Schlauchwechsel bald fällig"
+    icon: mdi:calendar-alert
+    lambda: |-
+      const float rest = id(schlauch_intervall).state - id(schlauch_tage_k${k}).state;   // NAN = Datum unbekannt
+      return rest > 0.0f && rest <= id(schlauch_vorwarn).state;
+    on_press:
+      - lambda: |-
+          char t[96];
+          snprintf(t, sizeof(t), "Kanal ${k}: Schlauch in %.0f Tagen wechseln. Neuen Schlauch bereitlegen.",
+                   id(schlauch_intervall).state - id(schlauch_tage_k${k}).state);
+          meldung::melden("Schlauchwechsel bald fällig", t, meldung::NIEDRIG, "wrench");
   - platform: template
     name: "Kanal ${k} Schlauchwechsel fällig"
     icon: mdi:alert-circle-outline

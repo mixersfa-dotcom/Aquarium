@@ -34,7 +34,9 @@ flowchart LR
   KM --> FL["Bottle"]
   FL -- "Empty tube" --> RF
   RF -- "Empty tube" --> FL
-  KM --> KAL["Calibrate"]
+  KM --> KAL["Calibrate (speed, direction)"]
+  KAL -- "Direction" --> RF
+  RF -- "Direction" --> KAL
   KM -- "Activate channel" --> RF["Confirmation"]
   KM -- "Solution name" --> TAST["Keyboard"]
   KM --> SS["Standstill protection"]:::neu
@@ -43,6 +45,10 @@ flowchart LR
   DOS -- "Dosing times" --> DZ["Dosing times and time offset"]:::neu
   DZ --> DOS
   DOS -- "Ramp-in" --> EIN["Ramp-in (Einschleichen)"]:::neu
+  DOS -- "Tube change" --> SW["Tube change (Schlauchwechsel)"]:::neu
+  SW -- "Changed" --> RF
+  SW --> DOS
+  START -- "Reminder window: Show" --> SW
   EIN -- "Restart" --> RF
   EIN --> DOS
   EINR --> DUE["Fertiliser database"]
@@ -104,7 +110,9 @@ flowchart LR
   KM --> FL["Bottle"]
   FL -- "Empty tube" --> RF
   RF -- "Empty tube" --> FL
-  KM --> KAL["Calibrate"]
+  KM --> KAL["Calibrate (speed, direction)"]
+  KAL -- "Direction" --> RF
+  RF -- "Direction" --> KAL
   KM -- "Activate channel" --> RF["Confirmation"]
   KM -- "Solution name" --> TAST["Keyboard"]
   KM --> SS["Standstill protection"]:::neu
@@ -113,6 +121,10 @@ flowchart LR
   DOS -- "Dosing times" --> DZ["Dosing times and time offset"]:::neu
   DZ --> DOS
   KM -- "Ramp-in" --> EIN["Ramp-in (Einschleichen)"]:::neu
+  KM -- "Tube change" --> SW["Tube change (Schlauchwechsel)"]:::neu
+  SW -- "Changed" --> RF
+  SW --> DOS
+  START -- "Reminder window: Show" --> SW
   EIN -- "Restart" --> RF
   EIN --> KM
   EINR -- "Raise upper limit?" --> RF

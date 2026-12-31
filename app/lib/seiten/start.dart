@@ -7,6 +7,7 @@ import '../stil.dart';
 import '../verbindung.dart';
 import 'dosierung.dart';
 import 'hilfen.dart';
+import 'schlauch.dart';
 
 const notausGelb = Color(0xFFF2C94C); // Not-Aus aktiv: gelb mit dunkler Schrift
 
@@ -43,6 +44,7 @@ class StartSeite extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(top: 4, bottom: 12),
       children: [
+        SchlauchHinweis(v: v),
         // ---------------------------------------------------------- Heute
         Karte(
           titel: 'Heute',

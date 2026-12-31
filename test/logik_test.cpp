@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <cstdio>
 #include "../components/doppelfunk/packet_transport/pfad.h"
+#include "drehrichtung.h"
 #include "empfang.h"
 #include "funkwache.h"
 #include "lichtgruppen.h"
@@ -44,6 +45,9 @@ static void funkwache_test() {
 }
 
 int main() {
+  // Drehrichtung: Bitmaske der Pumpe, ohne Verbindung oder Meldung unbekannt
+  assert(drehrichtung::lesen(true, 5.0f, 0) == 1 && drehrichtung::lesen(true, 5.0f, 1) == 0 && drehrichtung::lesen(true, 5.0f, 2) == 1);
+  assert(drehrichtung::lesen(false, 5.0f, 0) == -1 && drehrichtung::lesen(true, NAN, 0) == -1);
   funkwache_test();
   namespace lg = lichtgruppe;
   float jetzt[11] = {80, 40, 20, 100, 0, 0, 0, 0, 0, 0, NAN}, neu[11];

@@ -511,6 +511,47 @@ lvgl:
               - label: { id: lbl_kurve_an, text: "", text_color: 0x8BA1B0, x: 250, y: 100 }
               - label: { id: lbl_kurve_aus, text: "", text_color: 0x8BA1B0, align: top_right, x: -6, y: 100 }
 
+        # Hinweis Schlauchwechsel: über den Kacheln rechts, der Not-Aus links bleibt frei
+        - obj:
+            id: sw_fenster
+            x: 298
+            y: 60
+            width: 486
+            height: 350
+            styles: st_karte
+            border_width: 2
+            border_color: 0xF2A93B
+            hidden: true
+            scrollable: false
+            widgets:
+              - label: { text: "Schlauchwechsel steht an", text_font: f22, text_color: 0xF2A93B, x: 8, y: 4 }
+              - label: { id: lbl_sw_kanaele, text: "", x: 8, y: 48, width: 440, height: 104, long_mode: clip }
+              - label: { text: "Neuen Schlauch bereitlegen. Nach dem Wechsel\nauf „Gewechselt“ tippen.", text_color: 0x8BA1B0, x: 8, y: 166 }
+              - button:
+                  x: 8
+                  y: 244
+                  width: 210
+                  height: 64
+                  on_click:
+                    - lambda: |-
+                        schlauch::weg_tag = id(ntp_zeit).now().day_of_year;
+                        bedienung::sichtbar(id(sw_fenster), false);
+                  widgets:
+                    - label: { text: "Später", align: center }
+              - button:
+                  x: 238
+                  y: 244
+                  width: 210
+                  height: 64
+                  styles: st_taste_ok
+                  on_click:
+                    - lambda: |-
+                        schlauch::weg_tag = id(ntp_zeit).now().day_of_year;
+                        bedienung::sichtbar(id(sw_fenster), false);
+                    - script.execute: schlauch_oeffnen
+                  widgets:
+                    - label: { text: "Anzeigen", align: center }
+
     # ---------------------------------------------------------- Dosierung
     # Vier Karten (Ring, Lösung, ml). Eine Karte antippen öffnet das Kanal-Menü.
     - id: seite_dosierung
@@ -536,16 +577,25 @@ lvgl:
         - button:
             x: 16
             y: 366
-            width: 378
+            width: 248
             height: 44
             on_click:
               - script.execute: dosierzeiten_oeffnen
             widgets:
-              - label: { text: "Dosierzeiten aller Kanäle", align: center }
+              - label: { text: "Dosierzeiten", align: center }
         - button:
-            x: 406
+            x: 536
             y: 366
-            width: 378
+            width: 248
+            height: 44
+            on_click:
+              - script.execute: schlauch_oeffnen
+            widgets:
+              - label: { text: "Schlauchwechsel", align: center }
+        - button:
+            x: 276
+            y: 366
+            width: 248
             height: 44
             on_click:
               - script.execute: einschleichen_oeffnen
@@ -615,6 +665,71 @@ lvgl:
             styles: st_taste_ok
             on_click:
               - script.execute: einschleichen_uebernehmen
+            widgets:
+              - label: { text: "Übernehmen", align: center }
+    # ---------------------------------------------------------- Schlauchwechsel
+    - id: seite_schlauch
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - obj:
+            id: sw_liste
+            x: 16
+            y: 52
+            width: 768
+            height: 230
+            styles: st_leer
+            scrollable: false
+            widgets: []
+        - label: { text: "Wechseln nach", x: 24, y: 294 }
+        - slider:
+            id: sl_sw_tage
+            x: 230
+            y: 300
+            width: 380
+            height: 14
+            ext_click_area: 13
+            min_value: 6
+            max_value: 73
+            value: 18
+            on_value:
+              - script.execute: schlauch_zeigen
+        - label: { id: lbl_sw_tage, text: "", text_font: f22, x: 640, y: 290 }
+        - label: { text: "Vorher hinweisen", x: 24, y: 336 }
+        - slider:
+            id: sl_sw_vorwarn
+            x: 230
+            y: 342
+            width: 380
+            height: 14
+            ext_click_area: 13
+            min_value: 10
+            max_value: 20
+            value: 14
+            on_value:
+              - script.execute: schlauch_zeigen
+        - label: { id: lbl_sw_vorwarn, text: "", text_font: f22, x: 640, y: 332 }
+        - label: { id: lbl_sw_hinweis, text: "", text_color: 0x8BA1B0, x: 24, y: 376, width: 752, height: 22, long_mode: dot }
+        - button:
+            x: 16
+            y: 412
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_dosierung
+            widgets:
+              - label: { text: "Zurück", align: center }
+        - button:
+            id: bt_sw_ok
+            x: 544
+            y: 412
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - script.execute: schlauch_senden
             widgets:
               - label: { text: "Übernehmen", align: center }
 
@@ -951,7 +1066,7 @@ lvgl:
                   id: bt_kal_tempo
                   x: 8
                   y: 40
-                  width: 720
+                  width: 432
                   height: 52
                   on_click:
                     - lambda: |-
@@ -968,6 +1083,21 @@ lvgl:
                     - script.execute: kal_aktualisieren
                   widgets:
                     - label: { id: lbl_kal_tempo, text: "Geschwindigkeit", align: center }
+              - button:
+                  id: bt_kal_richtung
+                  x: 448
+                  y: 40
+                  width: 280
+                  height: 52
+                  on_click:
+                    - lambda: |-
+                        const int k = id(menue_kanal) - 1;
+                        const int r = drehrichtung::lesen(id(pumpe_verbunden).state, id(p_richtung).state, k);
+                        if (r < 0 || id(p_lauf).state != 0.0f) return;   // bei laufendem Motor lehnt die Pumpe ab
+                        bedienung::rueckfrage_drehrichtung(k + 1, !r);
+                        id(rueckfrage_fuellen).execute();
+                  widgets:
+                    - label: { id: lbl_kal_richtung, text: "Drehrichtung", align: center }
               - label: { id: lbl_kal_status, text: "", text_color: 0x8BA1B0, x: 8, y: 102, width: 720, height: 22, long_mode: dot }
               - button:
                   id: bt_kal_lauf
@@ -1435,6 +1565,8 @@ lvgl:
                         else if (bedienung::b_aktion == 3) id(standschutz_oeffnen).execute();
                         else if (bedienung::b_aktion == 4) id(flasche_zeigen).execute();
                         else if (bedienung::b_aktion == 5) id(einschleichen_oeffnen).execute();
+                        else if (bedienung::b_aktion == 6) id(kal_zeigen).execute();
+                        else if (bedienung::b_aktion == 7) id(schlauch_oeffnen).execute();
                         else id(zurueck_zum_assistenten).execute();
                   widgets:
                     - label: { text: "Abbrechen", align: center }
@@ -1451,9 +1583,13 @@ lvgl:
                         else if (bedienung::b_aktion == 3) id(standschutz_senden).execute(standschutz::kanal, true, standschutz::tage_w);
                         else if (bedienung::b_aktion == 4) id(kal_senden).execute(bedienung::e_kanal, 13, 0.0f);
                         else if (bedienung::b_aktion == 5) id(kal_senden).execute(bedienung::e_kanal, 15, 0.0f);
+                        else if (bedienung::b_aktion == 6) id(kal_senden).execute(bedienung::e_kanal, 17, (float) drehrichtung::ziel);
+                        else if (bedienung::b_aktion == 7) id(kal_senden).execute(bedienung::e_kanal, 18, 0.0f);
                         else id(einrichtung_senden).execute();
                         if (bedienung::b_aktion == 4) id(flasche_zeigen).execute();   // dort liegt "Stopp"
                         else if (bedienung::b_aktion == 5) id(einschleichen_oeffnen).execute();
+                        else if (bedienung::b_aktion == 6) id(kal_zeigen).execute();
+                        else if (bedienung::b_aktion == 7) id(schlauch_oeffnen).execute();
                         else id(zurueck_zur_dosierung).execute();
                   widgets:
                     - label: { id: lbl_b_ja, text: "Ja", align: center }
@@ -3181,7 +3317,7 @@ esphome:
             seiten = {id(seite_start), id(seite_dosierung), id(seite_kanal_menue), id(seite_flasche),
                       id(seite_kalibrieren), id(seite_einrichten), id(seite_duenger), id(seite_rueckfrage), id(seite_notaus_frage),
                       id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_gewitter), id(seite_eingewoehnung), id(seite_profile), id(seite_farbtemp), id(seite_verlauf), id(seite_urlaub), id(seite_wasser), id(seite_optionen),
-                      id(seite_geraete), id(seite_hilfe), id(seite_tastatur), id(seite_erst), id(seite_kopieren), id(seite_gruppen), id(seite_standschutz), id(seite_dosierzeiten), id(seite_einschleichen)};
+                      id(seite_geraete), id(seite_hilfe), id(seite_tastatur), id(seite_erst), id(seite_kopieren), id(seite_gruppen), id(seite_standschutz), id(seite_dosierzeiten), id(seite_einschleichen), id(seite_schlauch)};
             tastatur_deutsch(id(kb_text)->obj);
             tastatur_zahlen(id(kb_zahl)->obj);
             tastatur_zahlen(id(kb_wasser)->obj);
@@ -3195,6 +3331,11 @@ esphome:
               const float menge = m[(k - 1) & 3]->state, tage = id(p_rampe_tage).state;
               if (!einschleichen::neustart_moeglich(id(pumpe_verbunden).state, menge, tage)) return;
               rueckfrage_einschleichen(k, menge, tage);
+              id(rueckfrage_fuellen).execute();
+            };
+            ein_zeilen_bauen(id(sw_liste), id(f18)->get_lv_font(), schlauch_zeilen, schlauch_klick_cb, "Gewechselt");
+            bei_schlauch_klick = [](int k) {
+              rueckfrage_schlauch(k);
               id(rueckfrage_fuellen).execute();
             };
             licht_zeilen_bauen(id(licht_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
@@ -3279,6 +3420,7 @@ script:
           else if (s == id(seite_gruppen)->obj) { titel = "Lichtgruppen"; nav_an = false; }
           else if (s == id(seite_dosierzeiten)->obj) { titel = "Dosierzeiten heute"; nav_an = false; }
           else if (s == id(seite_einschleichen)->obj) { titel = "Einschleichen"; nav_an = false; }
+          else if (s == id(seite_schlauch)->obj) { titel = "Schlauchwechsel"; nav_an = false; }
           else if (s == id(seite_standschutz)->obj) { titel = "Standschutz"; nav_an = false; }
           else if (s == id(seite_mond)->obj) { titel = "Mondlicht"; nav_an = false; }
           else if (s == id(seite_tageslicht)->obj) { titel = "Tageslicht"; nav_an = false; }
@@ -3465,6 +3607,10 @@ script:
           setze_text(id(lbl_fl_status), ansaug_status(verb, laeuft, id(es_art).state == 13.0f));
           lv_obj_set_style_bg_color(id(bt_fl_stopp), farbe(laeuft ? 0x6E2A2E : 0x17293A), 0);
 
+  - id: kal_zeigen
+    then:
+      - lvgl.page.show: seite_kalibrieren
+
   # Seite Geschwindigkeit und Kalibrieren aktualisieren
   - id: kal_aktualisieren
     then:
@@ -3490,6 +3636,7 @@ script:
                    verb && kf[i] ? " (nicht kalibriert)" : "");
           setze_text(id(lbl_kal_tempo), t);
           lv_obj_set_style_bg_color(id(bt_kal_tempo), farbe(verb && kf[i] ? 0x6B4A12 : 0x17293A), 0);
+          setze_text(id(lbl_kal_richtung), drehrichtung::text(drehrichtung::lesen(verb, id(p_richtung).state, i)));
           setze_text(id(lbl_kal_status), kal_status(verb, laeuft, bereit, kf[i]));
           setze_text(id(lbl_kal_lauf), laeuft ? "Läuft ..." : "Kalibrierlauf starten (10 ml)");
           snprintf(t, sizeof(t), "%s ml", zahl_text(k_gemessen, 1).c_str());
@@ -3714,6 +3861,36 @@ script:
             lv_obj_set_style_border_color(bt[i], farbe(i == lg::gruppe ? AKZENT : LINIE), 0);
             lv_obj_set_style_border_width(bt[i], i == lg::gruppe ? 3 : 1, 0);
           }
+
+  # ---------------------------------------------------------- Schlauchwechsel
+  - id: schlauch_oeffnen
+    then:
+      - lambda: |-
+          schlauch::start();
+          // Erst merken: das Setzen eines Reglers ruft schlauch_zeigen auf und liest beide
+          const int t = schlauch::tage_w, v = schlauch::vorwarn_w;
+          lv_slider_set_value(id(sl_sw_tage), t / 5, LV_ANIM_OFF);
+          lv_slider_set_value(id(sl_sw_vorwarn), v, LV_ANIM_OFF);
+      - script.execute: schlauch_zeigen
+      - lvgl.page.show: seite_schlauch
+  - id: schlauch_zeigen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          schlauch::tage_w = lv_slider_get_value(id(sl_sw_tage)) * 5;
+          schlauch::vorwarn_w = lv_slider_get_value(id(sl_sw_vorwarn));
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          for (int k = 0; k < 4; k++) schlauch_zeile_setzen(k, ls[k]);
+          char t[32];
+          snprintf(t, sizeof(t), "%d Tagen", schlauch::tage_w);
+          setze_text(id(lbl_sw_tage), t);
+          snprintf(t, sizeof(t), "%d Tage", schlauch::vorwarn_w);
+          setze_text(id(lbl_sw_vorwarn), t);
+          const bool neu = schlauch::geaendert();
+          setze_text(id(lbl_sw_hinweis), neu ? "Noch nicht übernommen. Gilt für alle Kanäle"
+                                             : "Gilt für alle Kanäle. Hinweis am Display, in der App und per Push");
+          setze_textfarbe(id(lbl_sw_hinweis), neu ? WARNUNG : GRAU);
+          sichtbar(id(bt_sw_ok), neu);
 
   # ---------------------------------------------------------- Einschleichen
   - id: einschleichen_oeffnen
@@ -4431,6 +4608,21 @@ interval:
             if (sj == id(seite_standschutz)->obj) id(standschutz_zeigen).execute();
             if (sj == id(seite_dosierzeiten)->obj) id(dosierzeiten_zeigen).execute();
             if (sj == id(seite_einschleichen)->obj) id(einschleichen_zeigen).execute();
+            if (sj == id(seite_schlauch)->obj) id(schlauch_zeigen).execute();
+            // Hinweisfenster nur bei hellem Bildschirm: Dunkel geweckt gilt ein Tipp erst dem Not-Aus
+            const bool sw = zeit.is_valid() && schlauch::offen(zeit.day_of_year) && !id(dunkel);
+            if (sw) {
+              std::string z;
+              char r[40];
+              const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+              for (int k = 0; k < 4; k++) {
+                if (!schlauch::stand.faellig(k)) continue;
+                schlauch::rest_text(r, sizeof(r), k);
+                z += "Kanal " + std::to_string(k + 1) + (ls[k].empty() ? "" : " · " + ls[k]) + ": " + r + "\n";
+              }
+              setze_text(id(lbl_sw_kanaele), z.c_str());
+            }
+            sichtbar(id(sw_fenster), sw);
             if (sj == id(seite_verlauf)->obj && zeit.second < 2) id(verlauf_zeigen).execute();
             if (sj == id(seite_urlaub)->obj) id(urlaub_vorschau).execute();
           }

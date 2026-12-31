@@ -381,6 +381,31 @@ number:
     mode: box
     disabled_by_default: true
     entity_category: config
+  # Schlauchwechsel: nach so vielen Tagen, so viele Tage vorher hinweisen
+  - platform: template
+    id: app_sw_tage
+    name: "App Schlauch Tage"
+    unit_of_measurement: "d"
+    min_value: 30
+    max_value: 365
+    step: 5
+    initial_value: 90
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
+  - platform: template
+    id: app_sw_vorwarn
+    name: "App Schlauch Vorwarnung"
+    unit_of_measurement: "d"
+    min_value: 10
+    max_value: 20
+    step: 1
+    initial_value: 14
+    optimistic: true
+    mode: box
+    disabled_by_default: true
+    entity_category: config
   # Urlaub (Tage 0 = beenden), Lichtprofil (1-3), Farbtemperatur
   - platform: template
     id: app_ur_tage
@@ -625,6 +650,35 @@ button:
     entity_category: config
     on_press:
       - lambda: id(kal_senden).execute((int) id(app_kanal).state, 15, 0.0f);
+  - platform: template
+    name: "App Schlauch senden"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - lambda: |-
+          schlauch::tage_w = schlauch::tage_ok(id(app_sw_tage).state);
+          schlauch::vorwarn_w = schlauch::vorwarn_ok(id(app_sw_vorwarn).state);
+          id(schlauch_senden).execute();
+  # Schlauch gewechselt (App Kanal), die App fragt vorher nach
+  - platform: template
+    name: "App Schlauch gewechselt"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - lambda: id(kal_senden).execute((int) id(app_kanal).state, 18, 0.0f);
+  # Drehrichtung (App Kanal), die App fragt vorher nach
+  - platform: template
+    name: "App Drehrichtung normal"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - lambda: id(kal_senden).execute((int) id(app_kanal).state, 17, 0.0f);
+  - platform: template
+    name: "App Drehrichtung umkehren"
+    disabled_by_default: true
+    entity_category: config
+    on_press:
+      - lambda: id(kal_senden).execute((int) id(app_kanal).state, 17, 1.0f);
   # Netto-Wassermenge für alle Kanäle (App Wassermenge) an die Pumpe.
   # Die App fragt vorher mit der Wirkung je Kanal nach.
   - platform: template
@@ -778,6 +832,10 @@ text_sensor:
       // Einschleich-Rampe (Dauer in Tagen, 0 = aus) und Urlaub (bis = Tag seit 1970, 0 = aus)
       zahl("rampe_tage", id(p_rampe_tage).state);
       zahl("rampe_schwelle", id(p_rampe_schwelle).state);
+      if (schlauch::stand.bekannt) {
+        zahl("schlauch_tage", schlauch::stand.tage);
+        zahl("schlauch_vorwarn", schlauch::stand.vorwarn);
+      }
       zahl("versatz", id(p_versatz).state);
       // Eigene Kopie, damit die Vorschau auf der Display-Seite nicht überschrieben wird
       id(dosierzeiten_lesen).execute(dosierzeiten::versatz_ok(id(p_versatz).state));
@@ -821,6 +879,8 @@ text_sensor:
           j += std::string("],\"lage\":\"") + l + "\",\"gleichzeitig\":" + (gl ? "true," : "false,");
           zahl("erledigt", dz[i].erledigt);
         }
+        zahl("schlauch", schlauch::stand.bekannt ? schlauch::stand.seit[i] : NAN);   // Tage seit dem Wechsel, -1 = unbekannt
+        zahl("richtung", id(p_richtung).has_state() ? drehrichtung::lesen(true, id(p_richtung).state, i) : NAN);
         zahl("wirk", wirk[i]->state); zahl("rampe", rampe[i]->state);
         {
           // ml pro Liter (nach Wassermenge eingerichtet), sonst -1

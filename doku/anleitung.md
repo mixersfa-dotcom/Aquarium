@@ -175,6 +175,13 @@ Eine Kanal-Karte antippen öffnet das Menü:
      Ist sie noch nicht kalibriert, steht dort „(nicht kalibriert)“ und
      der Kanal dosiert keine Gaben, bis du ihn in dieser Geschwindigkeit
      kalibriert hast.
+   - **Drehrichtung** (auf derselben Seite, in der App im Kanal-Menü): „normal“
+     oder „umgekehrt“, Änderung nur mit Rückfrage und nur, wenn keine Pumpe
+     läuft. Gilt für Gaben, Füllen, Ansaugen, Kalibrieren und Entleeren.
+     Mengen, Zeiten und Kalibrierung bleiben. **Falsch herum saugt die Pumpe
+     Aquarienwasser in die Flasche**, und die Gabe zählt trotzdem als
+     dosiert. Deshalb danach kurz ansaugen und die Richtung prüfen. In Home
+     Assistant: „Kanal … Richtung umkehren“ (ohne Rückfrage).
 2. **Obergrenze ändern**: höchste Tagesmenge des Kanals. Jede Änderung muss
    bestätigt werden.
 3. **Kanal deaktivieren / aktivieren**: Deaktivieren wirkt sofort,
@@ -431,6 +438,24 @@ Seite „Einschleichen“ (4.3B: Dosierung > „Einschleichen“, E32: Kanal ant
 
 Dasselbe geht in Home Assistant („Einschleichen über“, „Einschleichen ab Erhöhung um“,
 „Kanal … Einschleichen neu starten“, dort ohne Rückfrage).
+
+## Schlauchwechsel
+
+Seite „Schlauchwechsel“ (4.3B: Dosierung > „Schlauchwechsel“, E32: Kanal antippen >
+„Schlauchwechsel“, App: unter den Dosierkarten):
+
+- Je Kanal steht dort z. B. „vor 76 Tagen, noch 14 Tage“. Nach dem Wechsel auf
+  **„Gewechselt“** tippen und bestätigen, dann zählt die Zeit ab heute neu. Danach am
+  besten neu kalibrieren. **„Datum unbekannt“: Für diesen Kanal kommt keine Erinnerung**,
+  bis du einmal „Gewechselt“ getippt hast.
+- **Wechseln nach** (30 bis 365 Tage, Start 90) und **Vorher hinweisen** (10 bis 20 Tage,
+  Start 14) gelten für alle Kanäle.
+
+Ist es so weit, schickt die Pumpe eine Push-Nachricht, und auf der Startseite des Displays
+öffnet sich ein Hinweisfenster. Der Not-Aus-Knopf bleibt dabei frei. „Später“ schließt es
+bis zum nächsten Tag, „Anzeigen“ öffnet die Seite. Es weckt den Bildschirm nicht. Die App
+zeigt den Hinweis oben auf der Startseite. Am Fälligkeitstag kommt eine zweite Nachricht.
+Die Dosierung läuft unverändert weiter.
 
 ## Blockade-Erkennung (Pumpe)
 

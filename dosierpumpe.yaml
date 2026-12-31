@@ -35,6 +35,7 @@ esphome:
     - include/standschutz.h
     - include/dosierzeiten.h
     - include/einschleichen.h
+    - include/schlauchwechsel.h
     - include/dosierung.h
     - include/funk.h
     - include/empfang.h
@@ -315,6 +316,12 @@ packet_transport:
       - tempo_s_k3
       - tempo_s_k4
       - kal_bereit_s
+      - richtung_s
+      - schlauch_s_k1
+      - schlauch_s_k2
+      - schlauch_s_k3
+      - schlauch_s_k4
+      - schlauch_einst_s
       - rest_s_k1
       - rest_s_k2
       - rest_s_k3
@@ -697,10 +704,24 @@ number:
     name: "Schlauchwechsel nach"
     icon: mdi:calendar-refresh
     unit_of_measurement: d
-    min_value: 7
+    min_value: 30
     max_value: 365
-    step: 1
+    step: 5
     initial_value: 90
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  # So viele Tage vorher kommen Push und Hinweis auf den Touch-Displays
+  - platform: template
+    id: schlauch_vorwarn
+    name: "Schlauchwechsel Vorwarnung"
+    icon: mdi:calendar-alert
+    unit_of_measurement: d
+    min_value: 10
+    max_value: 20
+    step: 1
+    initial_value: 14
     optimistic: true
     restore_value: true
     mode: box
@@ -923,6 +944,23 @@ sensor:
     accuracy_decimals: 0
     update_interval: 2s
     lambda: return (float) dosierung::kal_bereit_maske();
+  # Einstellungen zum Schlauchwechsel gepackt (include/schlauchwechsel.h)
+  - platform: template
+    id: schlauch_einst_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: return schlauch::packen((int) id(schlauch_intervall).state, (int) id(schlauch_vorwarn).state);
+  # Drehrichtung als Bitmaske (include/drehrichtung.h), für das Display
+  - platform: template
+    id: richtung_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 2s
+    lambda: |-
+      int m = 0;
+      for (int k = 0; k < dosierung::KANAELE; k++) m |= dosierung::kanal[k].richtung->state << k;
+      return (float) m;
 
   # Last des laufenden Motors (StallGuard SG_RESULT, kleiner = schwerer)
   - platform: template
@@ -1257,6 +1295,36 @@ sensor:
             id(rampe_tage_s).update();
             id(rampe_schwelle_s).update();
             ESP_LOGW("dosierung", "Einschleichen: %d Tage, ab +%d %% vom Display", tage, schwelle);
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+          // Art 17: Drehrichtung (es_menge: 0 = normal, 1 = umgekehrt), nie bei laufendem Motor
+          if (art == 17) {
+            const float r = id(d_menge).state;
+            if (r != 0.0f && r != 1.0f) { ESP_LOGW("dosierung", "Drehrichtung vom Display ungültig"); return; }
+            if (dosierung::lauf.kanal >= 0) { ESP_LOGW("dosierung", "Kanal %d: Drehrichtung nicht geändert, ein Motor läuft", k + 1); return; }
+            esphome::switch_::Switch *s = dosierung::kanal[k].richtung;
+            if (r > 0.5f) s->turn_on(); else s->turn_off();
+            id(richtung_s).update();
+            ESP_LOGW("dosierung", "Kanal %d: Drehrichtung %s vom Display", k + 1, r > 0.5f ? "umgekehrt" : "normal");
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+          // Art 18: Schlauch dieses Kanals gewechselt (heute)
+          if (art == 18) {
+            esphome::button::Button *neu[4] = {id(schlauch_neu_k1), id(schlauch_neu_k2), id(schlauch_neu_k3), id(schlauch_neu_k4)};
+            neu[k]->press();
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+          // Art 19: Schlauchwechsel nach ... Tagen und Vorwarnung, gilt für alle Kanäle
+          if (art == 19) {
+            int tage, vorwarn;
+            if (!schlauch::lesen(id(d_menge).state, tage, vorwarn)) { ESP_LOGW("dosierung", "Schlauchwechsel vom Display ungültig"); return; }
+            id(schlauch_intervall).make_call().set_value(tage).perform();
+            id(schlauch_vorwarn).make_call().set_value(vorwarn).perform();
+            id(schlauch_einst_s).update();
+            ESP_LOGW("dosierung", "Schlauchwechsel nach %d Tagen, Vorwarnung %d Tage vorher, vom Display", tage, vorwarn);
             id(quittung_bis) = millis() + 1500;
             return;
           }

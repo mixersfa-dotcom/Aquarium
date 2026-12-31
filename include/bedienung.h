@@ -15,6 +15,8 @@
 #include "esphome.h"
 #include "licht.h"
 #include "datum.h"
+#include "drehrichtung.h"
+#include "schlauchwechsel.h"
 #include "ersteinrichtung.h"
 #include "dosierzeiten.h"
 #include "einschleichen.h"
@@ -222,7 +224,7 @@ inline int licht_farbe(int wahl, const std::string &name) {
 
 inline int e_modus = 0;
 inline float e_menge = 0.0f;         // Tagesmenge direkt (Seewasser)
-inline int b_aktion = 1;             // "Ja" auf der Rückfrage: 1 = senden, 2 = Kanal aktivieren, 3 = Standschutz, 4 = Entleeren, 5 = Einschleichen
+inline int b_aktion = 1;             // "Ja" auf der Rückfrage: 1 = senden, 2 = Kanal aktivieren, 3 = Standschutz, 4 = Entleeren, 5 = Einschleichen, 6 = Drehrichtung, 7 = Schlauch gewechselt
 inline int e_kanal = 1;              // 1..4
 inline int e_schritt = 1;
 inline float e_max_alt = NAN;        // Obergrenze laut Pumpe (NAN = unbekannt)
@@ -319,6 +321,33 @@ inline void rueckfrage_einschleichen(int kanal, float menge, float tage) {
   b_zeile2 = t;
   b_zeile3 = "Wieder von vorne beginnen?";
   b_ja = "Ja, neu starten";
+}
+
+// Drehrichtung ändern (b_aktion 6)
+inline void rueckfrage_drehrichtung(int kanal, int neu) {
+  char t[64];
+  e_kanal = kanal;
+  b_aktion = 6;
+  drehrichtung::ziel = neu;
+  snprintf(t, sizeof(t), neu ? "Drehrichtung von Kanal %d umkehren?" : "Drehrichtung von Kanal %d auf normal?", kanal);
+  b_titel = t;
+  b_zeile1 = "Falsch herum saugt die Pumpe Aquarienwasser in die Flasche.";
+  b_zeile2 = "Gilt für Gaben, Füllen, Ansaugen, Kalibrieren und Entleeren.";
+  b_zeile3 = "Danach kurz ansaugen und die Richtung prüfen.";
+  b_ja = neu ? "Ja, umkehren" : "Ja, normal";
+}
+
+// Schlauch gewechselt (b_aktion 7)
+inline void rueckfrage_schlauch(int kanal) {
+  char t[64];
+  e_kanal = kanal;
+  b_aktion = 7;
+  snprintf(t, sizeof(t), "Schlauch von Kanal %d gewechselt?", kanal);
+  b_titel = t;
+  b_zeile1 = "Die Zeit bis zum nächsten Wechsel beginnt heute neu.";
+  b_zeile2 = "Mit neuem Schlauch am besten neu kalibrieren.";
+  b_zeile3 = "Ist der neue Schlauch eingebaut?";
+  b_ja = "Ja, gewechselt";
 }
 
 inline void rueckfrage_aktivieren(int kanal) {
@@ -724,9 +753,10 @@ inline void ein_klick_cb(lv_event_t *e) {
   if (bei_ein_klick) bei_ein_klick((int) (intptr_t) lv_event_get_user_data(e));
 }
 
-inline void ein_zeilen_bauen(lv_obj_t *eltern, const lv_font_t *schrift) {
+inline void ein_zeilen_bauen(lv_obj_t *eltern, const lv_font_t *schrift, EinZeile (&zeilen)[4] = ein_zeilen,
+                             lv_event_cb_t klick = ein_klick_cb, const char *taste = "Neu starten") {
   for (int k = 0; k < 4; k++) {
-    EinZeile &z = ein_zeilen[k];
+    EinZeile &z = zeilen[k];
     lv_obj_t *r = flaeche(eltern, 768, 54, KARTE2, 12);
     lv_obj_set_pos(r, 0, k * 58);
     z.name = label(r, schrift, lesbar(kanal_farbe(k + 1)));
@@ -739,8 +769,8 @@ inline void ein_zeilen_bauen(lv_obj_t *eltern, const lv_font_t *schrift) {
     lv_obj_set_size(z.taste, 160, 46);
     lv_obj_set_pos(z.taste, 604, 4);
     lv_obj_set_style_shadow_width(z.taste, 0, 0);
-    lv_obj_center(label(z.taste, schrift, TEXT, "Neu starten"));
-    lv_obj_add_event_cb(z.taste, ein_klick_cb, LV_EVENT_CLICKED, (void *) (intptr_t) (k + 1));
+    lv_obj_center(label(z.taste, schrift, TEXT, taste));
+    lv_obj_add_event_cb(z.taste, klick, LV_EVENT_CLICKED, (void *) (intptr_t) (k + 1));
   }
 }
 
@@ -752,6 +782,23 @@ inline void ein_zeile_setzen(int k, const std::string &name, bool verbunden, flo
   einschleichen::zeile(t, sizeof(t), verbunden, menge, wirk, tag, tage);
   setze_text(z.stand, t);
   sichtbar(z.taste, einschleichen::neustart_moeglich(verbunden, menge, tage));
+}
+
+// ------------------------------------------------------------ Schlauchwechsel (Zeilen wie Einschleichen)
+inline EinZeile schlauch_zeilen[4];
+inline std::function<void(int)> bei_schlauch_klick;   // Kanal 1..4
+inline void schlauch_klick_cb(lv_event_t *e) {
+  if (bei_schlauch_klick) bei_schlauch_klick((int) (intptr_t) lv_event_get_user_data(e));
+}
+inline void schlauch_zeile_setzen(int k, const std::string &name) {
+  EinZeile &z = schlauch_zeilen[k];
+  char t[96];
+  snprintf(t, sizeof(t), "Kanal %d%s%s", k + 1, name.empty() ? "" : " · ", name.c_str());
+  setze_text(z.name, t);
+  schlauch::zeile(t, sizeof(t), k);
+  setze_text(z.stand, t);
+  setze_textfarbe(z.stand, schlauch::stand.faellig(k) ? WARNUNG : TEXT);
+  sichtbar(z.taste, schlauch::stand.bekannt);
 }
 
 // ------------------------------------------------------------ Dosier-Karten

@@ -112,6 +112,8 @@ script:
           id(p_kal_fehlt_k3).publish_state(false); id(p_kal_fehlt_k4).publish_state(false);
           id(p_lauf).publish_state(3.0f);
           id(p_kal_bereit).publish_state(0.0f);
+          id(p_richtung).publish_state(0.0f);
+          id(p_schlauch_einst).publish_state(9014.0f); id(p_schlauch_k1).publish_state(76.0f); id(p_schlauch_k2).publish_state(40.0f); id(p_schlauch_k3).publish_state(95.0f);
           id(p_tempo_k1).publish_state(2.0f); id(p_tempo_k2).publish_state(2.0f);
           id(p_tempo_k3).publish_state(1.0f); id(p_tempo_k4).publish_state(2.0f);
           id(p_rest_k1).publish_state(640.0f); id(p_rest_k2).publish_state(900.0f);
