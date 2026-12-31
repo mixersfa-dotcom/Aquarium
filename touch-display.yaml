@@ -45,6 +45,7 @@ esphome:
     - include/pruefsumme.h
     - include/standschutz.h
     - include/dosierzeiten.h
+    - include/einschleichen.h
     - include/lichtgruppen.h
     - include/urlaub.h
   on_boot:
@@ -2201,6 +2202,15 @@ display:
       - id: seite_lichtgruppe     # Kanal kopieren und Lichtgruppen
         lambda: |-
           aquarium_ui::lichtgruppe_zeichnen(it, id(schrift_klein));
+      - id: seite_einschleichen
+        lambda: |-
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state, id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+          const float wirk[4] = {id(p_wirk_k1).state, id(p_wirk_k2).state, id(p_wirk_k3).state, id(p_wirk_k4).state};
+          const float tag[4] = {id(p_rampe_k1).state, id(p_rampe_k2).state, id(p_rampe_k3).state, id(p_rampe_k4).state};
+          const float tage = id(p_rampe_tage).state;
+          aquarium_ui::einschleichen_zeichnen(it, id(schrift_klein), ls, id(pumpe_verbunden).state, menge, wirk, tag, tage,
+                                              einschleichen::geaendert(tage, id(p_rampe_schwelle).state));
       - id: seite_dosierzeiten
         lambda: |-
           const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
@@ -2622,13 +2632,16 @@ touchscreen:
             if (antwort == 1) {
               e_max_neu = -1.0f;
               id(anzeige).show_page(b_aktion == 2 ? id(seite_kanal_menue) : (b_aktion == 3 ? id(seite_standschutz) :
-                                     (b_aktion == 4 ? id(seite_flasche) : id(seite_einrichten))));
+                                     (b_aktion == 4 ? id(seite_flasche) :
+                                     (b_aktion == 5 ? id(seite_einschleichen) : id(seite_einrichten)))));
             } else if (antwort == 2) {
               if (b_aktion == 2) id(kanal_schalten).execute(e_kanal, true);
               else if (b_aktion == 3) id(standschutz_senden).execute(standschutz::kanal, true, standschutz::tage_w);
               else if (b_aktion == 4) id(kal_senden).execute(e_kanal, 13, 0.0f);
+              else if (b_aktion == 5) id(kal_senden).execute(e_kanal, 15, 0.0f);
               else id(einrichtung_senden).execute();
-              id(anzeige).show_page(b_aktion == 4 ? id(seite_flasche) : id(seite_dosierung));   // dort liegt "Stopp"
+              id(anzeige).show_page(b_aktion == 4 ? id(seite_flasche)    // dort liegt "Stopp"
+                                    : b_aktion == 5 ? id(seite_einschleichen) : id(seite_dosierung));
             }
             neu_zeichnen = antwort != 0;
           } else if (seite == id(seite_tageslicht)) {
@@ -2695,6 +2708,29 @@ touchscreen:
               lg::umschalten(t, id(grp_basis_g).data());
             } else if (lichtgruppe_pm_treffer(y) && r != 0) {
               lg::regler((lg::kopieren ? lg::faktor : lg::hell) + 5 * r);
+            }
+            neu_zeichnen = true;
+          } else if (seite == id(seite_einschleichen)) {
+            namespace ein = einschleichen;
+            const int unten = einrichten_unten(x, y), k = einschleichen_treffer(x, y), r = plusminus_richtung(x);
+            const bool verb = id(pumpe_verbunden).state;
+            const float tage = id(p_rampe_tage).state;
+            if (unten == 1) {
+              id(anzeige).show_page(id(seite_kanal_menue));
+            } else if (unten == 3 && verb && ein::geaendert(tage, id(p_rampe_schwelle).state)) {
+              id(kal_senden).execute(1, 16, ein::packen(ein::tage_w, ein::schwelle_w));
+              id(p_rampe_tage).publish_state((float) ein::tage_w);   // sofort anzeigen, die Pumpe bestätigt
+              id(p_rampe_schwelle).publish_state((float) ein::schwelle_w);
+            } else if (k > 0) {
+              const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state, id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+              if (ein::neustart_moeglich(verb, menge[k - 1], tage)) {
+                rueckfrage_einschleichen(k, menge[k - 1], tage);
+                id(anzeige).show_page(id(seite_rueckfrage));
+              }
+            } else if (y >= EIN_PM_Y && y < EIN_PM_Y + EIN_PM_H) {
+              ein::tage_w = ein::tage_ok(ein::tage_w + r);
+            } else if (y >= EIN_PM_Y + EIN_PM_H && y < EIN_PM_Y + 2 * EIN_PM_H) {
+              ein::schwelle_w = ein::schwelle_ok(ein::schwelle_w + 5 * r);
             }
             neu_zeichnen = true;
           } else if (seite == id(seite_dosierzeiten)) {
@@ -2918,6 +2954,9 @@ touchscreen:
               id(standschutz_lesen).execute(k + 1);
               standschutz::start(k + 1, standschutz::zustand);
               id(anzeige).show_page(id(seite_standschutz));
+            } else if (wahl == 9) {
+              einschleichen::start(id(p_rampe_tage).state, id(p_rampe_schwelle).state);
+              id(anzeige).show_page(id(seite_einschleichen));
             }
             neu_zeichnen = wahl != 0;
           } else if (seite == id(seite_einrichten) && e_liste) {

@@ -415,8 +415,22 @@ If the daily amount is increased significantly (from +20 %), it does not rise im
 but over 7 days in equal steps. Example: from 1 to 2 ml →
 day 1 1.14 ml, day 2 1.29 ml … day 7 2.00 ml. On the display the channel shows
 "Einschleichen 3/7"; the amount valid today is the amount shown.
-Reductions and small increases apply immediately. Duration (0 = off) and threshold
-are in Home Assistant ("Einschleichen über", "Einschleichen ab Erhöhung um").
+Reductions and small increases apply immediately.
+
+Page "Einschleichen" (4.3B: dosing page > "Einschleichen", E32: tap a channel >
+"Einschleichen", app: below the dosing cards):
+
+- The state of each channel, e.g. "Tag 3 von 7: 6,4 von 15,0 ml" or "fertig, volle Menge"
+  (done, full amount).
+- **Neu starten** (restart, asks first): the channel begins with day 1 again today, i.e. with
+  one seventh of the daily amount at 7 days. What was already dosed today counts: if it is
+  more than the amount of day 1, nothing more comes today. The daily amount is never
+  exceeded. Needs a valid time.
+- **Dauer** (duration, 0 to 30 days) and **threshold** (5 to 100 %) apply to all channels, also
+  to a ramp that is running. **Duration 0 = off: the full amount applies everywhere at once.**
+
+The same is possible in Home Assistant ("Einschleichen über", "Einschleichen ab Erhöhung um",
+"Kanal … Einschleichen neu starten", there without a question).
 
 ## Blockage detection (pump)
 

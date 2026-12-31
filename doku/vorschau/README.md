@@ -26,6 +26,7 @@ ausgeschaltet (beim E32R40T).
 | `display43b_kalibrieren.png` | Geschwindigkeit und Kalibrieren |
 | `display43b_flasche.png` | Flasche wechseln, ansaugen, entleeren |
 | `display43b_entleeren.png` | Rückfrage vor dem Entleeren |
+| `display43b_einschleichen.png` | Einschleichen: Stand, neu starten, Dauer, Schwelle |
 | `display43b_licht.png` | Licht |
 | `display43b_lichtkanal.png` | Einstellungen eines Lichtkanals |
 | `display43b_mond.png` | Mondlicht |
@@ -50,6 +51,7 @@ ausgeschaltet (beim E32R40T).
 | `e32r40t_kalibrieren.png` | Geschwindigkeit und Kalibrieren |
 | `e32r40t_flasche.png` | Flasche wechseln, ansaugen, entleeren |
 | `e32r40t_entleeren.png` | Rückfrage vor dem Entleeren |
+| `e32r40t_einschleichen.png` | Einschleichen: Stand, neu starten, Dauer, Schwelle |
 | `e32r40t_hilfe.png` | Hilfe mit QR-Code |
 | `e32r40t_duenger.png` | Dünger aus Liste |
 | `e32r40t_erst_*.png` (10 Bilder) | Ersteinrichtung: willkommen, wlan, passwort, wetterort, aquarium, dosierkanaele, lichtkanaele, lichtan, kalibrieren, fertig |
@@ -82,6 +84,6 @@ gelb (Zustand, Uhrzeit), die unteren 48 blau (Kanäle).
 - OLED: aus dem Projektordner `python doku/vorschau/quellen/oled.py`
   (braucht die Roboto-Schrift, die nach dem Kompilieren unter `.esphome/font/` liegt).
 
-Die Bilder `*_kopieren`, `*_gruppen`, `*_standschutz` (2026-12-24), `*_flasche` und `*_entleeren` (2026-12-30) sind auf einem PC ohne SDL
+Die Bilder `*_kopieren`, `*_gruppen`, `*_standschutz` (2026-12-24), `*_flasche`, `*_entleeren` (2026-12-30) und `*_einschleichen` (2026-12-31) sind auf einem PC ohne SDL
 entstanden: E32 aus dem echten Zeichencode, 4.3B aus der Seitenbeschreibung nachgebaut.
 Beim nächsten Lauf von `host/erzeugen.sh` werden sie ersetzt.

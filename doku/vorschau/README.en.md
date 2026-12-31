@@ -26,6 +26,7 @@ switched off (on the E32R40T).
 | `display43b_kalibrieren.png` | Speed and calibration |
 | `display43b_flasche.png` | Change bottle, prime, empty the tube |
 | `display43b_entleeren.png` | Question before emptying the tube |
+| `display43b_einschleichen.png` | Ramp-in: state, restart, duration, threshold |
 | `display43b_licht.png` | Light |
 | `display43b_lichtkanal.png` | Settings of a light channel |
 | `display43b_mond.png` | Moonlight |
@@ -50,6 +51,7 @@ switched off (on the E32R40T).
 | `e32r40t_kalibrieren.png` | Speed and calibration |
 | `e32r40t_flasche.png` | Change bottle, prime, empty the tube |
 | `e32r40t_entleeren.png` | Question before emptying the tube |
+| `e32r40t_einschleichen.png` | Ramp-in: state, restart, duration, threshold |
 | `e32r40t_hilfe.png` | Help with QR code |
 | `e32r40t_duenger.png` | Fertiliser from list |
 | `e32r40t_erst_*.png` (10 images) | Initial setup: welcome, Wi-Fi, password, weather location, aquarium, dosing channels, light channels, light-on, calibrate, done |
@@ -82,6 +84,6 @@ yellow (state, time), the bottom 48 blue (channels).
 - OLED: from the project folder `python doku/vorschau/quellen/oled.py`
   (needs the Roboto font, which is under `.esphome/font/` after compiling).
 
-The images `*_kopieren`, `*_gruppen`, `*_standschutz` (2026-12-24), `*_flasche` and `*_entleeren` (2026-12-30) were made on a PC without SDL:
+The images `*_kopieren`, `*_gruppen`, `*_standschutz` (2026-12-24), `*_flasche`, `*_entleeren` (2026-12-30) and `*_einschleichen` (2026-12-31) were made on a PC without SDL:
 E32 from the real drawing code, 4.3B reconstructed from the page description.
 They will be replaced on the next run of `host/erzeugen.sh`.

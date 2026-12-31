@@ -505,6 +505,13 @@ button:
     on_press:
       - lambda: dosierung::ansaugen_stoppen(${k} - 1);
 
+  # Einschleichen von vorne: Tag 1 ist heute, die Menge kann nur sinken
+  - platform: template
+    name: "Kanal ${k} Einschleichen neu starten"
+    icon: mdi:restart
+    on_press:
+      - lambda: id(einschleichen_neu).execute(${k} - 1);
+
   - platform: template
     name: "Kanal ${k} Schlauch gewechselt"
     icon: mdi:autorenew

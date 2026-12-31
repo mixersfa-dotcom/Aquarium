@@ -536,12 +536,87 @@ lvgl:
         - button:
             x: 16
             y: 366
-            width: 768
+            width: 378
             height: 44
             on_click:
               - script.execute: dosierzeiten_oeffnen
             widgets:
               - label: { text: "Dosierzeiten aller Kanäle", align: center }
+        - button:
+            x: 406
+            y: 366
+            width: 378
+            height: 44
+            on_click:
+              - script.execute: einschleichen_oeffnen
+            widgets:
+              - label: { text: "Einschleichen", align: center }
+
+    # ---------------------------------------------------------- Einschleichen
+    - id: seite_einschleichen
+      styles: st_seite
+      scrollable: false
+      on_load:
+        - script.execute: nav_aktualisieren
+      widgets:
+        - obj:
+            id: ein_liste
+            x: 16
+            y: 52
+            width: 768
+            height: 230
+            styles: st_leer
+            scrollable: false
+            widgets: []
+        - label: { text: "Dauer", x: 24, y: 294 }
+        - slider:
+            id: sl_ein_tage
+            x: 230
+            y: 300
+            width: 380
+            height: 14
+            ext_click_area: 13
+            min_value: 0
+            max_value: 30
+            value: 7
+            on_value:
+              - script.execute: einschleichen_zeigen
+        - label: { id: lbl_ein_tage, text: "", text_font: f22, x: 640, y: 290 }
+        - label: { text: "Erst ab Erhöhung um", x: 24, y: 336 }
+        - slider:
+            id: sl_ein_schwelle
+            x: 230
+            y: 342
+            width: 380
+            height: 14
+            ext_click_area: 13
+            min_value: 1
+            max_value: 20
+            value: 4
+            on_value:
+              - script.execute: einschleichen_zeigen
+        - label: { id: lbl_ein_schwelle, text: "", text_font: f22, x: 640, y: 332 }
+        - label: { id: lbl_ein_hinweis, text: "", text_color: 0x8BA1B0, x: 24, y: 376, width: 752, height: 22, long_mode: dot }
+        - button:
+            x: 16
+            y: 412
+            width: 240
+            height: 52
+            on_click:
+              lvgl.page.show: seite_dosierung
+            widgets:
+              - label: { text: "Zurück", align: center }
+        - button:
+            id: bt_ein_ok
+            x: 544
+            y: 412
+            width: 240
+            height: 52
+            styles: st_taste_ok
+            on_click:
+              - script.execute: einschleichen_uebernehmen
+            widgets:
+              - label: { text: "Übernehmen", align: center }
 
     # ---------------------------------------------------------- Dosierzeiten aller Kanäle
     - id: seite_dosierzeiten
@@ -1359,6 +1434,7 @@ lvgl:
                         if (bedienung::b_aktion == 2) id(zeige_kanal_menue).execute();
                         else if (bedienung::b_aktion == 3) id(standschutz_oeffnen).execute();
                         else if (bedienung::b_aktion == 4) id(flasche_zeigen).execute();
+                        else if (bedienung::b_aktion == 5) id(einschleichen_oeffnen).execute();
                         else id(zurueck_zum_assistenten).execute();
                   widgets:
                     - label: { text: "Abbrechen", align: center }
@@ -1374,8 +1450,10 @@ lvgl:
                         if (bedienung::b_aktion == 2) id(kanal_schalten).execute(bedienung::e_kanal, true);
                         else if (bedienung::b_aktion == 3) id(standschutz_senden).execute(standschutz::kanal, true, standschutz::tage_w);
                         else if (bedienung::b_aktion == 4) id(kal_senden).execute(bedienung::e_kanal, 13, 0.0f);
+                        else if (bedienung::b_aktion == 5) id(kal_senden).execute(bedienung::e_kanal, 15, 0.0f);
                         else id(einrichtung_senden).execute();
                         if (bedienung::b_aktion == 4) id(flasche_zeigen).execute();   // dort liegt "Stopp"
+                        else if (bedienung::b_aktion == 5) id(einschleichen_oeffnen).execute();
                         else id(zurueck_zur_dosierung).execute();
                   widgets:
                     - label: { id: lbl_b_ja, text: "Ja", align: center }
@@ -3103,7 +3181,7 @@ esphome:
             seiten = {id(seite_start), id(seite_dosierung), id(seite_kanal_menue), id(seite_flasche),
                       id(seite_kalibrieren), id(seite_einrichten), id(seite_duenger), id(seite_rueckfrage), id(seite_notaus_frage),
                       id(seite_licht), id(seite_licht_kanal), id(seite_mond), id(seite_tageslicht), id(seite_gewitter), id(seite_eingewoehnung), id(seite_profile), id(seite_farbtemp), id(seite_verlauf), id(seite_urlaub), id(seite_wasser), id(seite_optionen),
-                      id(seite_geraete), id(seite_hilfe), id(seite_tastatur), id(seite_erst), id(seite_kopieren), id(seite_gruppen), id(seite_standschutz), id(seite_dosierzeiten)};
+                      id(seite_geraete), id(seite_hilfe), id(seite_tastatur), id(seite_erst), id(seite_kopieren), id(seite_gruppen), id(seite_standschutz), id(seite_dosierzeiten), id(seite_einschleichen)};
             tastatur_deutsch(id(kb_text)->obj);
             tastatur_zahlen(id(kb_zahl)->obj);
             tastatur_zahlen(id(kb_wasser)->obj);
@@ -3111,6 +3189,14 @@ esphome:
             mini_ringe_bauen(id(mini_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
             dosier_karten_bauen(id(dos_liste), id(f22)->get_lv_font(), id(f22)->get_lv_font(), id(f18)->get_lv_font());
             zeit_zeilen_bauen(id(dz_liste), id(f18)->get_lv_font());
+            ein_zeilen_bauen(id(ein_liste), id(f18)->get_lv_font());
+            bei_ein_klick = [](int k) {
+              sensor::Sensor *m[4] = {id(p_tagesmenge_k1), id(p_tagesmenge_k2), id(p_tagesmenge_k3), id(p_tagesmenge_k4)};
+              const float menge = m[(k - 1) & 3]->state, tage = id(p_rampe_tage).state;
+              if (!einschleichen::neustart_moeglich(id(pumpe_verbunden).state, menge, tage)) return;
+              rueckfrage_einschleichen(k, menge, tage);
+              id(rueckfrage_fuellen).execute();
+            };
             licht_zeilen_bauen(id(licht_liste), id(f18)->get_lv_font(), id(f18)->get_lv_font());
             blitz_tasten_bauen(id(gw_kanal_liste), id(f18)->get_lv_font());
             gruppen_kacheln_bauen(kopier_kacheln, id(kp_liste), id(f18)->get_lv_font());
@@ -3192,6 +3278,7 @@ script:
           else if (s == id(seite_kopieren)->obj) { titel = "Lichtkanal kopieren"; nav_an = false; }
           else if (s == id(seite_gruppen)->obj) { titel = "Lichtgruppen"; nav_an = false; }
           else if (s == id(seite_dosierzeiten)->obj) { titel = "Dosierzeiten heute"; nav_an = false; }
+          else if (s == id(seite_einschleichen)->obj) { titel = "Einschleichen"; nav_an = false; }
           else if (s == id(seite_standschutz)->obj) { titel = "Standschutz"; nav_an = false; }
           else if (s == id(seite_mond)->obj) { titel = "Mondlicht"; nav_an = false; }
           else if (s == id(seite_tageslicht)->obj) { titel = "Tageslicht"; nav_an = false; }
@@ -3627,6 +3714,52 @@ script:
             lv_obj_set_style_border_color(bt[i], farbe(i == lg::gruppe ? AKZENT : LINIE), 0);
             lv_obj_set_style_border_width(bt[i], i == lg::gruppe ? 3 : 1, 0);
           }
+
+  # ---------------------------------------------------------- Einschleichen
+  - id: einschleichen_oeffnen
+    then:
+      - lambda: |-
+          // Erst merken: das Setzen eines Reglers ruft einschleichen_zeigen auf und liest beide
+          const int t = einschleichen::tage_ok(id(p_rampe_tage).state), s = einschleichen::schwelle_ok(id(p_rampe_schwelle).state);
+          lv_slider_set_value(id(sl_ein_tage), t, LV_ANIM_OFF);
+          lv_slider_set_value(id(sl_ein_schwelle), s / 5, LV_ANIM_OFF);
+      - script.execute: einschleichen_zeigen
+      - lvgl.page.show: seite_einschleichen
+  - id: einschleichen_zeigen
+    then:
+      - lambda: |-
+          using namespace bedienung;
+          namespace ein = einschleichen;
+          ein::tage_w = lv_slider_get_value(id(sl_ein_tage));
+          ein::schwelle_w = lv_slider_get_value(id(sl_ein_schwelle)) * 5;
+          const bool pv = id(pumpe_verbunden).state;
+          const float tage = id(p_rampe_tage).state;
+          const std::string ls[4] = {id(loesung_k1).state, id(loesung_k2).state, id(loesung_k3).state, id(loesung_k4).state};
+          const float menge[4] = {id(p_tagesmenge_k1).state, id(p_tagesmenge_k2).state, id(p_tagesmenge_k3).state, id(p_tagesmenge_k4).state};
+          const float wirk[4] = {id(p_wirk_k1).state, id(p_wirk_k2).state, id(p_wirk_k3).state, id(p_wirk_k4).state};
+          const float tag[4] = {id(p_rampe_k1).state, id(p_rampe_k2).state, id(p_rampe_k3).state, id(p_rampe_k4).state};
+          for (int k = 0; k < 4; k++) ein_zeile_setzen(k, ls[k], pv, menge[k], wirk[k], tag[k], tage);
+          char t[24];
+          ein::tage_text(t, sizeof(t), ein::tage_w);
+          setze_text(id(lbl_ein_tage), t);
+          snprintf(t, sizeof(t), "%d %%", ein::schwelle_w);
+          setze_text(id(lbl_ein_schwelle), t);
+          const bool neu = ein::geaendert(tage, id(p_rampe_schwelle).state);
+          setze_text(id(lbl_ein_hinweis),
+                     ein::tage_w == 0 ? (neu ? "Aus: Nach Übernehmen gilt überall sofort die volle Menge" : "Aus: Erhöhungen gelten sofort voll")
+                     : neu ? "Noch nicht übernommen. Gilt auch für laufendes Einschleichen"
+                           : "Größere Erhöhungen steigen über diese Dauer an, Senkungen gelten sofort");
+          setze_textfarbe(id(lbl_ein_hinweis), neu ? WARNUNG : GRAU);
+          sichtbar(id(bt_ein_ok), pv && neu);
+  - id: einschleichen_uebernehmen
+    then:
+      - lambda: |-
+          namespace ein = einschleichen;
+          if (!id(pumpe_verbunden).state) return;
+          id(kal_senden).execute(1, 16, ein::packen(ein::tage_w, ein::schwelle_w));
+          id(p_rampe_tage).publish_state((float) ein::tage_w);   // sofort anzeigen, die Pumpe bestätigt
+          id(p_rampe_schwelle).publish_state((float) ein::schwelle_w);
+          id(einschleichen_zeigen).execute();
 
   # ---------------------------------------------------------- Dosierzeiten
   - id: dosierzeiten_oeffnen
@@ -4297,6 +4430,7 @@ interval:
             if (sj == id(seite_profile)->obj) id(profile_zeigen).execute();
             if (sj == id(seite_standschutz)->obj) id(standschutz_zeigen).execute();
             if (sj == id(seite_dosierzeiten)->obj) id(dosierzeiten_zeigen).execute();
+            if (sj == id(seite_einschleichen)->obj) id(einschleichen_zeigen).execute();
             if (sj == id(seite_verlauf)->obj && zeit.second < 2) id(verlauf_zeigen).execute();
             if (sj == id(seite_urlaub)->obj) id(urlaub_vorschau).execute();
           }

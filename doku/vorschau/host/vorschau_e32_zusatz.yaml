@@ -157,6 +157,10 @@
       - delay: 1500ms
       - logger.log: { format: "SEITE dosierzeiten", level: WARN }
       - delay: 1s
+      - lambda: id(p_rampe_tage).publish_state(7); id(p_rampe_schwelle).publish_state(20); id(p_rampe_k1).publish_state(3); einschleichen::start(7, 20); id(anzeige).show_page(id(seite_einschleichen)); id(anzeige).update();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE einschleichen", level: WARN }
+      - delay: 1s
       - lambda: id(anzeige).show_page(id(seite_profile)); id(anzeige).update();
       - delay: 1500ms
       - logger.log: { format: "SEITE profile", level: WARN }

@@ -42,6 +42,9 @@ flowchart LR
   SS --> KM
   DOS -- "Dosing times" --> DZ["Dosing times and time offset"]:::neu
   DZ --> DOS
+  DOS -- "Ramp-in" --> EIN["Ramp-in (Einschleichen)"]:::neu
+  EIN -- "Restart" --> RF
+  EIN --> DOS
   EINR --> DUE["Fertiliser database"]
   DUE --> EINR
   EINR -- "Raise upper limit?" --> RF
@@ -109,6 +112,9 @@ flowchart LR
   SS --> KM
   DOS -- "Dosing times" --> DZ["Dosing times and time offset"]:::neu
   DZ --> DOS
+  KM -- "Ramp-in" --> EIN["Ramp-in (Einschleichen)"]:::neu
+  EIN -- "Restart" --> RF
+  EIN --> KM
   EINR -- "Raise upper limit?" --> RF
   EINR --> DOS & KM
   RF -- "Cancel standstill protection" --> SS
@@ -149,7 +155,8 @@ flowchart LR
 ```
 
 Green = added on 2026-12-14, initial setup on 2026-12-22,
-copy, groups and standstill protection on 2026-12-24, dosing times on 2026-12-30.
+copy, groups and standstill protection on 2026-12-24, dosing times on 2026-12-30,
+ramp-in on 2026-12-31.
 
 ## Differences
 
@@ -157,6 +164,7 @@ copy, groups and standstill protection on 2026-12-24, dosing times on 2026-12-30
 |---|---|---|
 | Help | "?" top right on every page | button under Options |
 | Further light programmes | buttons directly on the light page | Light > "More" (7 tiles) |
+| Ramp-in | Button on the dosing page | Channel menu |
 | Holiday | Options > Holiday | Light > More > Holiday |
 | Fertiliser database | own page in the wizard | selection in the wizard |
 | Net water volume | own page | Options > Aquarium with confirmation |

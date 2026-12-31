@@ -251,6 +251,16 @@ inline float rampe_menge(float x, float &von, float &ziel, int &start, int heute
   return rampe_wert(ziel, von, start, heute, tage);
 }
 
+// Rampe von vorne beginnen: von 0 auf die Tagesmenge, heute ist Tag 1. Die
+// Menge kann dadurch nur sinken. "Heute gedosiert" bleibt stehen.
+inline bool rampe_neu(Kanal &c, int heute, int tage) {
+  if (tage <= 0 || heute <= 0 || !(*c.tagesmenge > 0.0f)) return false;
+  *c.r_von = 0.0f;
+  *c.r_ziel = *c.tagesmenge;
+  *c.r_start = heute;
+  return true;
+}
+
 // Programmtag der Rampe (1 = erster Tag), 0 = keine Rampe.
 inline int rampe_tag(const Kanal &k, int heute) {
   if (k.r_start == nullptr || *k.r_start <= 0) return 0;

@@ -53,6 +53,7 @@ sensor:
   - { platform: packet_transport, id: p_rampe_k3, provider: aquarium-dosierpumpe, remote_id: rampe_s_k3 }
   - { platform: packet_transport, id: p_rampe_k4, provider: aquarium-dosierpumpe, remote_id: rampe_s_k4 }
   - { platform: packet_transport, id: p_rampe_tage, provider: aquarium-dosierpumpe, remote_id: rampe_tage_s }
+  - { platform: packet_transport, id: p_rampe_schwelle, provider: aquarium-dosierpumpe, remote_id: rampe_schwelle_s }
   - { platform: packet_transport, id: p_ur_bis, provider: aquarium-dosierpumpe, remote_id: urlaub_bis_s }
   - { platform: packet_transport, id: p_ur_pct, provider: aquarium-dosierpumpe, remote_id: urlaub_pct_s }
   # Von der Lichtsteuerung

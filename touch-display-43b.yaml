@@ -48,6 +48,7 @@ esphome:
     - include/pruefsumme.h
     - include/standschutz.h
     - include/dosierzeiten.h
+    - include/einschleichen.h
     - include/lichtgruppen.h
     - include/urlaub.h
     - include/duenger.h

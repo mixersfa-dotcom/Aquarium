@@ -21,6 +21,7 @@
 #include "lichtgruppen.h"
 #include "standschutz.h"
 #include "dosierzeiten.h"
+#include "einschleichen.h"
 #include <string>
 #include <vector>
 
@@ -498,6 +499,7 @@ static const int MENUE_N = 7;
 static const int MENUE_Y[MENUE_N] = {44, 82, 120, 158, 196, 234, 272};
 static const int MENUE_H = 38;
 static const int MENUE_LINKS_B = 150;
+static const int MENUE_HALB_B = (BREITE - 2 * RAND - 8) / 2;
 
 // Kopfzeile in Kanalfarbe mit Kanalnummer und Lösungsname.
 inline void kanal_kopf(Display &it, BaseFont *schrift, int kanal, const std::string &loesung, const char *zusatz) {
@@ -529,21 +531,27 @@ inline void kanal_menue(Display &it, BaseFont *schrift, int kanal, const std::st
     if (i == 0) f = FARBE_AKTIV;
     if (i == 2 && verbunden && !aktiv) f = FARBE_TASTE_OK;
     if (i == 3 && verbunden && kal_fehlt) f = FARBE_WARNUNG;
-    // Letzte Zeile geteilt: links "Zurück", rechts "Standschutz"
-    const int b = i == MENUE_N - 1 ? MENUE_LINKS_B : BREITE - 2 * RAND;
+    // Letzte Zeilen geteilt: "Umbenennen" | "Einschleichen" und "Zurück" | "Standschutz"
+    const int b = i == MENUE_N - 1 ? MENUE_LINKS_B : i == MENUE_N - 2 ? MENUE_HALB_B : BREITE - 2 * RAND;
     it.filled_rectangle(RAND, MENUE_Y[i], b, MENUE_H - 4, f);
     it.print(RAND + b / 2, MENUE_Y[i] + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, TEXTE[i]);
   }
+  const int hx = RAND + MENUE_HALB_B + 8, hy = MENUE_Y[MENUE_N - 2];
+  it.filled_rectangle(hx, hy, MENUE_HALB_B, MENUE_H - 4, FARBE_TASTE);
+  it.print(hx + MENUE_HALB_B / 2, hy + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, "Einschleichen");
   const int x = RAND + MENUE_LINKS_B + 8, b = BREITE - RAND - x, y = MENUE_Y[MENUE_N - 1];
   it.filled_rectangle(x, y, b, MENUE_H - 4, FARBE_TASTE);
   it.print(x + b / 2, y + (MENUE_H - 4) / 2, schrift, Color::WHITE, TextAlign::CENTER, stand);
 }
 
 // 0 = daneben, 1 = einrichten, 2 = Obergrenze, 3 = ein/aus, 4 = Geschwindigkeit und Kalibrieren,
-// 5 = Flasche und Ansaugen, 6 = umbenennen, 7 = zurück, 8 = Standschutz
+// 5 = Flasche und Ansaugen, 6 = umbenennen, 7 = zurück, 8 = Standschutz, 9 = Einschleichen
 inline int kanal_menue_treffer(int x, int y) {
   for (int i = 0; i < MENUE_N; i++)
-    if (y >= MENUE_Y[i] && y < MENUE_Y[i] + MENUE_H) return i == MENUE_N - 1 && x >= RAND + MENUE_LINKS_B + 4 ? 8 : i + 1;
+    if (y >= MENUE_Y[i] && y < MENUE_Y[i] + MENUE_H) {
+      if (i == MENUE_N - 1 && x >= RAND + MENUE_LINKS_B + 4) return 8;
+      return i == MENUE_N - 2 && x >= BREITE / 2 ? 9 : i + 1;
+    }
   return 0;
 }
 
@@ -864,6 +872,21 @@ inline void rueckfrage_entleeren(int kanal) {
   b_zeile2 = "nach dem Ansaugen wieder aktivieren.";
   b_zeile3 = "Hängt das Schlauchende über dem Wasser?";
   b_ja = "Ja, entleeren";
+}
+
+// Einschleichen neu starten (b_aktion 5)
+inline void rueckfrage_einschleichen(int kanal, float menge, float tage) {
+  char t[64];
+  e_kanal = kanal;
+  b_aktion = 5;
+  snprintf(t, sizeof(t), "Einschleichen Kanal %d neu starten?", kanal);
+  b_titel = t;
+  snprintf(t, sizeof(t), "Heute Tag 1 mit höchstens %s ml,", zahl_text(menge / tage, 2).c_str());
+  b_zeile1 = t;
+  snprintf(t, sizeof(t), "an Tag %d wieder %s ml.", (int) tage, zahl_text(menge, 2).c_str());
+  b_zeile2 = t;
+  b_zeile3 = "Wieder von vorne beginnen?";
+  b_ja = "Ja, neu starten";
 }
 
 inline void rueckfrage_aktivieren(int kanal) {
@@ -2483,6 +2506,35 @@ inline void standschutz_zeichnen(Display &it, BaseFont *schrift, const std::stri
     text_umbruch(it, schrift, RAND, 152, BREITE - 2 * RAND, FARBE_GRAU,
                  "Nach so langem Stillstand drehen die Rollen kurz zurück und wieder vor. Es wird nichts dosiert.", EU_Y);
   tasten_unten(it, schrift, "Zurück", ss::zustand.an ? "Ausschalten" : "", ss::zustand.an ? "Übernehmen" : "Einschalten", verbunden);
+}
+
+// ------------------------------------------------------------ Seite Einschleichen
+// Je Kanal der Stand und "Neu starten", darunter Dauer und Schwelle.
+static const int EIN_H = 45, EIN_TASTE_X = 340, EIN_PM_Y = 182, EIN_PM_H = 34;
+inline void einschleichen_zeichnen(Display &it, BaseFont *schrift, const std::string (&namen)[4], bool verbunden,
+                                   const float (&menge)[4], const float (&wirk)[4], const float (&tag)[4], float tage, bool neu) {
+  namespace ein = einschleichen;
+  it.fill(Color::BLACK);
+  char t[80];
+  for (int k = 0; k < 4; k++) {
+    const int y = k * EIN_H, tb = BREITE - RAND - EIN_TASTE_X;
+    snprintf(t, sizeof(t), "K%d %s", k + 1, namen[k].c_str());
+    it.print(RAND, y, schrift, kanal_farbe(k + 1), TextAlign::TOP_LEFT, t);
+    ein::zeile(t, sizeof(t), verbunden, menge[k], wirk[k], tag[k], tage);
+    it.print(RAND, y + 21, schrift, Color::WHITE, TextAlign::TOP_LEFT, t);
+    if (!ein::neustart_moeglich(verbunden, menge[k], tage)) continue;
+    it.filled_rectangle(EIN_TASTE_X, y + 3, tb, EIN_H - 6, FARBE_TASTE);
+    it.print(EIN_TASTE_X + tb / 2, y + EIN_H / 2, schrift, Color::WHITE, TextAlign::CENTER, "Neu starten");
+  }
+  ein::tage_text(t, sizeof(t), ein::tage_w);
+  plusminus_bei(it, schrift, EIN_PM_Y, EIN_PM_H, neu ? "Dauer (neu)" : "Dauer", t);
+  snprintf(t, sizeof(t), "%d %%", ein::schwelle_w);
+  plusminus_bei(it, schrift, EIN_PM_Y + EIN_PM_H, EIN_PM_H, "Ab Erhöhung um", t);
+  tasten_unten(it, schrift, "Zurück", "", "Übernehmen", verbunden && neu);
+}
+// Kanal 1..4 der Taste "Neu starten", 0 = daneben
+inline int einschleichen_treffer(int x, int y) {
+  return x >= EIN_TASTE_X && y >= 0 && y < 4 * EIN_H ? y / EIN_H + 1 : 0;
 }
 
 // ------------------------------------------------------------ Seite Dosierzeiten

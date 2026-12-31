@@ -34,6 +34,7 @@ esphome:
     - include/pruefsumme.h
     - include/standschutz.h
     - include/dosierzeiten.h
+    - include/einschleichen.h
     - include/dosierung.h
     - include/funk.h
     - include/empfang.h
@@ -347,6 +348,7 @@ packet_transport:
       - rampe_s_k3
       - rampe_s_k4
       - rampe_tage_s
+      - rampe_schwelle_s
       - plan_s_k1
       - plan_s_k2
       - plan_s_k3
@@ -508,6 +510,20 @@ script:
       - lambda: |-
           dosierung::lauf_abbrechen("Not-Aus");
           id(treiber_en).turn_off();
+  # Einschleichen eines Kanals (0..3) von vorne, Display (Art 15) und Home Assistant
+  - id: einschleichen_neu
+    parameters:
+      k: int
+    then:
+      - lambda: |-
+          auto t = id(ntp_zeit).now();
+          const int heute = dosierung::zeit_gueltig(t) ? datum::tag_nummer(t.year, t.month, t.day_of_month) : 0;
+          const int tage = (int) id(rampe_tage).state;
+          dosierung::Kanal &c = dosierung::kanal[k & 3];
+          if (dosierung::rampe_neu(c, heute, tage))
+            ESP_LOGW("dosierung", "Kanal %d: Einschleichen neu gestartet, %d Tage bis %.2f ml", k + 1, tage, *c.tagesmenge);
+          else
+            ESP_LOGW("dosierung", "Kanal %d: Einschleichen nicht gestartet (aus, keine Tagesmenge oder keine Uhrzeit)", k + 1);
 
 # ---------------------------------------------------------------- Einstellungen
 
@@ -925,6 +941,12 @@ sensor:
     update_interval: 10s
     lambda: return id(rampe_tage).state;
   - platform: template
+    id: rampe_schwelle_s
+    internal: true
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: return id(rampe_schwelle).state;
+  - platform: template
     id: versatz_s
     internal: true
     accuracy_decimals: 0
@@ -1121,7 +1143,8 @@ sensor:
   # 7 = gemessene Menge übernehmen (Menge in es_menge), 8 = Ansaugen starten,
   # 9 = Ansaugen/Entleeren stoppen, 10 = Flasche gewechselt (Füllmenge in es_menge),
   # 11 = Netto-Wassermenge (es_menge), 12 = Standschutz (es_aktiv ein/aus, es_menge Tage),
-  # 13 = Entleeren starten.
+  # 13 = Entleeren starten, 14 = Zeitversatz (es_menge),
+  # 15 = Einschleichen neu starten, 16 = Einschleichen einstellen (es_menge gepackt).
   - platform: packet_transport
     id: d_art
     provider: aquarium-display
@@ -1216,6 +1239,24 @@ sensor:
             if (std::isnan(v) || v < 0.0f || v > 30.0f) { ESP_LOGW("dosierung", "Zeitversatz vom Display ungültig"); return; }
             id(zeitversatz).make_call().set_value(roundf(v)).perform();
             ESP_LOGW("dosierung", "Zeitversatz %.0f min vom Display", v);
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+          // Art 15: Einschleichen dieses Kanals von vorne beginnen
+          if (art == 15) {
+            id(einschleichen_neu).execute(k);
+            id(quittung_bis) = millis() + 1500;
+            return;
+          }
+          // Art 16: Dauer und Schwelle des Einschleichens, gilt für alle Kanäle
+          if (art == 16) {
+            int tage, schwelle;
+            if (!einschleichen::lesen(id(d_menge).state, tage, schwelle)) { ESP_LOGW("dosierung", "Einschleichen vom Display ungültig"); return; }
+            id(rampe_tage).make_call().set_value(tage).perform();
+            id(rampe_schwelle).make_call().set_value(schwelle).perform();
+            id(rampe_tage_s).update();
+            id(rampe_schwelle_s).update();
+            ESP_LOGW("dosierung", "Einschleichen: %d Tage, ab +%d %% vom Display", tage, schwelle);
             id(quittung_bis) = millis() + 1500;
             return;
           }

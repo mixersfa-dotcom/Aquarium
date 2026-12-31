@@ -416,8 +416,21 @@ Wird die Tagesmenge deutlich erhöht (ab +20 %), steigt sie nicht sofort,
 sondern über 7 Tage in gleichen Schritten. Beispiel: von 1 auf 2 ml →
 Tag 1 1,14 ml, Tag 2 1,29 ml … Tag 7 2,00 ml. Am Display steht beim Kanal
 „Einschleichen 3/7“, die heute geltende Menge ist die angezeigte Menge.
-Senkungen und kleine Erhöhungen gelten sofort. Dauer (0 = aus) und Schwelle
-stehen in Home Assistant („Einschleichen über“, „Einschleichen ab Erhöhung um“).
+Senkungen und kleine Erhöhungen gelten sofort.
+
+Seite „Einschleichen“ (4.3B: Dosierung > „Einschleichen“, E32: Kanal antippen >
+„Einschleichen“, App: unter den Dosierkarten):
+
+- Je Kanal der Stand, z. B. „Tag 3 von 7: 6,4 von 15,0 ml“ oder „fertig, volle Menge“.
+- **Neu starten** (mit Rückfrage): Der Kanal beginnt heute wieder mit Tag 1, bei
+  7 Tagen also mit einem Siebtel der Tagesmenge. Heute schon Gedosiertes zählt mit:
+  Ist es mehr als die Menge von Tag 1, kommt heute nichts mehr. Die Tagesmenge wird
+  dabei nie überschritten. Braucht eine gültige Uhrzeit.
+- **Dauer** (0 bis 30 Tage) und **Schwelle** (5 bis 100 %) gelten für alle Kanäle, auch
+  für laufendes Einschleichen. **Dauer 0 = aus: überall gilt sofort die volle Menge.**
+
+Dasselbe geht in Home Assistant („Einschleichen über“, „Einschleichen ab Erhöhung um“,
+„Kanal … Einschleichen neu starten“, dort ohne Rückfrage).
 
 ## Blockade-Erkennung (Pumpe)
 

@@ -16,6 +16,7 @@ esphome:
     - include/pruefsumme.h
     - include/standschutz.h
     - include/dosierzeiten.h
+    - include/einschleichen.h
     - include/lichtgruppen.h
     - include/urlaub.h
     - include/duenger.h
@@ -307,6 +308,10 @@ script:
       - lambda: id(p_plan_k1).publish_state(502); id(p_plan_k2).publish_state(500); id(p_erste_k2).publish_state(480); id(p_letzte_k2).publish_state(1200); id(p_versatz).publish_state(0); id(dosierzeiten_oeffnen).execute();
       - delay: 1500ms
       - logger.log: { format: "SEITE dosierzeiten", level: WARN }
+      - delay: 1500ms
+      - lambda: id(p_rampe_tage).publish_state(7); id(p_rampe_schwelle).publish_state(20); id(p_rampe_k1).publish_state(3); id(einschleichen_oeffnen).execute();
+      - delay: 1500ms
+      - logger.log: { format: "SEITE einschleichen", level: WARN }
       - delay: 1500ms
       - script.execute: profile_oeffnen
       - delay: 1500ms

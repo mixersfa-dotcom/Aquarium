@@ -42,6 +42,9 @@ flowchart LR
   SS --> KM
   DOS -- "Dosierzeiten" --> DZ["Dosierzeiten und Zeitversatz"]:::neu
   DZ --> DOS
+  DOS -- "Einschleichen" --> EIN["Einschleichen"]:::neu
+  EIN -- "Neu starten" --> RF
+  EIN --> DOS
   EINR --> DUE["Dünger-Datenbank"]
   DUE --> EINR
   EINR -- "Obergrenze anheben?" --> RF
@@ -109,6 +112,9 @@ flowchart LR
   SS --> KM
   DOS -- "Dosierzeiten" --> DZ["Dosierzeiten und Zeitversatz"]:::neu
   DZ --> DOS
+  KM -- "Einschleichen" --> EIN["Einschleichen"]:::neu
+  EIN -- "Neu starten" --> RF
+  EIN --> KM
   EINR -- "Obergrenze anheben?" --> RF
   EINR --> DOS & KM
   RF -- "Standschutz abbrechen" --> SS
@@ -149,7 +155,8 @@ flowchart LR
 ```
 
 Grün = am 2026-12-14 neu dazugekommen, Ersteinrichtung am 2026-12-22,
-Kopieren, Gruppen und Standschutz am 2026-12-24, Dosierzeiten am 2026-12-30.
+Kopieren, Gruppen und Standschutz am 2026-12-24, Dosierzeiten am 2026-12-30,
+Einschleichen am 2026-12-31.
 
 ## Unterschiede
 
@@ -157,6 +164,7 @@ Kopieren, Gruppen und Standschutz am 2026-12-24, Dosierzeiten am 2026-12-30.
 |---|---|---|
 | Hilfe | „?“ oben rechts auf jeder Seite | Taste unter Optionen |
 | Weitere Lichtprogramme | Tasten direkt auf der Licht-Seite | Licht > „Mehr“ (7 Kacheln) |
+| Einschleichen | Taste auf der Dosierung-Seite | Kanal-Menü |
 | Urlaub | Optionen > Urlaub | Licht > Mehr > Urlaub |
 | Dünger-Datenbank | eigene Seite im Assistenten | Auswahl im Assistenten |
 | Netto-Wassermenge | eigene Seite | Optionen > Aquarium mit Rückfrage |

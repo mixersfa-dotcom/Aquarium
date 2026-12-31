@@ -72,7 +72,8 @@ Vom Nutzer freigegeben („übernehmen“), Umsetzung jeweils erst nach Plan und
 | Blockade-Erkennung per StallGuard (ab Werk aus, Schwelle an der echten Pumpe einstellen) | 2026-12-14, ungetestet |
 | LED-Ausfallerkennung per INA226 (eigene Platine mit 11 × INA226, Stecker J5, Leistung in W) | 2026-12-14, ungetestet |
 | 24-h-Verlaufsdiagramm (Tageslicht und Leistung; Temperatur folgt mit dem Sensor) | 2026-12-14 |
-| Einschleich-Rampe (ab +20 % über 7 Tage, Einstellung in Home Assistant) | 2026-12-14 |
+| Einschleich-Rampe (ab +20 % über 7 Tage) | 2026-12-14 |
+| Einschleichen am Display und in der App: Stand, neu starten, Dauer, Schwelle | 2026-12-31 |
 | Farbtemperatur-Regler (aus den Kanalfarben, Rot/Grün/Pink bleiben) | 2026-12-14 |
 | Urlaubsmodus (Licht 70 %, Dosierung 50 %, nur dunkler, Restmengen-Prüfung) | 2026-12-14 |
 | Sonnenaufgang-/-untergang-Dimmung | 2026-12-06 (Tageslicht-Einstellungen) |

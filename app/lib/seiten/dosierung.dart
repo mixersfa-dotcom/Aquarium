@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import '../stil.dart';
 import '../verbindung.dart';
 import 'dosierzeiten.dart';
+import 'einschleichen.dart';
 import 'hilfen.dart';
 
 Map<String, dynamic> kanalDaten(Verbindung v, int kanal) {
@@ -60,6 +61,11 @@ class DosierungSeite extends StatelessWidget {
           text: 'Dosierzeiten aller Kanäle',
           icon: Icons.schedule,
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DosierzeitenSeite(v: v))),
+        ),
+        MenueTaste(
+          text: 'Einschleichen',
+          icon: Icons.stairs,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => EinschleichenSeite(v: v))),
         ),
       ],
     );
