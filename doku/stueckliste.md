@@ -126,6 +126,7 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ☐ | 1 | Pumpenschlauch | Silikon oder chemikalienbeständig (z. B. PharMed), passend zum Pumpenkopf | Förderschlauch | vorhanden (2026-12-05) |
 | ☐ | 1 | Ersatzschlauch | wie oben | Schlauchwechsel (Erinnerung nach 90 Tagen) | bestellt (2026-12-05) |
 | ☐ | 1 | Zuleitungsschlauch | z. B. 4/6 mm, säurebeständig | Vorratsbehälter → Pumpe → Aquarium | vorhanden (2026-12-05) |
+| ☐ | 10 | Schlauchverbinder gerade | schwarz, beidseitig, für 4/6- bzw. 4/7-mm-Schlauch; Muster gemessen: Stufen Ø 3,69 / 4,8 mm. Die transparenten Verbinder waren laut Nutzer der Grund, warum die Pumpe nicht ansaugte (2026-12-31) | Pumpenschlauch ↔ Zuleitung, 2 je Kanal + Reserve | kaufen |
 | ☐ | 4 | Vorratsbehälter | Originalflaschen der Dünger; Schlauch von oben durch den Deckel, kleine Belüftungsöffnung im Deckel (Entscheidung 2026-12-03) | Düngerlösungen | vorhanden (Dünger), Deckel bohren |
 | ☐ | 4 | Schlauchgewicht | klein, chemikalienbeständig (z. B. Edelstahl oder Glas), passend zum Schlauch 6×4 mm | hält das Schlauchende am Flaschenboden | bestellt (2026-12-05) |
 | ☐ | 1 | Luft-im-Schlauch-Sensor (Test) | DFRobot SEN0370 (XKC-Y26A-V), kapazitive Klemme, Schlauch 6–10 mm außen, digital, 3,3 V | erst ein Stück testen, bei Erfolg 4 Stück (einer pro Kanal) | bestellt (2026-12-05) |

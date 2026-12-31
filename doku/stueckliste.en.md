@@ -126,6 +126,7 @@ CR2032 remove the charging diode or the resistor next to the battery holder.
 | ☐ | 1 | Pump tube | silicone or chemical-resistant (e.g. PharMed), matching the pump head | pumping tube | available (2026-12-05) |
 | ☐ | 1 | Spare tube | as above | tube change (reminder after 90 days) | ordered (2026-12-05) |
 | ☐ | 1 | Supply tube | e.g. 4/6 mm, acid-resistant | reservoir → pump → aquarium | available (2026-12-05) |
+| ☐ | 10 | Straight hose connector | black, both ends, for 4/6 or 4/7 mm hose; sample measured: steps Ø 3.69 / 4.8 mm. According to the user the transparent connectors were the reason the pump did not prime (2026-12-31) | Pump hose ↔ supply hose, 2 per channel + spares | buy |
 | ☐ | 4 | Reservoir | original fertiliser bottles; tube from above through the lid, small vent hole in the lid (decision 2026-12-03) | fertiliser solutions | available (fertiliser), drill the lids |
 | ☐ | 4 | Tube weight | small, chemical-resistant (e.g. stainless steel or glass), matching the 6×4 mm tube | keeps the tube end at the bottom of the bottle | ordered (2026-12-05) |
 | ☐ | 1 | Air-in-tube sensor (test) | DFRobot SEN0370 (XKC-Y26A-V), capacitive clamp, tube 6–10 mm outer, digital, 3.3 V | first test one piece, if successful 4 pieces (one per channel) | ordered (2026-12-05) |
