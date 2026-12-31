@@ -125,8 +125,8 @@ CR2032 remove the charging diode or the resistor next to the battery holder.
 | ☐ | 16 | Screw | M3, pump head through front plate (6.5 mm) into the motor; length depends on the head flange, measure on the part | pump head and motor on the front | available (2026-12-05) |
 | ☐ | 1 | Pump tube | silicone or chemical-resistant (e.g. PharMed), matching the pump head | pumping tube | available (2026-12-05) |
 | ☐ | 1 | Spare tube | as above | tube change (reminder after 90 days) | ordered (2026-12-05) |
-| ☐ | 1 | Supply tube | 4 mm outer diameter (according to the user 2026-12-31, previously 4/6 mm), inner diameter still open, acid-resistant | reservoir → pump → aquarium | available (2026-12-05) |
-| ☐ | 10 | Straight hose connector | black, both ends; **choose only once the inner diameter of the 4 mm tube is known**; sample measured: steps Ø 3.69 / 4.8 mm. According to the user the transparent connectors were the reason the pump did not prime (2026-12-31) | Pump hose ↔ supply hose, 2 per channel + spares | buy |
+| ☐ | 1 | Supply tube | 4 × 2 mm (4 outer, 2 inner; replaces 6 × 4 mm), acid-resistant | reservoir → pump → aquarium | ordered (2026-12-31) |
+| ☐ | 10 | Straight hose connector | black, both ends; **one end 2 mm for the 4 × 2 tube, other end to match the inner diameter of the pump tube (measure)**; sample measured: steps Ø 3.69 / 4.8 mm. According to the user the transparent connectors were the reason the pump did not prime (2026-12-31) | Pump hose ↔ supply hose, 2 per channel + spares | buy |
 | ☐ | 4 | Reservoir | original fertiliser bottles; tube from above through the lid, small vent hole in the lid (decision 2026-12-03) | fertiliser solutions | available (fertiliser), drill the lids |
 | ☐ | 4 | Tube weight | small, chemical-resistant (e.g. stainless steel or glass), ordered for the 6×4 mm tube, check on the 4 mm tube | keeps the tube end at the bottom of the bottle | ordered (2026-12-05) |
 | ☐ | 1 | Air-in-tube sensor (test) | DFRobot SEN0370 (XKC-Y26A-V), capacitive clamp, tube 6–10 mm outer (does not fit the 4 mm tube), digital, 3.3 V | first test one piece, if successful 4 pieces (one per channel) | ordered (2026-12-05) |
