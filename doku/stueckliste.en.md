@@ -125,12 +125,13 @@ CR2032 remove the charging diode or the resistor next to the battery holder.
 | ☐ | 16 | Screw | M3, pump head through front plate (6.5 mm) into the motor; length depends on the head flange, measure on the part | pump head and motor on the front | available (2026-12-05) |
 | ☐ | 1 | Pump tube | silicone or chemical-resistant (e.g. PharMed), matching the pump head | pumping tube | available (2026-12-05) |
 | ☐ | 1 | Spare tube | as above | tube change (reminder after 90 days) | ordered (2026-12-05) |
-| ☐ | 1 | Supply tube | e.g. 4/6 mm, acid-resistant | reservoir → pump → aquarium | available (2026-12-05) |
-| ☐ | 10 | Straight hose connector | black, both ends, for 4/6 or 4/7 mm hose; sample measured: steps Ø 3.69 / 4.8 mm. According to the user the transparent connectors were the reason the pump did not prime (2026-12-31) | Pump hose ↔ supply hose, 2 per channel + spares | buy |
+| ☐ | 1 | Supply tube | 4 mm outer diameter (according to the user 2026-12-31, previously 4/6 mm), inner diameter still open, acid-resistant | reservoir → pump → aquarium | available (2026-12-05) |
+| ☐ | 10 | Straight hose connector | black, both ends; **choose only once the inner diameter of the 4 mm tube is known**; sample measured: steps Ø 3.69 / 4.8 mm. According to the user the transparent connectors were the reason the pump did not prime (2026-12-31) | Pump hose ↔ supply hose, 2 per channel + spares | buy |
 | ☐ | 4 | Reservoir | original fertiliser bottles; tube from above through the lid, small vent hole in the lid (decision 2026-12-03) | fertiliser solutions | available (fertiliser), drill the lids |
-| ☐ | 4 | Tube weight | small, chemical-resistant (e.g. stainless steel or glass), matching the 6×4 mm tube | keeps the tube end at the bottom of the bottle | ordered (2026-12-05) |
-| ☐ | 1 | Air-in-tube sensor (test) | DFRobot SEN0370 (XKC-Y26A-V), capacitive clamp, tube 6–10 mm outer, digital, 3.3 V | first test one piece, if successful 4 pieces (one per channel) | ordered (2026-12-05) |
-| ☐ | 1 | Holder for the tube ends | 3D print: glass holder, clamping screw, ring insert (`cad/stl/schlauchhalter-*.stl`), replaces the bought holder | no back-flow | available (printed, fits, 2026-12-29) |
+| ☐ | 4 | Tube weight | small, chemical-resistant (e.g. stainless steel or glass), ordered for the 6×4 mm tube, check on the 4 mm tube | keeps the tube end at the bottom of the bottle | ordered (2026-12-05) |
+| ☐ | 1 | Air-in-tube sensor (test) | DFRobot SEN0370 (XKC-Y26A-V), capacitive clamp, tube 6–10 mm outer (does not fit the 4 mm tube), digital, 3.3 V | first test one piece, if successful 4 pieces (one per channel) | ordered (2026-12-05) |
+| ☐ | 1 | Holder for the tube ends | 3D print: glass holder, clamping screw, ring insert (`cad/stl/schlauchhalter-*.stl`), replaces the bought holder; since 2026-12-31 for 4 mm outer diameter, the clamping screw stays | no back-flow | reprint glass holder and ring insert |
+| ☐ | 5 | Tube rosette | 3D print, Ø 25 × 8 mm (`cad/stl/schlauch-rosette.stl`), quantity depends on the run length | keeps the 4 tubes together along the way | print |
 | ☐ | 1 | Bottle holder | 3D print: 2 halves, 2 clips, 4 colour strips, 1 insert ring per Aqua Rebell bottle (`cad/stl/flaschenhalter-*.stl`) | 4 fertiliser bottles below the pump | print (test rings fit, 2026-12-30) |
 | ☐ | 8 | Rubber foot | Ø 10 mm, self-adhesive | bottle holder | check (left over from the packs?) |
 | ☐ | 1 | Measuring cylinder | 10 ml or 25 ml, with 0.1 ml graduation | calibration | ordered (2026-12-05) |

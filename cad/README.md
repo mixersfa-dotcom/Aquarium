@@ -32,11 +32,12 @@ eigene STL-Dateien in `stl/`.
 | `stl/display-e32-gehaeuse.stl` | E32: Gehäuse hinten mit Stiftköcher, USB-C rechts, Schwalbenschwanz-Nut |
 | `stl/display-e32-wandhalter.stl` | E32: Wandhalter, 5° Neigung, Schnellaufnahme |
 | `stl/display-e32-tischstaender.stl` | E32: Tischständer 65°, Schnellaufnahme |
-| `schlauchhalter.sc` | SolidCraft-Datei Schlauchführung am Becken (Glashalter, Klemmschraube, Ringeinsatz) |
+| `schlauchhalter.sc` | SolidCraft-Datei Schlauchführung am Becken (Glashalter, Klemmschraube, Ringeinsatz, Rosette) |
 | `schlauchhalter_erzeugen.py` | Erzeugt `schlauchhalter.json`. Alle Maße stehen oben in der Datei. |
-| `stl/schlauchhalter-glas.stl` | Glashalter für 4 Schläuche 6 × 4 mm |
+| `stl/schlauchhalter-glas.stl` | Glashalter für 4 Schläuche, außen 4 mm |
 | `stl/schlauchhalter-schraube.stl` | Klemmschraube zum Drucken (eigenes Gewinde, kein M10) |
 | `stl/schlauchhalter-ring-54mm.stl` | Ringeinsatz mit federnden Zungen, Öffnung 54,36 mm |
+| `stl/schlauch-rosette.stl` | Rosette: loser Organizer für 4 Schläuche, außen 4 mm |
 | `flaschenhalter.sc`, `flaschenhalter_erzeugen.py` | Flaschenhalter für 4 Düngerflaschen unter der Pumpe (alle Maße oben im Skript) |
 | `stl/flaschenhalter-*.stl` | Hälfte links und rechts, Klammer (2 ×), Einsatzring, Farbstreifen (4 ×), 2 Proberinge |
 | `pumpengehaeuse-neu/` | **Alternatives Pumpengehäuse** mit Magnethauben, eigener Ordner mit [Anleitung](pumpengehaeuse-neu/README.md) |
@@ -248,15 +249,22 @@ wie beim 4.3B.
 - **Drucken:** Hälften mit dem Boden aufs Bett, Einsatzring mit dem Kragen aufs Bett. Die
   Hälften von unten mit 2 Klammern verbinden, 8 Gummifüße Ø 10 mm einkleben.
 
-## Schlauchhalter am Becken (Probedruck passt, 2026-12-29)
+## Schlauchhalter am Becken (4-mm-Schlauch, freigegeben 2026-12-31, noch nicht gedruckt)
 
 ![Schlauchhalter](bilder/schlauchhalter.png)
 ![Ringeinsatz](bilder/schlauchhalter-ring.png)
+![Rosette](bilder/schlauch-rosette.png)
 
 - **Glashalter:** klemmt auf 12 mm Glas (6 bis 13 mm möglich) und führt die
   4 Schläuche senkrecht nach unten. Die Enden 6 mm herausschauen lassen, dann
   liegen sie 17 mm über dem Wasser (bei 25 mm Glasoberkante bis Wasser).
 - **Drucken:** Glashalter auf der Seitenfläche, Schraube mit dem Kopf nach
   unten, beide ohne Stützen.
+- **Ringeinsatz:** steckt 20 mm tief im Ring, so viel Platz muss dahinter frei sein.
+  Mit dem Flansch nach unten drucken, ohne Stützen.
+- **Rosette:** hält die 4 Schläuche unterwegs lose zusammen, die Punkte zeigen
+  den Kanal. Flach drucken und zuerst eine als Probe: Die Schläuche sollen
+  klemmen, aber nicht platt werden. Der Ringeinsatz klemmt noch enger
+  (Bohrung 3,7 statt 4,0 mm).
 - **Andere Ringgröße:** `python cad/schlauchhalter_erzeugen.py 54.36` mit dem
   gemessenen Innendurchmesser aufrufen, dann mit SolidCraft neu bauen.

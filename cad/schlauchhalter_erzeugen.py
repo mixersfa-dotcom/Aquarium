@@ -1,6 +1,7 @@
-"""Schlauchführung der Dosierpumpe am Becken (gebaut mit SolidCraft, Probedruck passt 2026-12-29).
+"""Schlauchführung der Dosierpumpe am Becken (gebaut mit SolidCraft). Seit 2026-12-31 für Schläuche
+mit 4 mm Außendurchmesser und straffer; der Probedruck vom 2026-12-29 galt für 6 mm.
 
-  Glashalter    klemmt vorn auf die Glasstrebe, führt 4 Silikonschläuche 6 x 4 mm senkrecht
+  Glashalter    klemmt vorn auf die Glasstrebe, führt 4 Schläuche (außen 4 mm) senkrecht
                 nach unten. Die Enden 6 mm unten herausschauen lassen: 17 mm über dem Wasser
                 (kein Zurücklaufen, Standschutz). Glasoberkante bis Wasser 25 mm (2026-12-28).
                 Klemmung: gedruckte Schraube, Gewinde im Halter (kein Metall über dem Wasser). Druck: auf der Seitenfläche liegend, ohne Stützen.
@@ -9,6 +10,8 @@
   Ringeinsatz   sitzt im freien weißen Ring der Rückwand und ordnet die 4 Schläuche.
                 RING_D = 54,36 mm innen (nachgemessen), Glas 12 mm (laut Nutzer 2026-12-28).
                 Die Wand ist in federnde Zungen geteilt, die leicht nach außen drücken.
+  Rosette       loser Organizer: hält 4 Schläuche rundum auf Abstand, von außen einrasten.
+                Punkte = Kanal 1 bis 4. Druck: flach, ohne Stützen, je nach Leitungslänge mehrere.
 
 Aufruf (aus dem Projektordner):
     python cad/schlauchhalter_erzeugen.py [RING_D]
@@ -22,7 +25,7 @@ import sys
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
-SCHLAUCH_D, LOCH_D, SCHLITZ = 6.0, 6.4, 4.6     # Schlitz enger als der Schlauch: rastet ein
+SCHLAUCH_D, LOCH_D, SCHLITZ = 4.0, 4.0, 2.8     # Loch ohne Luft: klemmt; Schlitz enger als der Schlauch: rastet ein
 TEILUNG = 14.0
 BREITE = 4 * TEILUNG
 X = [(1.5 - i) * TEILUNG for i in range(4)]     # Kanal 1 liegt von vorn gesehen links
@@ -40,9 +43,11 @@ KOPF_D, KOPF_T, KERBEN = 22.0, 8.0, 8
 RUND = 2.0
 RING_D = float(sys.argv[1]) if len(sys.argv) > 1 else 54.36
 FLANSCH, FLANSCH_T = 6.0, 4.0
-RING_SPIEL, RING_UEBERMASS = 0.3, 0.6   # im Durchmesser: Luft am Flansch, Übermaß an den Zungen
-RING_TIEFE, RING_WAND = 12.0, 1.6
+RING_SPIEL, RING_UEBERMASS = 0.3, 0.8   # im Durchmesser: Luft am Flansch, Übermaß an den Zungen
+RING_TIEFE, RING_WAND = 20.0, 2.0  # lange Zungen federn weicher, deshalb dickere Wand
+RING_LOCH, RING_SCHLITZ = 3.7, 2.4 # enger als am Glas
 RING_TEILUNG = 12.0               # enger als am Glas, damit außen Material bleibt
+ROSETTE_D, ROSETTE_T, ROSETTE_R = 25.0, 8.0, 9.0   # außen, Dicke, Lochkreisradius
 
 cmds = []
 
@@ -105,11 +110,25 @@ if __name__ == "__main__":
         c("sketch.finish")
         c("solid.extrude", sketch=f"spalt{w + 180}", distance=RING_TIEFE + 1, operation="cut", targets=[R])
     for x in [(i - 1.5) * RING_TEILUNG for i in range(4)]:
-        zyl(LOCH_D, 30, [rx + x, 0, -5], "cut", R)
-        quader(SCHLITZ, RING_D, 30, [rx + x - SCHLITZ / 2, 0, -5], R)
+        zyl(RING_LOCH, 40, [rx + x, 0, -5], "cut", R)
+        quader(RING_SCHLITZ, RING_D, 40, [rx + x - RING_SCHLITZ / 2, 0, -5], R)
 
-    c("appearance.assign", bodies=[G, R, K], color="#c9ced6")
-    for k, n in ((G, "schlauchhalter-glas"), (K, "schlauchhalter-schraube"), (R, f"schlauchhalter-ring-{RING_D:.0f}mm")):
+    ox, O = 230.0, "Rosette"
+    zyl(ROSETTE_D, ROSETTE_T, [ox, 0, 0], "new", O)
+    c("solid.fillet", body=O, edges=[[ox + ROSETTE_D / 2, 0, 0], [ox + ROSETTE_D / 2, 0, ROSETTE_T]], radius=1.0)
+    s = SCHLITZ / 2
+    for i, (dx, dy) in enumerate(((0, 1), (1, 0), (0, -1), (-1, 0))):   # Kanal 1 oben, dann im Uhrzeigersinn
+        zyl(LOCH_D, ROSETTE_T + 2, [ox + dx * ROSETTE_R, dy * ROSETTE_R, -1], "cut", O)
+        q = [[ox + dx * r - dy * w, dy * r + dx * w] for r, w in ((ROSETTE_R, -s), (20, -s), (20, s), (ROSETTE_R, s))]
+        c("solid.box", length=max(a for a, _ in q) - min(a for a, _ in q), width=max(b for _, b in q) - min(b for _, b in q),
+          height=ROSETTE_T + 2, corner=[min(a for a, _ in q), min(b for _, b in q), -1], operation="cut", targets=[O])
+        for k in range(i + 1):
+            w = (k - i / 2) * 1.9
+            zyl(1.2, 2, [ox + dx * 5.0 - dy * w, dy * 5.0 + dx * w, ROSETTE_T - 0.8], "cut", O)
+
+    c("appearance.assign", bodies=[G, R, K, O], color="#c9ced6")
+    for k, n in ((G, "schlauchhalter-glas"), (K, "schlauchhalter-schraube"), (R, f"schlauchhalter-ring-{RING_D:.0f}mm"),
+                 (O, "schlauch-rosette")):
         c("file.export_stl", path=str(HIER / "stl" / f"{n}.stl"), bodies=[k], quality="standard")
     (HIER / "schlauchhalter.json").write_text(json.dumps(cmds, indent=1, ensure_ascii=False), encoding="utf-8")
     print(len(cmds), "Befehle, Ring", RING_D)

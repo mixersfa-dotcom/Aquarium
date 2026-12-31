@@ -32,11 +32,12 @@ separate STL files in `stl/`.
 | `stl/display-e32-gehaeuse.stl` | E32: rear housing with stylus holder, USB-C on the right, dovetail groove |
 | `stl/display-e32-wandhalter.stl` | E32: wall bracket, 5° tilt, quick mount |
 | `stl/display-e32-tischstaender.stl` | E32: desk stand 65°, quick mount |
-| `schlauchhalter.sc` | SolidCraft file for the tube routing at the tank (glass holder, clamping screw, ring insert) |
+| `schlauchhalter.sc` | SolidCraft file for the tube routing at the tank (glass holder, clamping screw, ring insert, rosette) |
 | `schlauchhalter_erzeugen.py` | Generates `schlauchhalter.json`. All dimensions are at the top of the file. |
-| `stl/schlauchhalter-glas.stl` | Glass holder for 4 tubes 6 × 4 mm |
+| `stl/schlauchhalter-glas.stl` | Glass holder for 4 tubes, 4 mm outer diameter |
 | `stl/schlauchhalter-schraube.stl` | Printable clamping screw (custom thread, not M10) |
 | `stl/schlauchhalter-ring-54mm.stl` | Ring insert with spring fingers, opening 54.36 mm |
+| `stl/schlauch-rosette.stl` | Rosette: loose organiser for 4 tubes, 4 mm outer diameter |
 | `flaschenhalter.sc`, `flaschenhalter_erzeugen.py` | Bottle holder for 4 fertiliser bottles below the pump (all dimensions at the top of the script) |
 | `stl/flaschenhalter-*.stl` | Left and right half, clip (2 ×), insert ring, colour strip (4 ×), 2 test rings |
 | `pumpengehaeuse-neu/` | **Alternative pump housing** with magnetic covers, own folder with [instructions](pumpengehaeuse-neu/README.en.md) |
@@ -250,15 +251,22 @@ as for the 4.3B.
 - **Printing:** halves with the floor on the bed, insert ring with the collar on the bed.
   Join the halves from below with 2 clips, glue in 8 rubber feet Ø 10 mm.
 
-## Tube holder at the tank (test print fits, 2026-12-29)
+## Tube holder at the tank (4 mm tube, approved 2026-12-31, not printed yet)
 
 ![Tube holder](bilder/schlauchhalter.png)
 ![Ring insert](bilder/schlauchhalter-ring.png)
+![Rosette](bilder/schlauch-rosette.png)
 
 - **Glass holder:** clamps onto 12 mm glass (6 to 13 mm possible) and guides
   the 4 tubes straight down. Let the ends protrude 6 mm, which puts them 17 mm
   above the water (with 25 mm from the top of the glass to the water).
 - **Printing:** glass holder on its side face, screw with the head down, both
   without supports.
+- **Ring insert:** reaches 20 mm into the ring, so that much space must be free
+  behind it. Print with the flange down, without supports.
+- **Rosette:** keeps the 4 tubes loosely together along the way, the dots show
+  the channel. Print flat, and print one first as a test: the tubes should be
+  gripped but not flattened. The ring insert grips even tighter (hole 3.7
+  instead of 4.0 mm).
 - **Other ring size:** run `python cad/schlauchhalter_erzeugen.py 54.36` with
   the measured inner diameter, then rebuild with SolidCraft.

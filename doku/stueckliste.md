@@ -125,12 +125,13 @@ CR2032 die Ladediode oder den Widerstand neben dem Batteriehalter entfernen.
 | ☐ | 16 | Schraube | M3, Pumpenkopf durch Frontplatte (6,5 mm) in den Motor; Länge je nach Kopfflansch, am Teil messen | Pumpenkopf und Motor an der Front | vorhanden (2026-12-05) |
 | ☐ | 1 | Pumpenschlauch | Silikon oder chemikalienbeständig (z. B. PharMed), passend zum Pumpenkopf | Förderschlauch | vorhanden (2026-12-05) |
 | ☐ | 1 | Ersatzschlauch | wie oben | Schlauchwechsel (Erinnerung nach 90 Tagen) | bestellt (2026-12-05) |
-| ☐ | 1 | Zuleitungsschlauch | z. B. 4/6 mm, säurebeständig | Vorratsbehälter → Pumpe → Aquarium | vorhanden (2026-12-05) |
-| ☐ | 10 | Schlauchverbinder gerade | schwarz, beidseitig, für 4/6- bzw. 4/7-mm-Schlauch; Muster gemessen: Stufen Ø 3,69 / 4,8 mm. Die transparenten Verbinder waren laut Nutzer der Grund, warum die Pumpe nicht ansaugte (2026-12-31) | Pumpenschlauch ↔ Zuleitung, 2 je Kanal + Reserve | kaufen |
+| ☐ | 1 | Zuleitungsschlauch | außen 4 mm (laut Nutzer 2026-12-31, vorher 4/6 mm), Innendurchmesser noch offen, säurebeständig | Vorratsbehälter → Pumpe → Aquarium | vorhanden (2026-12-05) |
+| ☐ | 10 | Schlauchverbinder gerade | schwarz, beidseitig; **erst nach Innendurchmesser des 4-mm-Schlauchs auswählen**; Muster gemessen: Stufen Ø 3,69 / 4,8 mm. Die transparenten Verbinder waren laut Nutzer der Grund, warum die Pumpe nicht ansaugte (2026-12-31) | Pumpenschlauch ↔ Zuleitung, 2 je Kanal + Reserve | kaufen |
 | ☐ | 4 | Vorratsbehälter | Originalflaschen der Dünger; Schlauch von oben durch den Deckel, kleine Belüftungsöffnung im Deckel (Entscheidung 2026-12-03) | Düngerlösungen | vorhanden (Dünger), Deckel bohren |
-| ☐ | 4 | Schlauchgewicht | klein, chemikalienbeständig (z. B. Edelstahl oder Glas), passend zum Schlauch 6×4 mm | hält das Schlauchende am Flaschenboden | bestellt (2026-12-05) |
-| ☐ | 1 | Luft-im-Schlauch-Sensor (Test) | DFRobot SEN0370 (XKC-Y26A-V), kapazitive Klemme, Schlauch 6–10 mm außen, digital, 3,3 V | erst ein Stück testen, bei Erfolg 4 Stück (einer pro Kanal) | bestellt (2026-12-05) |
-| ☐ | 1 | Halter für die Schlauchenden | 3D-Druck: Glashalter, Klemmschraube, Ringeinsatz (`cad/stl/schlauchhalter-*.stl`), ersetzt den gekauften Halter | kein Zurücklaufen | vorhanden (gedruckt, passt, 2026-12-29) |
+| ☐ | 4 | Schlauchgewicht | klein, chemikalienbeständig (z. B. Edelstahl oder Glas), für Schlauch 6×4 mm bestellt, am 4-mm-Schlauch prüfen | hält das Schlauchende am Flaschenboden | bestellt (2026-12-05) |
+| ☐ | 1 | Luft-im-Schlauch-Sensor (Test) | DFRobot SEN0370 (XKC-Y26A-V), kapazitive Klemme, Schlauch 6–10 mm außen (passt nicht auf den 4-mm-Schlauch), digital, 3,3 V | erst ein Stück testen, bei Erfolg 4 Stück (einer pro Kanal) | bestellt (2026-12-05) |
+| ☐ | 1 | Halter für die Schlauchenden | 3D-Druck: Glashalter, Klemmschraube, Ringeinsatz (`cad/stl/schlauchhalter-*.stl`), ersetzt den gekauften Halter; seit 2026-12-31 für Schlauch außen 4 mm, die Klemmschraube bleibt | kein Zurücklaufen | Glashalter und Ringeinsatz neu drucken |
+| ☐ | 5 | Schlauch-Rosette | 3D-Druck, Ø 25 × 8 mm (`cad/stl/schlauch-rosette.stl`), Anzahl je nach Leitungslänge | hält die 4 Schläuche unterwegs zusammen | drucken |
 | ☐ | 1 | Flaschenhalter | 3D-Druck: 2 Hälften, 2 Klammern, 4 Farbstreifen, je Aqua-Rebell-Flasche 1 Einsatzring (`cad/stl/flaschenhalter-*.stl`) | 4 Düngerflaschen unter der Pumpe | drucken (Proberinge passen, 2026-12-30) |
 | ☐ | 8 | Gummifuß | Ø 10 mm, selbstklebend | Flaschenhalter | prüfen (Rest aus den Packungen?) |
 | ☐ | 1 | Messzylinder | 10 ml oder 25 ml, mit 0,1-ml-Teilung | Kalibrierung | bestellt (2026-12-05) |

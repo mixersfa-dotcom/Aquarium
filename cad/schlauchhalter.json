@@ -113,7 +113,7 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.4,
+   "diameter": 4.0,
    "height": 40,
    "base": [
     21.0,
@@ -130,11 +130,11 @@
  {
   "command": "solid.box",
   "params": {
-   "length": 4.6,
+   "length": 2.8,
    "width": 20,
    "height": 40,
    "corner": [
-    18.7,
+    19.6,
     13.0,
     -25
    ],
@@ -164,7 +164,7 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.4,
+   "diameter": 4.0,
    "height": 40,
    "base": [
     7.0,
@@ -181,11 +181,11 @@
  {
   "command": "solid.box",
   "params": {
-   "length": 4.6,
+   "length": 2.8,
    "width": 20,
    "height": 40,
    "corner": [
-    4.7,
+    5.6,
     13.0,
     -25
    ],
@@ -232,7 +232,7 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.4,
+   "diameter": 4.0,
    "height": 40,
    "base": [
     -7.0,
@@ -249,11 +249,11 @@
  {
   "command": "solid.box",
   "params": {
-   "length": 4.6,
+   "length": 2.8,
    "width": 20,
    "height": 40,
    "corner": [
-    -9.3,
+    -8.4,
     13.0,
     -25
    ],
@@ -317,7 +317,7 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.4,
+   "diameter": 4.0,
    "height": 40,
    "base": [
     -21.0,
@@ -334,11 +334,11 @@
  {
   "command": "solid.box",
   "params": {
-   "length": 4.6,
+   "length": 2.8,
    "width": 20,
    "height": 40,
    "corner": [
-    -23.3,
+    -22.4,
     13.0,
     -25
    ],
@@ -672,7 +672,7 @@
   "params": {
    "points": [
     [
-     125.43,
+     125.03,
      -3.5
     ],
     [
@@ -684,27 +684,27 @@
      -4.0
     ],
     [
-     127.48,
-     -13.5
+     127.58,
+     -21.5
     ],
     [
      126.53,
-     -16.0
+     -24.0
     ],
     [
-     125.38000000000001,
-     -16.0
+     125.08,
+     -24.0
     ],
     [
-     125.88000000000001,
-     -13.5
+     125.58,
+     -21.5
     ],
     [
-     125.43,
+     125.03,
      -4.0
     ],
     [
-     125.43,
+     125.03,
      -3.5
     ]
    ]
@@ -780,7 +780,7 @@
   "command": "solid.extrude",
   "params": {
    "sketch": "spalt0",
-   "distance": 13.0,
+   "distance": 21.0,
    "operation": "cut",
    "targets": [
     "Ringeinsatz"
@@ -830,7 +830,7 @@
   "command": "solid.extrude",
   "params": {
    "sketch": "spalt36",
-   "distance": 13.0,
+   "distance": 21.0,
    "operation": "cut",
    "targets": [
     "Ringeinsatz"
@@ -880,7 +880,7 @@
   "command": "solid.extrude",
   "params": {
    "sketch": "spalt72",
-   "distance": 13.0,
+   "distance": 21.0,
    "operation": "cut",
    "targets": [
     "Ringeinsatz"
@@ -930,7 +930,7 @@
   "command": "solid.extrude",
   "params": {
    "sketch": "spalt108",
-   "distance": 13.0,
+   "distance": 21.0,
    "operation": "cut",
    "targets": [
     "Ringeinsatz"
@@ -980,7 +980,7 @@
   "command": "solid.extrude",
   "params": {
    "sketch": "spalt144",
-   "distance": 13.0,
+   "distance": 21.0,
    "operation": "cut",
    "targets": [
     "Ringeinsatz"
@@ -1030,7 +1030,7 @@
   "command": "solid.extrude",
   "params": {
    "sketch": "spalt180",
-   "distance": 13.0,
+   "distance": 21.0,
    "operation": "cut",
    "targets": [
     "Ringeinsatz"
@@ -1040,8 +1040,8 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.4,
-   "height": 30,
+   "diameter": 3.7,
+   "height": 40,
    "base": [
     82.0,
     0,
@@ -1057,11 +1057,11 @@
  {
   "command": "solid.box",
   "params": {
-   "length": 4.6,
+   "length": 2.4,
    "width": 54.36,
-   "height": 30,
+   "height": 40,
    "corner": [
-    79.7,
+    80.8,
     0,
     -5
    ],
@@ -1074,8 +1074,8 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.4,
-   "height": 30,
+   "diameter": 3.7,
+   "height": 40,
    "base": [
     94.0,
     0,
@@ -1091,11 +1091,11 @@
  {
   "command": "solid.box",
   "params": {
-   "length": 4.6,
+   "length": 2.4,
    "width": 54.36,
-   "height": 30,
+   "height": 40,
    "corner": [
-    91.7,
+    92.8,
     0,
     -5
    ],
@@ -1108,8 +1108,8 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.4,
-   "height": 30,
+   "diameter": 3.7,
+   "height": 40,
    "base": [
     106.0,
     0,
@@ -1125,11 +1125,11 @@
  {
   "command": "solid.box",
   "params": {
-   "length": 4.6,
+   "length": 2.4,
    "width": 54.36,
-   "height": 30,
+   "height": 40,
    "corner": [
-    103.7,
+    104.8,
     0,
     -5
    ],
@@ -1142,8 +1142,8 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "diameter": 6.4,
-   "height": 30,
+   "diameter": 3.7,
+   "height": 40,
    "base": [
     118.0,
     0,
@@ -1159,11 +1159,11 @@
  {
   "command": "solid.box",
   "params": {
-   "length": 4.6,
+   "length": 2.4,
    "width": 54.36,
-   "height": 30,
+   "height": 40,
    "corner": [
-    115.7,
+    116.8,
     0,
     -5
    ],
@@ -1174,12 +1174,353 @@
   }
  },
  {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 25.0,
+   "height": 8.0,
+   "base": [
+    230.0,
+    0,
+    0
+   ],
+   "axis": "Z",
+   "operation": "new",
+   "body_name": "Rosette"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "body": "Rosette",
+   "edges": [
+    [
+     242.5,
+     0,
+     0
+    ],
+    [
+     242.5,
+     0,
+     8.0
+    ]
+   ],
+   "radius": 1.0
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.0,
+   "height": 10.0,
+   "base": [
+    230.0,
+    9.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 2.8000000000000114,
+   "width": 11.0,
+   "height": 10.0,
+   "corner": [
+    228.6,
+    9.0,
+    -1
+   ],
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.2,
+   "height": 2,
+   "base": [
+    230.0,
+    5.0,
+    7.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.0,
+   "height": 10.0,
+   "base": [
+    239.0,
+    0.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 11.0,
+   "width": 2.8,
+   "height": 10.0,
+   "corner": [
+    239.0,
+    -1.4,
+    -1
+   ],
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.2,
+   "height": 2,
+   "base": [
+    235.0,
+    -0.95,
+    7.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.2,
+   "height": 2,
+   "base": [
+    235.0,
+    0.95,
+    7.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.0,
+   "height": 10.0,
+   "base": [
+    230.0,
+    -9.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 2.8000000000000114,
+   "width": 11.0,
+   "height": 10.0,
+   "corner": [
+    228.6,
+    -20.0,
+    -1
+   ],
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.2,
+   "height": 2,
+   "base": [
+    228.1,
+    -5.0,
+    7.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.2,
+   "height": 2,
+   "base": [
+    230.0,
+    -5.0,
+    7.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.2,
+   "height": 2,
+   "base": [
+    231.9,
+    -5.0,
+    7.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 4.0,
+   "height": 10.0,
+   "base": [
+    221.0,
+    0.0,
+    -1
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 11.0,
+   "width": 2.8,
+   "height": 10.0,
+   "corner": [
+    210.0,
+    -1.4,
+    -1
+   ],
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.2,
+   "height": 2,
+   "base": [
+    225.0,
+    2.8499999999999996,
+    7.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.2,
+   "height": 2,
+   "base": [
+    225.0,
+    0.95,
+    7.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.2,
+   "height": 2,
+   "base": [
+    225.0,
+    -0.95,
+    7.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "diameter": 1.2,
+   "height": 2,
+   "base": [
+    225.0,
+    -2.8499999999999996,
+    7.2
+   ],
+   "axis": "Z",
+   "operation": "cut",
+   "targets": [
+    "Rosette"
+   ]
+  }
+ },
+ {
   "command": "appearance.assign",
   "params": {
    "bodies": [
     "Glashalter",
     "Ringeinsatz",
-    "Klemmschraube"
+    "Klemmschraube",
+    "Rosette"
    ],
    "color": "#c9ced6"
   }
@@ -1210,6 +1551,16 @@
    "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\schlauchhalter-ring-54mm.stl",
    "bodies": [
     "Ringeinsatz"
+   ],
+   "quality": "standard"
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "C:\\Users\\49172\\Documents\\aquarium-esp32\\cad\\stl\\schlauch-rosette.stl",
+   "bodies": [
+    "Rosette"
    ],
    "quality": "standard"
   }
